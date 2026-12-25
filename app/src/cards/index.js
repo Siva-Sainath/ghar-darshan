@@ -7,7 +7,7 @@ import Easy from './Easy.jsx';
 import Who from './Who.jsx';
 
 export const CARDS = {
-  tv: { title: 'Family TV', line: '', wide: true, Body: Tv },
+  tv: { title: 'Family TV', line: '', Body: Tv },
   cook: { title: 'Cooking Help', line: 'Who can help you cook.' },
   study: { title: 'Career & Advice', line: 'Who to ask about work, study and money.' },
   everyone: { title: 'Who is free', line: 'Everyone, and what they are doing.' },

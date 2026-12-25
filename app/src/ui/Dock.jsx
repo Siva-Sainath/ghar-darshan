@@ -4,12 +4,12 @@ import Icon from './Icon.jsx';
 const ROOMS = [['tv', 'tv', 'Family TV'], ['cook', 'pot', 'Cooking Help'], ['study', 'study', 'Career & Advice'], [null, 'home', 'Home'], ['chat', 'chat', 'Family chat'], ['radio', 'radio', 'Radio']];
 const PROMPT = { listening: 'Listening. Say what you need.', thinking: 'One moment.', idle: 'Say or type what you need' };
 
-export default function Dock({ dockRef, card, feedback, voiceState, heard, onSend, onMic, onOpen, inputRef }) {
+export default function Dock({ inRoom, dockRef, card, feedback, voiceState, heard, onSend, onMic, onOpen, inputRef }) {
   const [text, setText] = useState('');
   const send = e => { e.preventDefault(); if (text.trim()) { onSend(text.trim()); setText(''); } };
   const listening = voiceState === 'listening';
   return (
-    <footer className={`dock${card ? ' has-card' : ''}`} ref={dockRef}>
+    <footer className={`dock${card ? ' has-card' : ''}${inRoom ? ' in-room' : ''}`} ref={dockRef}>
       <div className={`feedback is-${voiceState}`} role="status" aria-live="polite">
         <p>{listening ? heard || PROMPT.listening : feedback.text}</p>
         {!listening && feedback.action && <button type="button" className="btn primary" onClick={feedback.action.run}>{feedback.action.label}</button>}

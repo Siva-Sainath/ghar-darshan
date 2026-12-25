@@ -31,9 +31,11 @@ const spritePos = f => {
 function ground() {
   return make(GW, GH, b => {
     b.g.translate(MX * T, MT * T);
-    for (let y = -MT; y < H + MB; y++) for (let x = -MX; x < W + MX; x++) {
+    dusk(b);
+    for (let y = 1; y < 19; y++) for (let x = 1; x < 30; x++) {
       const t = tileAt(x, y);
-      if (y >= 20 && y <= 21) { b.r(x * T, y * T, T, T, '#8d7f72'); if (y === 20) b.r(x * T + 4, y * T + 30, 16, 3, 'lime2'); else b.r(x * T + (((x % 3) + 3) * 9) % 24, y * T + 12, 4, 2, '#7a6d62').r(x * T + 14, y * T + 22, 3, 2, '#9d9083'); continue; }
+      // Outside the walls only the doorstep is kept.
+      if (y >= 18 && (x < 14 || x > 16)) continue;
       const c = t.kind === 'cap' ? cap() : t.kind === 'capV' ? capV() : t.kind === 'face' ? face(t.room, t.upper, x + 40) : t.kind === 'low' ? lowWall() : floor(t.kind, x + 40, y + 40);
       b.img(c, x * T, y * T);
     }
@@ -47,21 +49,23 @@ function ground() {
     }
     for (const f of FURNITURE) if (f.flat) { const p = spritePos(f); b.img(p.s, p.x, p.y); }
     for (const [name, x, y] of WALL_ITEMS) if (!ANIMATED_WALL.has(name)) b.img(prop(name), x, y);
-    garden(b);
+    b.img(prop('potMarigold'), 408, 552); b.img(prop('potHibiscus'), 556, 548);
   });
 }
 
-// Neighbourhood round the house: neem trees, flowering bushes, the family scooter and a waiting auto.
-function garden(b) {
-  const at = (name, x, y) => { const s = prop(name); b.g.fillStyle = 'rgba(59,36,24,.2)'; b.g.beginPath(); b.g.ellipse(x + s.width / 2, y + s.height - 4, s.width * .36, 8, 0, 0, 7); b.g.fill(); b.img(s, x, y); };
-  const trees = [[-44, -8], [-92, 60], [-50, 130], [-110, 190], [-46, 236], [486, -14], [540, 64], [492, 140], [556, 188], [488, 236], [40, -62], [190, -70], [330, -58], [450, -66], [-170, 20], [-200, 150], [-150, 260], [620, 10], [640, 160], [600, 270], [-260, 80], [-290, 220], [700, 90], [720, 230], [-20, -140], [260, -150], [520, -130], [120, -150], [400, -140]];
-  for (const [x, y] of trees) at('tree', x * 2, y * 2);
-  for (const [x, y] of [[-12, 90], [-18, 190], [484, 100], [486, 196], [-74, 20], [520, 30], [20, -6], [100, -8], [240, -6], [380, -8], [-76, 260], [530, 270], [60, 290], [96, 300], [360, 292], [430, 298], [-130, 110], [580, 130]]) at('bush', x * 2, y * 2);
-  at('scooter', 300, 576);
-  at('auto', 592, 576);
-  at('potMarigold', 408, 552); at('potHibiscus', 556, 548);
-  for (const [x, y] of [[-120, 372], [40, 380], [200, 388], [420, 376], [560, 384], [-240, 380], [680, 378]]) at('tree', x * 2, y * 2);
-  for (const [x, y] of [[0, 360], [130, 362], [330, 358], [480, 362]]) at('bush', x * 2, y * 2);
+// Outside the walls there is only a warm evening, the house's shadow, its doorstep and the rangoli.
+function dusk(b) {
+  const x = T, y = T - 4, w = 29 * T, h = 17 * T + 4;
+  const sky = b.g.createLinearGradient(0, -MT * T, 0, (H + MB) * T);
+  sky.addColorStop(0, '#2c1b33'); sky.addColorStop(.5, '#4a2a3a'); sky.addColorStop(1, '#24152a');
+  b.g.save(); b.g.translate(0, 0);
+  b.g.fillStyle = sky; b.g.fillRect(-MX * T, -MT * T, GW, GH);
+  for (let i = 0; i < 6; i++) { b.g.fillStyle = 'rgba(255,180,90,.05)'; b.g.beginPath(); b.g.ellipse(x + w / 2, y + h / 2, w * (.54 + i * .05), h * (.6 + i * .08), 0, 0, 7); b.g.fill(); }
+  // The shadow the whole house casts, then the thickness of its walls.
+  b.r(x + 20, y + 40, w + 6, h + 10, 'rgba(10,4,14,.5)');
+  b.r(x - 8, y - 8, w + 16, h + 30, '#3b2418').r(x - 6, y - 6, w + 12, h + 6, 'terracotta').r(x - 6, y - 6, w + 12, 3, 'terracottaLight').r(x - 6, y + h, w + 12, 20, 'terracottaDark');
+  for (let i = x - 6; i < x + w; i += 24) b.r(i, y + h + 2, 2, 16, '#7a3322').r(i + 12, y + h + 10, 2, 10, '#7a3322');
+  b.g.restore();
 }
 
 export function createEngine(host, { onTap = () => {}, onArrive = () => {}, reduced = false, intro = true } = {}) {
@@ -299,7 +303,7 @@ export function createEngine(host, { onTap = () => {}, onArrive = () => {}, redu
     const s = cam.s, free = freeArea();
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.imageSmoothingEnabled = false;
-    g.fillStyle = '#8db255';
+    g.fillStyle = '#2c1b33';
     g.fillRect(0, 0, view.width, view.height);
     const tx = Math.round((free.x + free.w / 2) * dpr - cam.x * s), ty = Math.round((free.y + free.h / 2) * dpr - cam.y * s);
     g.setTransform(s, 0, 0, s, tx, ty);
@@ -477,6 +481,8 @@ export function createEngine(host, { onTap = () => {}, onArrive = () => {}, redu
         p.visit = setTimeout(() => order(p, p.spot), ms + 200);
       }, reduced ? 0 : (p.path.length / 2.4) * 1000 + 100);
     },
+    // Nothing to draw while you are inside a room.
+    setPaused(on) { cancelAnimationFrame(raf); last = 0; if (!on && !dead) raf = requestAnimationFrame(frame); },
     destroy() {
       dead = true; cancelAnimationFrame(raf); watcher.disconnect();
       for (const p of people.values()) { clearTimeout(p.timer); clearTimeout(p.visit); }

@@ -11,7 +11,6 @@ export default function TopBar({ barRef, name, muted, onSound, onOpen }) {
       <p className="clocks">{home.clocks.map(c => <span key={c.city}>{c.city} <b>{time(c)}</b></span>)}</p>
       <nav aria-label="The house">
         <button type="button" className="btn" onClick={() => onOpen('everyone')}><Icon name="people" size={24} />Who is free</button>
-        <button type="button" className="btn" onClick={() => onOpen('decorate')}><Icon name="brush" size={24} />Decorate</button>
         <button type="button" className="btn" aria-pressed={!muted} onClick={onSound}><Icon name={muted ? 'soundOff' : 'soundOn'} size={24} />{muted ? 'Sound off' : 'Sound on'}</button>
         <button type="button" className="btn" onClick={() => onOpen('easy')}><Icon name="eye" size={24} />Make it comfy</button>
         <button type="button" className="btn" onClick={() => onOpen('who')}><Icon name="person" size={24} />You are {name}</button>

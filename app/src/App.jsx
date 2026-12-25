@@ -11,6 +11,8 @@ import home from './data/home.json';
 import TopBar from './ui/TopBar.jsx';
 import Dock from './ui/Dock.jsx';
 import Card from './ui/Card.jsx';
+import LivingRoom from './ui/LivingRoom.jsx';
+import Icon from './ui/Icon.jsx';
 import Arrival from './ui/Arrival.jsx';
 import Welcome, { lineFor, speak } from './ui/Welcome.jsx';
 import { listenTo } from './core/needs.js';
@@ -20,6 +22,8 @@ import { CARDS } from './cards/index.js';
 const ROOM_OF = { tv: 'living', radio: 'living', see: 'living', paper: 'living', year: 'living', chat: 'living', gift: 'living', cook: 'kitchen', study: 'study', court: 'court' };
 const SPOT_OF_THING = { tv: 'tv', radio: 'radio', paper: 'paper', phone: 'chat', diya: 'court', carrom: 'court' };
 const ROOM_WORDS = { kitchen: 'in the kitchen', living: 'in the living room', study: 'in the study', court: 'in the courtyard' };
+// Cards that are used inside the living room.
+const IN_ROOM = ['tv', 'chat', 'radio'];
 const stillWanted = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export default function App() {
@@ -37,6 +41,24 @@ export default function App() {
   const host = useRef(null), engine = useRef(null), topRef = useRef(null), dockRef = useRef(null), inputRef = useRef(null);
   const stopListening = useRef(null), timer = useRef(0);
   const [cardEl, setCardEl] = useState(null);
+  const [free, setFree] = useState(null);
+  const [inside, setInside] = useState(false);
+  const [mark, setMark] = useState(null);
+  // On a phone the TV's extra buttons stay folded away until asked for.
+  const [more, setMore] = useState(false);
+  useEffect(() => { setMore(false); }, [card?.name]);
+  const room = useRef(null);
+  const wantsRoom = entered && IN_ROOM.includes(card?.name);
+  // Walk in: the camera pushes toward the doorway first, then the room opens round you.
+  useEffect(() => {
+    if (!wantsRoom) return setInside(false);
+    const t = setTimeout(() => setInside(true), stillWanted() || get().still ? 0 : 700);
+    return () => clearTimeout(t);
+  }, [wantsRoom]);
+  useEffect(() => { if (!mark) return; const t = setTimeout(() => setMark(null), 2500); return () => clearTimeout(t); }, [mark]);
+  useEffect(() => { engine.current.setPaused(inside); }, [inside]);
+  // Inside a room there is one way out, at the top: "All rooms".
+  useEffect(() => { document.documentElement.toggleAttribute('data-inside', wantsRoom); }, [wantsRoom]);
 
   const say = (text, action) => setFeedback({ text, action });
 
@@ -177,22 +199,24 @@ export default function App() {
     const measure = () => {
       const top = topRef.current?.offsetHeight ?? 0, dock = dockRef.current?.offsetHeight ?? 0;
       // offsetWidth and offsetLeft ignore the little slide a card makes as it arrives.
-      const r = cardEl?.isConnected ? { width: cardEl.offsetWidth, left: cardEl.getBoundingClientRect().left, top: cardEl.getBoundingClientRect().top } : null;
+      const r = cardEl?.isConnected && cardEl.offsetWidth ? { width: cardEl.offsetWidth, left: cardEl.getBoundingClientRect().left, top: cardEl.getBoundingClientRect().top } : null;
       const side = r && r.width < window.innerWidth - 40;
-      engine.current.setViewInset({ top, bottom: r && !side ? window.innerHeight - r.top : dock, right: side ? window.innerWidth - r.left : 0 });
+      const bottom = r && !side ? window.innerHeight - r.top : dock, right = side ? window.innerWidth - r.left : 0;
+      engine.current.setViewInset({ top, bottom, right });
+      setFree({ x: 0, y: top, w: window.innerWidth - right, h: window.innerHeight - top - bottom });
     };
     measure();
     const watch = new ResizeObserver(measure);
     for (const el of [topRef.current, dockRef.current, cardEl]) if (el) watch.observe(el);
     window.addEventListener('resize', measure);
     return () => { watch.disconnect(); window.removeEventListener('resize', measure); };
-  }, [cardEl, stage]);
+  }, [cardEl, stage, inside, feedback.text, more]);
 
   // The bubble that lifts out of the chat and lands in the TV.
   function fly(el) {
     const e = engine.current;
     if (stillWanted() || get().still) return e.setNews(true);
-    const from = el.getBoundingClientRect(), to = e.tvPoint();
+    const from = el.getBoundingClientRect(), to = room.current?.tvPoint() ?? e.tvPoint();
     const ghost = el.cloneNode(true);
     ghost.className = 'bubble flying';
     Object.assign(ghost.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px` });
@@ -262,15 +286,17 @@ export default function App() {
     const now = director.get(), e = engine.current;
     e.setTv(!['off', 'idle'].includes(now.at));
     if (now.at === 'story') e.setNews(false);
-    if (now.beat === 'react' && now.speaker) e.act(now.reaction.by, now.reaction.kind);
+    if (now.beat === 'react' && now.speaker) { e.act(now.reaction.by, now.reaction.kind); room.current?.act(now.reaction.by, now.reaction.kind); }
   }), []);
 
   const shown = card && CARDS[card.name];
-  const app = { open, home: goHome, say, engine: engine.current, card, fly, chatOpened };
+  const app = { open, home: goHome, say, engine: engine.current, card, fly, chatOpened, closeMore: () => setMore(false), mark: kind => { setMark(kind); room.current?.act(state.viewer, kind); } };
+  const tapSpot = (id, who) => (id === 'radio' ? open('radio') : id === 'phone' ? open('chat') : who === state.viewer ? open('who') : open('person', { person: who }));
 
   return (
     <>
-      <main ref={host} className="house" />
+      <main ref={host} className={`house${wantsRoom ? ' entering' : ''}`} />
+      {inside && card && <LivingRoom state={state} free={free} showing={card.name === 'tv'} mark={mark} roomRef={room} onOpen={tapSpot} more={more} onMore={() => setMore(m => !m)} />}
       <ul className="sr-only" aria-label="Who is where">
         {members.map(m => <li key={m.id}>{m.id === state.viewer ? `${m.name} (you)` : m.name}: {home.people[m.id].doing}, {ROOM_WORDS[roomAt(PEOPLE_SPOTS[m.id].x, PEOPLE_SPOTS[m.id].y)] ?? 'at home'}.</li>)}
       </ul>
@@ -278,13 +304,19 @@ export default function App() {
       {stage === 'welcome' && <Welcome boxRef={setCardEl} onDone={welcomed} />}
       {entered && (
         <>
-          <TopBar barRef={topRef} name={me.name} muted={state.muted} onSound={() => set({ muted: !state.muted })} onOpen={open} />
+          {wantsRoom ? (
+            <header className="top room-top" ref={topRef}>
+              <button type="button" className="btn" onClick={goHome}><Icon name="home" size={24} />All rooms</button>
+              <h1 className="sign">TV Room</h1>
+              <nav aria-label="Sound"><button type="button" className="btn" aria-pressed={!state.muted} onClick={() => set({ muted: !state.muted })}><Icon name={state.muted ? 'soundOff' : 'soundOn'} size={24} />{state.muted ? 'Sound off' : 'Sound on'}</button></nav>
+            </header>
+          ) : <TopBar barRef={topRef} name={me.name} muted={state.muted} onSound={() => set({ muted: !state.muted })} onOpen={open} />}
           {shown && (
-            <Card key={card.name} title={shown.title} line={shown.line} wide={shown.wide} onHome={goHome} cardRef={setCardEl}>
+            <Card key={card.name} folded={card.name === 'tv' && !more} title={shown.title} line={shown.line} wide={shown.wide} onHome={goHome} cardRef={setCardEl}>
               {shown.Body && <shown.Body state={state} app={app} card={card} />}
             </Card>
           )}
-          <Dock dockRef={dockRef} inputRef={inputRef} card={card?.name ?? null} feedback={feedback} voiceState={voiceState} heard={heard}
+          <Dock dockRef={dockRef} inRoom={wantsRoom} inputRef={inputRef} card={card?.name ?? null} feedback={feedback} voiceState={voiceState} heard={heard}
             onSend={words => { voice.unlock(); engine.current.gust(); act(words); }} onMic={mic} onOpen={name => { open(name); say(name ? `Going to ${CARDS[name].title}.` : 'You are Home.'); }} />
         </>
       )}

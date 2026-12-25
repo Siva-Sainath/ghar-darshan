@@ -17,6 +17,9 @@ body { overflow: hidden; background: var(--grass); color: var(--ink); font-famil
 :root[data-big='2'] { --fs: 32px; --card-w: 620px; }
 :root[data-contrast] { --lime: #fffaf0; --lime2: #fff3d6; --ink: #1c0f08; --teak-dark: #2e1908; --terracotta-dark: #6e2c18; }
 h1, h2, h3, legend, .btn, .sign { font-family: var(--title); }
+/* The pixel face turns "fi" into something else. */
+body { font-variant-ligatures: none; }
+button, input, textarea { font-variant-ligatures: none; }
 h1, h2, h3, p { margin: 0; }
 .icon, .face { image-rendering: pixelated; flex: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -91,7 +94,7 @@ h1, h2, h3, p { margin: 0; }
   .top { gap: 6px; padding: 6px 6px 8px; }
   .sign { font-size: 18px; padding: 1px 8px 2px; }
   .clocks { gap: 8px; padding: 2px 8px; font-size: 16px; margin-left: auto; }
-  .top nav { margin: 0; width: 100%; display: grid; grid-template-columns: repeat(5, auto); gap: 4px; }
+  .top nav { margin: 0; width: 100%; display: grid; grid-template-columns: repeat(4, auto); gap: 4px; }
   .top nav .btn { flex-direction: column; gap: 0; justify-content: flex-start; padding: 3px 1px; font-size: 16px; line-height: 1; }
   .top .icon { width: 24px; height: 24px; }
   .dock { gap: 7px; padding: 4px 6px calc(8px + env(safe-area-inset-bottom)); }
@@ -173,3 +176,40 @@ video.photo { padding: 2px; }
 .check { display: flex; gap: 10px; align-items: flex-start; min-height: 48px; }
 .check input { width: 28px; height: 28px; flex: none; accent-color: var(--terracotta-dark); }
 .btn.recording { background: var(--rani); color: var(--lime); }
+
+/* Inside a room. */
+body { background: #2c1b33; }
+.house { transform-origin: 40% 30%; transition: transform .7s cubic-bezier(.4, 0, .6, 1), filter .7s; }
+.house.entering { transform: scale(1.35); filter: brightness(.55); }
+.inside { position: fixed; inset: 0; z-index: 1; overflow: hidden; animation: room-in .5s cubic-bezier(.2, .8, .2, 1); }
+@keyframes room-in { from { opacity: 0; transform: scale(.9); } }
+.room-host { position: absolute; inset: 0; }
+.room-canvas { display: block; image-rendering: pixelated; }
+.inside > .screen { position: absolute; aspect-ratio: auto; border: 0; }
+.inside > .caption { position: absolute; display: flex; flex-direction: column; gap: 10px; max-height: calc(100% - 100px); font-size: var(--fs); line-height: 1.3; }
+.caption-words { min-height: 3.9em; max-height: 30vh; overflow: auto; }
+.spot { position: absolute; padding: 0; background: none; border: 0; cursor: pointer; }
+.spot .tag { left: 50%; top: -4px; transform: translate(-50%, -100%); font-family: var(--read); }
+.spot:hover .tag, .spot:focus-visible .tag { background: var(--marigold-light); }
+.in-room .rooms { display: none; }
+@media (max-width: 759px) {
+  .card, .card-wide { top: 38%; }
+  .inside > .caption { padding: 6px 10px; font-size: 18px; gap: 6px; }
+  .caption-words { max-height: 16vh; min-height: 3em; }
+  .spot .tag { font-size: 16px; }
+}
+
+.btn.more { display: none; }
+.spot.low .tag { top: auto; bottom: -4px; transform: translate(-50%, 100%); }
+:root[data-inside] .card-head .btn { display: none; }
+@media (min-width: 760px) { .card.folded { display: flex; } }
+@media (max-width: 759px) {
+  .card.folded { display: none; }
+  .btn.more { display: inline-flex; }
+  .top.room-top { flex-wrap: nowrap; }
+  .top.room-top .sign { display: none; }
+  .top.room-top nav { margin: 0 0 0 auto; width: auto; display: flex; }
+  .top.room-top nav .btn, .top.room-top > .btn { flex-direction: row; gap: 6px; min-height: 48px; padding: 2px 10px; font-size: 16px; }
+  .inside > .caption .btn { min-height: 48px; font-size: 16px; padding: 2px 10px; }
+  .caption-words { max-height: 22vh; }
+}
