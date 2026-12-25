@@ -1,0 +1,153 @@
+{
+ "kinds": {
+  "scold": "Told off",
+  "tease": "Teased",
+  "proud": "So proud",
+  "fuss": "Fussed over",
+  "laugh": "Laughed",
+  "love": "Sent love",
+  "clap": "Clapped",
+  "whistle": "Whistled",
+  "hug": "Sent a hug"
+ },
+ "gentleOnly": [
+  "love",
+  "hug",
+  "proud"
+ ],
+ "seeded": [
+  {
+   "on": "dal",
+   "by": "yash",
+   "kind": "scold",
+   "text": "Rahul! Burnt tadka, and you still ate it? Call your mother.",
+   "audio": "re-dal-yash-848828"
+  },
+  {
+   "on": "dal",
+   "by": "nandini",
+   "kind": "fuss",
+   "text": "Beta, low flame for tadka. How many times have I told you?",
+   "audio": "re-dal-nandini-653838"
+  },
+  {
+   "on": "dal",
+   "by": "rohan",
+   "kind": "tease",
+   "text": "Chef Rahul! Should I inform the fire brigade?",
+   "audio": "re-dal-rohan-587333"
+  },
+  {
+   "on": "dal",
+   "by": "dadi",
+   "kind": "love",
+   "text": "At least my boy is eating. Very good.",
+   "audio": "re-dal-dadi-af5f6f"
+  },
+  {
+   "on": "train",
+   "by": "nandini",
+   "kind": "scold",
+   "text": "A samosa, Rohan? Leave home early next time!",
+   "audio": "re-train-nandini-cd7079"
+  },
+  {
+   "on": "train",
+   "by": "anjali",
+   "kind": "tease",
+   "text": "Was the samosa at least hot?",
+   "audio": "re-train-anjali-beb0be"
+  },
+  {
+   "on": "outfits",
+   "by": "anjali",
+   "kind": "tease",
+   "text": "Six? Only six? Are you feeling all right?",
+   "audio": "re-outfits-anjali-5f0f1a"
+  },
+  {
+   "on": "outfits",
+   "by": "nandini",
+   "kind": "scold",
+   "text": "Poo, who is going to fold all those clothes?",
+   "audio": "re-outfits-nandini-86d052"
+  },
+  {
+   "on": "homework",
+   "by": "yash",
+   "kind": "scold",
+   "text": "Krish, come here. We do not even have a dog!",
+   "audio": "re-homework-yash-8b6d89"
+  },
+  {
+   "on": "homework",
+   "by": "dadi",
+   "kind": "love",
+   "text": "Leave the child alone. His father was much worse.",
+   "audio": "re-homework-dadi-46fb39"
+  },
+  {
+   "on": "voicenote",
+   "by": "rohan",
+   "kind": "laugh",
+   "text": "Dad, it is on! It has always been on!",
+   "audio": "re-voicenote-rohan-7c067c"
+  },
+  {
+   "on": "marathon",
+   "by": "yash",
+   "kind": "proud",
+   "text": "Ten kilometres! Very good. I am telling the whole office.",
+   "audio": "re-marathon-yash-7f7593"
+  },
+  {
+   "on": "marathon",
+   "by": "krish",
+   "kind": "clap",
+   "text": "Mumma, you are faster than our school bus!",
+   "audio": "re-marathon-krish-a6a3c8"
+  },
+  {
+   "on": "sunday",
+   "by": "dadi",
+   "kind": "fuss",
+   "text": "No fuss, he says. I am making everything he likes.",
+   "audio": "re-sunday-dadi-696d1e"
+  },
+  {
+   "on": "sunday",
+   "by": "nandini",
+   "kind": "love",
+   "text": "His room is ready. It has been ready for a month.",
+   "audio": "re-sunday-nandini-17ea02"
+  },
+  {
+   "on": "dhaniya",
+   "by": "dadi",
+   "kind": "proud",
+   "text": "Now that is my family. Free dhaniya!",
+   "audio": "re-dhaniya-dadi-ba3e33"
+  },
+  {
+   "on": "kheer",
+   "by": "yash",
+   "kind": "tease",
+   "text": "Rahul washes his hands? I will believe it when I see it.",
+   "audio": "re-kheer-yash-1ce0e6"
+  },
+  {
+   "on": "letters",
+   "by": "rohan",
+   "kind": "love",
+   "text": "Dadi, save one for me. I want to hear it from you.",
+   "audio": "re-letters-rohan-8abc17"
+  },
+  {
+   "on": "engaged",
+   "by": "dadi",
+   "kind": "love",
+   "text": "My Poo! Come here, I want to bless you.",
+   "audio": "re-engaged-dadi-6c5db5"
+  }
+ ]
+}

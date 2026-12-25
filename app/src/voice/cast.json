@@ -1,7 +1,17 @@
 {
-  "model": "bulbul:v4-flash",
-  "tara": "ishita_en_stories",
-  "bunty": "ashwin_en_sports_energetic",
-  "station": "simran_en_customer",
-  "album": "girish_en_documentary"
+ "model": "bulbul:v4-flash",
+ "tara": "ishita_en_stories",
+ "bunty": "ashwin_en_sports_energetic",
+ "station": "simran_en_customer",
+ "album": "girish_en_documentary",
+ "family": {
+  "yash": "sarang_en_narration",
+  "nandini": "roopa_en_conversational",
+  "dadi": "chandrika_en_stories",
+  "rohan": "dev_en_conversational",
+  "anjali": "simran_en_conversation",
+  "krish": "nupur_en_kids",
+  "poo": "sophia_en_conversational",
+  "rahul": "ojas_en_social"
+ }
 }
