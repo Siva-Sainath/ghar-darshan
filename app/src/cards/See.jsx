@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { tonight, messagesOf, storyFor, nameOf } from '../state/store.js';
+import { tonight, messagesOf, storyFor, nameOf, answersIn } from '../state/store.js';
 import { answersTo } from '../core/family.js';
 import reactions from '../data/reactions.json';
 import { Scene, Photo } from '../ui/Screen.jsx';
@@ -26,7 +26,7 @@ export default function See({ state, app, card }) {
   }, [auto, at]);
 
   if (!story) return <p>Nothing new yet. A quiet evening is a good time to call.</p>;
-  const answers = answersTo(story, state.viewer, reactions);
+  const answers = answersTo(story, state.viewer, answersIn(state));
   return (
     <>
       <ol className="timeline" aria-label="The stories in order">

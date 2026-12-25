@@ -2,7 +2,8 @@
 
 | Decision | Why | What we gave up |
 |---|---|---|
-| A shared pixel-art home | Feels like a place to come back to, and reads clearly for older people | A plain feed would have been quicker to build |
+| A shared pixel-art home, one cut-open room at a time | Feels like a place to come back to, and reads clearly for older people | A plain feed would have been quicker to build |
+| Four made-up families, or your own | A visitor finds one that feels like theirs | Recorded voices for one family only |
 | No 3D, no avatar newsreader | A realistic presenter risked looking creepy; four voices carry character | A face on screen |
 | Voice or one tap, never "play" | Grandparents should not have to steer a character | Game depth |
 | The family chat is the only input | Nobody will report their day into an app | Stories we could get by asking |

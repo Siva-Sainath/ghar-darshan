@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import data from '../data/raichand.json';
-import { send, post, messagesOf, storyFor, membersOf, sayYes, keepOff, whoIs, watchAs, director, nameOf, withPhoto } from '../state/store.js';
-import { concerned, blocked } from '../core/bulletin.js';
+import { send, post, messagesOf, storyFor, membersOf, sayYes, keepOff, whoIs, watchAs, director, nameOf, withPhoto, familyNow, audienceOf } from '../state/store.js';
+import { concerned, blocked, mayAir } from '../core/bulletin.js';
 import { consentOf } from '../state/store.js';
 import { parseExport, memberFor } from '../core/whatsapp.js';
 import { isNews } from '../core/feed.js';
@@ -68,7 +67,7 @@ export default function Chat({ state, app, card }) {
     e.preventDefault();
     const words = text.trim();
     if (!words && !files.photos.length && !files.video) return;
-    const sample = data.suggestions[state.viewer]?.find(x => x.text === words);
+    const sample = familyNow(state).suggestions[state.viewer]?.find(x => x.text === words);
     setText(''); setFiles({ photos: [], video: null });
     const out = await send(words, { story: sample?.story, photos: files.photos.length ? files.photos : undefined, video: files.video ?? undefined });
     setNote(out.result.kind === 'refused' ? out.result.why : out.result.kind === 'chat' ? 'Sent to the chat. It is ordinary talk, so it stays here.' : '');
@@ -89,15 +88,16 @@ export default function Chat({ state, app, card }) {
   const mine = [...messages].reverse().find(m => m.by === state.viewer && state.results[m.id]);
   const mineResult = mine && state.results[mine.id];
   const mineStory = mine && storyFor(state, mine);
-  const dadiSees = state.viewer === 'dadi' ? 'yash' : 'dadi';
-  const suggestion = data.suggestions[state.viewer]?.find(x => !messages.some(m => m.by === state.viewer && m.text === x.text));
+  // Someone who would actually see it: not you, and not anyone it is about.
+  const other = mineStory && members.find(m => m.id !== state.viewer && mayAir(mineStory, [m.id], members, consentOf(state)))?.id;
+  const suggestion = familyNow(state).suggestions[state.viewer]?.find(x => !messages.some(m => m.by === state.viewer && m.text === x.text));
 
   function seeAs() {
     const story = withPhoto(mineStory);
-    watchAs(dadiSees);
+    watchAs(other);
     app.open('tv');
     director.play(story, { justIn: true });
-    app.say(`You are now ${nameOf(dadiSees)}.`);
+    app.say(`You are now ${nameOf(other)}.`);
   }
   const reasons = m => state.results[m.id]?.trace?.map(t => t.result)
     ?? ['It looked like news.', `It is about ${storyFor(state, m).people.map(nameOf).join(' and ')}. They will not see it.`, 'Sample line with a script that was checked beforehand.'];
@@ -130,7 +130,7 @@ export default function Chat({ state, app, card }) {
       {mineResult?.kind === 'story' && mineStory && (
         <div className="announce" role="status">
           <p>This will play on your family&rsquo;s TV. You will not see news about yourself.</p>
-          <button type="button" className="btn primary" onClick={seeAs}>See it as {nameOf(dadiSees)}</button>
+          {other && <button type="button" className="btn primary" onClick={seeAs}>See it as {nameOf(other)}</button>}
         </div>
       )}
       {mineResult?.kind === 'waiting' && mineStory && (

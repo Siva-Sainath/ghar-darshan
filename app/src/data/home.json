@@ -15,14 +15,14 @@
     { "city": "London", "time": "14:10", "offset": 0 }
   ],
   "people": {
-    "dadi": { "status": "chai", "doing": "Having chai on the diwan", "cook": ["dal", "kheer", "pickle"], "advice": [] },
-    "nandini": { "status": "ladle", "doing": "Cooking in the kitchen", "cook": ["dal", "kheer", "roti", "paratha"], "advice": ["Money"] },
-    "yash": { "status": "book", "doing": "Reading in the study", "cook": ["chai"], "advice": ["Career", "Money"] },
-    "anjali": { "status": "watch", "doing": "Watching TV in the living room", "cook": ["paratha", "chai"], "advice": ["Studies", "Career"] },
-    "krish": { "status": "chai", "doing": "Out in the courtyard", "cook": [], "advice": [] },
-    "poo": { "status": "chai", "doing": "On the swing with chai", "cook": ["cake"], "advice": ["Career"] },
-    "rohan": { "status": "book", "doing": "Busy in the study", "cook": ["maggi", "chai"], "advice": ["Studies"] },
-    "rahul": { "status": "chai", "doing": "Out in the courtyard", "cook": ["chai"], "advice": ["Career", "Money"] }
+    "dadi": { "status": "chai", "room": "chai", "doing": "Having chai on the balcony", "cook": ["dal", "kheer", "pickle"], "advice": [] },
+    "nandini": { "status": "ladle", "room": "kitchen", "doing": "Cooking in the kitchen", "cook": ["dal", "kheer", "roti", "paratha"], "advice": ["Money"] },
+    "yash": { "status": "book", "room": "living", "doing": "Reading in the living room", "cook": ["chai"], "advice": ["Career", "Money"] },
+    "anjali": { "status": "watch", "room": "living", "doing": "Watching TV in the living room", "cook": ["paratha", "chai"], "advice": ["Studies", "Career"] },
+    "krish": { "status": "chai", "room": "pets", "doing": "Out in the courtyard with Moti", "cook": [], "advice": [] },
+    "poo": { "status": "chai", "room": "chai", "doing": "On the balcony with chai", "cook": ["cake"], "advice": ["Career"] },
+    "rohan": { "status": "book", "room": "archive", "doing": "Looking at old memories", "cook": ["maggi", "chai"], "advice": ["Studies"] },
+    "rahul": { "status": "chai", "room": "living", "doing": "In the living room", "cook": ["chai"], "advice": ["Career", "Money"] }
   },
   "adviceAbout": {
     "yash": "Interviews, office life and saving money",

@@ -1,7 +1,8 @@
 # Ghar Darshan
 
 A shared family home for people who live apart. The family chats as usual; the living-room TV turns what matters into a
-short, voice-led news show about your own family. Built for the Sarvam Year-End Hackathon, track "Call Family More".
+short, voice-led news show about your own family. Four made-up families come with it, and their stories without recordings
+are read by the phone's own voice or shown as text. Built for the Sarvam Year-End Hackathon, track "Call Family More".
 
 ## Run it
     cd app

@@ -3,6 +3,7 @@
  "people": [
   {
    "id": "dadi",
+   "kin": {"beta": ["yash"], "son": ["yash"], "bahu": ["nandini"], "pota": ["rahul", "rohan", "krish"]},
    "name": "Dadi",
    "city": "Delhi",
    "find": [
@@ -32,6 +33,7 @@
   },
   {
    "id": "yash",
+   "kin": {"maa": ["dadi"], "mom": ["dadi"], "wife": ["nandini"], "beta": ["rahul", "rohan"], "son": ["rahul", "rohan"], "bahu": ["anjali"]},
    "name": "Yash",
    "city": "Delhi",
    "find": [
@@ -63,6 +65,7 @@
   },
   {
    "id": "nandini",
+   "kin": {"maa": ["dadi"], "husband": ["yash"], "beta": ["rahul", "rohan"], "son": ["rahul", "rohan"], "bahu": ["anjali"]},
    "name": "Nandini",
    "city": "Delhi",
    "find": [
@@ -96,6 +99,7 @@
   },
   {
    "id": "rahul",
+   "kin": {"maa": ["nandini"], "mom": ["nandini"], "mum": ["nandini"], "mummy": ["nandini"], "dad": ["yash"], "papa": ["yash"], "dadi": ["dadi"], "bhai": ["rohan"], "wife": ["anjali"], "son": ["krish"]},
    "name": "Rahul",
    "city": "London",
    "find": [
@@ -127,6 +131,7 @@
   },
   {
    "id": "anjali",
+   "kin": {"maa": ["nandini"], "mummy": ["nandini"], "papa": ["yash"], "dadi": ["dadi"], "husband": ["rahul"], "son": ["krish"]},
    "name": "Anjali",
    "city": "Delhi",
    "find": [
@@ -157,6 +162,7 @@
   },
   {
    "id": "rohan",
+   "kin": {"maa": ["nandini"], "mom": ["nandini"], "mum": ["nandini"], "dad": ["yash"], "papa": ["yash"], "dadi": ["dadi"], "bhai": ["rahul"], "bhaiya": ["rahul"], "bhabhi": ["anjali"]},
    "name": "Rohan",
    "city": "London",
    "find": [
@@ -186,6 +192,7 @@
   },
   {
    "id": "poo",
+   "kin": {"didi": ["anjali"], "di": ["anjali"], "jiju": ["rahul"]},
    "name": "Poo",
    "city": "London",
    "find": [
@@ -218,6 +225,7 @@
   },
   {
    "id": "krish",
+   "kin": {"mummy": ["anjali"], "mom": ["anjali"], "papa": ["rahul"], "dadi": ["nandini"]},
    "name": "Krish",
    "city": "Delhi",
    "find": [

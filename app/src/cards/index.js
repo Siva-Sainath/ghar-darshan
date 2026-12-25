@@ -7,6 +7,7 @@ import Easy from './Easy.jsx';
 import Who from './Who.jsx';
 import Everyone from './Everyone.jsx';
 import Person from './Person.jsx';
+import Rooms from './Rooms.jsx';
 import { nameOf } from '../state/store.js';
 
 export const CARDS = {
@@ -16,6 +17,7 @@ export const CARDS = {
   see: { title: 'Family TV, no sound', wide: true, Body: See },
   everyone: { title: 'Call your family', line: 'Who’s around just now.', Body: Everyone },
   person: { title: card => nameOf(card.person), Body: Person },
+  rooms: { title: 'Rooms', Body: Rooms },
   easy: { title: 'Make it comfy', line: 'Change anything that bothers you.', Body: Easy },
   who: { title: 'Who is holding this?', line: 'Each person sees news about the others.', Body: Who },
 };

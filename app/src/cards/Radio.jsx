@@ -16,7 +16,6 @@ export default function Radio({ state, app, card }) {
   const step = d => { setAt(Math.max(0, Math.min(items.length - 1, at + d))); setPlaying(true); };
   const replay = () => { setAgain(n => n + 1); setPlaying(true); };
 
-  useEffect(() => { app.engine.setRadio(playing); return () => app.engine.setRadio(false); }, [playing]);
   useEffect(() => {
     if (!playing) return;
     const stop = new AbortController(), pace = slow ? 'slow' : 'normal';

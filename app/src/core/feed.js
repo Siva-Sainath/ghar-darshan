@@ -3,39 +3,30 @@ export function feedFor(viewerId, stories) {
   return stories.filter(s => s.by !== viewerId && !s.people.includes(viewerId));
 }
 
-// Words a family uses instead of names. Who "Maa" is depends on who is speaking.
-export const RAICHAND_KIN = {
-  rahul: { maa: ['nandini'], mom: ['nandini'], mum: ['nandini'], mummy: ['nandini'], dad: ['yash'], papa: ['yash'], dadi: ['dadi'], bhai: ['rohan'], wife: ['anjali'], son: ['krish'] },
-  rohan: { maa: ['nandini'], mom: ['nandini'], mum: ['nandini'], dad: ['yash'], papa: ['yash'], dadi: ['dadi'], bhai: ['rahul'], bhaiya: ['rahul'], bhabhi: ['anjali'] },
-  anjali: { maa: ['nandini'], mummy: ['nandini'], papa: ['yash'], dadi: ['dadi'], husband: ['rahul'], son: ['krish'] },
-  nandini: { maa: ['dadi'], husband: ['yash'], beta: ['rahul', 'rohan'], son: ['rahul', 'rohan'], bahu: ['anjali'] },
-  yash: { maa: ['dadi'], mom: ['dadi'], wife: ['nandini'], beta: ['rahul', 'rohan'], son: ['rahul', 'rohan'], bahu: ['anjali'] },
-  dadi: { beta: ['yash'], son: ['yash'], bahu: ['nandini'], pota: ['rahul', 'rohan', 'krish'] },
-  poo: { didi: ['anjali'], di: ['anjali'], jiju: ['rahul'] },
-  krish: { mummy: ['anjali'], mom: ['anjali'], papa: ['rahul'], dadi: ['nandini'] },
-};
-
 // Family words that always mean somebody. If we cannot tell who, the story waits.
-const KIN_WORDS = ['maa', 'mom', 'mum', 'mummy', 'dad', 'papa', 'dadi', 'nani', 'nana', 'beta', 'beti', 'son', 'daughter', 'bahu', 'bhai', 'bhaiya', 'bhabhi', 'didi', 'di', 'jiju', 'chacha', 'chachu', 'chachi', 'mama', 'mami', 'bua', 'masi', 'pota', 'poti', 'husband', 'wife'];
+const KIN_WORDS = ['ma', 'amma', 'appa', 'achan', 'ammamma', 'dada', 'maa', 'mom', 'mum', 'mummy', 'dad', 'papa', 'dadi', 'nani', 'nana', 'beta', 'beti', 'son', 'daughter', 'bahu', 'bhai', 'bhaiya', 'bhabhi', 'didi', 'di', 'jiju', 'chacha', 'chachu', 'chachi', 'mama', 'mami', 'bua', 'masi', 'pota', 'poti', 'husband', 'wife'];
 
 export const wordsOf = text => text.toLowerCase().replace(/['’]s\b/g, '').split(/[^\p{L}\p{M}]+/u).filter(Boolean);
 
 // Everyone named in a message, by name or by family word, so their own screen never shows it.
-export function peopleIn(text, people, speakerId, kin = RAICHAND_KIN) {
+// Each person carries the words they use for the others: who "Maa" is depends on who is speaking.
+const kinOf = (people, speakerId) => people.find(p => p.id === speakerId)?.kin ?? {};
+
+export function peopleIn(text, people, speakerId) {
   const words = new Set(wordsOf(text));
   const named = people.filter(p => p.find.some(f => words.has(f))).map(p => p.id);
-  const related = Object.entries(kin[speakerId] ?? {}).filter(([word]) => words.has(word)).flatMap(([, ids]) => ids);
+  const related = Object.entries(kinOf(people, speakerId)).filter(([word]) => words.has(word)).flatMap(([, ids]) => ids);
   return [...new Set([...named, ...related])];
 }
 
 // Family words whose meaning is unknown or could be more than one person. Any of these holds the story
 // until the sender says who is meant.
-export function unsureWords(text, people, speakerId, kin = RAICHAND_KIN) {
+export function unsureWords(text, people, speakerId) {
   const words = wordsOf(text);
   const named = new Set(people.filter(p => p.find.some(f => words.includes(f))).map(p => p.id));
   return [...new Set(words)].filter(word => {
     if (!KIN_WORDS.includes(word) || people.some(p => p.find.includes(word))) return false;
-    const ids = kin[speakerId]?.[word] ?? [];
+    const ids = kinOf(people, speakerId)[word] ?? [];
     return ids.length === 0 || (ids.length > 1 && !ids.some(id => named.has(id)));
   });
 }

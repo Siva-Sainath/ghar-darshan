@@ -19,8 +19,9 @@ flowchart LR
   D --> A[voice/<br/>recording, phone voice, or captions]
   R --> ST[state/store.js<br/>saved on this device]
   ST --> UI[cards/ and ui/<br/>TV, radio, silent TV, chat]
-  ST --> W[world/engine.js<br/>canvas house and people]
+  ST --> W[iso/home.js<br/>one cut-open room on a canvas]
   W --> Art[art/<br/>sprites drawn in code]
+  W --> Sp[ui/Home.jsx<br/>a real button over each thing]
   D --> UI
 ```
 
@@ -28,12 +29,20 @@ flowchart LR
 | Folder | What it owns |
 |---|---|
 | `core/` | Product rules. No React, no browser, no drawing. Run with `node --test` |
-| `data/` | The sample family, stories, reactions, help people and welcome lines |
+| `data/` | Four made-up families, their stories, reactions, room contents and welcome lines |
 | `state/` | One store, saved in `localStorage` |
 | `voice/` | One call to say a line; small original sounds made with Web Audio |
-| `world/` | Room map, path finding, canvas engine, paint-in arrival |
+| `iso/` | The five rooms in four home styles: drawing, what is where, the slide between rooms, the zoom into the TV |
 | `art/` | Palette and sprite drawing. All art is original and drawn in code |
 | `cards/`, `ui/` | The panels and the frame around the house |
+
+## One family at a time
+`core/families.js` gives every family the same shape: people, family words, relations, stories, clocks, who is in which room.
+The Raichands come from `data/raichand.json` with recordings; the other three and a typed-in family are built from their names
+and roles. A relation is only stated when the roles make it certain. Saved things are kept apart for each family.
+
+The canvas has no click handling. It reports where things are (`onSpots`) and `ui/Home.jsx` lays buttons over them, at least
+48px each way, so touch, keyboard and screen readers all work.
 
 ## From words to the screen
 `core/decide.js` takes the words and Prism's `{action, sure}` and returns what to do. It draws nothing, so any view can call it.
@@ -71,5 +80,5 @@ sequenceDiagram
 `app/api/hear.js` and `app/api/route.js` are the only places the Sarvam key is used. The Vite dev server runs them locally.
 
 ## Not built yet
-Live writing and speaking of new lines, a stored spending cap (today's brake is per running server), the kitchen, archive and
-family rooms, gifts, two people at once, and deployment. Today everything is saved on one device.
+Live writing and speaking of new lines, a stored spending cap (today's brake is per running server), most things in the
+kitchen, chai, memory and pet rooms, gifts, two people at once, and deployment. Today everything is saved on one device.

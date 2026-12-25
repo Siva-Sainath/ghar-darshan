@@ -9,7 +9,7 @@ export default function Card({ title, line, wide, folded, onHome, cardRef, child
         onOpenAutoFocus={e => { e.preventDefault(); e.currentTarget.focus(); }}>
         <header className="card-head">
           <Dialog.Title>{title}</Dialog.Title>
-          <button type="button" className="btn" onClick={onHome}><Icon name="home" size={24} />All rooms</button>
+          <button type="button" className="btn" onClick={onHome}><Icon name="home" size={24} />Close</button>
         </header>
         <div className="card-body">
           {line && <p className="lead">{line}</p>}

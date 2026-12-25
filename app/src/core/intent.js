@@ -9,7 +9,7 @@ export const DISHES = ['dal', 'kheer', 'roti', 'paratha', 'pickle', 'chai', 'bir
 
 const PLACES = { radio: 'the radio', see: 'the TV, without sound', tv: 'the Living Room', cook: 'the Kitchen', study: 'the Study', court: 'the Courtyard', chat: 'the family chat', paper: 'the newspaper', year: 'the TV', gift: 'the gift shelf', decorate: 'Decorate' };
 
-export function route(text, members, viewer = 'rahul') {
+export function route(text, members, viewer) {
   const said = (text ?? '').trim();
   const t = said.toLowerCase().replace(/[’]/g, "'");
   const who = peopleIn(said, members, viewer).filter(id => id !== viewer)[0] ?? null;

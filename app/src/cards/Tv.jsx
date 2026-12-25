@@ -20,7 +20,6 @@ export default function Tv({ state, app, card }) {
   function answer(kind) {
     react(story.id, kind);
     voice.cue(kind);
-    app.engine.act(state.viewer, kind);
     app.mark(kind);
     setSaid(`${reactions.kinds[kind]}. Saved for ${nameOf(story.by === 'desk' ? story.people[0] : story.by)}.`);
   }

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { director, needsOf, nameOf } from '../state/store.js';
 import { PRESENTERS } from '../voice/presenters.js';
 import reactions from '../data/reactions.json';
-import home from '../data/home.json';
+import { familyNow } from '../state/store.js';
 import { Scene, Photo } from './Screen.jsx';
 import Bars from './Bars.jsx';
 import Face from './Face.jsx';
@@ -10,7 +10,10 @@ import Icon from './Icon.jsx';
 
 export const useShow = () => useSyncExternalStore(director.subscribe, director.get);
 // "Rohan, your brother", for someone who asked to be reminded.
-export const whoIs = (state, id) => (needsOf(state).whoIsWho && home.relation[state.viewer]?.[id] ? `${nameOf(id)}, ${home.relation[state.viewer][id]}` : nameOf(id));
+export const whoIs = (state, id) => {
+  const relation = needsOf(state).whoIsWho && familyNow(state).relation(state.viewer, id);
+  return relation ? `${nameOf(id)}, ${relation}` : nameOf(id);
+};
 
 // What is on the big television: laid over the glass of the set in the room.
 export function Picture({ state, mark, style }) {

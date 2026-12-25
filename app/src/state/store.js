@@ -1,7 +1,6 @@
 // What the family has said and chosen. Saved on this device only.
 import { useSyncExternalStore } from 'react';
-import data from '../data/raichand.json';
-import home from '../data/home.json';
+import { familyOf } from '../core/families.js';
 import { toStory } from '../core/newsroom.js';
 import { createDirector } from '../core/director.js';
 import { mayAir, bulletinFor } from '../core/bulletin.js';
@@ -10,21 +9,33 @@ import { answersTo } from '../core/family.js';
 import reactions from '../data/reactions.json';
 import { createVoice } from '../voice/voice.js';
 
-// Yours alone.
+// This device: which family, and how the screen behaves.
+const DEVICE = 'ghar-device-v1';
+const DEVICE_KEYS = ['family', 'own', 'muted', 'quiet', 'big', 'contrast', 'still', 'style'];
+// Yours alone, and kept apart for each family.
 const KEY = 'ghar-darshan-v3';
 // The things in the house everyone shares; other tabs on this device see them change.
 const SHARED = 'ghar-shared-v1';
-const MINE = ['viewer', 'room', 'sent', 'arrived', 'results', 'yes', 'off', 'prefs', 'muted', 'silent', 'quiet', 'way', 'big', 'contrast', 'still', 'heard', 'needs', 'greeted'];
+const MINE = ['viewer', 'room', 'sent', 'arrived', 'results', 'yes', 'off', 'prefs', 'silent', 'way', 'heard', 'needs', 'greeted'];
 const OURS = ['decor', 'diyas', 'notes', 'gifts', 'reactions', 'memories'];
+// The Raichands keep the names these were first saved under.
+const under = (key, family) => (family === 'raichand' ? key : `${key}:${family}`);
 
-const fresh = () => ({
-  viewer: 'rahul', room: [], sent: [], arrived: [], results: {}, yes: {}, off: [], prefs: {}, muted: false, silent: [], quiet: false,
-  way: {}, big: 0, contrast: false, still: false, heard: [], needs: {}, greeted: [],
-  decor: home.seedDecor, diyas: home.seedDiyas, notes: [], gifts: [], reactions: [], memories: [],
-});
 const read = key => { try { return JSON.parse(localStorage.getItem(key)) ?? {}; } catch { return {}; } };
 const pick = (from, keys) => Object.fromEntries(keys.filter(k => k in from).map(k => [k, from[k]]));
-let state = { ...fresh(), ...pick(read(KEY), MINE), ...pick(read(SHARED), OURS), live: false };
+const device = () => ({ family: 'raichand', own: null, muted: false, quiet: false, big: 0, contrast: false, still: false, style: null, ...pick(read(DEVICE), DEVICE_KEYS) });
+// Everything kept for one family: sample beginnings, then what was saved.
+function load(id, own) {
+  const f = familyOf(id, own);
+  const start = {
+    viewer: f.you, room: [], sent: [], arrived: [], results: {}, yes: {}, off: [], prefs: {}, silent: [], way: {}, heard: [], needs: {}, greeted: [],
+    decor: f.decor, diyas: f.diyas, notes: [], gifts: [], reactions: [], memories: [],
+  };
+  const saved = { ...start, ...pick(read(under(KEY, f.id)), MINE), ...pick(read(under(SHARED, f.id)), OURS) };
+  return f.people.some(p => p.id === saved.viewer) ? saved : { ...saved, viewer: f.you };
+}
+const first = device();
+let state = { ...first, ...load(first.family, first.own), live: false };
 
 const listeners = new Set();
 const tell = () => listeners.forEach(f => f());
@@ -32,17 +43,30 @@ export const get = () => state;
 export function set(patch) {
   const next = typeof patch === 'function' ? patch(state) : patch;
   state = { ...state, ...next };
+  const has = keys => Object.keys(next).some(k => keys.includes(k));
   try {
-    if (Object.keys(next).some(k => MINE.includes(k))) localStorage.setItem(KEY, JSON.stringify(pick(state, MINE)));
-    if (Object.keys(next).some(k => OURS.includes(k))) localStorage.setItem(SHARED, JSON.stringify(pick(state, OURS)));
+    if (has(DEVICE_KEYS)) localStorage.setItem(DEVICE, JSON.stringify(pick(state, DEVICE_KEYS)));
+    if (has(MINE)) localStorage.setItem(under(KEY, familyNow().id), JSON.stringify(pick(state, MINE)));
+    if (has(OURS)) localStorage.setItem(under(SHARED, familyNow().id), JSON.stringify(pick(state, OURS)));
   } catch { /* storage full or blocked: this visit still works */ }
   tell();
 }
-globalThis.addEventListener?.('storage', e => { if (e.key === SHARED) { state = { ...state, ...pick(read(SHARED), OURS) }; tell(); } });
+globalThis.addEventListener?.('storage', e => { const key = under(SHARED, familyNow().id); if (e.key === key) { state = { ...state, ...pick(read(key), OURS) }; tell(); } });
 const subscribe = f => (listeners.add(f), () => listeners.delete(f));
 export const useStore = () => useSyncExternalStore(subscribe, get);
 
-export const membersOf = s => data.people.map(p => ({ ...p, prefs: { ...p.prefs, ...s.prefs[p.id] } }));
+export const familyNow = (s = state) => familyOf(s.family, s.own);
+// Moving to another family: its own people, stories and saved things. `own` describes one typed in here.
+export function chooseFamily(id, own) {
+  director.stop();
+  const entry = own ?? state.own;
+  const family = familyOf(id, entry).id;
+  // A new family brings its own home; you can change it afterwards.
+  state = { ...state, ...load(family, entry), family, own: entry, style: null, live: state.live };
+  try { localStorage.setItem(DEVICE, JSON.stringify(pick(state, DEVICE_KEYS))); } catch { /* this visit still works */ }
+  tell();
+}
+export const membersOf = s => familyNow(s).people.map(p => ({ ...p, prefs: { ...p.prefs, ...s.prefs[p.id] } }));
 export const audienceOf = s => [s.viewer, ...s.room.filter(id => id !== s.viewer)];
 export const consentOf = s => ({ yes: s.yes, off: s.off });
 // Sample photos from the internet, freely licensed; they sit on the story of the same name.
@@ -51,25 +75,27 @@ export const withPhoto = x => (PHOTOS.includes(x.id) && !x.photo ? { ...x, photo
 // Every story the family has so far: this morning's, plus what messages have brought in.
 export function storiesOf(s) {
   const fromMessages = Object.values(s.results).map(r => r.story).filter(Boolean);
-  const curated = data.stories.filter(x => !x.live || s.arrived.includes(x.id)).map(withPhoto);
+  const curated = familyNow(s).stories.filter(x => !x.live || s.arrived.includes(x.id)).map(withPhoto);
   return [...fromMessages, ...curated];
 }
 export const tonight = s => bulletinFor(audienceOf(s), storiesOf(s), membersOf(s), consentOf(s)).items;
-export const nameOf = id => data.people.find(p => p.id === id)?.name ?? (id === 'desk' ? 'The family album' : id);
-export const messagesOf = s => [...data.chat.map(m => ({ ...m, storyId: m.story })), ...s.sent];
+export const nameOf = id => familyNow().people.find(p => p.id === id)?.name ?? (id === 'desk' ? 'The family album' : id);
+export const messagesOf = s => [...familyNow(s).chat.map(m => ({ ...m, storyId: m.story })), ...s.sent];
 
 export const signed = new Map();
 export const voice = createVoice({ isMuted: () => state.muted, signed });
 export const director = createDirector({
   say: voice.say,
   cue: voice.cue,
-  context: () => ({ audience: audienceOf(state), members: membersOf(state), stories: storiesOf(state), tapes: data.tapes, state: consentOf(state), desk: data.desk, silent: state.silent, waits: needsOf(state).waits, answers: story => answersTo(story, state.viewer, reactions) }),
+  context: () => ({ audience: audienceOf(state), members: membersOf(state), stories: storiesOf(state), tapes: familyNow().tapes, state: consentOf(state), desk: familyNow().desk, silent: state.silent, waits: needsOf(state).waits, answers: story => answersTo(story, state.viewer, answersIn()) }),
 });
 
+// The family's recorded answers, with the kinds of answer everyone has.
+export const answersIn = (s = state) => ({ ...reactions, seeded: familyNow(s).reactions });
 const clock = () => new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
 export const storyFor = (s, message) => {
   const id = s.results[message.id]?.storyId ?? message.storyId;
-  const found = s.results[message.id]?.story ?? data.stories.find(x => x.id === id);
+  const found = s.results[message.id]?.story ?? familyNow(s).stories.find(x => x.id === id);
   return found ? withPhoto(found) : null;
 };
 export const canAir = (s, story) => mayAir(story, audienceOf(s), membersOf(s), consentOf(s));
@@ -85,7 +111,7 @@ async function remoteWriter(message, sender) {
 // A new line in the family chat. A sample line uses its checked script; anything else goes to the newsroom.
 export async function post({ id, by, at = clock(), text, photo, photos, video, voice: seconds, clip, story, source }) {
   const message = { id: id ?? `u${stamp()}`, by, at, text, photo: photo ?? photos?.[0], photos, video, voice: seconds, clip, source };
-  const sample = data.stories.find(x => x.id === story && x.source === text && x.by === by);
+  const sample = familyNow().stories.find(x => x.id === story && x.source === text && x.by === by);
   set(s => ({ sent: [...s.sent.filter(m => m.id !== message.id), { ...message, storyId: sample?.id }] }));
   voice.cue('ping');
   const result = await toStory(message, membersOf(state), { writer: !sample && state.live ? remoteWriter : null });
@@ -143,6 +169,6 @@ export const react = (storyId, kind) => set(s => ({ reactions: [...s.reactions, 
 export const addMemory = (itemId, words) => set(s => ({ memories: [...s.memories, { id: stamp(), itemId, from: s.viewer, words }] }));
 export function reset() {
   director.stop();
-  try { localStorage.removeItem(KEY); localStorage.removeItem(SHARED); } catch { /* private mode */ }
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith('ghar-')) localStorage.removeItem(k); } catch { /* private mode */ }
   location.reload();
 }

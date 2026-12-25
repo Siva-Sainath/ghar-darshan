@@ -41,6 +41,7 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
   const named = peopleIn(words, members, viewer).find(id => id !== viewer) ?? null;
   const name = id => members.find(m => m.id === id)?.name;
   const t = words.toLowerCase();
+  const anyone = list => [...(list ?? []), ...members.map(m => m.id)].find(id => id !== viewer);
   const line = (label, id) => ({ label, plan: { say: `Here’s ${name(id)}.`, open: 'person', params: { person: id } } });
   const soon = (what, instead) => ({ say: `${what} isn’t ready yet. ${instead.say}`, offer: instead.offer });
   const news = { say: 'I can tell you tonight’s news.', offer: { label: 'Put on the TV', plan: { say: 'Putting on the TV.', open: 'tv' } } };
@@ -67,12 +68,13 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
     case 'cooking': {
       const dish = DISHES.find(d => new RegExp(`\\b${d}\\b`).test(t)) ?? null;
       const key = dish === 'tadka' ? 'dal' : dish;
-      const cook = named ?? [...(cooks[key] ?? []), 'nandini', 'dadi'].find(id => id !== viewer);
-      return soon('The kitchen', { say: `${name(cook)} ${key ? `knows ${key} well` : 'can help you cook'}.`, offer: line(`See when to call ${name(cook)}`, cook) });
+      const known = cooks[key]?.find(id => id !== viewer);
+      const cook = named ?? known ?? anyone(cooks.any);
+      return soon('The kitchen', { say: known && !named ? `${name(cook)} knows ${key} well.` : `You could ask ${name(cook)}.`, offer: line(`See when to call ${name(cook)}`, cook) });
     }
     case 'advice': {
       const topic = /\b(money|salary|sav\w+)\b/.test(t) ? 'Money' : /\b(exam|stud\w+|college)\b/.test(t) ? 'Studies' : 'Career';
-      const who = named ?? [...(advisers[topic] ?? []), 'yash', 'nandini'].find(id => id !== viewer);
+      const who = named ?? advisers[topic]?.find(id => id !== viewer) ?? anyone(advisers.any);
       return { say: `${name(who)} would be a good one to ask.`, offer: line(`See when to call ${name(who)}`, who) };
     }
     case 'newspaper': return soon('The family newspaper', news);

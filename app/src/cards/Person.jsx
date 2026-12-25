@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import home from '../data/home.json';
 import { callWindow } from '../core/callwindow.js';
-import { membersOf, post } from '../state/store.js';
+import { membersOf, post, familyNow } from '../state/store.js';
 import Face from '../ui/Face.jsx';
 import Icon from '../ui/Icon.jsx';
 import Recorder from '../ui/Recorder.jsx';
@@ -11,11 +10,12 @@ export default function Person({ state, app, card }) {
   const m = membersOf(state).find(x => x.id === card.person);
   const [note, setNote] = useState('');
   if (!m) return null;
-  const now = callWindow(m, home.clocks);
-  const relation = home.relation[state.viewer]?.[m.id];
+  const family = familyNow(state);
+  const now = callWindow(m, family.clocks);
+  const relation = family.relation(state.viewer, m.id);
   return (
     <>
-      <div className="who"><Face id={m.id} size={80} /><p>{relation && <><b>{relation[0].toUpperCase() + relation.slice(1)}.</b><br /></>}{home.people[m.id].doing}.</p></div>
+      <div className="who"><Face id={m.id} size={80} /><p>{relation && <><b>{relation[0].toUpperCase() + relation.slice(1)}.</b><br /></>}{family.doing[m.id]}.</p></div>
       <p>It’s {now.time} in {now.city}.</p>
       <p className="announce"><b>{now.line}</b></p>
       <div className="choices">
