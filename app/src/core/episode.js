@@ -13,8 +13,18 @@ function apart(list, before) {
   return out;
 }
 
-export function episodeFor(audience, stories, members, state = {}) {
-  const usual = bulletinFor(audience, stories, members, state);
+// A story told over several evenings shows one part tonight and the next one tomorrow, always in second place.
+export const partTonight = (series, now = Date.now()) => (Math.floor(now / 86400_000) % series.of) + 1;
+function withSeries(audience, stories, members, state, now) {
+  const usual = bulletinFor(audience, stories.filter(s => !s.series), members, state);
+  const part = airableFor(audience, stories, members, state).find(s => s.series && s.series.part === partTonight(s.series, now));
+  if (!part) return usual;
+  const { items } = usual, max = members.find(m => m.id === audience[0]).prefs.length;
+  return { ...usual, items: [...items.slice(0, 1), { story: part, why: `Part ${part.series.part} of ${part.series.title}` }, ...items.slice(1)].slice(0, Math.max(2, max)) };
+}
+
+export function episodeFor(audience, stories, members, state = {}, now = Date.now()) {
+  const usual = withSeries(audience, stories, members, state, now);
   const all = airableFor(audience, stories, members, state).filter(s => s.sent);
   if (!all.length) return usual;
   const newest = Math.max(...all.map(s => s.at ?? 0));

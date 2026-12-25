@@ -145,6 +145,8 @@ export function familyOf(id, own = null) {
     id: entry.id, key: entry.fid ? `own-${entry.fid}` : entry.id, name: entry.name, home: entry.home, city: entry.city, you: entry.you, line: entry.line, wink: entry.wink,
     desk: raichand.desk, get clocks() { return cities.map(c => clockFor(c)); },
     elders: Object.entries(entry.tree ? agesOf({ ...entry, people: body.people }) : {}).filter(([, a]) => a < 2).map(([id]) => id),
+    // Big sample news its own person has already said yes to.
+    yes: entry.yes ?? {},
     memories: entry.data === 'raichand' ? archive.memories : entry.memories ?? [],
     ...body,
     ...sharedBy(entry.id),

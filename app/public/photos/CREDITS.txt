@@ -74,8 +74,6 @@ buffalo.jpg: "Jafarabadi buffalo in village" by संतोष गोरे, li
   https://commons.wikimedia.org/wiki/File:Jafarabadi_buffalo_in_village.jpg
 jalebi.jpg: "Jalebi PK013" by PallaviKhale, licence BY-SA 4.0
   https://commons.wikimedia.org/wiki/File:Jalebi_PK013.jpg
-phone.jpg: "Hand holding Smartphone" by Mictlancihuatl, licence BY-SA 4.0
-  https://commons.wikimedia.org/wiki/File:Hand_holding_Smartphone.jpg
 poo-ring.jpg: Pexels photo 14072958, licence Pexels (free to use)
   https://www.pexels.com/photo/14072958/
 dancing.jpg: Pexels photo 28141934, licence Pexels (free to use)

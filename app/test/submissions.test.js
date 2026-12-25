@@ -156,3 +156,18 @@ test('after Tara, the sender is heard in their own voice, and skip cuts it off',
   assert.strictEqual(director.get().at, 'off');
   assert.strictEqual(said.at(-1)[0], 'data:audio');
 });
+
+test('a story in parts shows one part an evening, second in the show, and the next one tomorrow', async () => {
+  const { familyOf } = await import('../src/core/families.js'), { episodeFor } = await import('../src/core/episode.js');
+  for (const id of ['agarwal', 'sandhu']) {
+    const f = familyOf(id), parts = [0, 1, 2, 3].map(day => {
+      const { items } = episodeFor([f.you], f.stories, f.people, { yes: f.yes, off: [] }, Date.UTC(2026, 11, 25 + day));
+      assert.strictEqual(items.filter(x => x.story.series).length, 1);
+      return items[1].story.series.part;
+    });
+    assert.deepStrictEqual(new Set(parts.slice(0, 3)).size, 3);
+    assert.ok([0, 1, 2].every(i => parts[i + 1] === (parts[i] % 3) + 1), parts.join());
+    // Without Harpreet's yes the wedding stays private.
+    if (id === 'sandhu') assert.ok(!episodeFor([f.you], f.stories, f.people, { yes: {}, off: [] }).items.some(x => x.story.series));
+  }
+});
