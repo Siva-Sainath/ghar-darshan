@@ -225,7 +225,7 @@ function wide(g, w, h, f) {
     g.restore();
     const tabH = 6.6 * u, tabW = tab(g, f.kicker, pad, strapY - tabH, tabH, u, t, w * .7);
     if (f.by && !small && t > .4) chip(g, f.by, pad + tabW + 1.4 * u, strapY - .8 * u, 3 * u, u);
-    if (f.sample && !small) chip(g, 'Sample photo', w - pad, strapY - .8 * u, Math.max(11, 2.4 * u), u, true);
+    if (f.sample && !small) chip(g, 'Sample photo', w - pad - (f.foot ? 100 : 0), strapY - .8 * u, Math.max(11, 2.4 * u), u, true);
   } else {
     const head = fit(g, f.headline, w * .82, 2, 13 * u, 800), block = head.lines.length * head.size * 1.12;
     const y = (tickerY - block) / 2 + 3 * u;

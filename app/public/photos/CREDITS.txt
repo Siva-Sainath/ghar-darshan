@@ -114,7 +114,7 @@ house-walls.jpg: "Masons plastering the brick walk" by రవిచంద్ర,
   https://commons.wikimedia.org/wiki/File:Masons_plastering_the_brick_walk.jpg
 house-milk.jpg: "Overflowing boiling milk during gruhapravesam" by Bssasidhar, licence BY-SA 4.0
   https://commons.wikimedia.org/wiki/File:Overflowing_boiling_milk_during_gruhapravesam.jpg
-billu-curled.jpg: "Domestic cat 01" by Thabizolo, licence BY-SA 4.0
+billu-curled.jpg: "Domestic cat 01" by Thabizolo, licence BY-SA 4.0, cropped, turned and brightened
   https://commons.wikimedia.org/wiki/File:Domestic_cat_01.jpg
 billu-stretching.jpg: "Domestic cat 02" by Thabizolo, licence BY-SA 4.0
   https://commons.wikimedia.org/wiki/File:Domestic_cat_02.jpg
