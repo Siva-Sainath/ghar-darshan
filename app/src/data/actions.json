@@ -51,6 +51,12 @@
   "home": {
    "means": "Go back, close, stop, go to all rooms"
   },
+  "tell": {
+   "means": "Wants to send something personal to one relative and may need help saying it: thank you, I am proud of you, a safe arrival message to plan"
+  },
+  "miss": {
+   "means": "Says what they miss about home or doing with family: chai together, eating together, mother's food, old stories, the dog, slow Sundays"
+  },
   "cannot": {
    "means": "Needs the outside world: ordering food, sending money, booking tickets, playing songs or films, weather, general knowledge, medical or legal answers, reading their WhatsApp"
   },

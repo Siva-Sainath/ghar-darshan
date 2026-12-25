@@ -17,6 +17,7 @@ import { listenTo } from './core/needs.js';
 import { lookId } from './ui/looks.js';
 import { WAYS } from './ui/ways.js';
 import { CARDS } from './cards/index.js';
+import { compose } from './core/together.js';
 
 const HEARING = {
   silent: 'I didn’t hear anything. Tap Speak and try again.',
@@ -24,7 +25,7 @@ const HEARING = {
   mic: 'I couldn’t hear the mic here. Could you type it?',
 };
 // The things that open a screen.
-const OPENS = { tv: 'tv', radio: 'radio', phone: 'chat', voicenote: 'chat', clock: 'everyone' };
+const OPENS = { tv: 'tv', radio: 'radio', phone: 'chat', voicenote: 'notes', clock: 'everyone' };
 const tidy = words => words.replace(/[.!?]+$/, '');
 const stillWanted = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -79,6 +80,13 @@ export default function App() {
     if (!name) return goHome();
     // A screen that isn't built is never opened.
     if (name !== 'react' && !CARDS[name]) return;
+    // Something told or missed happens in its own room.
+    if (name === 'compose') {
+      const c = compose(params.type, params.id);
+      if (!c) return;
+      if (c.open) { say(c.about); return open(c.open, { why: c.why }); }
+      setAt(c.room);
+    }
     if (name !== 'tv') director.stop();
     // The offer has been taken up.
     setFeedback(f => (f.action ? { text: '' } : f));
@@ -145,6 +153,8 @@ export default function App() {
     }
     say(`Heard: “${tidy(words)}”. ${reply}`, offered);
   }
+  // Words said inside a card are handled exactly like words said to the bar.
+  const hear = words => act(words);
 
   function mic() {
     // A second tap ends the recording and sends it.
@@ -162,6 +172,8 @@ export default function App() {
   }
 
   function offer() {
+    const waiting = get().notes.filter(n => n.to === get().viewer && !n.thanked).length;
+    if (waiting) return say(waiting === 1 ? 'Something has been left for you.' : `${waiting} things have been left for you.`, { label: 'Open', run: () => open('notes') });
     const count = tonight(get()).length, w = WAYS[get().way[get().viewer] ?? 'watch'];
     say(count ? `${count} stories came in while you were away. ${w.offer}?` : 'It’s quiet today. A nice time to call someone.', { label: w.offer, run: () => { talk.current?.abort(); open(w.card); } });
   }
@@ -308,11 +320,11 @@ export default function App() {
   const cast = family.cast(state.viewer).map(({ id, member, room, you }) => ({ id: lookId(id, state.look[member]), room: you ? at : room, you, name: nameOf(member) }));
 
   const shown = card && CARDS[card.name];
-  const app = { open, home: goHome, go, room: at, say, card, fly, chatOpened, closeMore: () => setMore(false), mark: setMark };
+  const app = { open, hear, home: goHome, go, room: at, say, card, fly, chatOpened, closeMore: () => setMore(false), mark: setMark };
 
   return (
     <>
-      <Home room={at} homeStyle={state.style ?? family.home} cast={cast} still={state.still || stillWanted()} waiting={family.id !== 'raichand'} intro={intro} label={labelOf} onPick={pick} homeRef={home} />
+      <Home aside={entered && card && card.name !== 'tv'} room={at} homeStyle={state.style ?? family.home} cast={cast} still={state.still || stillWanted()} waiting={family.id !== 'raichand'} intro={intro} label={labelOf} onPick={pick} homeRef={home} />
       <ul className="sr-only" aria-label="Who is where">
         {members.map(m => <li key={m.id}>{m.id === state.viewer ? `${m.name} (you)` : m.name}: {family.doing[m.id]}.</li>)}
       </ul>
@@ -323,7 +335,7 @@ export default function App() {
           {full ? <TvFull state={state} mark={mark} more={more} onMore={() => setMore(m => !m)} onBack={close} onSound={() => set({ muted: !state.muted })} />
             : <TopBar barRef={topRef} clocks={family.clocks} muted={state.muted} onSound={() => set({ muted: !state.muted })} onOpen={open} />}
           {shown && (card.name !== 'tv' || full) && (
-            <Card key={card.name + (card.person ?? '')} folded={card.name === 'tv' && !more} title={typeof shown.title === 'function' ? shown.title(card) : shown.title} line={shown.line} wide={shown.wide} onHome={close} cardRef={setCardEl}>
+            <Card key={card.name + (card.person ?? '') + (card.id ?? '')} folded={card.name === 'tv' && !more} title={typeof shown.title === 'function' ? shown.title(card) : shown.title} line={shown.line} wide={shown.wide} onHome={close} cardRef={setCardEl}>
               {shown.Body && <shown.Body state={state} app={app} card={card} />}
             </Card>
           )}

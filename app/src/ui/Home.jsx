@@ -12,7 +12,7 @@ const box = ({ x, y, w, h, kind }) => {
 };
 
 // The room that fills the screen, with a real button over everything in it that can be tapped.
-export default function Home({ room, homeStyle, cast, still, waiting, intro, label, onPick, homeRef }) {
+export default function Home({ aside, room, homeStyle, cast, still, waiting, intro, label, onPick, homeRef }) {
   const view = useRef(null), home = useRef(null), dragged = useRef(0);
   const [spots, setSpots] = useState([]);
 
@@ -49,7 +49,7 @@ export default function Home({ room, homeStyle, cast, still, waiting, intro, lab
   };
 
   return (
-    <main className="stage" onPointerDown={down} aria-label="The home">
+    <main className={`stage${aside ? ' aside' : ''}`} onPointerDown={down} aria-label="The home">
       <canvas ref={view} aria-hidden="true" />
       {[...spots].sort((a, b) => a.x - b.x).map(s => (
         <button type="button" key={`${s.kind}-${s.id}`} data-spot={s.id} className={`spot ${s.kind}${intro || s.kind !== 'thing' ? ' named' : ''}`} style={box(s)}

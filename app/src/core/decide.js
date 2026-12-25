@@ -4,17 +4,18 @@
 // Nothing here ever points at a screen that does not exist.
 import { route, REACTIONS, DISHES } from './intent.js';
 import { peopleIn } from './feed.js';
+import { findTell, findMiss, isPrivate, compose } from './together.js';
 import actions from '../data/actions.json' with { type: 'json' };
 
 export const SURE = { act: .7, ask: .4 };
 // The screens that are built.
-export const SCREENS = ['tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who'];
+export const SCREENS = ['tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who', 'tell', 'miss', 'compose', 'notes'];
 
 const BY_CARD = { tv: 'news', radio: 'radio', see: 'quiet', paper: 'newspaper', year: 'year', react: 'react', cook: 'cooking', study: 'advice', person: 'call', everyone: 'who', court: 'activity', decorate: 'decorate', needs: 'comfort', quiet: 'hush' };
 const ASK = {
   news: 'the family news', radio: 'the radio', quiet: 'the news without sound', newspaper: 'the newspaper', year: 'our year', share: 'to tell the family',
   react: 'to answer the story', gift: 'to leave a gift', support: 'to send some love', cooking: 'help with cooking', advice: 'some advice',
-  call: 'to call someone', who: 'to see who is free', activity: 'to do something together', decorate: 'to decorate', comfort: 'to make this easier', home: 'to go back',
+  call: 'to call someone', who: 'to see who is free', tell: 'to tell them something', miss: 'to tell me what you miss', activity: 'to do something together', decorate: 'to decorate', comfort: 'to make this easier', home: 'to go back',
 };
 const SHARE = /^\s*(?:please\s+)?(?:tell|message)\s+(?:everyone|everybody|the family|all)(?:\s+that)?\b[:,]?\s*/i;
 
@@ -23,6 +24,11 @@ export function shortcut(words) {
   const t = words.trim().toLowerCase().replace(/[.!]$/, '');
   if (/^(home|go home|back|go back|close|all rooms)$/.test(t)) return 'home';
   if (/^(open |show )?(my |the )?settings$/.test(t)) return 'settings';
+  if (/^tell (them|someone) something$/.test(t)) return 'tell';
+  if (/^what (do|did) you miss\??$/.test(t)) return 'miss';
+  // Kept on the device: these words are never sent off to be understood.
+  const own = findTell(t);
+  if (own && isPrivate(own)) return 'private';
   if (/^(open |show )?(the )?(family )?(chat|messages)$/.test(t)) return 'chat';
   return null;
 }
@@ -52,6 +58,18 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
     case 'news': return { say: 'Putting on the TV.', open: 'tv', params: named ? { about: named } : {} };
     case 'radio': return { say: 'Turning on the radio.', open: 'radio' };
     case 'quiet': return { say: 'The news in big words, with no sound.', open: 'see' };
+    case 'private':
+    case 'tell': {
+      const id = findTell(words);
+      if (!id) return { say: 'What would you like to tell them?', open: 'tell' };
+      return { say: compose('tell', id).private ? 'This goes to one person only, never the TV.' : 'Here it is. Change it if you like.', open: 'compose', params: { type: 'tell', id, person: named } };
+    }
+    case 'miss': {
+      const id = findMiss(words);
+      if (id) return { say: 'Let’s do something about that.', open: 'compose', params: { type: 'miss', id, person: named } };
+      // Missing a person is a message to them.
+      return named ? { say: `Tell ${name(named)}.`, open: 'compose', params: { type: 'tell', id: 'miss-you', person: named } } : { say: 'What do you miss?', open: 'miss' };
+    }
     case 'settings': return { say: 'Here are your settings.', open: 'easy' };
     case 'chat': return { say: 'Here’s the family chat.', open: 'chat' };
     case 'share': return { say: 'It’s written in the family chat. Press Send when you’re ready.', open: 'chat', params: { words: words.replace(SHARE, '').trim() } };
@@ -95,7 +113,7 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
 export function decide({ words, answer = null, ...home }) {
   const short = shortcut(words);
   if (short) return plan(short, { words, ...home });
-  if (!answer || !(answer.action in actions.actions)) return plan(local(words, home.members, home.viewer), { words, ...home });
+  if (!answer || !(answer.action in actions.actions)) return plan(/\bi miss\b/i.test(words) ? 'miss' : local(words, home.members, home.viewer), { words, ...home });
   const { action, sure } = answer;
   if (sure >= SURE.act) return plan(action, { words, ...home });
   if (sure < SURE.ask) return plan('unclear', { words, ...home });

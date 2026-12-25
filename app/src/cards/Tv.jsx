@@ -5,6 +5,7 @@ import { PRESENTERS } from '../voice/presenters.js';
 import { kindsFor } from '../core/family.js';
 import reactions from '../data/reactions.json';
 import Icon from '../ui/Icon.jsx';
+import Why from './Why.jsx';
 
 export default function Tv({ state, app, card }) {
   const show = useShow();
@@ -64,6 +65,7 @@ export default function Tv({ state, app, card }) {
 
       <button type="button" className="btn primary" onClick={() => app.open('chat')}><Icon name="chat" size={24} />Share with the family</button>
       <button type="button" className="btn" onClick={() => app.open('radio')}><Icon name="radio" size={24} />Turn on the radio</button>
+      <Why why={card.why} />
       <a className="note" href="/photos/CREDITS.txt" target="_blank" rel="noreferrer">Photo credits</a>
     </>
   );

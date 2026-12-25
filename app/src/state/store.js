@@ -162,6 +162,10 @@ export function whoIs(messageId, personId) {
 const stamp = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 export const addNote = note => set(s => ({ notes: [...s.notes, { id: stamp(), at: Date.now(), from: s.viewer, ...note }] }));
 export const lightDiya = id => set(s => ({ diyas: [...new Set([...s.diyas, id])] }));
+// A thank you goes back the same way, to the one person.
+export function thankNote(note) {
+  set(s => ({ notes: [...s.notes.map(n => (n.id === note.id ? { ...n, thanked: true } : n)), { id: stamp(), at: Date.now(), from: s.viewer, to: note.from, text: 'Thank you. That meant a lot.', room: note.room, private: true }] }));
+}
 export const addGift = gift => set(s => ({ gifts: [...s.gifts, { ...gift, id: stamp() }] }));
 export const unwrap = id => set(s => ({ gifts: s.gifts.map(g => (g.id === id ? openGift(g, s.viewer) : g)) }));
 export const thankFor = id => set(s => ({ gifts: s.gifts.map(g => (g.id === id && g.to === s.viewer ? { ...g, thanked: true } : g)) }));

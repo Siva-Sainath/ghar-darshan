@@ -29,6 +29,19 @@ flowchart LR
   Reply --> Chat
 ```
 
+## Tell and miss
+```mermaid
+flowchart LR
+  T[Tell them something<br/>20 things] --> P{Private?}
+  P -->|hard day, sorry, unwell, miss you| One[To one person<br/>never the TV<br/>words never sent to the router]
+  P -->|for everyone| Chat[Family chat, can be on the TV]
+  M[What do you miss?<br/>14 things] --> Room[Goes to that room and does it:<br/>send, TV, lamp, Sunday time]
+  One --> Why[Why this helps, with its source]
+  Chat --> Why
+  Room --> Why
+```
+The lists are our own. The reasons are links seen in studies, mostly of couples; none is proof that an app like this works.
+
 ## What people can say
 | Say | What happens |
 |---|---|
@@ -41,4 +54,6 @@ flowchart LR
 | "My eyes are weak" / "it's too fast" | The home adjusts |
 | "I'm making dal" (kitchen planned) | Says so, and who to call about it |
 | "Leave a gift for Dadi" (planned) | Says so, and offers the family chat |
+| "Today was hard" / "I'm sorry" | A note to one person, never the TV |
+| "I miss evening chai" | The balcony, with two cups to send |
 | "Order a pizza" | Says it can't, and what it can do |

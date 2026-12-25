@@ -141,7 +141,7 @@ h1, h2, h3, p { margin: 0; }
   .card-head h2 { font-size: calc(var(--fs) * 1.2); }
   .card-head .btn { flex: none; font-size: 16px; padding: 4px 8px; }
   .feedback:has(p:empty) { display: none; }
-  .card, .card-wide { top: 36%; left: 6px; right: 6px; bottom: calc(var(--dock, 82px) + 2px); width: auto; max-width: none; }
+  .card, .card-wide { top: 46%; left: 6px; right: 6px; bottom: calc(var(--dock, 82px) + 2px); width: auto; max-width: none; }
 }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; } }
@@ -211,6 +211,10 @@ video.photo { padding: 2px; }
 body { background: #2c1b33; }
 .stage { position: fixed; inset: 0; overflow: clip; touch-action: pan-y; user-select: none; }
 .stage canvas { display: block; }
+/* With a panel open the whole room moves over, so the panel doesn't sit on the people in it. */
+.stage { transition: transform .4s; }
+.stage.aside { transform: translateX(calc(var(--card-w) / -2)); }
+@media (max-width: 759px) { .stage.aside { transform: translateY(-17%); } }
 .spot { position: absolute; padding: 0; background: none; border: 0; cursor: pointer; }
 .spot .tag { position: absolute; font-family: var(--read); font-weight: 600; left: 50%; top: 2px; transform: translate(-50%, -100%); padding: 0 6px 1px; font-size: 16px; line-height: 20px; white-space: nowrap; color: var(--ink); background: var(--lime); box-shadow: 0 0 0 2px var(--teak-dark); pointer-events: none; visibility: hidden; }
 .spot.door .tag { top: 45%; }
@@ -227,6 +231,11 @@ body { background: #2c1b33; }
 .caption-words { min-height: 3.9em; }
 @media (min-width: 760px) { .tvfull { padding-right: calc(var(--card-w) + 24px); } :root[data-inside] .card { top: 8px; } }
 
+.composer { display: flex; flex-direction: column; gap: 12px; }
+.composer textarea { width: 100%; padding: 8px 12px; font: inherit; color: var(--ink); background: var(--white); border: 3px solid var(--teak-dark); resize: vertical; }
+.group { display: grid; gap: 8px; }
+.why-helps { font-size: 16px; color: var(--teak-dark); }
+.why-helps summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; }
 .btn.more { display: none; }
 @media (min-width: 760px) { .dock .sound { display: none; } }
 .spot.low .tag { top: auto; bottom: -4px; transform: translate(-50%, 100%); }
