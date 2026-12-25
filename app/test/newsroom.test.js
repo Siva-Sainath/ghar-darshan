@@ -80,7 +80,7 @@ test('a writer that invents is thrown away', async () => {
 });
 
 test('an exported chat is read on the device', () => {
-  const file = '25/12/24, 6:02 pm - Messages are end-to-end encrypted.\n25/12/24, 6:03 pm - Dadi: Made kheer\nfor everyone\n[25/12/24, 6:04:11 PM] Rohan R: ‎image omitted\n[25/12/24, 6:05:11 PM] Pooja: booked my ticket';
+  const file = '25/12/24, 6:02 pm - Messages are end-to-end encrypted.\n25/12/24, 6:03 pm - Dadi: Made kheer\nfor everyone\n[25/12/24, 6:04:11 PM] Rohan R: \u200eimage omitted\n[25/12/24, 6:05:11 PM] Pooja: booked my ticket';
   const list = parseExport(file);
   assert.deepStrictEqual(list.map(m => [m.sender, m.text]), [['Dadi', 'Made kheer for everyone'], ['Pooja', 'booked my ticket']]);
   assert.strictEqual(memberFor('Pooja', members), 'poo');

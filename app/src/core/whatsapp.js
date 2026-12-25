@@ -6,7 +6,7 @@ const SKIP = /^(<media omitted>|this message was deleted|you deleted this messag
 export function parseExport(file) {
   const out = [];
   let open = false;
-  for (const raw of file.replace(/[‎‏‪-‮]/g, '').replace(/[  ]/g, ' ').split(/\r?\n/)) {
+  for (const raw of file.replace(/[\u200e\u200f\u202a-\u202e]/g, '').replace(/[  ]/g, ' ').split(/\r?\n/)) {
     const m = raw.match(LINE);
     if (m) { open = true; out.push({ date: m[1], at: m[2].replace(/(\d:\d\d):\d\d/, '$1'), sender: m[3].trim(), text: m[4].trim() }); }
     else if (SYSTEM_DATE.test(raw)) open = false;

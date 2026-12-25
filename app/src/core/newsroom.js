@@ -8,7 +8,7 @@ const clip = (t, n) => t.length <= n ? t : `${t.slice(0, n).replace(/\s+\S*$/, '
 
 // The writer that cannot invent: it only quotes. Used with no server, and when the fact check fails.
 export function quoteScript(text, sender) {
-  const words = text.trim().replace(/\s+/g, ' ').replace(/[\p{Extended_Pictographic}️]/gu, '').trim();
+  const words = text.trim().replace(/\s+/g, ' ').replace(/[\p{Extended_Pictographic}\ufe0f]/gu, '').trim();
   return {
     headline: clip(`${sender.name}: “${words}”`, 70),
     anchor: `A message from ${sender.name}, in their own words: “${clip(words, 220)}”.`,
