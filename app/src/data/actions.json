@@ -1,0 +1,67 @@
+{
+ "actions": {
+  "news": {
+   "means": "Hear or watch the family news: what happened, what they missed, news about a person, whether everyone at home is okay, 'put it on'"
+  },
+  "radio": {
+   "means": "Listen only, audio, no screen"
+  },
+  "quiet": {
+   "means": "Show the news as text on screen with the sound off, because someone is sleeping or they cannot listen"
+  },
+  "newspaper": {
+   "means": "Read the family newspaper, older stories, what happened on a past date"
+  },
+  "year": {
+   "means": "Look back over the month or the year, memories, trips, achievements"
+  },
+  "share": {
+   "means": "Reports something the speaker themselves did or that happened to them today, to tell the family, even about food"
+  },
+  "react": {
+   "means": "Respond to the story that is playing now: laugh, scold, tease, feel proud, send love at it"
+  },
+  "gift": {
+   "means": "Put a present, sweets or a surprise in the family home for a relative to find. This is free and pretend, not shopping"
+  },
+  "support": {
+   "means": "Send comfort, good wishes or 'I am with you' to a particular relative who has something going on"
+  },
+  "cooking": {
+   "means": "Cooking now or wants help or a recipe from family"
+  },
+  "advice": {
+   "means": "The speaker wants help or guidance from family about their own interview, job, studies or money"
+  },
+  "call": {
+   "means": "Wants to call, talk to, or find a good time to reach someone"
+  },
+  "who": {
+   "means": "Asks who is free, awake or home, or where someone is"
+  },
+  "activity": {
+   "means": "Play or do something together: carrom, light a diya"
+  },
+  "decorate": {
+   "means": "Change or decorate the house"
+  },
+  "comfort": {
+   "means": "Says something is hard to see, hear or follow: too fast, too small, too loud"
+  },
+  "home": {
+   "means": "Go back, close, stop, go to all rooms"
+  },
+  "cannot": {
+   "means": "Needs the outside world: ordering food, sending money, booking tickets, playing songs or films, weather, general knowledge, medical or legal answers, reading their WhatsApp"
+  },
+  "unclear": {
+   "means": "Small talk, noise, or too vague to act on"
+  }
+ },
+ "cannot": {
+  "text": "I can\u2019t do that one. But I can tell you the family news, or help you reach someone at home."
+ },
+ "unclear": {
+  "text": "Tell me a little more. You can ask for the news, send love, or call someone."
+ }
+}
