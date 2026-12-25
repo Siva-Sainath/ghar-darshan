@@ -3,13 +3,17 @@
 | Decision | Why | What we gave up |
 |---|---|---|
 | A shared pixel-art home, one cut-open room at a time | Feels like a place to come back to, and reads clearly for older people | A plain feed would have been quicker to build |
-| Four made-up families, or your own | A visitor finds one that feels like theirs | Recorded voices for one family only |
+| Five made-up families, or your own | A visitor finds one that feels like theirs | Recorded voices for one family only |
 | No 3D, no avatar newsreader | A realistic presenter risked looking creepy; four voices carry character | A face on screen |
 | Voice or one tap, never "play" | Grandparents should not have to steer a character | Game depth |
-| The family chat is the only input | Nobody will report their day into an app | Stories we could get by asking |
+| Talking or sharing a picture is the input | One sentence is enough, and nobody has to write a report | Stories we could get by asking |
 | Nobody sees news about themselves | Keeps it a way to learn about others, not a mirror | A personal highlight reel |
 | Plain spoken English, rewritten from the message | The first scripts shuffled the sender's words and nobody understood them | Quoting word for word |
-| Recorded voices ship with the app | The show must work when the service is slow or down | Live variety |
+| Sample voices ship with the app; new lines are made live | The show must work when the service is slow or down | Some megabytes |
+| Only Sarvam's voices, or captions | The phone's robot voice broke the feeling of home | Sound when the service is down |
+| Many small model steps with a check after each | One big request looped and added things; separate checks caught planted mistakes in testing | A second or two |
+| Relative words come from the family tree, not the model | Translation turned Dadi into grandfather | Families have to say who is who |
+| Laddoo and chappal instead of a like | It is how families really answer | Needs a second look for people who don't know the joke |
 | Ask "what's been hard lately?" instead of a settings menu | A list of disabilities feels like a form | Explicit control up front (still available later) |
 | Original art and sample photos with credits | No copied game art, no real family | Photographic sample faces |
 | Device-only storage for now | Honest demo, no accounts | Real sharing between phones |

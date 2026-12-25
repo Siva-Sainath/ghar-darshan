@@ -30,9 +30,11 @@ quiet hours, and never with the words of a private note.
 ## The daily loop
 ```mermaid
 flowchart LR
-  Chat[Chat as usual] --> Pick[A few lines become news] --> Watch[Watch, listen or read] --> Reply[React or gift] --> Call[Call at a good time]
-  Reply --> Chat
+  Say[Say one thing, or share a picture] --> Made[Tara reads it, writes it, checks it] --> Ready[A new family broadcast is ready]
+  Ready --> Watch[Full-screen TV: the news, then their own voice] --> Throw[One tap: love, laddoo, chappal] --> Told[The sender hears who answered] --> Call[Call]
+  Told --> Say
 ```
+After saying something, "How this became news" shows each step and which Sarvam product did it.
 
 ## Tell and miss
 ```mermaid

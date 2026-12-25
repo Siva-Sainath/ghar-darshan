@@ -16,7 +16,7 @@ flowchart LR
     F --> B[bulletin.js<br/>consent, taste, order]
   end
   B --> D[director.js<br/>one owner of what is on air]
-  D --> A[voice/<br/>recording, phone voice, or captions]
+  D --> A[voice/<br/>Bulbul, her own recording, or captions]
   R --> ST[state/store.js<br/>saved on this device]
   ST --> UI[cards/ and ui/<br/>TV, radio, silent TV, chat]
   ST --> W[iso/home.js<br/>one cut-open room on a canvas]
@@ -29,7 +29,7 @@ flowchart LR
 | Folder | What it owns |
 |---|---|
 | `core/` | Product rules. No React, no browser, no drawing. Run with `node --test` |
-| `data/` | Four made-up families, their stories, reactions, room contents and welcome lines |
+| `data/` | Five made-up families, their stories, reactions, room contents and welcome lines |
 | `state/` | One store, saved in `localStorage` |
 | `voice/` | One call to say a line; small original sounds made with Web Audio |
 | `iso/` | The five rooms in four home styles: drawing, what is where, the slide between rooms, the zoom into the TV |
@@ -38,7 +38,7 @@ flowchart LR
 
 ## One family at a time
 `core/families.js` gives every family the same shape: people, family words, relations, stories, clocks, who is in which room.
-The Raichands come from `data/raichand.json` with recordings; the other three and a typed-in family are built from their names
+The Raichands come from `data/raichand.json` with recordings; the other four and a typed-in family are built from their names
 and roles. A relation is only stated when the roles make it certain. Saved things are kept apart for each family.
 
 The canvas has no click handling. It reports where things are (`onSpots`) and `ui/Home.jsx` lays buttons over them, at least
@@ -50,41 +50,67 @@ The canvas has no click handling. It reports where things are (`onSpots`) and `u
 - Names and dishes are picked from the words themselves.
 - A request for something not built says so and offers something that is.
 - If the server can't be reached, `core/intent.js` matches the words on the device.
-- The mic records until a pause or a second tap, 15 seconds at most. If hearing fails, the next tap uses the browser's own recognition where it has one.
+- The mic records until a pause or a second tap, 15 seconds at most. If hearing fails, you are told and can type.
 
-## How one message becomes a story
+## The newsroom: a small team of agents
+One spoken sentence becomes news that each person hears in their own language. Every member has one job, takes one plain
+object and gives one back. Models read, write and speak. **What may go on air is decided by ordinary tested code, never by a model.**
+The team is written down in `core/team.js`, and the app shows its steps under "How this became news".
+
 ```mermaid
-sequenceDiagram
-  participant P as Family member
-  participant Ch as Chat
-  participant N as Newsroom
-  participant T as Director
-  participant O as Someone else's TV
-  P->>Ch: "Booked it. Home on Sunday."
-  Ch->>N: one message
-  N->>N: news? kind? who is it about? big news?
-  alt ordinary chat
-    N-->>Ch: stays in the chat
-  else news
-    N->>T: story, hidden from its subjects
-    T->>O: told aloud, with captions
-  end
+flowchart LR
+  V[Ammamma talks<br/>in Telugu] --> L[Listener<br/>Saaras]
+  L --> R[Reader<br/>Sarvam 105B<br/>what does it mean?]
+  R --> E1{Editor<br/>house rules<br/>unkind? famous? about whom?}
+  E1 -->|not for air| Stay[Stays in the family]
+  E1 --> W[Writer<br/>Sarvam 105B]
+  W --> C[Checker<br/>Sarvam 105B<br/>anything added?]
+  C -->|added something| Plain[Use the plain meaning]
+  C --> E2{Editor<br/>big news needs a yes<br/>hidden from its people}
+  Plain --> E2
+  E2 --> I[Interpreter<br/>Sarvam 105B<br/>once per viewer]
+  I -->|translated back,<br/>meaning changed| En[Tell it in English]
+  I --> P[Presenter<br/>Bulbul]
+  En --> P
+  P --> TV[The family TV,<br/>then her own voice]
 ```
 
+| Who | Runs on | Takes | Gives | When it fails |
+|---|---|---|---|---|
+| Listener | Saaras `saaras:v4` | a recording, any Indian language | the words, the language | the voice stays off TV and the sender is told |
+| Reader | Sarvam 105B | the words, the family's names | `means`, `news`, unkind, private, famous | it waits and is read again a minute later |
+| Writer | Sarvam 105B | the meaning | headline, two or three sentences, a reason to call | the plain meaning is read out |
+| Checker | Sarvam 105B | the news and the message | same, or what was added | the plain meaning is read out |
+| Interpreter | Sarvam 105B | the finished news, the viewer's language and word for each relative | the news in that language, translated back and compared | that person hears it in English |
+| Presenter | Bulbul `bulbul:v4-flash` | a line and its language | a voice | the words stay on screen as captions |
+| Doorkeeper | Sarvam Prism | what you said to the home | one action and how sure it is | word matching on the device |
+| Editor | code in `core/` | the story, the family tree, who is watching | on air or not | off air |
+
+Why so many small steps: asking for everything at once made the model loop, and a separate check caught additions the
+writer could not see in its own work. Numbers and names are also compared by code, so a wrong count never airs.
+
+One sentence, three people: the grandson hears "Ammamma", her daughter hears "అమ్మ", the granddaughter who watches in Hindi hears "नानी".
+The words come from the family tree (`core/kin.js`, `core/homewords.js`), not from the model.
+
+## Answers from the family
+While a story plays, one tap throws love, a laddoo or a chappal at the screen (`ui/Cheers.jsx`). Quiet and big news only offers
+love, a hug and pride. The person whose news it was is told once who answered, with a button to call them.
+
 ## Voices
-- Lines are recorded ahead with Sarvam Bulbul (`bulbul:v4-flash`); the cast is in `voice/cast.json`.
+- Sample lines are recorded ahead with Bulbul; the cast is in `voice/cast.json`. New lines are made live through `api/speak`.
 - `scripts/record.mjs` records only changed lines. `scripts/listen-back.mjs` sends each recording to Saaras and compares it with the script.
-- Playback order: recording, then the phone's own voice, then captions with reading time.
+- Every voice is Sarvam's or a family member's own recording. If a line can't be made, the captions stay up. The phone's robot voice is never used.
 
 ## Server
-`app/api/hear.js`, `route.js` and `cook.js` reach Sarvam through `api/_sarvam.js`, the only place the key is used.
-`cook.js` sends the recipe and one question to `sarvam-105b-conversations` and keeps two sentences. Allergy, illness
-and food safety are refused by `core/cooking.js` before any call. The Vite dev server runs them locally.
+`app/api/` holds five small functions: `hear` (Saaras), `route` (Prism), `write` and `cook` (105B), `speak` (Bulbul). They reach Sarvam
+through `api/_sarvam.js`, the only place the key is used; it retries when Sarvam is busy and has a limit per running server.
+Allergy, illness and food safety questions are refused by `core/cooking.js` before any call. The Vite dev server runs these functions locally.
+`scripts/tell-check.mjs` sends sample messages through the whole team, with planted mistakes the checks must catch.
 
 ## Notices
 `core/notify.js` decides what may be said (pure, tested); `state/notifying.js` shows it through `public/sw.js`.
 There is no push server: nothing arrives once the app is fully closed.
 
 ## Not built yet
-Push when the app is closed, live writing and speaking of new lines, a stored spending cap (today's brake is per running server), real device and tracker
-connections, wrapped gifts, two people at once, and deployment. Today everything is saved on one device.
+Push when the app is closed, a stored spending cap (today's brake is per running server), real device and tracker
+connections, two people at once, and deployment. Today everything is saved on one device.
