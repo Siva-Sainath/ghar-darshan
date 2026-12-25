@@ -77,12 +77,14 @@ sequenceDiagram
 - Playback order: recording, then the phone's own voice, then captions with reading time.
 
 ## Server
-`app/api/hear.js` and `app/api/route.js` are the only places the Sarvam key is used. The Vite dev server runs them locally.
+`app/api/hear.js`, `route.js` and `cook.js` reach Sarvam through `api/_sarvam.js`, the only place the key is used.
+`cook.js` sends the recipe and one question to `sarvam-105b-conversations` and keeps two sentences. Allergy, illness
+and food safety are refused by `core/cooking.js` before any call. The Vite dev server runs them locally.
 
 ## Notices
 `core/notify.js` decides what may be said (pure, tested); `state/notifying.js` shows it through `public/sw.js`.
 There is no push server: nothing arrives once the app is fully closed.
 
 ## Not built yet
-Push when the app is closed, live writing and speaking of new lines, a stored spending cap (today's brake is per running server), most things in the
-kitchen, chai, memory and pet rooms, gifts, two people at once, and deployment. Today everything is saved on one device.
+Push when the app is closed, live writing and speaking of new lines, a stored spending cap (today's brake is per running server), real device and tracker
+connections, wrapped gifts, two people at once, and deployment. Today everything is saved on one device.

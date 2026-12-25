@@ -11,8 +11,14 @@ import Rooms from './Rooms.jsx';
 import Compose from './Compose.jsx';
 import Notes from './Notes.jsx';
 import { Tell, Miss } from './Together.jsx';
+import Jar from './Jar.jsx';
+import Cook from './Cook.jsx';
+import Chai from './Chai.jsx';
+import Memory, { memoryOf } from './Memory.jsx';
+import Moti from './Moti.jsx';
 import { compose } from '../core/together.js';
-import { nameOf } from '../state/store.js';
+import { jarsFor } from '../core/cooking.js';
+import { nameOf, familyNow } from '../state/store.js';
 
 export const CARDS = {
   tv: { title: 'Family TV', Body: Tv },
@@ -22,6 +28,11 @@ export const CARDS = {
   everyone: { title: 'Call your family', line: 'Who’s around just now.', Body: Everyone },
   person: { title: card => nameOf(card.person), Body: Person },
   rooms: { title: 'Rooms', Body: Rooms },
+  jar: { title: card => jarsFor(familyNow().id).find(j => j.id === card.id).label, small: true, left: true, Body: Jar },
+  cook: { title: 'Help me cook', small: true, left: true, Body: Cook },
+  chai: { title: 'Evening chai', small: true, Body: Chai },
+  memory: { title: card => { const m = memoryOf(familyNow(), card.id); return m ? `${m.title}, ${m.year}` : 'A family memory'; }, small: true, Body: Memory },
+  moti: { title: 'Moti', small: true, Body: Moti },
   tell: { title: 'Tell them something', Body: Tell },
   miss: { title: 'What do you miss?', Body: Miss },
   compose: { title: card => compose(card.type, card.id).title, Body: Compose },

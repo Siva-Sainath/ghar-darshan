@@ -9,7 +9,7 @@ import actions from '../data/actions.json' with { type: 'json' };
 
 export const SURE = { act: .7, ask: .4 };
 // The screens that are built.
-export const SCREENS = ['tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who', 'tell', 'miss', 'compose', 'notes'];
+export const SCREENS = ['tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who', 'tell', 'miss', 'compose', 'notes', 'cook'];
 
 const BY_CARD = { tv: 'news', radio: 'radio', see: 'quiet', paper: 'newspaper', year: 'year', react: 'react', cook: 'cooking', study: 'advice', person: 'call', everyone: 'who', court: 'activity', decorate: 'decorate', needs: 'comfort', quiet: 'hush' };
 const ASK = {
@@ -90,7 +90,7 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
       const key = dish === 'tadka' ? 'dal' : dish;
       const known = cooks[key]?.find(id => id !== viewer);
       const cook = named ?? known ?? anyone(cooks.any);
-      return soon('The kitchen', { say: known && !named ? `${name(cook)} knows ${key} well.` : `You could ask ${name(cook)}.`, offer: line(`See when to call ${name(cook)}`, cook) });
+      return { say: known && !named ? `${name(cook)} knows ${key} well.` : `Let’s cook. You could also ask ${name(cook)}.`, open: 'cook', params: { topic: key }, offer: line(`See when to call ${name(cook)}`, cook) };
     }
     case 'advice': {
       const topic = /\b(money|salary|sav\w+)\b/.test(t) ? 'Money' : /\b(exam|stud\w+|college)\b/.test(t) ? 'Studies' : 'Career';

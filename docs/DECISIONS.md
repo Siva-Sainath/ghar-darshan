@@ -16,4 +16,6 @@
 | Our own chat and WhatsApp export, no bot | WhatsApp does not let an app read a personal group | Automatic import |
 | Sarvam Prism picks the action, word matching only as a fallback | It understood 61 of 66 test sentences; word matching got 34 | A network call for each request |
 | Notices only while the app is running, two a day | Push needs a server and stored subscriptions; a flood gets switched off | Nothing arrives when the app is closed |
+| Cooking questions about allergy, illness or food safety are never sent to the model | A wrong answer can hurt someone | Some harmless questions get the same refusal |
+| Jars and memories start empty for other families | Showing the Raichands' memories as theirs would be a lie | Less to see on a first visit |
 | No button for anything not built | A button that opens an empty card breaks trust | The house offers less for now |

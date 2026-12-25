@@ -17,7 +17,7 @@ const KEY = 'ghar-darshan-v3';
 // The things in the house everyone shares; other tabs on this device see them change.
 const SHARED = 'ghar-shared-v1';
 const MINE = ['viewer', 'room', 'sent', 'arrived', 'results', 'yes', 'off', 'prefs', 'silent', 'way', 'heard', 'needs', 'greeted', 'look', 'notify', 'visited', 'noticed', 'asked'];
-const OURS = ['decor', 'diyas', 'notes', 'gifts', 'reactions', 'memories', 'here'];
+const OURS = ['decor', 'diyas', 'notes', 'gifts', 'reactions', 'memories', 'here', 'recipes', 'sat', 'moti'];
 // The Raichands keep the names these were first saved under.
 const under = (key, family) => (family === 'raichand' ? key : `${key}:${family}`);
 
@@ -29,7 +29,7 @@ function load(id, own) {
   const f = familyOf(id, own);
   const start = {
     viewer: f.you, room: [], sent: [], arrived: [], results: {}, yes: {}, off: [], prefs: {}, silent: [], way: {}, heard: [], needs: {}, greeted: [], look: {}, notify: {}, visited: [], noticed: [], asked: false,
-    decor: f.decor, diyas: f.diyas, notes: [], gifts: [], reactions: [], memories: [], here: {},
+    decor: f.decor, diyas: f.diyas, notes: [], gifts: [], reactions: [], memories: [], here: {}, recipes: [], sat: {}, moti: [],
   };
   const saved = { ...start, ...pick(read(under(KEY, f.id)), MINE), ...pick(read(under(SHARED, f.id)), OURS) };
   return f.people.some(p => p.id === saved.viewer) ? saved : { ...saved, viewer: f.you };
@@ -171,6 +171,9 @@ export const unwrap = id => set(s => ({ gifts: s.gifts.map(g => (g.id === id ? o
 export const thankFor = id => set(s => ({ gifts: s.gifts.map(g => (g.id === id && g.to === s.viewer ? { ...g, thanked: true } : g)) }));
 export const react = (storyId, kind) => set(s => ({ reactions: [...s.reactions, { id: stamp(), storyId, kind, from: s.viewer }] }));
 export const addMemory = (itemId, words) => set(s => ({ memories: [...s.memories, { id: stamp(), itemId, from: s.viewer, words }] }));
+export const leaveRecipe = ({ text, clip, seconds, jar, to }) => set(s => ({ recipes: [...s.recipes, { id: stamp(), jar, from: s.viewer, to, text, clip, seconds, at: Date.now() }] }));
+export const sitHere = () => set(s => ({ sat: { ...s.sat, [s.viewer]: Date.now() } }));
+export const forMoti = what => set(s => ({ moti: [...s.moti.filter(x => what.what !== 'photo' || x.what !== 'photo'), { id: stamp(), from: s.viewer, at: Date.now(), ...what }].slice(-20) }));
 export function reset() {
   director.stop();
   try { for (const k of Object.keys(localStorage)) if (k.startsWith('ghar-')) localStorage.removeItem(k); } catch { /* private mode */ }

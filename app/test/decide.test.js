@@ -31,13 +31,16 @@ test('sure does it, half sure asks, unsure explains', () => {
 test('names and dishes come from the words', () => {
   assert.strictEqual(said('how is Rohan doing', 'news').params.about, 'rohan');
   assert.strictEqual(said('ring Dadi', 'call').params.person, 'dadi');
-  assert.strictEqual(said('I am making dal', 'cooking').offer.plan.params.person, 'dadi');
+  const cooking = said('I am making dal', 'cooking');
+  assert.strictEqual(cooking.open, 'cook');
+  assert.strictEqual(cooking.params.topic, 'dal');
+  assert.strictEqual(cooking.offer.plan.params.person, 'dadi');
   assert.strictEqual(said('I need money advice', 'advice').offer.plan.params.person, 'yash');
   assert.strictEqual(said('tell everyone I got the job', 'share').params.words, 'I got the job');
 });
 
 test('something not built is said plainly, with something real offered', () => {
-  for (const action of ['newspaper', 'year', 'gift', 'support', 'cooking', 'activity', 'decorate']) {
+  for (const action of ['newspaper', 'year', 'gift', 'support', 'activity', 'decorate']) {
     const plan = said('please', action);
     assert.strictEqual(plan.open, undefined, action);
     assert.match(plan.say, /isn’t ready yet/, action);

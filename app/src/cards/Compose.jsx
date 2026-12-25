@@ -9,7 +9,7 @@ import Icon from '../ui/Icon.jsx';
 import Why from './Why.jsx';
 
 // One thing to tell or do, ready to send. Private ones go to one person and never near the TV.
-export default function Compose({ state, card }) {
+export default function Compose({ state, card, app }) {
   const c = compose(card.type, card.id);
   const family = familyNow(state);
   const people = choicesFor(c.to, membersOf(state), state.viewer);
@@ -52,6 +52,7 @@ export default function Compose({ state, card }) {
   return (
     <div className="composer">
       {c.about && <p>{c.about}</p>}
+      {c.recipes && <button type="button" className="btn" onClick={() => app.open('cook')}>Show me the steps</button>}
       {c.to === 'all' ? <p className="note">To everyone.</p> : (
         <div className="choices" role="group" aria-label="Who is it for">
           {people.map(p => <button type="button" key={p.id} className="btn chip small" aria-pressed={p.id === to} onClick={() => setTo(p.id)}><Face id={p.id} size={32} />{p.name}</button>)}

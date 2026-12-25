@@ -3,7 +3,7 @@ import { decide, shortcut } from './core/decide.js';
 import { askAction } from './voice/ask.js';
 import { mayAir } from './core/bulletin.js';
 import { listen } from './voice/listen.js';
-import { useStore, get, set, membersOf, audienceOf, consentOf, storiesOf, messagesOf, storyFor, tonight, receive, nameOf, applyNeeds, needsOf, director, voice, familyNow } from './state/store.js';
+import { useStore, get, set, membersOf, audienceOf, consentOf, storiesOf, messagesOf, storyFor, tonight, receive, nameOf, applyNeeds, needsOf, director, voice, familyNow, lightDiya } from './state/store.js';
 import TopBar from './ui/TopBar.jsx';
 import Dock from './ui/Dock.jsx';
 import Card from './ui/Card.jsx';
@@ -18,6 +18,7 @@ import { lookId } from './ui/looks.js';
 import { WAYS } from './ui/ways.js';
 import { CARDS } from './cards/index.js';
 import { compose } from './core/together.js';
+import { jarsFor } from './core/cooking.js';
 import { announce, ask, permission, kindsOn } from './state/notifying.js';
 import { kindOfNote } from './core/notify.js';
 import { callWindow } from './core/callwindow.js';
@@ -27,8 +28,9 @@ const HEARING = {
   server: 'I couldn’t catch that just now. Could you type it?',
   mic: 'I couldn’t hear the mic here. Could you type it?',
 };
-// The things that open a screen.
-const OPENS = { tv: 'tv', radio: 'radio', phone: 'chat', voicenote: 'notes', clock: 'everyone' };
+// The things that open a screen, and the room each room's screens belong to.
+const OPENS = { tv: 'tv', radio: 'radio', phone: 'chat', clock: 'everyone', stove: 'cook', cups: 'chai', chair: 'chai', voicenote: 'chai', moti: 'moti', bowl: 'moti', ball: 'moti', petphoto: 'moti' };
+const ROOM_OF = { cook: 'kitchen', jar: 'kitchen', chai: 'chai', memory: 'archive', moti: 'pets' };
 const tidy = words => words.replace(/[.!?]+$/, '');
 const stillWanted = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -91,6 +93,7 @@ export default function App() {
       setAt(c.room);
     }
     if (name !== 'tv') director.stop();
+    if (ROOM_OF[name]) setAt(ROOM_OF[name]);
     // The offer has been taken up.
     setFeedback(f => (f.action ? { text: '' } : f));
     // "Laugh at that" answers whatever is on the TV.
@@ -123,8 +126,8 @@ export default function App() {
   async function act(words) {
     const n = ++asked.current;
     // Short orders for whatever is open need no help.
-    const command = words.toLowerCase().match(/^(next|again|slower|pause|stop)[.!]?$/)?.[1];
-    if (command && ['tv', 'radio', 'see'].includes(card?.name)) {
+    const command = words.toLowerCase().match(/^(next|back|again|slower|pause|stop)[.!]?$/)?.[1];
+    if (command && (card?.name === 'cook' || (command !== 'back' && ['tv', 'radio', 'see'].includes(card?.name)))) {
       if (card.name === 'tv') command === 'next' ? director.skip() : command === 'again' ? director.start() : director.stop();
       setCard(c => ({ ...c, command, stamp: Date.now() }));
       setVoiceState('success');
@@ -341,6 +344,8 @@ export default function App() {
       const id = memberOf(spot.id);
       return id === state.viewer ? `You, ${nameOf(id)}` : whoIs(state, id);
     }
+    const jar = spot.id.startsWith('jar-') && jarsFor(family.id).find(j => `jar-${j.id}` === spot.id);
+    if (jar && (jar.to === state.viewer || state.recipes.some(r => r.jar === jar.id && r.to === state.viewer))) return `${spot.label}, something for you`;
     // The memory doors drawn in the room are the Raichands' own.
     if (family.id !== 'raichand' && spot.id.startsWith('m-')) return 'Add a memory';
     return spot.label;
@@ -353,7 +358,13 @@ export default function App() {
       return id === state.viewer ? open('who') : open('person', { person: id });
     }
     if (OPENS[spot.id]) return open(OPENS[spot.id]);
-    say(`${labelOf(spot)}: not ready yet.`);
+    if (spot.id.startsWith('jar-')) return open('jar', { id: spot.id.slice(4) });
+    if (spot.id === 'plate') return open('compose', { type: 'miss', id: 'eating' });
+    if (spot.id === 'paper') return open('compose', { type: 'miss', id: 'old-stories' });
+    if (spot.id === 'photos') return go('archive');
+    if (spot.id === 'diya' || spot.id === 'tulsi') { lightDiya(state.viewer); voice.cue('ping'); return say('Your lamp is lit. Anyone using this home here will find it.'); }
+    // Whatever else is drawn in the memory room holds a memory.
+    if (at === 'archive') return open('memory', { id: spot.id });
   }
   // You are wherever you are looking; the others are where the family left them.
   const cast = family.cast(state.viewer).map(({ id, member, room, you }) => ({ id: lookId(id, state.look[member]), room: you ? at : room, you, name: nameOf(member) }));
@@ -363,7 +374,7 @@ export default function App() {
 
   return (
     <>
-      <Home aside={entered && card && card.name !== 'tv'} room={at} homeStyle={state.style ?? family.home} cast={cast} still={state.still || stillWanted()} waiting={family.id !== 'raichand'} intro={intro} label={labelOf} onPick={pick} homeRef={home} />
+      <Home aside={entered && card && card.name !== 'tv' && (shown?.left ? 'left' : 'right')} room={at} homeStyle={state.style ?? family.home} cast={cast} still={state.still || stillWanted()} waiting={family.id !== 'raichand'} intro={intro} label={labelOf} onPick={pick} homeRef={home} />
       <ul className="sr-only" aria-label="Who is where">
         {members.map(m => <li key={m.id}>{m.id === state.viewer ? `${m.name} (you)` : m.name}: {family.doing[m.id]}.</li>)}
       </ul>
@@ -374,7 +385,7 @@ export default function App() {
           {full ? <TvFull state={state} mark={mark} more={more} onMore={() => setMore(m => !m)} onBack={close} onSound={() => set({ muted: !state.muted })} />
             : <TopBar barRef={topRef} clocks={family.clocks} muted={state.muted} onSound={() => set({ muted: !state.muted })} onOpen={open} />}
           {shown && (card.name !== 'tv' || full) && (
-            <Card key={card.name + (card.person ?? '') + (card.id ?? '')} folded={card.name === 'tv' && !more} title={typeof shown.title === 'function' ? shown.title(card) : shown.title} line={shown.line} wide={shown.wide} onHome={close} cardRef={setCardEl}>
+            <Card key={card.name + (card.person ?? '') + (card.id ?? '')} folded={card.name === 'tv' && !more} title={typeof shown.title === 'function' ? shown.title(card) : shown.title} line={shown.line} wide={shown.wide} small={shown.small} left={shown.left} onHome={close} cardRef={setCardEl}>
               {shown.Body && <shown.Body state={state} app={app} card={card} />}
             </Card>
           )}

@@ -5,6 +5,7 @@ import { canvas as surface } from '../art/draw.js';
 import { director, familyNow } from '../state/store.js';
 
 // People and doors are always labelled; things show theirs on hover or focus, and on a first visit.
+// Jars stand close together, so only one with something for you is named then.
 // A button at least 48px each way, round the same centre, with small things lying over big ones.
 const box = ({ x, y, w, h, kind }) => {
   const width = Math.max(48, w), height = Math.max(48, h);
@@ -48,11 +49,12 @@ export default function Home({ aside, room, homeStyle, cast, still, waiting, int
     addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   };
 
+  const named = s => s.kind !== 'thing' || (intro && (!s.id.startsWith('jar-') || label(s).includes('for you')));
   return (
-    <main className={`stage${aside ? ' aside' : ''}`} onPointerDown={down} aria-label="The home">
+    <main className={`stage${aside ? ` aside ${aside}` : ''}`} onPointerDown={down} aria-label="The home">
       <canvas ref={view} aria-hidden="true" />
       {[...spots].sort((a, b) => a.x - b.x).map(s => (
-        <button type="button" key={`${s.kind}-${s.id}`} data-spot={s.id} className={`spot ${s.kind}${intro || s.kind !== 'thing' ? ' named' : ''}`} style={box(s)}
+        <button type="button" key={`${s.kind}-${s.id}`} data-spot={s.id} className={`spot ${s.kind}${named(s) ? ' named' : ''}`} style={box(s)}
           onClick={e => { if (e.detail === 0 || dragged.current <= 6) onPick(s); }}>
           <span className="tag">{label(s)}</span>
         </button>

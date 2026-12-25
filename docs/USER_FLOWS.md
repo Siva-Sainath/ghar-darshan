@@ -47,6 +47,19 @@ flowchart LR
 ```
 The lists are our own. The reasons are links seen in studies, mostly of couples; none is proof that an app like this works.
 
+## In each room
+| Room | Tap | What happens |
+|---|---|---|
+| Kitchen | A jar | Lift the lid if it was left for you or for everyone; leave a recipe |
+| Kitchen | Stove | One big step at a time, timer, ask a question |
+| Kitchen | Plate | Send "eat with me tonight" |
+| Chai balcony | Chair, cups, voice note | Who is there and their time, two cups, "I'm sitting here", thank you, a voice note |
+| Memories | A year | How the day is told, one hidden thing, add your line, ask someone who was there |
+| Memories | Paper | One question for an elder |
+| Courtyard | Moti, bowl, ball | Feed, throw, leave a treat, add his photo; the last walk is marked sample |
+
+A family other than the Raichands starts with empty jars and memory doors waiting for their first memory.
+
 ## What people can say
 | Say | What happens |
 |---|---|
@@ -57,7 +70,8 @@ The lists are our own. The reasons are links seen in studies, mostly of couples;
 | "When can I call Dadi?" / "who is free" | Good hours across the family's cities |
 | "Tell everyone I got the job" | Written in the family chat, waiting for Send |
 | "My eyes are weak" / "it's too fast" | The home adjusts |
-| "I'm making dal" (kitchen planned) | Says so, and who to call about it |
+| "I'm making dal" | The kitchen, with the steps, and who to call about it |
+| "next" / "back" / "again" while cooking | Moves through the steps |
 | "Leave a gift for Dadi" (planned) | Says so, and offers the family chat |
 | "Today was hard" / "I'm sorry" | A note to one person, never the TV |
 | "I miss evening chai" | The balcony, with two cups to send |
