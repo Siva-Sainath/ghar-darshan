@@ -12,7 +12,7 @@ export const useShow = () => useSyncExternalStore(director.subscribe, director.g
 // "Rohan, your brother", for someone who asked to be reminded.
 export const whoIs = (state, id) => {
   const relation = needsOf(state).whoIsWho && familyNow(state).relation(state.viewer, id);
-  return relation ? `${nameOf(id)}, ${relation}` : nameOf(id);
+  return relation ? `${nameOf(id)}, ${relation.line}` : nameOf(id);
 };
 
 // What is on the big television: laid over the glass of the set in the room.

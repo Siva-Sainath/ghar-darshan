@@ -1,0 +1,100 @@
+// What is outside: evening sky, moon, clouds, and the family's own city in three depths. Worked out once per room.
+import { mix, noise, rgb } from './draw.js';
+
+const mod = (v, m) => ((v % m) + m) % m;
+const EVENING = [[0, '#1d2050'], [.3, '#443a78'], [.55, '#96508a'], [.78, '#e0786f'], [1, '#f9bd7c']];
+const SUNSET = [[0, '#3c3f80'], [.28, '#7d5296'], [.52, '#d76a80'], [.76, '#f59d6c'], [1, '#ffd792']];
+const grade = (stops, k) => { for (let i = 1; i < stops.length; i++) if (k <= stops[i][0]) return mix(stops[i - 1][1], stops[i][1], (k - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0])); return rgb(stops.at(-1)[1]); };
+// Slow, joined-up noise for clouds.
+const soft = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, s = u * u * (3 - 2 * u), t = v * v * (3 - 2 * v), a = noise(i, j), b = noise(i + 1, j), c = noise(i, j + 1), d = noise(i + 1, j + 1); return (a + (b - a) * s) * (1 - t) + (c + (d - c) * s) * t; };
+
+const dome = (x, y, r) => Math.abs(x) < r && y < 0 && (x / r) ** 2 + (y / (r * 1.15)) ** 2 < 1;
+const onion = (x, y, r) => dome(x, y, r) || (Math.abs(x) < 1 && y < 0 && y > -r * 1.15 - 6);
+const palm = (x, y, h) => { if (Math.abs(x - Math.sin(y / 14) * 2) < 1.4 && y < 0 && y > -h) return true; const q = y + h, a = Math.abs(x); return a < 17 && Math.abs(q - (a * a) / 22 + 3 + (Math.floor(a / 3) % 2)) < 2.2 - a * .06 + .6 || (a < 12 && Math.abs(q + 4 + a * .35 - (a * a) / 30) < 1.6); };
+const tree = (x, y, h) => (Math.abs(x) < 1.5 && y < 0 && y > -h) || [[0, h, 11], [-9, h - 5, 8], [9, h - 4, 9], [3, h + 6, 7]].some(([a, b, r]) => (x - a) ** 2 + (y + b) ** 2 < r * r);
+// The one shape that says which city this is, standing on the skyline. x from its middle, y above the ground (minus is up).
+const MARK = {
+  Delhi: (x, y) => { const h = -y; if (h < 0 || h > 72) return false; return Math.abs(x) < 8 - h * .075 || (mod(h, 18) < 2.2 && Math.abs(x) < 9.6 - h * .075); },
+  Mumbai: (x, y) => { const h = -y; if (h >= 10 && h < 13) return Math.abs(x) < 90; if (h < 0 || h > 66) return false; const a = Math.abs(Math.abs(x) - 3 - (66 - h) * .1); return a < 1.6 || (h > 13 && Math.abs(x) < 66 - h && mod(Math.abs(x) + h, 8) < 1); },
+  Jaipur: (x, y) => { const h = -y, a = Math.abs(x), top = 48 - Math.floor(a / 11) * 8; if (h < 0 || a > 44) return false; if (h < top) return !(mod(x, 11) > 3 && mod(x, 11) < 8 && mod(h, 9) > 3 && mod(h, 9) < 7); return onion(mod(x + 5.5, 11) - 5.5, -(h - top), 4); },
+  Kochi: (x, y) => palm(x, y, 58) || palm(x + 26, y, 44) || palm(x - 30, y, 48),
+  Bengaluru: (x, y) => { const h = -y; return (Math.abs(x) < 26 && h > 0 && h < 26 && !(mod(x, 7) > 2 && mod(x, 7) < 5 && h > 4 && h < 19)) || onion(x, y + 26, 13) || onion(x + 21, y + 26, 5) || onion(x - 21, y + 26, 5) || tree(x + 48, y, 24) || tree(x - 48, y, 21); },
+};
+const LAYERS = [{ w: 21, lift: 40, vary: 26, col: '#7b4f86', seed: 3, lit: .84 }, { w: 27, lift: 21, vary: 25, col: '#523a6c', seed: 11, lit: .7 }, { w: 37, lift: 3, vary: 21, col: '#33264f', seed: 23, lit: .56 }];
+
+const flat = (px, a, b, k) => soft(px / a + k, k * 1.7) * .65 + soft(px / b, k) * .35;
+// Everything that is not a city. Each answers with a colour, or null for sky. `d` is how far below the horizon line.
+const PLACES = {
+  fields: (px, d, mid) => {
+    if (d < -14 + flat(px, 60, 24, 3) * -14) { const n = Math.floor(px / 74), tx = px - n * 74 - 37; return noise(n, 5) > .35 && tree(tx, d + 4, 30 + noise(n, 2) * 10) ? '#3a4a46' : null; }
+    if (d < 0) return noise(Math.floor(px / 3), Math.floor(d / 3)) > .55 ? '#4a5a4a' : '#3f4f46';
+    const hut = px - mid - (px < mid ? -118 : 134), hy = d - 14;
+    if (Math.abs(hut) < 25 && hy < 0 && hy > -26 + Math.abs(hut) * .62) { if (hy < -11) return mix('#b0552f', '#5a2a24', mod(hut, 4) < 1 ? .5 : 0); if (Math.abs(hut) < 18) return Math.abs(hut - 5) < 3.5 && hy > -9 ? '#ffd27a' : '#b98658'; }
+    const k = Math.floor(Math.sqrt(d + 1) * 1.6), row = mod(px + (px - mid) * d * .03, 7);
+    return k % 3 === 0 ? (row < 5 ? '#e2b53c' : '#b98a34') : k % 3 === 1 ? (row < 3 ? '#7f9a48' : '#66843f') : row < 4 ? '#93a852' : '#7b9244';
+  },
+  palms: (px, d, mid) => {
+    for (const [gap, h, c, s, drop] of [[41, 40, '#4a4a6a', 3, -8], [57, 52, '#2f4650', 8, 4], [83, 66, '#1f3840', 5, 18]]) { const n = Math.floor(px / gap), tx = px - (n + .2 + noise(n, s) * .6) * gap; if (palm(tx, d - drop, h * (.75 + noise(n, s + 1) * .4))) return c; }
+    if (d < -6 - flat(px, 40, 12, 6) * 12) return null;
+    if (d < 4) return '#33505a';
+    const boat = px - mid - (px < mid ? -112 : 140);
+    if (Math.abs(boat) < 26 - Math.max(0, d - 12) * 2 && d > 11 && d < 16) return '#4a2c1e'; if (Math.abs(boat) < 16 && d <= 11 && d > 2 + (boat / 16) ** 2 * 5) return mod(boat, 5) < 1 ? '#a87a3c' : '#d2a457';
+    return noise(Math.floor(px / 9 + d), Math.floor(d / 2)) > .74 ? '#f7b98a' : mod(Math.floor(d / 2), 3) ? '#7f6a94' : '#94739a';
+  },
+  mountains: (px, d) => {
+    const far = -52 - flat(px, 58, 17, 2) * 62 + Math.abs(mod(px, 46) - 23) * .5, mid = -20 - flat(px, 47, 15, 9) * 42, near = 4 - flat(px, 60, 20, 4) * 26;
+    if (d > near) { const n = Math.floor(px / 53), hx = px - n * 53 - 26; if (noise(n, 6) > .3 && Math.abs(hx) < 9 && d < near + 20 && d > near + 6) return d < near + 12 ? '#4c5563' : Math.abs(hx - 3) < 2 || Math.abs(hx + 4) < 2 ? '#ffd98c' : '#8a5636'; return mod(px + Math.floor(d / 6) * 4, 8) > mod(d, 6) ? '#24443f' : '#2e5248'; }
+    const w = 7, t = mod(px, w) - w / 2, tip = near - 9 - noise(Math.floor(px / w), 3) * 9; if (d > tip && Math.abs(t) < (d - tip) * .32 + .5) return '#24443f';
+    if (d > mid) return noise(Math.floor(px / 2), Math.floor(d / 3)) > .6 ? '#4a5f7a' : '#41546e';
+    if (d > far) { const lit = soft(px / 9, d / 13) > .5; return d < far + 15 + flat(px, 11, 5, 1) * 17 ? (lit ? '#fff0e6' : '#c3b7d8') : lit ? '#8a7aa6' : '#75679a'; }
+    return null;
+  },
+  tea: (px, d) => {
+    const a = -34 - flat(px, 80, 40, 3) * 34, b = -10 - flat(px, 66, 30, 7) * 32, c = 12 - flat(px, 90, 44, 11) * 24;
+    if (d > c) { const n = Math.floor(px / 71), tx = px - n * 71 - 30; if (noise(n, 4) > .6 && Math.abs(tx) < 1 && d < c + 3) return '#4a2c1e'; return mod(d - c + Math.sin(px / 30) * 3, 7) < 2.4 ? '#2c5238' : noise(Math.floor(px / 3), Math.floor(d / 2)) > .5 ? '#5f9a4e' : '#4f8746'; }
+    const n = Math.floor(px / 71), tx = px - n * 71 - 30; if (noise(n, 4) > .35 && ((tx) ** 2 + (d - c + 21) ** 2 < 130 || (Math.abs(tx) < 1.3 && d > c - 12))) return '#33584a';
+    if (d > b) return mod(d - b + Math.sin(px / 24) * 3, 6) < 2 ? '#3f6656' : '#58805f';
+    return d > a ? (d < a + 5 ? '#8f86ac' : '#776f9c') : null;
+  },
+  // The building across the lane: long corridors, doors left open, washing out.
+  lane: (px, d, mid) => {
+    const x = px - mid; if (d < -74) return Math.abs(mod(x, 92) - 46) < 9 && d > -88 ? '#3a2c4c' : null; if (d < -70) return '#a5786a';
+    const f = mod(d + 70, 31), n = Math.floor((d + 70) / 31), bay = Math.floor(x / 29), u = x - bay * 29; if (u < 2.5) return '#6a4258'; if (f > 28) return '#b98a76'; if (f > 18) return mod(x, 3) < 1 || f < 19.5 ? '#4a2f44' : '#5f3c50';
+    const q = noise(bay * 5 + n, 3); if (f > 4 && f < 14 && u > 15 && mod(bay + n, 3)) { const p = Math.floor((u - 15) / 4.5); if (mod(u - 15, 4.5) < 3.8 && f < 9 + noise(bay * 7 + p, n) * 6) return ['#c9566a', '#e9d9b4', '#5a7ab0', '#e0a040', '#6aa39a'][Math.floor(noise(bay * 3 + p, n + 2) * 5)]; }
+    if (Math.abs(f - 4) < .6) return '#d8c6a4'; if (u > 5 && u < 12) return q > .35 ? (f < 3 ? '#8a5a4a' : '#ffcf7e') : '#3a4a5c'; return '#8f6272';
+  },
+};
+
+// `ground` is where the rooftops meet the sky; `mid` the middle of the picture.
+export function skyOver({ mid, ground, place = 'city', city, sunset, high }) {
+  const out = PLACES[place], stops = sunset ? SUNSET : EVENING, mark = MARK[city] ?? MARK.Bengaluru, leafy = city === 'Kochi', moon = { x: mid - 128, y: ground - 78 };
+  const deep = v => (px, py) => { const c = v(px, py), d = py - ground - 6; return d > 0 ? mix(c, '#120d26', Math.min(.97, (d / 78) ** .8)) : c; };
+  return deep((px, py) => {
+    const k = Math.max(0, Math.min(1, py / Math.max(1, ground + 8))), step = k + (noise(px, py) - .5) * .02;
+    let c = grade(stops, step);
+    const md = Math.hypot(px - moon.x, py - moon.y);
+    if (!sunset && md < 10.5) c = Math.hypot(px - moon.x - 5, py - moon.y + 3) < 9 ? mix(c, '#fff4d6', .14) : rgb('#fff1cd');
+    else if (!sunset && md < 27) c = mix(c, '#ffe2b0', (27 - md) / 27 * .3);
+    if (k < .5 && md > 13 && noise(Math.floor(px * 1.4) * 3.1, Math.floor(py * 1.4) * 1.7) > .9972) c = rgb('#fff2cc');
+    // Long flat clouds, lit from underneath.
+    const cl = soft(px / 46 + 5, py / 9) * .65 + soft(px / 17, py / 4) * .35;
+    if (cl > .6 && k > .12 && k < .9) c = mix(c, soft(px / 46 + 5, (py + 2) / 9) * .65 + soft(px / 17, (py + 2) / 4) * .35 < .6 ? '#ffd3a4' : '#b96a92', .3 + Math.min(.3, (cl - .6) * 2));
+    if (out) { const o = out(px, py - ground, mid); return o ? mix(o, sunset ? '#e8906a' : '#4a3a7a', py < ground - 30 ? .2 : .1) : c; }
+    for (const s of [-1, 1]) if (mark(px - mid - s * 158, py - ground + 24)) c = mix('#6a4680', '#e0786f', .12);
+    for (const l of LAYERS) {
+      const n = Math.floor(px / l.w), x = px - n * l.w, r = noise(n, l.seed), top = ground - l.lift - (leafy ? .35 : 1) * l.vary * r, tank = noise(n, l.seed + 1);
+      const roof = (tank > .62 && x > 4 && x < 12 && py > top - 6) || (tank < .2 && Math.abs(x - l.w / 2) < 1 && py > top - 11) || (tank > .3 && tank < .42 && py > top - 3 && mod(x, 4) < 1);
+      if (py > top || roof) {
+        c = mix(l.col, '#e0786f', Math.max(0, .14 - (py - top) * .004));
+        const fy = mod(py - top, 9), wx = mod(x, 7);
+        if (py > top + 4 && fy > 3 && fy < 7 && wx > 2 && wx < 6 && x < l.w - 3) { const q = noise(n * 31 + Math.floor(x / 7), Math.floor((py - top) / 9) + l.seed); c = q > l.lit ? rgb(q > .93 ? '#ffe9b0' : '#f3ac5c') : mix(l.col, '#171233', .4); }
+      }
+      // Trees between the houses.
+      const g = l.w * 2.7, m = Math.floor(px / g), tx = px - (m + .5) * g;
+      if (noise(m, l.seed + 7) > (leafy ? .1 : .45) && (leafy && l.lift > 5 ? palm(tx, py - ground + l.lift - 14, 30 + 12 * noise(m, 4)) : tree(tx, py - ground + l.lift - 10, 14))) c = mix(l.col, '#1f4a4a', .5);
+    }
+    // One line of festival bulbs strung across the near roofs.
+    const sag = ground - 30 + Math.abs(Math.sin(px / 31)) * 8; if (Math.abs(py - sag) < .6) c = rgb('#2a1f40'); if (mod(px, 9) < 2 && py > sag && py < sag + 2.4) c = rgb(mod(Math.floor(px / 9), 3) ? '#ffd66b' : '#ff8d5c');
+    return high ? mix(c, '#ffffff', .02) : c;
+  });
+}

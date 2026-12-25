@@ -16,6 +16,10 @@ import Cook from './Cook.jsx';
 import Chai from './Chai.jsx';
 import Memory, { memoryOf } from './Memory.jsx';
 import Moti from './Moti.jsx';
+import Pictures, { NewPicture } from './Pictures.jsx';
+import Prank from './Prank.jsx';
+import Say from './Say.jsx';
+import Invite from './Invite.jsx';
 import { compose } from '../core/together.js';
 import { jarsFor } from '../core/cooking.js';
 import { nameOf, familyNow } from '../state/store.js';
@@ -32,6 +36,11 @@ export const CARDS = {
   cook: { title: 'Help me cook', small: true, left: true, Body: Cook },
   chai: { title: 'Evening chai', small: true, Body: Chai },
   memory: { title: card => { const m = memoryOf(familyNow(), card.id); return m ? `${m.title}, ${m.year}` : 'A family memory'; }, small: true, Body: Memory },
+  pictures: { title: 'Family pictures', Body: Pictures },
+  picture: { title: card => (card.about === 'moti' ? 'News about Moti' : 'Share a picture'), small: true, Body: NewPicture },
+  prank: { title: 'Play a prank', Body: Prank },
+  say: { title: 'Say something', line: 'Everyone will hear you.', Body: Say },
+  invite: { title: 'Bring your family in', Body: Invite },
   moti: { title: 'Moti', small: true, Body: Moti },
   tell: { title: 'Tell them something', Body: Tell },
   miss: { title: 'What do you miss?', Body: Miss },

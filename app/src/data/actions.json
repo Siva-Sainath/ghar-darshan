@@ -57,6 +57,15 @@
   "miss": {
    "means": "Says what they miss about home or doing with family: chai together, eating together, mother's food, old stories, the dog, slow Sundays"
   },
+  "picture": {
+   "means": "Wants to share, send or put up a photo or picture for the family, or a photo of the dog"
+  },
+  "pictures": {
+   "means": "Wants to look at pictures the family has shared lately"
+  },
+  "prank": {
+   "means": "Wants to play a prank, trick or joke on a relative, or get them back"
+  },
   "cannot": {
    "means": "Needs the outside world: ordering food, sending money, booking tickets, playing songs or films, weather, general knowledge, medical or legal answers, reading their WhatsApp"
   },

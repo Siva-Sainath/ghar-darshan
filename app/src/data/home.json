@@ -6,10 +6,6 @@
     { "id": "s2", "item": "kite", "x": 18, "y": 11, "by": "krish" },
     { "id": "s3", "item": "plant", "x": 26, "y": 14, "by": "poo" }
   ],
-  "relation": {
-    "rahul": { "dadi": "your grandmother", "yash": "your father", "nandini": "your mother", "anjali": "your wife", "rohan": "your brother", "poo": "your cousin", "krish": "your son" },
-    "dadi": { "yash": "your son", "nandini": "your daughter-in-law", "rahul": "your grandson", "anjali": "your granddaughter-in-law", "rohan": "your grandson", "poo": "your granddaughter", "krish": "your great-grandson" }
-  },
   "clocks": [
     { "city": "Delhi", "time": "19:40", "offset": 330 },
     { "city": "London", "time": "14:10", "offset": 0 }

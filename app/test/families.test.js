@@ -33,15 +33,15 @@ test('nobody in any family sees news about themselves', () => {
 
 test('relations and family words come from the chosen family', () => {
   const menon = familyOf('menon'), agarwal = familyOf('agarwal'), saraf = familyOf('saraf');
-  assert.strictEqual(menon.relation('arjun', 'leela'), 'your mother');
-  assert.strictEqual(menon.relation('arjun', 'ammamma'), 'your grandmother');
-  assert.strictEqual(menon.relation('arjun', 'unni'), 'your brother');
-  assert.strictEqual(menon.relation('raghavan', 'ammamma'), null); // mother or mother-in-law: not told, not guessed
-  assert.strictEqual(agarwal.relation('meenu', 'babuji'), 'your father');
-  assert.strictEqual(agarwal.relation('meenu', 'sunita'), "your brother's wife");
-  assert.strictEqual(agarwal.relation('sunita', 'maaji'), 'your mother-in-law');
-  assert.strictEqual(saraf.relation('pinky', 'kabir'), 'your husband');
-  assert.strictEqual(saraf.relation('kabir', 'ronak'), 'your brother');
+  assert.strictEqual(menon.relation('arjun', 'leela').line, 'your mother');
+  assert.strictEqual(menon.relation('arjun', 'ammamma').line, 'your grandmother');
+  assert.strictEqual(menon.relation('arjun', 'unni').line, 'your brother');
+  assert.strictEqual(menon.relation('raghavan', 'ammamma').line, 'your mother-in-law');
+  assert.strictEqual(agarwal.relation('meenu', 'babuji').line, 'your father');
+  assert.strictEqual(agarwal.relation('meenu', 'sunita').line, 'your brother’s wife');
+  assert.strictEqual(agarwal.relation('sunita', 'maaji').line, 'your mother-in-law');
+  assert.strictEqual(saraf.relation('pinky', 'kabir').line, 'your husband');
+  assert.strictEqual(saraf.relation('kabir', 'ronak').line, 'your brother');
   assert.deepStrictEqual(peopleIn('call amma and achan', menon.people, 'arjun').sort(), ['leela', 'raghavan']);
   assert.deepStrictEqual(peopleIn('ask bhabhi', agarwal.people, 'meenu'), ['sunita']);
 });
@@ -71,14 +71,30 @@ test('there is always company in the living room', () => {
   }
 });
 
-test('a family you type in starts empty, and borrows a face for each person', () => {
-  const own = customFamily({ name: 'The Raos', home: 'south', city: 'Kochi', you: 1, people: [{ name: 'Sita', role: 'mother' }, { name: 'Ravi', role: 'son', city: 'London' }, { name: ' ', role: 'son' }] });
-  const f = familyOf('own', own);
-  assert.strictEqual(f.people.length, 2);
-  assert.strictEqual(f.you, 'own-1');
-  assert.strictEqual(f.relation('own-1', 'own-0'), 'your mother');
-  assert.strictEqual(f.stories.length, 0);
-  assert.strictEqual(new Set(f.cast('own-1').map(c => c.id)).size, 2);
+test('a family you type in knows who everyone is to everyone', () => {
+  const own = customFamily({ name: 'The Raos', home: 'south', city: 'Kochi', you: { name: 'Ravi', sex: 'm', city: 'London' }, people: [
+    { id: 'a', name: 'Sita', is: 'mother', call: 'Amma' }, { id: 'b', name: 'Kamala', is: 'nani' }, { id: 'c', name: 'Hari', is: 'brother' }, { id: 'd', name: 'Mohan', is: 'brother' },
+    { id: 'e', name: 'Priya', is: 'bhabhi', of: 'd' }, { id: 'f', name: 'Latha', is: 'masi' }, { id: 'g', name: 'Tara', is: 'cousinf', of: 'f' }, { id: 'h', name: 'Jo', is: 'cousinf', of: '~masi' }, { id: 'i', name: 'Bala', is: 'friend', sex: 'm' }, { id: 'x', name: ' ', is: 'son' }] });
+  const f = familyOf('own', own), is = (a, b) => f.relation(a, b)?.line;
+  assert.strictEqual(f.people.length, 10);
+  assert.strictEqual(f.you, 'own-me');
+  assert.strictEqual(is('own-me', 'b'), 'your grandmother');
+  assert.strictEqual(f.relation('own-me', 'b').detail, 'your mother’s mother');
+  assert.strictEqual(is('d', 'e'), 'your wife');
+  assert.strictEqual(is('c', 'e'), 'your brother’s wife');
+  assert.strictEqual(is('a', 'e'), 'your daughter-in-law');
+  assert.strictEqual(is('f', 'g'), 'your daughter');
+  assert.strictEqual(is('f', 'h'), 'your sister’s daughter');
+  assert.strictEqual(is('g', 'h'), 'your cousin');
+  assert.strictEqual(is('own-me', 'i'), undefined); // like family: we don't make up a tie
+  assert.deepStrictEqual(peopleIn('call amma', f.people, 'own-me'), ['a']);
+  assert.strictEqual(new Set(f.cast('own-me').map(c => c.id)).size, 10);
+});
+
+test('nobody in a sample family is a stranger', () => {
+  for (const { id } of FAMILIES) { const f = familyOf(id); for (const a of f.people) for (const b of f.people) if (a !== b) assert.ok(f.relation(a.id, b.id)?.line, `${id}: ${a.id} to ${b.id}`); }
+  assert.strictEqual(familyOf('raichand').relation('poo', 'krish').line, 'your sister’s son');
+  assert.strictEqual(familyOf('raichand').relation('dadi', 'krish').line, 'your great-grandson');
 });
 
 test('the demo evening is 7:40 in India', () => {

@@ -1,5 +1,5 @@
-// A tiny pixel-art room drawer. Shapes write colour, place and facing for every pixel; light is worked out after, in a few flat steps.
-export const A = 24, B = 12, Z = 29; // one metre on screen
+// A tiny pixel-art room drawer. Shapes write colour, place and facing for every pixel; light is worked out after.
+export const A = 48, B = 24, Z = 58; // one metre on screen
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => v / 16 - .47);
 const rgbCache = new Map();
 export const rgb = c => { if (Array.isArray(c)) return c; let v = rgbCache.get(c); if (!v) { const n = parseInt(c.slice(1), 16); rgbCache.set(c, v = [n >> 16, n >> 8 & 255, n & 255]); } return v; };
@@ -15,7 +15,7 @@ export function buffer(W, H, ox, oy) {
     if (px < 0 || py < 0 || px >= W || py >= H || !c) return; const i = py * W + px, d = near(x, y, z); if (d < b.dep[i] - 1e-4) return;
     c = rgb(c); b.dep[i] = d; b.id[i] = id; b.glow[i] = glow; const j = i * 3; b.col.set(c, j); b.pos[j] = x; b.pos[j + 1] = y; b.pos[j + 2] = z; b.nor[j] = nx; b.nor[j + 1] = ny; b.nor[j + 2] = nz;
   };
-  const paint = (m, u, v, f) => typeof m === 'function' ? m(u, v, f) : m;
+  const paint = (m, ...where) => typeof m === 'function' ? m(...where) : m;
   const bounds = pts => { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); return [Math.max(0, Math.floor(Math.min(...xs))), Math.min(W - 1, Math.ceil(Math.max(...xs))), Math.max(0, Math.floor(Math.min(...ys))), Math.min(H - 1, Math.ceil(Math.max(...ys)))]; };
   Object.assign(b, {
     at, near, obj(name) { id = ++b.next; if (name) b.names[id] = name; return id; },
@@ -32,7 +32,7 @@ export function buffer(W, H, ox, oy) {
       const cx = x + w / 2, cy = y + d / 2, steps = Math.max(1, Math.round(h * Z)); const ins = inset ?? (t => puff ? puff * (1 - Math.sqrt(Math.max(0, 1 - Math.max(0, (t - .55) / .45) ** 2))) + (t < .12 ? puff * .3 : 0) : 0);
       for (let s = 0; s <= steps; s++) { const t = s / steps, zz = z + h * t, i = ins(t), hw = w / 2 - i, hd = d / 2 - i; if (hw <= .01 || hd <= .01) continue; const rr = Math.min(r, hw, hd), slope = (ins(Math.min(1, t + .06)) - i) / (.06 * h), last = s === steps;
         const [a, e, c, f] = bounds([at(cx - hw, cy - hd, zz), at(cx + hw, cy - hd, zz), at(cx - hw, cy + hd, zz), at(cx + hw, cy + hd, zz)]);
-        for (let py = c; py <= f; py++) for (let px = a; px <= e; px++) { const p = (px + .5 - ox) / A, q = (py + .5 - oy + zz * Z) / B, X = (p + q) / 2 - cx, Y = (q - p) / 2 - cy, qx = Math.abs(X) - hw + rr, qy = Math.abs(Y) - hd + rr; const dist = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rr; if (dist > 0) continue;
+        for (let py = c; py <= f; py++) for (let px = a; px <= e; px++) { const p = (px + .5 - ox) / A, q = (py + .5 - oy + zz * Z) / B, X = (p + q) / 2 - cx, Y = (q - p) / 2 - cy, qx = Math.abs(X) - hw + rr, qy = Math.abs(Y) - hd + rr; const dist = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rr; if (dist > 0 || (!last && dist < -.05 - Math.abs(ins(Math.min(1, t + .1)) - i) * 2)) continue;
           let nx, ny, nz = Math.max(0, slope); if (last && dist < -.035) { nx = ny = 0; nz = 1; } else if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy); nx = qx / l * Math.sign(X); ny = qy / l * Math.sign(Y); } else if (qx > qy) { nx = Math.sign(X); ny = 0; } else { nx = 0; ny = Math.sign(Y); }
           if (last && !nz) nz = 1; const l = Math.hypot(nx, ny, nz); put(px, py, cx + X, cy + Y, zz, nx / l, ny / l, nz / l, paint(m, X, Y, last && nz === 1 ? 't' : 's', t, nx, ny), glow); } }
       if (solid) b.occ.push([x + w * .12, y + d * .12, z, x + w * .88, y + d * .88, z + h]); },
@@ -44,18 +44,38 @@ export function buffer(W, H, ox, oy) {
 
 const blocked = (o, x, y, z, lx, ly, lz) => { const dx = lx - x, dy = ly - y, dz = lz - z; for (const q of o) { let a = .02, e = .97; for (let k = 0; k < 3; k++) { const s = k === 0 ? x : k === 1 ? y : z, d = k === 0 ? dx : k === 1 ? dy : dz, lo = q[k], hi = q[k + 3]; if (Math.abs(d) < 1e-6) { if (s < lo || s > hi) { a = 2; break; } continue; } let t0 = (lo - s) / d, t1 = (hi - s) / d; if (t0 > t1) [t0, t1] = [t1, t0]; a = Math.max(a, t0); e = Math.min(e, t1); if (a > e) break; } if (a <= e) return true; } return false; };
 
-// Light in flat steps, with a little hand-placed dither where two steps meet; then a dark line round each thing.
-export function shade(b, img, { lights, sky, warm = [1.05, .99, .9], cool = [.88, .82, .95], ambient = .6, steps = 7 }) {
-  const { W, H, n } = b, out = img.data, lum = new Float32Array(n);
-  for (let i = 0; i < n; i++) { if (!b.id[i] || b.glow[i]) { lum[i] = 1; continue; } const j = i * 3, x = b.pos[j], y = b.pos[j + 1], z = b.pos[j + 2], nx = b.nor[j], ny = b.nor[j + 1], nz = b.nor[j + 2]; let l = ambient * (.72 + .36 * nz + .12 * ny - .04 * nx);
-    for (const q of lights) { const dx = q.x - x, dy = q.y - y, dz = q.z - z, d2 = dx * dx + dy * dy + dz * dz, d = Math.sqrt(d2), c = (dx * nx + dy * ny + dz * nz) / d; if (d > q.r || c <= 0) continue; const f = q.i * (.25 + .75 * c) * (1 - d / q.r) ** 1.4; if (f < .02) continue; l += (q.shadow !== false && blocked(b.occ, x + nx * .02, y + ny * .02, z + nz * .02, q.x, q.y, q.z)) ? f * .3 : f; }
-    lum[i] = l; }
-  for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) { const i = py * W + px, k = i * 4, j = i * 3; if (!b.id[i]) { const c = sky(px, py); out[k] = c[0]; out[k + 1] = c[1]; out[k + 2] = c[2]; out[k + 3] = 255; continue; }
-    let r = b.col[j], g = b.col[j + 1], e = b.col[j + 2]; if (!b.glow[i]) { const q = Math.max(1, Math.min(steps, Math.round(lum[i] * steps + BAYER[(py & 3) * 4 + (px & 3)] * .3))) / steps, t = Math.min(1, Math.max(0, (q - .3) / .75)); r *= q * (cool[0] + (warm[0] - cool[0]) * t); g *= q * (cool[1] + (warm[1] - cool[1]) * t); e *= q * (cool[2] + (warm[2] - cool[2]) * t); }
-    const D = b.dep[i], I = b.id[i]; let line = 0; for (const o of [1, -1, W, -W]) { const v = i + o; if (v < 0 || v >= n) continue; if (b.id[v] !== I && b.dep[v] < D - .05 && I > 1) line = Math.max(line, b.glow[i] ? .3 : .58); }
-    if (line) { r = r * (1 - line) + 38 * line; g = g * (1 - line) + 20 * line; e = e * (1 - line) + 34 * line; }
-    out[k] = r; out[k + 1] = g; out[k + 2] = e; out[k + 3] = 255; }
-  b.lum = lum; return img;
+const WARM = [1, .8, .56], COOL = [.78, .74, 1.08];
+// Coloured light from every lamp over a cool evening shade, soft-edged shadows, dark corners and contact shadows,
+// a thin dark line round each thing and a bright one along its top edge.
+export function shade(b, img, { lights, sky, ambient = .4 }) {
+  const { W, H, n } = b, out = img.data, lit = b.lit = new Float32Array(n * 3), low = b.occ.filter(q => q[2] < .2 && q[5] - q[2] > .05);
+  for (let i = 0; i < n; i++) {
+    const j = i * 3; if (!b.id[i]) continue; if (b.glow[i]) { lit[j] = lit[j + 1] = lit[j + 2] = 1; continue; }
+    const x = b.pos[j], y = b.pos[j + 1], z = b.pos[j + 2], nx = b.nor[j], ny = b.nor[j + 1], nz = b.nor[j + 2], px = i % W, py = (i / W) | 0, k = BAYER[(py & 3) * 4 + (px & 3)], k2 = BAYER[(px & 3) * 4 + (py & 3)];
+    let a = ambient * (.74 + .34 * nz + .14 * ny - .02 * nx);
+    if (x >= 0 && y >= 0 && z >= 0) { a *= 1 - (nx > .5 ? 0 : .3 * Math.exp(-x * 4.5)) - (ny > .5 ? 0 : .3 * Math.exp(-y * 4.5)) - (nz > .5 ? 0 : .26 * Math.exp(-z * 5)); }
+    if (z < .04 && nz > .5) { let near = .3; for (const q of low) { const dx = Math.max(q[0] - x, 0, x - q[3]), dy = Math.max(q[1] - y, 0, y - q[4]); if (dx < near && dy < near) near = Math.min(near, Math.hypot(dx, dy)); } a *= .58 + 1.4 * near; }
+    let r = a * COOL[0], g = a * COOL[1], e = a * COOL[2];
+    for (const q of lights) {
+      const dx = q.x - x, dy = q.y - y, dz = q.z - z, d2 = dx * dx + dy * dy + dz * dz; if (d2 > q.r * q.r) continue;
+      const d = Math.sqrt(d2) || .001, c = (dx * nx + dy * ny + dz * nz) / d; if (c <= 0) continue;
+      let f = q.i * (.2 + .8 * c) * (1 - d / q.r) ** 1.5; if (f < .012) continue;
+      if (q.shadow !== false && blocked(b.occ, x + nx * .02, y + ny * .02, z + nz * .02, q.x + k * .5, q.y + k2 * .5, q.z)) f *= .16;
+      const t = q.c ?? WARM; r += f * t[0]; g += f * t[1]; e += f * t[2];
+    }
+    lit[j] = r; lit[j + 1] = g; lit[j + 2] = e;
+  }
+  const roll = v => (v < .8 ? v : .8 + (1 - Math.exp(-(v - .8) * 2)) * .32);
+  for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+    const i = py * W + px, k = i * 4, j = i * 3; if (!b.id[i]) { const c = sky(px, py); out[k] = c[0]; out[k + 1] = c[1]; out[k + 2] = c[2]; out[k + 3] = 255; continue; }
+    let r = b.col[j], g = b.col[j + 1], e = b.col[j + 2];
+    if (!b.glow[i]) { const q = BAYER[(py & 3) * 4 + (px & 3)] * .018; r *= roll(lit[j] + q); g *= roll(lit[j + 1] + q); e *= roll(lit[j + 2] + q); }
+    const D = b.dep[i], I = b.id[i]; let line = 0; for (const o of [1, -1, W, -W]) { const v = i + o; if (v < 0 || v >= n) continue; if (b.id[v] !== I && b.dep[v] < D - .05 && I > 1) line = Math.max(line, b.glow[i] ? .2 : .46); }
+    if (line) { r = r * (1 - line) + 22 * line; g = g * (1 - line) + 12 * line; e = e * (1 - line) + 26 * line; }
+    else if (!b.glow[i] && i + W < n && b.nor[j + 2] > .8 && b.id[i + W] === I && b.nor[(i + W) * 3 + 2] < .5) { r = r * 1.28 + 8; g = g * 1.24 + 6; e = e * 1.18 + 4; }
+    out[k] = r; out[k + 1] = g; out[k + 2] = e; out[k + 3] = 255;
+  }
+  return img;
 }
 
 // Where each named thing ended up on the picture: { name: [x0, y0, x1, y1] }.

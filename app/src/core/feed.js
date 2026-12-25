@@ -4,7 +4,7 @@ export function feedFor(viewerId, stories) {
 }
 
 // Family words that always mean somebody. If we cannot tell who, the story waits.
-const KIN_WORDS = ['ma', 'amma', 'appa', 'achan', 'ammamma', 'dada', 'maa', 'mom', 'mum', 'mummy', 'dad', 'papa', 'dadi', 'nani', 'nana', 'beta', 'beti', 'son', 'daughter', 'bahu', 'bhai', 'bhaiya', 'bhabhi', 'didi', 'di', 'jiju', 'chacha', 'chachu', 'chachi', 'mama', 'mami', 'bua', 'masi', 'pota', 'poti', 'husband', 'wife'];
+const KIN_WORDS = ['ma', 'amma', 'appa', 'achan', 'ammamma', 'dada', 'maa', 'mom', 'mum', 'mummy', 'dad', 'papa', 'dadi', 'nani', 'nana', 'beta', 'beti', 'son', 'daughter', 'bahu', 'bhai', 'bhaiya', 'bhabhi', 'didi', 'di', 'jiju', 'chacha', 'chachu', 'chachi', 'mama', 'mami', 'bua', 'masi', 'pota', 'poti', 'husband', 'wife', 'mother', 'father', 'brother', 'sister', 'tau', 'tai', 'kaka', 'kaki', 'mausi', 'mausa', 'fufa', 'saas', 'sasur', 'devar', 'jeth', 'nanad', 'achamma'];
 
 export const wordsOf = text => text.toLowerCase().replace(/['’]s\b/g, '').split(/[^\p{L}\p{M}]+/u).filter(Boolean);
 

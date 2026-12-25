@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import archive from '../data/archive.json';
 import { familyNow, membersOf, nameOf, addMemory, addNote, voice } from '../state/store.js';
 import Face from '../ui/Face.jsx';
 import Leave from './Leave.jsx';
 
-export const memoryOf = (family, id) => (family.id === 'raichand' ? archive.memories.find(m => m.id === id) : null);
+export const memoryOf = (family, id) => family.memories.find(m => m.id === id) ?? null;
 
 // One old day: how it is told, one thing hidden in it, what each person adds, and one question for an elder.
 export default function Memory({ state, card }) {

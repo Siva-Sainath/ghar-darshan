@@ -1,0 +1,48 @@
+import { useState } from 'react';
+import { familyNow, membersOf, nameOf, playPrank, watchAs, set, get } from '../state/store.js';
+import { PRANKS } from '../core/share.js';
+import { ROOM_NAMES } from '../iso/rooms.js';
+import Face from '../ui/Face.jsx';
+
+export default function Prank({ state, app, card }) {
+  const people = membersOf(state).filter(p => p.id !== state.viewer && !state.noPranks.includes(p.id));
+  const [to, setTo] = useState(people.find(p => p.id === card.to)?.id ?? null);
+  const [kind, setKind] = useState(null);
+  const [words, setWords] = useState('');
+  const [done, setDone] = useState(null);
+  const [note, setNote] = useState('');
+  const mine = state.pranks.filter(p => p.from === state.viewer).slice(-4).reverse();
+  function play() {
+    const prank = playPrank({ to, kind, words });
+    prank ? setDone(prank) : setNote('Keep it kind. Try other words.');
+  }
+  if (done) {
+    const room = PRANKS[done.kind].room;
+    return (
+      <>
+        <p className="announce" role="status">Done. It’s waiting for {nameOf(done.to)}{room ? ` in the ${ROOM_NAMES[room].toLowerCase()}` : ''}. Act normal.</p>
+        <button type="button" className="btn primary" onClick={() => { watchAs(done.to); app.go(room ?? app.room); app.say(`You are ${nameOf(done.to)} now.`); }}>See it as {nameOf(done.to)}</button>
+        <button type="button" className="btn" onClick={() => { setDone(null); setKind(null); setWords(''); }}>One more</button>
+      </>
+    );
+  }
+  const relation = to && familyNow(state).relation(state.viewer, to);
+  return (
+    <div className="composer">
+      <div className="choices" role="group" aria-label="Who is it for">
+        {people.map(p => <button type="button" key={p.id} className="btn chip small" aria-pressed={to === p.id} onClick={() => setTo(p.id)}><Face id={p.id} size={32} />{p.name}</button>)}
+      </div>
+      {to && <p>{relation ? `${nameOf(to)}, ${relation.line}. What happens to them?` : `What happens to ${nameOf(to)}?`}</p>}
+      {to && <div className="people">{Object.entries(PRANKS).map(([id, p]) => <button type="button" key={id} className="btn row" aria-pressed={kind === id} onClick={() => setKind(id)}><b>{p.name}</b><small>{p.does}</small></button>)}</div>}
+      {kind && (
+        <>
+          <textarea aria-label="What they see at the end" placeholder="A line for the end, if you like" rows="2" maxLength={140} value={words} onChange={e => setWords(e.target.value)} />
+          <button type="button" className="btn primary big" onClick={play}>Set it up</button>
+        </>
+      )}
+      {note && <p className="announce" role="alert">{note}</p>}
+      {mine.length > 0 && <><h3>Your pranks</h3>{mine.map(p => <p key={p.id}>{PRANKS[p.kind].name}: {p.laughed ? `${nameOf(p.to)} laughed.` : p.found ? `${nameOf(p.to)} fell for it.` : `${nameOf(p.to)} hasn’t found it yet.`}</p>)}</>}
+      <label className="check"><input type="checkbox" checked={state.noPranks.includes(state.viewer)} onChange={e => set({ noPranks: e.target.checked ? [...get().noPranks, state.viewer] : get().noPranks.filter(x => x !== state.viewer) })} /><span>No pranks on me, please</span></label>
+    </div>
+  );
+}

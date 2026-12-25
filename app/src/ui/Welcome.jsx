@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import welcome from '../data/welcome.json';
 import { listenTo } from '../core/needs.js';
 import { FAMILIES } from '../core/families.js';
-import { whoAmI, hardIn, colourIn, roomFor, HARD, COLOUR_NAMES } from '../core/welcome.js';
+import { whoAmI, hardIn, colourIn, roomFor, HARD } from '../core/welcome.js';
 import { HOMES } from '../iso/homes.js';
+import Avatars from './Avatars.jsx';
 import { get, set, applyNeeds, voice, chooseFamily, watchAs, familyNow, useStore } from '../state/store.js';
 import FamilyPicture from './FamilyPicture.jsx';
 import OwnFamily from './OwnFamily.jsx';
@@ -48,7 +49,6 @@ export default function Welcome({ onDone, boxRef }) {
     watchAs(found.person);
     setStep('home');
   }
-  const colour = state.look[state.viewer] ?? null;
   const wear = c => set({ look: { ...get().look, [get().viewer]: c } });
   function look(words) {
     const c = colourIn(words);
@@ -126,8 +126,7 @@ export default function Welcome({ onDone, boxRef }) {
         {!reply && step === 'look' && (
           <>
             <div className="choices">
-              <button type="button" className="btn" aria-pressed={!colour} onClick={() => wear(null)}>As I am</button>
-              {COLOUR_NAMES.map(c => <button type="button" key={c} className="btn" aria-pressed={colour === c} onClick={() => wear(c)}>{c[0].toUpperCase() + c.slice(1)}</button>)}
+              <Avatars />
             </div>
             <TalkRow speakOnly label="A colour" onStart={hush} onWords={look} />
             {note && <p className="note" role="status">{note}</p>}

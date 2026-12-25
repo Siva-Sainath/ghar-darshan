@@ -7,6 +7,7 @@ import { HOMES } from '../iso/homes.js';
 import { kindsOn, ask, permission } from '../state/notifying.js';
 import together from '../data/together.json';
 import OwnFamily from '../ui/OwnFamily.jsx';
+import Avatars from '../ui/Avatars.jsx';
 import TalkRow from '../ui/TalkRow.jsx';
 import Face from '../ui/Face.jsx';
 
@@ -16,7 +17,7 @@ const EASIER = { words: 'xl', strong: true, captions: true, waits: true, slow: t
 
 const Toggle = ({ on, onClick, children }) => <button type="button" className="btn" aria-pressed={on} onClick={onClick}>{children}: {on ? 'on' : 'off'}</button>;
 
-export default function Settings({ state }) {
+export default function Settings({ state, app }) {
   const family = familyNow(state);
   const needs = needsOf(state);
   const hard = needs.hard ?? [];
@@ -53,6 +54,9 @@ export default function Settings({ state }) {
       <h3>Who I am</h3>
       <div className="choices">{family.people.map(p => <button type="button" key={p.id} className="btn chip" aria-pressed={p.id === state.viewer} onClick={() => watchAs(p.id)}><Face id={p.id} size={32} />{p.name}</button>)}</div>
 
+      <h3>How I look</h3>
+      <Avatars />
+
       <h3>Home style</h3>
       <div className="choices">{Object.entries(HOMES).map(([id, h]) => <button type="button" key={id} className="btn" aria-pressed={(state.style ?? family.home) === id} onClick={() => set({ style: id })}>{h.label}</button>)}</div>
 
@@ -62,6 +66,8 @@ export default function Settings({ state }) {
         {state.own && <button type="button" className="btn" aria-pressed={state.family === 'own'} onClick={() => move('own')}>{state.own.name}</button>}
         <button type="button" className="btn" onClick={() => setOwn(true)}>Make your own</button>
       </div>
+
+      <button type="button" className="btn primary" onClick={() => app.open('invite')}>Bring your family in</button>
 
       <h3>Sound</h3>
       <div className="choices">
@@ -73,6 +79,7 @@ export default function Settings({ state }) {
       <h3>Comfort</h3>
       <div className="choices">{SIZES.map((label, i) => <button type="button" key={label} className="btn" aria-pressed={state.big === i} onClick={() => set({ big: i })}>{label}</button>)}</div>
       <div className="choices">
+        <Toggle on={Boolean(needs.easy)} onClick={() => applyNeeds({ ...needs, easy: !needs.easy })}>Four big buttons</Toggle>
         <Toggle on={state.contrast} onClick={() => set({ contrast: !state.contrast })}>Stronger colours</Toggle>
         <Toggle on={state.still} onClick={() => set({ still: !state.still })}>Stay still</Toggle>
       </div>

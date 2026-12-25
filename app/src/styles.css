@@ -218,7 +218,7 @@ video.photo { padding: 2px; }
 
 /* The home fills the screen; a real button lies over everything that can be tapped. */
 body { background: #2c1b33; }
-.stage { position: fixed; inset: 0; overflow: clip; touch-action: pan-y; user-select: none; }
+.stage { position: fixed; inset: 0; touch-action: pan-y; user-select: none; }
 .stage canvas { display: block; }
 /* With a panel open the whole room moves over, so the panel doesn't sit on the people in it. */
 .stage { transition: transform .4s; }
@@ -262,3 +262,70 @@ body { background: #2c1b33; }
 
 .face.letter { display: inline-grid; place-items: center; font-family: var(--title); font-weight: 700; background: var(--marigold-light); border: 3px solid var(--teak-dark); }
 .scene.words { display: grid; place-content: center; gap: 8px; padding: 12px; text-align: center; background: var(--lime); color: var(--ink); aspect-ratio: 5 / 3; }
+
+/* Rooms on either side, as little wooden signs at the edges. */
+.ways { position: fixed; z-index: 2; left: 0; right: 0; top: 46%; display: flex; justify-content: space-between; pointer-events: none; }
+.way { pointer-events: auto; display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 2px 14px 4px 8px; font: 600 19px var(--title); color: var(--lime); background: var(--teak); border: 3px solid var(--teak-dark); border-left: 0; box-shadow: 0 4px 0 var(--teak-dark), inset 0 3px 0 var(--teak-light); cursor: pointer; }
+.way.right { padding: 2px 8px 4px 14px; border-left: 3px solid var(--teak-dark); border-right: 0; }
+.way i { font: 700 28px/1 var(--read); color: var(--marigold-light); }
+.way:hover { background: var(--terracotta-dark); }
+
+.stage { transition: transform .5s; }
+.stage.upside { transform: rotate(180deg); }
+.prank { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.prank > * { pointer-events: auto; }
+.prank .huh { position: absolute; left: 50%; bottom: calc(var(--dock, 160px) + 12px); transform: translateX(-50%); background: var(--marigold-light); }
+.crawl, .runs, .parcel { position: absolute; padding: 0; background: none; border: 0; cursor: pointer; }
+.crawl { top: 34%; left: 60%; animation: crawl 14s linear infinite alternate; }
+@keyframes crawl { 0% { left: 72%; top: 22%; } 40% { left: 42%; top: 38%; } 55% { left: 42%; top: 38%; } 100% { left: 8%; top: 26%; } }
+.runs { left: -130px; animation: runs 3.4s linear infinite; }
+.runs canvas { transform: scaleX(-1); }
+@keyframes runs { to { left: 105%; } }
+.parcel { inset: 0; margin: auto; width: 320px; height: 300px; display: grid; justify-items: center; align-content: center; gap: 8px; }
+.parcel canvas { animation: drop .5s cubic-bezier(.2, 1.4, .4, 1); }
+.parcel b { padding: 4px 14px; font: 600 var(--fs) var(--title); background: var(--lime); border: 3px solid var(--teak-dark); }
+@keyframes drop { from { transform: translateY(-80px) scale(.6); opacity: 0; } }
+.gotcha { position: fixed; z-index: 6; inset: 0; margin: auto; width: min(460px, calc(100vw - 24px)); height: fit-content; display: grid; justify-items: center; gap: 12px; padding: 20px; text-align: center; font-size: var(--fs); background: var(--lime); border: 4px solid var(--teak-dark); box-shadow: 0 8px 0 var(--teak-dark); animation: drop .35s; }
+.gotcha h2 { font-size: calc(var(--fs) * 1.8); color: var(--terracotta-dark); }
+.gotcha .choices { justify-content: center; }
+
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.shot { margin: 0; display: grid; gap: 8px; padding: 10px; background: var(--white); border: 3px solid var(--teak-dark); }
+.shot > img { width: 100%; max-height: 420px; object-fit: cover; }
+.shot audio { width: 100%; }
+.shot figcaption { display: flex; gap: 10px; align-items: flex-start; }
+.shot small { font-size: 16px; }
+.said { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 17px; }
+.said span { display: inline-flex; align-items: center; gap: 4px; }
+.picked { width: 100%; max-height: 300px; object-fit: contain; background: var(--white); }
+.avatars { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.avatar { width: 60px; height: 60px; padding: 0; font: 600 24px var(--read); background: var(--lime); border: 3px solid var(--teak-dark); cursor: pointer; }
+.avatar img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.avatar[aria-pressed='true'], .btn[aria-pressed='true'] { outline: 4px solid var(--marigold); outline-offset: 0; }
+.invitee { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: center; padding: 10px 0; border-bottom: 2px solid var(--lime3); }
+.invitee .check { grid-column: 2 / 4; align-items: center; font-size: 18px; }
+.whoswho { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 18px; }
+.whoswho li { display: flex; align-items: center; gap: 8px; }
+.whoswho .btn { margin-left: auto; min-height: 40px; font-size: 16px; }
+
+.talkin { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 12px; background: rgb(44 27 51 / .5); }
+.talkin .board { width: min(760px, 100%); justify-items: center; animation-delay: 0s; padding: 24px 20px; }
+.talkin h2 { font: 600 34px/1.25 var(--read); }
+.talkin .choices { justify-content: center; }
+.talkin .btn { font-size: 24px; min-height: 60px; }
+.ear { display: flex; align-items: center; gap: 12px; min-height: 60px; font-size: 22px; }
+.ear.on { padding: 4px 20px; background: var(--marigold-light); border: 3px solid var(--teak-dark); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; }
+.pair .btn { min-height: 84px; }
+.easybar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: min(1000px, 100%); }
+.easybar .btn { min-height: 84px; flex-wrap: wrap; font-size: 24px; }
+.easybar .mic { grid-column: 1 / -1; min-height: 60px; background: var(--marigold-light); }
+.easybar em { font: 600 17px var(--read); color: var(--lime); background: var(--rani); padding: 0 8px; }
+@media (max-width: 759px) {
+  .way { min-height: 48px; font-size: 16px; padding: 0 8px 2px 4px; }
+  .way.right { padding: 0 4px 2px 8px; }
+  .easybar { grid-template-columns: 1fr 1fr; }
+  .easybar .btn { min-height: 72px; font-size: 21px; }
+  .talkin h2 { font-size: 28px; }
+  .pair { grid-template-columns: 1fr; }
+}

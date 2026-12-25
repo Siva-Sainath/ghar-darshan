@@ -1,0 +1,20 @@
+// A photo from this phone, made small enough to keep on it.
+export async function shrink(file, most = 900) {
+  const image = await createImageBitmap(file, { imageOrientation: 'from-image' }), k = Math.min(1, most / Math.max(image.width, image.height));
+  const c = Object.assign(document.createElement('canvas'), { width: Math.round(image.width * k), height: Math.round(image.height * k) });
+  c.getContext('2d').drawImage(image, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', .8);
+}
+export const photoSrc = photo => (/^(data|blob):/.test(photo) ? photo : `/photos/${photo}`);
+
+// Hands a file to the phone's own share sheet (WhatsApp and the rest), or saves it where there is none.
+// Answers 'shared', 'saved' or 'stopped'.
+export async function shareFile(file, text) {
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], text }); return 'shared'; } catch (e) { if (e.name === 'AbortError') return 'stopped'; }
+  }
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30_000);
+  return 'saved';
+}

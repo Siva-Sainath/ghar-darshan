@@ -1,8 +1,12 @@
 {
   "note": "Our own made-up families. 'wink' names what a fan may be reminded of; no characters, lines, songs or faces are taken from it.",
   "families": [
-    { "id": "raichand", "name": "The Raichands", "home": "north", "city": "Delhi", "wink": "Kabhi Khushi Kabhie Gham", "line": "Big feelings, bigger dining table. Nobody says sorry first.", "you": "rahul", "cast": ["dadi", "yash", "nandini", "rahul", "anjali", "rohan", "poo", "krish"], "data": "raichand" },
-    { "id": "saraf", "name": "The Sarafs", "home": "modern", "city": "Mumbai", "wink": "Sarabhai vs Sarabhai", "line": "A sea-facing flat, very good manners, and very polite insults.", "you": "kabir",
+    { "id": "raichand",
+      "tree": {"dadi": {"sex": "f"}, "yash": {"sex": "m", "parents": ["dadi"], "spouse": "nandini"}, "nandini": {"sex": "f", "spouse": "yash"}, "rahul": {"sex": "m", "parents": ["yash", "nandini"], "spouse": "anjali"}, "rohan": {"sex": "m", "parents": ["yash", "nandini"]}, "anjali": {"sex": "f", "parents": ["~anjalis-mother"], "spouse": "rahul"}, "poo": {"sex": "f", "parents": ["~anjalis-mother"]}, "~anjalis-mother": {"sex": "f"}, "krish": {"sex": "m", "parents": ["rahul", "anjali"]}},
+      "name": "The Raichands", "home": "north", "city": "Delhi", "wink": "Kabhi Khushi Kabhie Gham", "line": "Big feelings, bigger dining table. Nobody says sorry first.", "you": "rahul", "cast": ["dadi", "yash", "nandini", "rahul", "anjali", "rohan", "poo", "krish"], "data": "raichand" },
+    { "id": "saraf",
+      "tree": {"ila": {"sex": "f", "spouse": "harish"}, "harish": {"sex": "m", "spouse": "ila"}, "kabir": {"sex": "m", "parents": ["harish", "ila"], "spouse": "pinky"}, "pinky": {"sex": "f", "spouse": "kabir"}, "ronak": {"sex": "m", "parents": ["harish", "ila"]}},
+      "name": "The Sarafs", "home": "modern", "city": "Mumbai", "wink": "Sarabhai vs Sarabhai", "line": "A sea-facing flat, very good manners, and very polite insults.", "you": "kabir",
       "people": [
         { "id": "ila", "name": "Ila", "role": "mother", "city": "Mumbai", "is": "Believes there is a correct spoon for everything." },
         { "id": "harish", "name": "Harish", "role": "father", "city": "Mumbai", "is": "Starts small fires at dinner, then asks for more rice." },
@@ -15,7 +19,9 @@
         { "id": "sf-poem", "by": "ronak", "people": ["ronak"], "source": "Wrote a poem on our fridge. Fourteen verses. Nobody has said anything yet.", "headline": "Ronak writes fourteen verses for a fridge", "anchor": "Ronak wrote a poem about the fridge. It has fourteen verses. Nobody has said anything yet.", "sidekick": "Fourteen! The ice will melt before it ends!", "ask": "Ask him to read you one verse. Only one." },
         { "id": "sf-sale", "by": "pinky", "people": ["pinky"], "source": "Got 2 lamps for the price of 1. We have no table for them.", "headline": "Pinky buys two lamps and no table", "anchor": "Pinky got two lamps for the price of one. There's no table to put them on.", "sidekick": "Now she needs a table. On sale!", "ask": "Ask her what she's looking at next." }
       ] },
-    { "id": "menon", "name": "The Menons", "home": "south", "city": "Kochi", "wink": "#Home, the Malayalam film", "line": "A father, a new phone, and two sons who say 'one minute'.", "you": "arjun",
+    { "id": "menon",
+      "tree": {"ammamma": {"sex": "f"}, "leela": {"sex": "f", "parents": ["ammamma"], "spouse": "raghavan"}, "raghavan": {"sex": "m", "spouse": "leela"}, "arjun": {"sex": "m", "parents": ["raghavan", "leela"]}, "unni": {"sex": "m", "parents": ["raghavan", "leela"]}},
+      "name": "The Menons", "home": "south", "city": "Kochi", "wink": "#Home, the Malayalam film", "line": "A father, a new phone, and two sons who say 'one minute'.", "you": "arjun",
       "people": [
         { "id": "ammamma", "name": "Ammamma", "role": "grandmother", "city": "Kochi", "is": "Hears nothing you say, and everything you whisper." },
         { "id": "raghavan", "name": "Raghavan", "role": "father", "city": "Kochi", "is": "Learning the smartphone. The smartphone is winning." },
@@ -28,7 +34,9 @@
         { "id": "mn-mango", "by": "leela", "people": ["leela", "ammamma"], "source": "First mangoes from our tree. Ammamma counted 41. Now 38. She is asking questions.", "headline": "Three mangoes are missing", "anchor": "The first mangoes are here. Ammamma counted forty-one. Now there are thirty-eight, and she's asking questions.", "sidekick": "Three mangoes gone! Nobody leave the house!", "ask": "Ask Ammamma who she suspects." },
         { "id": "mn-garden", "by": "unni", "people": ["raghavan", "unni"], "source": "Achan's terrace garden has 9 tomatoes. He sent me 9 separate photos.", "headline": "Nine tomatoes, nine photos", "anchor": "There are nine tomatoes in Raghavan's terrace garden. He sent Unni nine photos. One for each.", "sidekick": "Every tomato is special! I respect that!", "ask": "Ask him which one is his favourite." }
       ] },
-    { "id": "agarwal", "name": "The Agarwals", "home": "joint", "city": "Jaipur", "wink": "Hum Saath-Saath Hain", "line": "Eleven people, one bathroom, and nobody eats till everyone is home.", "you": "meenu",
+    { "id": "agarwal",
+      "tree": {"babuji": {"sex": "m", "spouse": "maaji"}, "maaji": {"sex": "f", "spouse": "babuji"}, "vinod": {"sex": "m", "parents": ["babuji", "maaji"], "spouse": "sunita"}, "sunita": {"sex": "f", "spouse": "vinod"}, "meenu": {"sex": "f", "parents": ["babuji", "maaji"]}, "golu": {"sex": "m", "parents": ["vinod", "sunita"]}},
+      "name": "The Agarwals", "home": "joint", "city": "Jaipur", "wink": "Hum Saath-Saath Hain", "line": "Eleven people, one bathroom, and nobody eats till everyone is home.", "you": "meenu",
       "people": [
         { "id": "babuji", "name": "Babuji", "role": "grandfather", "city": "Jaipur", "is": "One look, and the whole house stands straight." },
         { "id": "maaji", "name": "Maaji", "role": "grandmother", "city": "Jaipur", "is": "Runs eleven people with one bunch of keys." },

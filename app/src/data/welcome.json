@@ -1,18 +1,23 @@
 {
  "who": {
-  "text": "Come in! Who are you in this family?"
+  "text": "Come in! Who are you in this family?",
+  "audio": "welcome-who-d71964"
  },
  "home": {
-  "text": "Which home feels like yours?"
+  "text": "Which home feels like yours?",
+  "audio": "welcome-home-4464ce"
  },
  "look": {
-  "text": "That’s you. Happy with this?"
+  "text": "That’s you. Happy with this?",
+  "audio": "welcome-look-8f493a"
  },
  "ask": {
-  "text": "And what’s been hard lately?"
+  "text": "And what’s been hard lately?",
+  "audio": "welcome-ask-047b6a"
  },
  "private": {
-  "text": "Only you see this. If you speak, Sarvam turns your voice into words."
+  "text": "Only you see this. If you speak, Sarvam turns your voice into words.",
+  "audio": "welcome-private-21252e"
  },
  "fine": {
   "text": "Lovely. If anything bothers you later, just tell me.",
@@ -24,19 +29,24 @@
  },
  "kind": {
   "eating": {
-   "text": "Eating alone gets quiet. Come to the kitchen, there’s a plate for you."
+   "text": "Eating alone gets quiet. Come to the kitchen, there’s a plate for you.",
+   "audio": "welcome-kind-eating-a643ee"
   },
   "time": {
-   "text": "Those hours do get in the way. I’ll show you when to call."
+   "text": "Those hours do get in the way. I’ll show you when to call.",
+   "audio": "welcome-kind-time-251e8d"
   },
   "worry": {
-   "text": "It’s hard to worry from far away. Come, sit on the balcony."
+   "text": "It’s hard to worry from far away. Come, sit on the balcony.",
+   "audio": "welcome-kind-worry-782f2c"
   },
   "see": {
-   "text": "No problem at all. I’ll make things big and go slowly."
+   "text": "No problem at all. I’ll make things big and go slowly.",
+   "audio": "welcome-kind-see-025975"
   },
   "alone": {
-   "text": "You’re not on your own here. Come, sit with everyone."
+   "text": "You’re not on your own here. Come, sit with everyone.",
+   "audio": "welcome-kind-alone-5320ce"
   }
  },
  "replies": {
@@ -67,6 +77,32 @@
   "motion": {
    "text": "Okay, I’ll keep everything still for you.",
    "audio": "welcome-motion-92107e"
+  }
+ },
+ "talk": {
+  "hello": {
+   "text": "Namaste! I’m Tara. You don’t have to press anything. Just talk to me.",
+   "audio": "welcome-talk-hello-ea17bf"
+  },
+  "name": {
+   "text": "Tell me, what is your name?",
+   "audio": "welcome-talk-name-0cd12c"
+  },
+  "big": {
+   "text": "Shall I make the words bigger for you?",
+   "audio": "welcome-talk-big-8fdb24"
+  },
+  "miss": {
+   "text": "And who do you miss the most?",
+   "audio": "welcome-talk-miss-12055b"
+  },
+  "again": {
+   "text": "I didn’t hear that well. Once more, please?",
+   "audio": "welcome-talk-again-c6c2a8"
+  },
+  "end": {
+   "text": "Good. Sit comfortably. Here is the news from home.",
+   "audio": "welcome-talk-end-b757ce"
   }
  }
 }

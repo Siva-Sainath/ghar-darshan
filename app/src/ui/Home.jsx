@@ -1,11 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createHome } from '../iso/home.js';
 import { drawScene, SCENE_W, SCENE_H } from '../art/scenes.js';
 import { canvas as surface } from '../art/draw.js';
 import { director, familyNow } from '../state/store.js';
+import { photoSrc } from './photo.js';
+import { loadImage } from './postcard.js';
 
-// People and doors are always labelled; things show theirs on hover or focus, and on a first visit.
-// Jars stand close together, so only one with something for you is named then.
+const HERO = { living: 'tv', chai: 'cups', kitchen: 'stove', pets: 'moti' };
 // A button at least 48px each way, round the same centre, with small things lying over big ones.
 const box = ({ x, y, w, h, kind }) => {
   const width = Math.max(48, w), height = Math.max(48, h);
@@ -13,7 +14,7 @@ const box = ({ x, y, w, h, kind }) => {
 };
 
 // The room that fills the screen, with a real button over everything in it that can be tapped.
-export default function Home({ aside, room, homeStyle, cast, still, waiting, intro, label, onPick, homeRef }) {
+export default function Home({ aside, room, homeStyle, cast, still, memories, intro, label, onPick, homeRef, upside, photos = [], city }) {
   const view = useRef(null), home = useRef(null), dragged = useRef(0);
   const [spots, setSpots] = useState([]);
 
@@ -23,7 +24,16 @@ export default function Home({ aside, room, homeStyle, cast, still, waiting, int
     homeRef.current = h;
     return () => { homeRef.current = null; h.destroy(); };
   }, [still]);
-  useLayoutEffect(() => { home.current.set({ room, home: homeStyle, cast, waiting }); }, [room, homeStyle, JSON.stringify(cast), still, waiting]);
+  useLayoutEffect(() => { home.current.set({ room, home: homeStyle, cast, memories, city }); }, [room, homeStyle, city, JSON.stringify(cast), still, memories]);
+
+  // Real photos for the frames, the floor and the memory doors, loaded once each.
+  const wall = photos.join('|'), doors = (memories ?? []).map(m => m.photo).filter(Boolean);
+  useEffect(() => {
+    let live = true;
+    const small = src => loadImage(photoSrc(src)).then(img => { const k = Math.min(1, 420 / Math.max(img.width, img.height)), c = surface(Math.round(img.width * k), Math.round(img.height * k)); c.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, c.width, c.height); return c; }).catch(() => null);
+    Promise.all([Promise.all(photos.map(small)), Promise.all(doors.map(small))]).then(([a, d]) => { if (live) home.current?.set({ photos: a.filter(Boolean), pics: new Map(doors.map((x, i) => [x, d[i]]).filter(([, c]) => c)) }); });
+    return () => { live = false; };
+  }, [wall, doors.join('|'), still]);
 
   // What is on the news is on the set in the living room too.
   useEffect(() => {
@@ -49,9 +59,19 @@ export default function Home({ aside, room, homeStyle, cast, still, waiting, int
     addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   };
 
-  const named = s => s.kind !== 'thing' || (intro && (!s.id.startsWith('jar-') || label(s).includes('for you')));
+  // Few names, and never one over another: the others first, then something left for you, then the one thing this room is for.
+  const weight = s => (s.kind === 'person' ? (s.you ? (intro ? 2 : 0) : 5) : label(s).includes('for you') ? 4 : intro && HERO[room] === s.id ? 3 : 0);
+  const named = useMemo(() => {
+    const taken = [], show = new Set();
+    for (const s of spots.filter(weight).sort((a, b) => weight(b) - weight(a))) {
+      const w = label(s).length * 8 + 14, x = s.x + s.w / 2, r = { l: x - w / 2, r: x + w / 2, t: s.y - 24, b: s.y + 4 };
+      if (taken.some(q => r.l < q.r && q.l < r.r && r.t < q.b && q.t < r.b)) continue;
+      taken.push(r); show.add(s.id);
+    }
+    return s => show.has(s.id);
+  }, [spots, intro, label]);
   return (
-    <main className={`stage${aside ? ` aside ${aside}` : ''}`} onPointerDown={down} aria-label="The home">
+    <main className={`stage${aside ? ` aside ${aside}` : ''}${upside ? ' upside' : ''}`} onPointerDown={down} aria-label="The home">
       <canvas ref={view} aria-hidden="true" />
       {[...spots].sort((a, b) => a.x - b.x).map(s => (
         <button type="button" key={`${s.kind}-${s.id}`} data-spot={s.id} className={`spot ${s.kind}${named(s) ? ' named' : ''}`} style={box(s)}

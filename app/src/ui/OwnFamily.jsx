@@ -1,43 +1,71 @@
 import { useState } from 'react';
-import { CITIES, ROLES, customFamily } from '../core/families.js';
+import { CITIES, customFamily } from '../core/families.js';
+import { RELATIONS, whose, treeFrom, relation } from '../core/kin.js';
 import { HOMES } from '../iso/homes.js';
 
-const Pick = ({ label, value, onChange, options }) => (
-  <label className="field"><span>{label}</span><select value={value} onChange={e => onChange(e.target.value)}>{options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
-);
-const cities = Object.keys(CITIES).map(c => [c, c]);
+const Pick = ({ label, value, onChange, children }) => <label className="field"><span>{label}</span><select value={value} onChange={e => onChange(e.target.value)}>{children}</select></label>;
+const cities = Object.keys(CITIES).map(c => <option key={c}>{c}</option>);
+const groups = Object.entries(RELATIONS).reduce((all, [id, r]) => { (all[r.group] ??= []).push([id, r.label]); return all; }, {});
+let made = 0;
+const blank = city => ({ id: `p${++made}`, name: '', is: '', of: '', call: '', city });
 
-// Your own family: its name, its home, and who is in it.
+// Your own family, one person at a time: what they are to you, and everyone else's place follows from that.
 export default function OwnFamily({ onDone, onBack }) {
+  const [me, setMe] = useState({ name: '', sex: '', city: 'Bengaluru' });
   const [name, setName] = useState('');
   const [home, setHome] = useState('modern');
   const [city, setCity] = useState('Delhi');
-  const [people, setPeople] = useState([{ name: '', role: 'daughter', city: 'Bengaluru' }, { name: '', role: 'mother', city: 'Delhi' }]);
-  const [you, setYou] = useState(0);
+  const [people, setPeople] = useState([]);
+  const [now, setNow] = useState(blank('Delhi'));
   const [note, setNote] = useState('');
-  const change = (i, patch) => setPeople(people.map((p, n) => (n === i ? { ...p, ...patch } : p)));
+  const ready = me.name.trim() && me.sex, choices = whose(now.is, people);
+  const taken = is => RELATIONS[is].one && people.some(p => p.is === is);
+  const tree = me.sex ? treeFrom({ id: 'me', sex: me.sex }, people) : null;
 
+  function add() {
+    if (!now.name.trim()) return setNote('What’s their name?'), false;
+    if (!now.is) return setNote(`What is ${now.name.trim()} to you?`), false;
+    const list = [...people, { ...now, of: now.of || choices[0]?.id }];
+    setPeople(list); setNow(blank(now.city)); setNote('');
+    return list;
+  }
   function submit(e) {
     e.preventDefault();
-    if (!people[you]?.name.trim()) return setNote('Write your own name first.');
-    if (people.filter(p => p.name.trim()).length < 2) return setNote('Add at least one more person.');
-    onDone(customFamily({ name, home, city, people, you: people.slice(0, you).filter(p => p.name.trim()).length }));
+    if (!ready) return setNote('Tell me your own name first.');
+    const list = now.name.trim() ? add() : people;
+    if (!list) return;
+    if (!list.length) return setNote('Add at least one more person.');
+    onDone(customFamily({ name, home, city, you: me, people: list }));
   }
   return (
     <form className="own" onSubmit={submit}>
-      <label className="field"><span>Family name</span><input value={name} onChange={e => setName(e.target.value)} placeholder="The Sharmas" /></label>
-      <Pick label="Home looks like" value={home} onChange={setHome} options={Object.entries(HOMES).map(([id, h]) => [id, h.label])} />
-      <Pick label="Home city" value={city} onChange={setCity} options={cities} />
-      {people.map((p, i) => (
-        <fieldset key={i}>
-          <legend>Person {i + 1}</legend>
-          <label className="field"><span>Name</span><input value={p.name} onChange={e => change(i, { name: e.target.value })} /></label>
-          <Pick label="Is the" value={p.role} onChange={role => change(i, { role })} options={ROLES.map(r => [r, r])} />
-          <Pick label="Lives in" value={p.city} onChange={c => change(i, { city: c })} options={cities} />
-          <label className="check"><input type="radio" name="you" checked={you === i} onChange={() => setYou(i)} /><span>This is me</span></label>
+      <fieldset>
+        <legend>You</legend>
+        <label className="field"><span>Your name</span><input value={me.name} maxLength={20} onChange={e => setMe({ ...me, name: e.target.value })} /></label>
+        <Pick label="You live in" value={me.city} onChange={v => setMe({ ...me, city: v })}>{cities}</Pick>
+        <div className="field"><span>At home you’re a</span><div className="choices">{[['f', 'Daughter'], ['m', 'Son']].map(([v, t]) => <button type="button" key={v} className="btn small" aria-pressed={me.sex === v} onClick={() => setMe({ ...me, sex: v })}>{t}</button>)}</div></div>
+      </fieldset>
+      {people.length > 0 && <ul className="whoswho">{people.map(p => <li key={p.id}><b>{p.name}</b> {relation(tree, 'me', p.id)?.detail ?? 'like family'}<button type="button" className="btn small" aria-label={`Take out ${p.name}`} onClick={() => setPeople(people.filter(q => q !== p))}>Remove</button></li>)}</ul>}
+      {ready && people.length < 11 && (
+        <fieldset>
+          <legend>{people.length ? 'Who else?' : 'Who’s at home?'}</legend>
+          <label className="field"><span>Their name</span><input value={now.name} maxLength={20} onChange={e => setNow({ ...now, name: e.target.value })} /></label>
+          <Pick label="They are your" value={now.is} onChange={is => setNow({ ...now, is, of: '' })}><option value="">Choose</option>{Object.entries(groups).map(([g, list]) => <optgroup key={g} label={g}>{list.filter(([id]) => !taken(id)).map(([id, t]) => <option key={id} value={id}>{t}</option>)}</optgroup>)}</Pick>
+          {choices.length > 0 && <Pick label={RELATIONS[now.is].marries ? 'Married to' : 'Child of'} value={now.of || choices[0].id} onChange={of => setNow({ ...now, of })}>{choices.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</Pick>}
+          {now.is === 'friend' && <Pick label="They are a" value={now.sex ?? 'm'} onChange={sex => setNow({ ...now, sex })}><option value="f">Woman or girl</option><option value="m">Man or boy</option></Pick>}
+          <label className="field"><span>You call them</span><input value={now.call} maxLength={20} placeholder="Maa, Chachu, Bubu…" onChange={e => setNow({ ...now, call: e.target.value })} /></label>
+          <Pick label="They live in" value={now.city} onChange={v => setNow({ ...now, city: v })}>{cities}</Pick>
+          <button type="button" className="btn" onClick={add}>Add them</button>
         </fieldset>
-      ))}
-      {people.length < 8 && <button type="button" className="btn" onClick={() => setPeople([...people, { name: '', role: 'son', city }])}>Add a person</button>}
+      )}
+      {people.length > 0 && (
+        <fieldset>
+          <legend>Your home</legend>
+          <label className="field"><span>Family name</span><input value={name} maxLength={40} onChange={e => setName(e.target.value)} placeholder="The Sharmas" /></label>
+          <Pick label="Looks like" value={home} onChange={setHome}>{Object.entries(HOMES).map(([id, h]) => <option key={id} value={id}>{h.label}</option>)}</Pick>
+          <Pick label="Is in" value={city} onChange={setCity}>{cities}</Pick>
+        </fieldset>
+      )}
       {note && <p className="announce" role="alert">{note}</p>}
       <div className="choices"><button type="submit" className="btn primary">That’s us</button><button type="button" className="btn" onClick={onBack}>Back</button></div>
     </form>

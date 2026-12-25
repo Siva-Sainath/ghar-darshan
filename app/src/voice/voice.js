@@ -2,8 +2,9 @@
 // and silent reading time. Sound that goes through Web Audio is also measured, for the TV's sound bars.
 import { createSounds } from './sounds.js';
 import { PRESENTERS } from './presenters.js';
+import { soundOf } from './speech.js';
 
-export function createVoice({ isMuted, signed }) {
+export function createVoice({ isMuted }) {
   let ctx = null, analyser = null, player = null, sounds = null;
   const unlock = () => {
     if (!ctx) {
@@ -30,13 +31,11 @@ export function createVoice({ isMuted, signed }) {
     player.play().catch(fail);
   });
 
-  const server = async (text, role, pace, signal) => {
-    const sig = signed.get(text);
-    if (!sig) throw new Error('not signed');
-    const res = await fetch('/api/speak', { method: 'POST', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, role, pace, sig }) });
-    if (!res.ok) throw new Error('speak');
-    const url = URL.createObjectURL(await res.blob());
-    try { await file(url, signal, 1); } finally { URL.revokeObjectURL(url); }
+  const server = async (text, role, audio, signal, rate) => {
+    const url = await soundOf({ text, role, audio });
+    if (signal.aborted) return;
+    if (!url) throw new Error('speak');
+    await file(url, signal, rate);
   };
 
   const phone = (text, role, pace, signal) => new Promise((done, fail) => {
@@ -61,7 +60,7 @@ export function createVoice({ isMuted, signed }) {
     const rate = pace === 'slow' ? .85 : 1;
     const tries = [
       audio && (() => file(`/audio/${audio}.mp3`, signal, rate)),
-      signed.has(text) && (() => server(text, role, pace, signal)),
+      () => server(text, role, null, signal, rate),
       () => phone(text, role, pace, signal),
     ].filter(Boolean);
     for (const attempt of tries) {
