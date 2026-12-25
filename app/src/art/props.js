@@ -1,5 +1,6 @@
 // Furniture and keepsakes. Light comes from the top left; every material has three tones.
-import { sprite, make, outline } from './draw.js';
+import { make } from './draw.js';
+import { remaster } from './remaster.js';
 
 // A steel container with a lid: the shelf in every Indian kitchen.
 const dabba = (b, x, y, w, h) => b.r(x, y + 2, w, h - 2, 'steel').r(x + w - 2, y + 2, 2, h - 2, 'steelDark').r(x + 1, y + 2, 1, h - 2, 'steelLight')
@@ -12,10 +13,6 @@ const clayPot = (b, x, y, w, h) => {
 const leaf = (b, x, y, c = 'neem', d = 'neemDark', l = 'neemLight') => b.r(x + 1, y, 3, 1, c).r(x, y + 1, 5, 2, c).r(x + 1, y + 3, 3, 1, d).p(x + 1, y + 1, l).p(x + 2, y + 1, l).p(x + 4, y + 2, d);
 const marigold = (b, x, y) => b.r(x, y, 3, 3, 'marigold').p(x + 1, y + 1, 'marigoldLight').p(x, y, 'marigoldLight').p(x + 2, y + 2, 'terracotta');
 const wood = (b, x, y, w, h) => b.r(x, y, w, h, 'teak').r(x, y, w, 2, 'teakLight').r(x, y + h - 2, w, 2, 'teakDark').r(x + w - 1, y, 1, h, 'teakDark');
-
-// Three-by-five capitals, for the little signs in the house.
-const GLYPH = { G: ['111', '100', '101', '101', '111'], H: ['101', '101', '111', '101', '101'], A: ['111', '101', '111', '101', '101'], R: ['110', '101', '110', '101', '101'] };
-const text = (b, word, x, y, c) => [...word].forEach((ch, i) => b.m(x + i * 4, y, GLYPH[ch], { 1: c }));
 
 const DRAW = {
   // ---------------- kitchen ----------------
@@ -370,9 +367,18 @@ const DRAW = {
     for (let x = 2; x < 17; x += 4) b.r(x, 2, 2, 21, 'indigo').p(x, 2, 'brassLight').p(x + 1, 1, 'brass');
     b.o(8, 12, 3, 3, 'brass').o(8, 12, 1, 1, 'indigoDark');
   }],
-  nameplate: [23, 11, b => {
-    b.r(1, 1, 21, 9, 'brass').r(1, 1, 21, 1, 'brassLight').r(1, 9, 21, 1, 'brassDark');
-    text(b, 'GHAR', 4, 3, 'ink');
+  nameplate: [38, 16, b => {
+    b.r(1, 1, 36, 14, 'brass').r(1, 1, 36, 1, 'brassLight').r(1, 14, 36, 1, 'brassDark');
+  }],
+  radio: [20, 30, b => {
+    // A wooden radio with a cloth front, on its own small table.
+    b.r(2, 18, 16, 3, 'teakLight').r(2, 20, 16, 1, 'teak').r(3, 21, 2, 8, 'teakDark').r(15, 21, 2, 8, 'teakDark');
+    b.r(2, 6, 16, 12, 'teak').r(2, 6, 16, 2, 'teakLight').r(2, 16, 16, 2, 'teakDark');
+    b.r(4, 9, 8, 7, 'lime3'); for (let x = 5; x < 12; x += 2) b.r(x, 9, 1, 7, 'teakDark');
+    b.r(13, 9, 4, 2, 'lime').p(15, 9, '#d9362c').o(15, 14, 1, 1, 'brass').line(14, 5, 17, 1, 'steelDark');
+  }],
+  parcel: [16, 16, b => {
+    b.r(3, 6, 10, 8, 'rani').r(2, 5, 12, 3, 'rani').r(7, 5, 2, 9, 'marigoldLight').r(2, 6, 12, 1, 'marigoldLight').r(5, 2, 2, 3, 'marigoldLight').r(9, 2, 2, 3, 'marigoldLight').r(7, 3, 2, 2, 'brass').r(11, 9, 3, 3, 'lime');
   }],
   phoneTable: [20, 28, b => {
     // Small teak table with the family phone standing on it.
@@ -421,13 +427,51 @@ const DRAW = {
   }],
 };
 
+// Detail that only exists at 32px. `at` turns a point of the small drawing into a point here.
+// Many small leaves, lighter towards the top left.
+function foliage(b, cx, cy, rx, ry, n) {
+  for (let i = 0; i < n; i++) {
+    const a = i * 2.39996, r = Math.sqrt((i + .5) / n);
+    const x = Math.round(cx + Math.cos(a) * r * rx), y = Math.round(cy + Math.sin(a) * r * ry);
+    const light = (x - cx) / rx + (y - cy) / ry, c = light < -.5 ? '#a9cc6e' : light < .35 ? 'neemLight' : 'neemDark';
+    b.r(x - 2, y - 1, 5, 3, 'neem').r(x - 1, y - 2, 3, 1, c).r(x - 2, y - 1, 4, 1, c).p(x + 2, y + 1, 'neemDark');
+  }
+}
+const DETAIL = {
+  // Letters drawn straight at full size, so they stay crisp.
+  nameplate: b => {
+    const glyph = { G: ['01110', '10000', '10111', '10001', '01110'], H: ['10001', '10001', '11111', '10001', '10001'], A: ['01110', '10001', '11111', '10001', '10001'], R: ['11110', '10001', '11110', '10010', '10001'] };
+    [...'GHAR'].forEach((ch, i) => glyph[ch].forEach((row, j) => [...row].forEach((v, k) => v === '1' && b.r(11 + i * 14 + k * 2, 7 + j * 4 - j, 3, 3, 'ink'))));
+  },
+  tree: b => foliage(b, 56, 44, 44, 32, 190),
+  bush: b => { foliage(b, 26, 20, 20, 12, 46); for (const [x, y] of [[16, 17], [31, 11], [39, 23], [23, 25]]) b.r(x, y, 3, 3, '#f27ba5').p(x + 1, y + 1, '#ffe08a'); },
+  tv: b => {
+    b.r(22, 30, 3, 14, '#3a485f').r(25, 30, 8, 2, '#53667f').r(61, 44, 6, 2, '#46566e').r(58, 47, 9, 2, '#3a485f');
+    for (let y = 56; y < 61; y += 2) b.r(77, y, 5, 1, '#3e2314');
+    for (const x of [28, 40, 52, 64]) b.p(x, 23, '#cfc6bd').p(x + 1, 24, '#cfc6bd');
+  },
+  diwan: b => {
+    for (let x = 14; x < 90; x += 11) for (const y of [34, 42]) { const ox = (y === 42) * 5; b.r(x + ox, y, 2, 2, '#ffc648').p(x + ox - 2, y + 1, '#f8edd2').p(x + ox + 3, y + 1, '#f8edd2').p(x + ox, y - 2, '#f8edd2').p(x + ox + 1, y + 3, '#f8edd2'); }
+    for (let x = 6; x < 92; x += 4) b.p(x, 59, '#f7d470');
+  },
+  counter: b => {
+    for (let x = 6; x < 186; x += 7) b.p(x, 24 + (x % 3) * 2, '#d2b684').p(x + 3, 28, '#fff8e6');
+    for (let i = 0; i < 6; i++) { const x = 8 + i * 32; b.r(x + 2, 47, 18, 1, '#a9cc7a').r(x + 2, 47, 1, 10, '#a9cc7a').r(x + 8, 52, 8, 2, '#f7d470').r(x + 8, 54, 8, 1, '#9b6a18'); }
+  },
+  rug: b => { for (let y = 4; y < 62; y += 3) for (let x = 4 + (y % 2) * 2; x < 156; x += 6) b.p(x, y, 'rgba(248,237,210,.16)'); },
+  bookshelf: b => { for (const y of [24, 44, 64]) for (let x = 11; x < 56; x += 6) b.r(x, y, 2, 1, '#f8edd2'); },
+  charpai: b => { for (let y = 14; y < 44; y += 4) for (let x = 6; x < 94; x += 4) b.p(x, y, '#a67c46'); },
+  carrom: b => { b.r(16, 16, 40, 1, '#c98a50').r(12, 12, 48, 1, '#fde3b4'); },
+  dadaPhoto: b => { b.r(18, 13, 4, 1, '#ffffff').r(17, 20, 2, 2, '#3b2418').r(24, 20, 2, 2, '#3b2418'); },
+};
+
 const cache = new Map();
+// Drawn small, then remastered to the house's 32px scale with its own native details on top.
 export function prop(name) {
   if (!cache.has(name)) {
     const [w, h, fn, inked = true] = DRAW[name];
-    cache.set(name, inked ? sprite(w, h, fn) : make(w, h, fn));
+    cache.set(name, remaster(make(w, h, fn), inked, DETAIL[name]));
   }
   return cache.get(name);
 }
 export const PROP_NAMES = Object.keys(DRAW);
-export { outline };

@@ -3,7 +3,7 @@
 import { canvas } from '../art/draw.js';
 import { C } from '../art/palette.js';
 
-const BLOCK = 4;
+const BLOCK = 8;
 const noise = (x, y) => { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); };
 
 export function createPaint(scene, from, reduced) {
@@ -26,10 +26,10 @@ export function createPaint(scene, from, reduced) {
   for (let y = 0; y < h; y += BLOCK) for (let x = 0; x < w; x += BLOCK) {
     const dx = x - from.x, dy = y - from.y, a = Math.atan2(dy, dx);
     // Strokes: the edge runs ahead along some directions and lags along others.
-    const d = Math.hypot(dx, dy * 1.5) * (1 + .22 * Math.sin(a * 9) + .1 * Math.sin(a * 23)) + noise(x >> 3, y >> 2) * 26 + noise(x, y) * 8;
+    const d = Math.hypot(dx, dy * 1.5) * (1 + .22 * Math.sin(a * 9) + .1 * Math.sin(a * 23)) + noise(x >> 4, y >> 3) * 52 + noise(x, y) * 16;
     blocks.push([d, x, y]);
     // Time is set by what is near the house; the far garden just follows.
-    if (Math.abs(dx) < 340 && Math.abs(dy) < 220) max = Math.max(max, d);
+    if (Math.abs(dx) < 680 && Math.abs(dy) < 440) max = Math.max(max, d);
   }
   blocks.sort((a, b) => a[0] - b[0]);
   let next = 0, t = 0;
@@ -44,7 +44,7 @@ export function createPaint(scene, from, reduced) {
         return true;
       }
       const k = Math.max(0, t - .45) / 2;
-      const reach = max * k * k * (3 - 2 * Math.min(k, 1)) * 1.0 + (k > 1 ? (k - 1) * 4000 : 0);
+      const reach = max * k * k * (3 - 2 * Math.min(k, 1)) * 1.0 + (k > 1 ? (k - 1) * 8000 : 0);
       while (next < blocks.length && blocks[next][0] <= reach) { const [, x, y] = blocks[next++]; g.clearRect(x, y, BLOCK, BLOCK); }
       if (k >= 1.25 || next >= blocks.length) return false;
       target.drawImage(lines, 0, 0);

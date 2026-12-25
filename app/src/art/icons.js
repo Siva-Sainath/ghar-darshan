@@ -1,5 +1,6 @@
-// 16x16 icons in the same ink and palette as the house.
-import { sprite } from './draw.js';
+// Icons in the same ink and palette as the house, 32px after remastering.
+import { make } from './draw.js';
+import { remaster } from './remaster.js';
 
 const DRAW = {
   tv: b => b.r(2, 4, 12, 10, 'teak').r(3, 5, 8, 7, 'indigoLight').r(4, 6, 3, 1, 'steelLight').p(12, 6, 'brassLight').p(12, 9, 'brassLight').line(7, 3, 4, 1, 'ink').line(8, 3, 11, 1, 'ink'),
@@ -38,7 +39,7 @@ const DRAW = {
 
 const cache = new Map(), urls = new Map();
 export function icon(name) {
-  if (!cache.has(name)) cache.set(name, sprite(16, 16, DRAW[name] ?? DRAW.home));
+  if (!cache.has(name)) cache.set(name, remaster(make(16, 16, DRAW[name] ?? DRAW.home)));
   return cache.get(name);
 }
 export function iconUrl(name) {

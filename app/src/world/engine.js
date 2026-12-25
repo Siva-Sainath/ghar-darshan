@@ -15,11 +15,11 @@ const GW = (W + MX * 2) * T, GH = (H + MT + MB) * T;
 const STATUS_WORD = { chai: 'free', ladle: 'cooking', book: 'busy', watch: 'watching TV', moon: 'resting' };
 // Art rectangles the camera can frame: [x, y, w, h].
 const FRAMES = {
-  home: [16, 14, 464, 278],
-  kitchen: [16, 14, 144, 140],
-  living: [146, 14, 204, 140],
-  study: [336, 14, 144, 140],
-  court: [40, 160, 420, 130],
+  home: [32, 28, 928, 556],
+  kitchen: [32, 28, 288, 280],
+  living: [292, 28, 408, 280],
+  study: [672, 28, 288, 280],
+  court: [80, 320, 840, 260],
 };
 const ANIMATED_WALL = new Set(['window']);
 
@@ -33,8 +33,8 @@ function ground() {
     b.g.translate(MX * T, MT * T);
     for (let y = -MT; y < H + MB; y++) for (let x = -MX; x < W + MX; x++) {
       const t = tileAt(x, y);
-      if (y >= 20 && y <= 21) { b.r(x * T, y * T, T, T, '#8d7f72'); if (y === 20) b.r(x * T + 2, y * T + 15, 8, 2, 'lime2'); else b.r(x * T + ((x % 3) + 3) * 4 % 12, y * T + 6, 2, 1, '#7a6d62'); continue; }
-      const c = t.kind === 'cap' ? cap() : t.kind === 'capV' ? capV() : t.kind === 'face' ? face(t.room, t.upper) : t.kind === 'low' ? lowWall() : floor(t.kind, x + 40, y + 40);
+      if (y >= 20 && y <= 21) { b.r(x * T, y * T, T, T, '#8d7f72'); if (y === 20) b.r(x * T + 4, y * T + 30, 16, 3, 'lime2'); else b.r(x * T + (((x % 3) + 3) * 9) % 24, y * T + 12, 4, 2, '#7a6d62').r(x * T + 14, y * T + 22, 3, 2, '#9d9083'); continue; }
+      const c = t.kind === 'cap' ? cap() : t.kind === 'capV' ? capV() : t.kind === 'face' ? face(t.room, t.upper, x + 40) : t.kind === 'low' ? lowWall() : floor(t.kind, x + 40, y + 40);
       b.img(c, x * T, y * T);
     }
     // Soft shadow where floor meets a wall.
@@ -42,8 +42,8 @@ function ground() {
     const wall = (x, y) => ['face', 'cap', 'capV'].includes(tileAt(x, y).kind);
     for (let y = 1; y < 17; y++) for (let x = 2; x < 29; x++) {
       if (!['floorK', 'floorL', 'floorS', 'court'].includes(tileAt(x, y).kind)) continue;
-      if (wall(x, y - 1)) b.g.fillRect(x * T, y * T, T, 3);
-      if (wall(x - 1, y)) b.g.fillRect(x * T, y * T, 3, T);
+      if (wall(x, y - 1)) { b.g.fillRect(x * T, y * T, T, 4); b.g.fillRect(x * T, y * T, T, 7); }
+      if (wall(x - 1, y)) b.g.fillRect(x * T, y * T, 6, T);
     }
     for (const f of FURNITURE) if (f.flat) { const p = spritePos(f); b.img(p.s, p.x, p.y); }
     for (const [name, x, y] of WALL_ITEMS) if (!ANIMATED_WALL.has(name)) b.img(prop(name), x, y);
@@ -53,15 +53,15 @@ function ground() {
 
 // Neighbourhood round the house: neem trees, flowering bushes, the family scooter and a waiting auto.
 function garden(b) {
-  const at = (name, x, y) => { const s = prop(name); b.g.fillStyle = 'rgba(59,36,24,.2)'; b.g.beginPath(); b.g.ellipse(x + s.width / 2, y + s.height - 2, s.width * .36, 4, 0, 0, 7); b.g.fill(); b.img(s, x, y); };
+  const at = (name, x, y) => { const s = prop(name); b.g.fillStyle = 'rgba(59,36,24,.2)'; b.g.beginPath(); b.g.ellipse(x + s.width / 2, y + s.height - 4, s.width * .36, 8, 0, 0, 7); b.g.fill(); b.img(s, x, y); };
   const trees = [[-44, -8], [-92, 60], [-50, 130], [-110, 190], [-46, 236], [486, -14], [540, 64], [492, 140], [556, 188], [488, 236], [40, -62], [190, -70], [330, -58], [450, -66], [-170, 20], [-200, 150], [-150, 260], [620, 10], [640, 160], [600, 270], [-260, 80], [-290, 220], [700, 90], [720, 230], [-20, -140], [260, -150], [520, -130], [120, -150], [400, -140]];
-  for (const [x, y] of trees) at('tree', x, y);
-  for (const [x, y] of [[-12, 90], [-18, 190], [484, 100], [486, 196], [-74, 20], [520, 30], [20, -6], [100, -8], [240, -6], [380, -8], [-76, 260], [530, 270], [60, 290], [96, 300], [360, 292], [430, 298], [-130, 110], [580, 130]]) at('bush', x, y);
-  at('scooter', 150, 288);
-  at('auto', 296, 288);
-  at('potMarigold', 204, 276); at('potHibiscus', 278, 274);
-  for (const [x, y] of [[-120, 372], [40, 380], [200, 388], [420, 376], [560, 384], [-240, 380], [680, 378]]) at('tree', x, y);
-  for (const [x, y] of [[0, 360], [130, 362], [330, 358], [480, 362]]) at('bush', x, y);
+  for (const [x, y] of trees) at('tree', x * 2, y * 2);
+  for (const [x, y] of [[-12, 90], [-18, 190], [484, 100], [486, 196], [-74, 20], [520, 30], [20, -6], [100, -8], [240, -6], [380, -8], [-76, 260], [530, 270], [60, 290], [96, 300], [360, 292], [430, 298], [-130, 110], [580, 130]]) at('bush', x * 2, y * 2);
+  at('scooter', 300, 576);
+  at('auto', 592, 576);
+  at('potMarigold', 408, 552); at('potHibiscus', 556, 548);
+  for (const [x, y] of [[-120, 372], [40, 380], [200, 388], [420, 376], [560, 384], [-240, 380], [680, 378]]) at('tree', x * 2, y * 2);
+  for (const [x, y] of [[0, 360], [130, 362], [330, 358], [480, 362]]) at('bush', x * 2, y * 2);
 }
 
 export function createEngine(host, { onTap = () => {}, onArrive = () => {}, reduced = false, intro = true } = {}) {
@@ -78,8 +78,8 @@ export function createEngine(host, { onTap = () => {}, onArrive = () => {}, redu
   let dpr = 1, cssW = 1, cssH = 1, raf = 0, last = 0, clock = 0, dead = false;
   const inset = { top: 0, right: 0, bottom: 0 };
   let mode = 'home', viewer = 'rahul', mood = null, tvOn = false, news = false, phoneLit = 0, lit = [], decor = [], ghost = null, selected = null;
-  let loud = 0, gust = 0, paint = null, shift = { tx: 0, ty: 0 };
-  const cam = { x: 248, y: 150, s: 0 };
+  let loud = 0, gust = 0, paint = null, radioOn = false, parcels = [], shift = { tx: 0, ty: 0 };
+  const cam = { x: 496, y: 300, s: 0 };
   const people = new Map();
 
   for (const id of Object.keys(PEOPLE_SPOTS)) {
@@ -90,7 +90,7 @@ export function createEngine(host, { onTap = () => {}, onArrive = () => {}, redu
   }
 
   // Marigold petals and neem leaves that drift across the courtyard. Never more than 24.
-  const petals = Array.from({ length: 24 }, (_, i) => ({ x: 30 + (i * 97) % 430, y: 168 + (i * 53) % 110, v: 3 + (i % 5), ph: i * 1.7, leaf: i % 3 === 0 }));
+  const petals = Array.from({ length: 24 }, (_, i) => ({ x: 60 + (i * 194) % 860, y: 336 + (i * 106) % 220, v: 6 + (i % 5) * 2, ph: i * 1.7, leaf: i % 3 === 0 }));
 
   const nameTag = p => {
     const name = p.id[0].toUpperCase() + p.id.slice(1);
@@ -147,118 +147,110 @@ export function createEngine(host, { onTap = () => {}, onArrive = () => {}, redu
       if (p.blink < -.14) p.blink = 2.5 + Math.random() * 3.5;
     }
     if (!reduced) for (const q of petals) {
-      const lift = loud * 26 + gust * 14;
-      q.x += dt * (q.v + gust * 30 + loud * 20);
-      q.y += dt * (q.v * .5 - lift) + Math.sin(clock * 1.4 + q.ph) * dt * 5;
-      if (q.x > 462 || q.y > 280 || q.y < 130) { q.x = q.x > 462 ? 34 : q.x; q.y = 168 + ((q.ph * 37) % 60); }
+      const lift = loud * 52 + gust * 28;
+      q.x += dt * (q.v + gust * 60 + loud * 40);
+      q.y += dt * (q.v * .5 - lift) + Math.sin(clock * 1.4 + q.ph) * dt * 10;
+      if (q.x > 924 || q.y > 560 || q.y < 260) { q.x = q.x > 924 ? 68 : q.x; q.y = 336 + ((q.ph * 74) % 120); }
     }
   }
 
   // ---------------- drawing ----------------
   const R = (c, x, y, w, h) => { g.fillStyle = C[c] ?? c; g.fillRect(x, y, w, h); };
 
+  const GESTURES = ['listen', 'think', 'speak', 'wave', 'scold', 'tease', 'proud', 'fuss', 'laugh', 'love', 'clap', 'whistle', 'hug'];
   function drawPerson(p) {
     const walking = p.path.length > 0, me = p.id === viewer;
     let pose = 'stand', frame = 0;
     const spot = p.spot, home = !walking && Math.round(p.x) === spot.x && Math.round(p.y) === spot.y && !me;
     if (walking) frame = Math.floor(p.walked * 3) % 4;
+    else if (p.act) { pose = p.act; frame = reduced ? 0 : Math.floor(clock * 3) % 2; }
     else if (me && mood === 'listening') pose = 'listen';
     else if (me && mood === 'thinking') pose = 'think';
-    else if (me && mood === 'speaking') { pose = 'speak'; frame = reduced ? 0 : Math.floor(clock * 5) % 2; }
-    else if (me && p.at === 'court') { pose = 'wave'; frame = reduced ? 0 : Math.floor(clock * 2.5) % 2; }
+    else if (me && mood === 'speaking') { pose = 'speak'; frame = reduced ? 0 : Math.floor(clock * 4) % 2; }
+    else if (me && p.at === 'court') { pose = 'wave'; frame = reduced ? 0 : Math.floor(clock * 2) % 2; }
     else if (home && spot.pose) pose = spot.pose;
     if (!walking && pose === 'stand' && p.blink < 0 && p.dir !== 'up') pose = 'blink';
-    const posed = me && !walking && ['listen', 'think', 'speak', 'wave'].includes(pose);
     // To show a gesture the person turns to face you.
-    const dir = posed ? 'down' : home ? spot.dir : p.dir;
+    const dir = !walking && GESTURES.includes(pose) ? 'down' : home ? spot.dir : p.dir;
     const img = person(p.id, dir, frame, pose);
-    let x = Math.round(p.x * T);
-    const y = Math.round(p.y * T) - img.height + T - 1;
-    const stirring = !walking && pose !== 'listen' && pose !== 'think' && ((home && spot.holds === 'ladle') || (me && p.at === 'kitchen' && !mood));
-    if (stirring && !reduced) x += [0, 1, 0, -1][Math.floor(clock * 3) % 4];
-    R('rgba(59,36,24,.28)', x + 3, y + img.height - 3, 10, 2);
-    R('rgba(59,36,24,.28)', x + 4, y + img.height - 1, 8, 1);
+    let x = Math.round(p.x * T) - 1;
+    const y = Math.round(p.y * T) - img.height + T - 3;
+    const stirring = !walking && !p.act && !mood && ((home && spot.holds === 'ladle') || (me && p.at === 'kitchen'));
+    if (stirring && !reduced) x += [0, 1, 2, 1, 0, -1, -2, -1][Math.floor(clock * 5) % 8];
+    g.fillStyle = 'rgba(59,36,24,.3)';
+    g.beginPath(); g.ellipse(x + 17, y + 48, 13, 4, 0, 0, 7); g.fill();
     // Breathing moves head and shoulders one pixel; the feet stay put.
     const breath = !walking && !reduced && (clock + p.x) % 2.4 > 1.5 ? 1 : 0;
-    g.drawImage(img, 0, 17, img.width, 8, x, y + 17, img.width, 8);
-    g.drawImage(img, 0, 0, img.width, 17, x, y + breath, img.width, 17);
-    if (stirring) { R('ink', x + 12, y + 12, 4, 3); R('steelLight', x + 13, y + 13, 2, 1); R('steelDark', x + 14, y + 8, 1, 5); }
-    if (home && spot.holds === 'chai') { R('ink', x + 6, y + 17 + breath, 5, 6); R('steelLight', x + 7, y + 18 + breath, 3, 4); R('#c78f4a', x + 7, y + 19 + breath, 3, 2); }
-    if (home && spot.holds === 'book') { R('ink', x + 2, y + 16 + breath, 12, 7); R('lime', x + 3, y + 17 + breath, 10, 5); R('indigo', x + 8, y + 17 + breath, 1, 5); R('steelDark', x + 4, y + 18 + breath, 3, 1); R('steelDark', x + 10, y + 19 + breath, 2, 1); }
-    if (home && spot.holds === 'phone') { R('ink', x + 9, y + 16 + breath, 5, 7); R('indigoLight', x + 10, y + 17 + breath, 3, 5); }
-    if (selected === p.id) { R('ink', x + 4, y - 6, 9, 3); R('marigoldLight', x + 5, y - 5, 7, 1); R('ink', x + 6, y - 3, 5, 2); R('marigoldLight', x + 7, y - 3, 3, 1); R('marigoldLight', x + 8, y - 2, 1, 1); }
+    g.drawImage(img, 0, 34, img.width, 16, x, y + 34, img.width, 16);
+    g.drawImage(img, 0, 0, img.width, 34, x, y + breath, img.width, 34);
+    if (stirring) { R('ink', x + 24, y + 30, 8, 6); R('steelLight', x + 25, y + 31, 6, 2); R('steelDark', x + 25, y + 33, 6, 2); R('ink', x + 27, y + 19, 4, 12); R('steel', x + 28, y + 20, 2, 11); }
+    const h = y + breath;
+    if (home && spot.holds === 'chai' && !p.act) { R('ink', x + 13, h + 34, 9, 11); R('steelLight', x + 14, h + 35, 7, 9); R('#c78f4a', x + 15, h + 38, 5, 5); R('#f0d9ae', x + 15, h + 37, 5, 1); }
+    if (home && spot.holds === 'book' && !p.act) { R('ink', x + 6, h + 32, 22, 13); R('indigoDark', x + 7, h + 33, 20, 11); R('lime', x + 8, h + 33, 8, 9); R('lime', x + 18, h + 33, 8, 9); for (let i = 0; i < 3; i++) { R('steelDark', x + 9, h + 35 + i * 2, 6, 1); R('steelDark', x + 19, h + 35 + i * 2, 5, 1); } }
+    if (home && spot.holds === 'phone' && !p.act) { R('ink', x + 18, h + 31, 10, 14); R('indigoLight', x + 20, h + 33, 6, 10); R('lime', x + 21, h + 34, 3, 2); }
+    if (selected === p.id) for (let i = 0; i < 6; i++) { R('ink', x + 10 + i, y - 11 + i, 15 - i * 2, 1); R('marigoldLight', x + 11 + i, y - 12 + i, 13 - i * 2, 1); }
     if (me && !walking && mood === 'thinking') {
-      R('ink', x + 11, y - 2, 12, 7); R('lime', x + 12, y - 1, 10, 5);
-      for (let i = 0; i < 3; i++) R(Math.floor(clock * 4) % 3 === i ? 'ink' : 'lime3', x + 13 + i * 3, y + 1, 2, 2);
+      R('ink', x + 24, y - 6, 22, 13); R('lime', x + 25, y - 5, 20, 11);
+      for (let i = 0; i < 3; i++) R(Math.floor(clock * 4) % 3 === i ? 'ink' : 'lime3', x + 28 + i * 6, y - 1, 4, 4);
     }
-    p.screen = [x + 8, y + (p.spot.pose === 'sit' && home ? 3 : 0)];
-  }
-
-  // A cream ceiling fan: three long blades, seen from below, with its soft shadow on the floor.
-  function drawFan() {
-    const cx = 198, cy = 106, a0 = reduced ? .52 : (clock / 3) * Math.PI * 2;
-    g.globalAlpha = .9;
-    const blades = (dx, dy, paintBlade) => { for (let i = 0; i < 3; i++) { const a = a0 + (i * Math.PI * 2) / 3; for (let r = 6; r <= 23; r++) paintBlade(Math.round(cx + dx + Math.cos(a) * r), Math.round(cy + dy + Math.sin(a) * r * .68), r); } };
-    for (const [rx, a] of [[20, .05], [13, .05]]) { g.fillStyle = `rgba(59,36,24,${a})`; g.beginPath(); g.ellipse(cx + 4, cy + 30, rx, rx * .4, 0, 0, 7); g.fill(); }
-    blades(0, 0, (x, y, r) => R('ink', x - (r > 21 ? 1 : 2), y - 2, r > 21 ? 3 : 5, r > 21 ? 4 : 5));
-    blades(0, 0, (x, y, r) => { if (r > 21) return; R('lime2', x - 1, y - 1, 3, 3); R('lime', x - 1, y - 1, 2, 1); });
-    R('ink', cx - 1, cy - 9, 3, 6); R('lime3', cx, cy - 9, 1, 6);
-    R('ink', cx - 6, cy - 4, 13, 9); R('lime', cx - 5, cy - 3, 11, 7); R('lime3', cx - 5, cy + 2, 11, 2); R('brass', cx - 2, cy + 1, 5, 2);
-    g.globalAlpha = 1;
+    p.screen = [x + 17, y + (spot.pose === 'sit' && home ? 8 : 2)];
   }
 
   function flame(x, y, i, boost = 0) {
-    const f = reduced ? 0 : Math.floor(clock / .6 + i * 1.7) % 2, big = Math.round(boost * 5);
-    g.fillStyle = `rgba(255,200,70,${.26 + boost * .3})`;
-    g.fillRect(x - 3 - big, y - 5 - big, 8 + big * 2, 9 + big * 2);
-    R('marigold', x, y - 3 - f - big, 2, 4 + f + big); R('flame', x, y - 1 - (big >> 1), 2, 2 + (big >> 1)); R('#fff6cf', x, y, 1, 1);
+    const f = reduced ? 0 : Math.floor(clock / .6 + i * 1.7) % 2, big = Math.round(boost * 9);
+    g.fillStyle = `rgba(255,200,70,${.2 + boost * .3})`;
+    g.beginPath(); g.ellipse(x + 2, y - 3, 9 + big, 10 + big, 0, 0, 7); g.fill();
+    R('marigold', x, y - 5 - f * 2 - big, 4, 7 + f * 2 + big); R('marigold', x + 1, y - 7 - f * 2 - big, 2, 2);
+    R('flame', x + 1, y - 3 - (big >> 1), 2, 5 + (big >> 1)); R('#fff6cf', x + 1, y - 1, 2, 2);
   }
 
   function drawItem(f, p) {
-    const sway = reduced ? 0 : Math.round(Math.sin(clock * 1.2 + f.x));
+    const sway = reduced ? 0 : Math.round(Math.sin(clock * 1.2 + f.x) * 1.4);
     if (f.name === 'tulsi') {
       // Leaves stir; the stand does not.
-      g.drawImage(p.s, 0, 0, p.s.width, 16, p.x + sway, p.y, p.s.width, 16);
-      g.drawImage(p.s, 0, 16, p.s.width, p.s.height - 16, p.x, p.y + 16, p.s.width, p.s.height - 16);
-      flame(p.x + 11, p.y + 25, 3);
+      g.drawImage(p.s, 0, 0, p.s.width, 32, p.x + sway, p.y, p.s.width, 32);
+      g.drawImage(p.s, 0, 32, p.s.width, p.s.height - 32, p.x, p.y + 32, p.s.width, p.s.height - 32);
+      flame(p.x + 22, p.y + 51, 3, loud);
       return;
     }
     if (f.name === 'jhoola') {
-      // Frame first, then the seat and its chains a pixel to one side and back.
-      g.drawImage(p.s, 0, 0, 7, p.s.height, p.x, p.y, 7, p.s.height);
-      g.drawImage(p.s, 45, 0, p.s.width - 45, p.s.height, p.x + 45, p.y, p.s.width - 45, p.s.height);
-      g.drawImage(p.s, 7, 0, 38, 11, p.x + 7, p.y, 38, 11);
-      g.drawImage(p.s, 7, 11, 38, p.s.height - 11, p.x + 7 + sway, p.y + 11, 38, p.s.height - 11);
+      // Frame first, then the seat and its chains a little to one side and back.
+      g.drawImage(p.s, 0, 0, 14, p.s.height, p.x, p.y, 14, p.s.height);
+      g.drawImage(p.s, 90, 0, p.s.width - 90, p.s.height, p.x + 90, p.y, p.s.width - 90, p.s.height);
+      g.drawImage(p.s, 14, 0, 76, 22, p.x + 14, p.y, 76, 22);
+      g.drawImage(p.s, 14, 22, 76, p.s.height - 22, p.x + 14 + sway, p.y + 22, 76, p.s.height - 22);
       return;
     }
     g.drawImage(p.s, p.x, p.y);
-    if (f.name === 'diyaLedge') for (let i = 0; i < lit.length && i < 8; i++) flame(p.x + 3 + i * 6 + 1, p.y + 5, i, loud);
-    if (f.name === 'lamp') { flame(p.x + 5, p.y + 9, 1, loud); flame(p.x + 11, p.y + 9, 4, loud); }
-    if (f.name === 'diwan') g.drawImage(prop('newspaper'), p.x + 29, p.y + 17);
+    if (f.name === 'diyaLedge') for (let i = 0; i < lit.length && i < 8; i++) flame(p.x + 7 + i * 12 + 1, p.y + 11, i, loud);
+    if (f.name === 'lamp') { flame(p.x + 9, p.y + 19, 1, loud); flame(p.x + 23, p.y + 19, 4, loud); }
+    if (f.name === 'diwan') g.drawImage(prop('newspaper'), p.x + 58, p.y + 34);
     if (f.name === 'counter') {
-      for (let i = 0; i < 4; i++) R(i % 2 ? '#6fb8ff' : '#2f6fd0', p.x + 38 + i * 2, p.y + 12 - ((Math.floor(clock * 6) + i) % 2 && !reduced ? 1 : 0), 1, 2);
-      if (!reduced) for (let i = 0; i < 3; i++) { const t = (clock * .5 + i / 3) % 1; g.fillStyle = `rgba(255,255,255,${.8 * (1 - t)})`; g.fillRect(p.x + 40 + Math.round(Math.sin(t * 6 + i) * 2), p.y + 1 - Math.round(t * 16), 2 + (t > .4), 2 + (t > .4)); }
+      // A blue flame under the cooker, and steam as it builds up.
+      for (let i = 0; i < 5; i++) R(i % 2 ? '#6fb8ff' : '#2f6fd0', p.x + 76 + i * 3, p.y + 23 - ((Math.floor(clock * 6) + i) % 2 && !reduced ? 2 : 0), 2, 4);
+      if (!reduced) for (let i = 0; i < 4; i++) { const t = (clock * .45 + i / 4) % 1, r = 2 + t * 5; g.fillStyle = `rgba(255,255,255,${.75 * (1 - t)})`; g.beginPath(); g.ellipse(p.x + 84 + Math.sin(t * 6 + i) * 4, p.y + 4 - t * 32, r, r, 0, 0, 7); g.fill(); }
     }
     if (f.name === 'phoneTable' && phoneLit > 0) {
-      R('lime', p.x + 7, p.y + 3, 6, 9); R('neem', p.x + 8, p.y + 5, 4, 1); R('neem', p.x + 8, p.y + 8, 3, 1);
-      g.fillStyle = 'rgba(247,212,112,.35)'; g.fillRect(p.x + 2, p.y - 3, 16, 18);
+      g.fillStyle = 'rgba(247,212,112,.4)'; g.beginPath(); g.ellipse(p.x + 21, p.y + 17, 24, 24, 0, 0, 7); g.fill();
+      R('lime', p.x + 15, p.y + 8, 12, 17); R('neem', p.x + 17, p.y + 11, 8, 2); R('neem', p.x + 17, p.y + 16, 6, 2);
     }
+    if (f.name === 'radio' && radioOn && !reduced) for (let i = 0; i < 3; i++) { const t = (clock * .5 + i / 3) % 1; g.globalAlpha = 1 - t; R('indigoDark', p.x + 34 + i * 4 + t * 8, p.y + 14 - t * 26, 5, 4); R('indigoDark', p.x + 37 + i * 4 + t * 8, p.y + 6 - t * 26, 2, 9); g.globalAlpha = 1; }
     if (f.name === 'tv' && (tvOn || news)) {
-      const x = p.x + 10, y = p.y + 15;
+      const x = p.x + 21, y = p.y + 30;
       if (tvOn) {
-        R('#233e8f', x - 1, y - 1, 27, 13); R('#2f55b8', x + 1, y, 23, 11);
-        for (let i = 0; i < 9; i++) R(i % 2 ? 'neem' : 'marigold', x + i * 3, y - 1, 2, 2);
-        R('lime', x + 2, y + 7, 21, 3); R('terracotta', x + 3, y + 8, 12, 1);
+        R('#233e8f', x - 2, y - 2, 52, 24); R('#2f55b8', x + 1, y, 46, 21);
+        for (let i = 0; i < 9; i++) R(i % 2 ? 'neem' : 'marigold', x - 1 + i * 6, y - 2, 4, 4);
+        R('lime', x + 4, y + 14, 42, 6); R('terracotta', x + 6, y + 16, 24, 2);
         const bob = reduced ? 0 : Math.floor(clock * 4) % 3;
-        for (let i = 0; i < 5; i++) R('marigoldLight', x + 7 + i * 3, y + 4 - ((i + bob) % 3), 2, 2 + ((i + bob) % 3));
+        for (let i = 0; i < 5; i++) R('marigoldLight', x + 14 + i * 6, y + 9 - ((i + bob) % 3) * 2, 4, 4 + ((i + bob) % 3) * 2);
       } else {
-        // Something new: the set glows and shows a small marigold.
+        // Something new: the set glows and shows a marigold.
         const pulse = reduced ? 1 : .6 + .4 * Math.sin(clock * 2);
-        g.fillStyle = `rgba(247,212,112,${.55 * pulse})`; g.fillRect(x - 1, y - 1, 27, 13);
-        R('marigold', x + 10, y + 3, 5, 5); R('marigoldLight', x + 11, y + 4, 3, 3); R('terracotta', x + 12, y + 5, 1, 1);
+        g.fillStyle = `rgba(247,212,112,${.55 * pulse})`; g.fillRect(x - 2, y - 2, 52, 24);
+        R('ink', x + 18, y + 4, 12, 12); R('marigold', x + 19, y + 5, 10, 10); R('marigoldLight', x + 21, y + 7, 6, 6); R('terracotta', x + 23, y + 9, 2, 2);
       }
-      // Light from the screen on the cabinet below, not a box on the floor.
-      R('rgba(150,190,255,.25)', x, p.y + 30, 25, 2);
+      // Light from the screen along the cabinet.
+      R('rgba(150,190,255,.25)', x, p.y + 60, 48, 3);
     }
   }
 
@@ -267,9 +259,9 @@ export function createEngine(host, { onTap = () => {}, onArrive = () => {}, redu
     for (const [name, x, y] of WALL_ITEMS) {
       if (name !== 'window') continue;
       g.drawImage(s, x, y);
-      const sway = reduced ? 0 : Math.round(Math.sin(clock * .9 + x) * .9);
+      const sway = reduced ? 0 : Math.round(Math.sin(clock * .9 + x) * 1.6);
       // Curtain tails lift in the evening air.
-      if (sway) { g.drawImage(s, 2, 13, 5, 9, x + 2 + sway, y + 13, 5, 9); g.drawImage(s, 23, 13, 5, 9, x + 23 + sway, y + 13, 5, 9); }
+      if (sway) { g.drawImage(s, 4, 26, 10, 18, x + 4 + sway, y + 26, 10, 18); g.drawImage(s, 46, 26, 10, 18, x + 46 + sway, y + 26, 10, 18); }
     }
   }
 
@@ -278,23 +270,26 @@ export function createEngine(host, { onTap = () => {}, onArrive = () => {}, redu
     g.drawImage(base, -MX * T, -MT * T);
     drawWindows();
     const list = [];
-    for (const f of FURNITURE) if (!f.flat) { const p = spritePos(f); list.push({ z: (f.y + (f.h ?? 1)) * T - (f.name === 'jhoola' ? 6 : 0), draw: () => drawItem(f, p) }); }
-    for (const x of [13, 17]) list.push({ z: 18 * T, draw: () => { g.drawImage(prop('gatePost'), x * T, 18 * T - 29); if (x === 13) g.drawImage(prop('nameplate'), x * T - 3, 18 * T - 15); } });
-    list.push({ z: 17 * T, draw: () => { g.drawImage(prop('gateLeaf'), 14 * T - 6, 17 * T - 12, 9, 24); g.drawImage(prop('gateLeaf'), 17 * T - 4, 17 * T - 12, 9, 24); } });
+    for (const f of FURNITURE) if (!f.flat) { const p = spritePos(f); list.push({ z: (f.y + (f.h ?? 1)) * T - (f.name === 'jhoola' ? 12 : 0), draw: () => drawItem(f, p) }); }
+    for (const x of [13, 17]) list.push({ z: 18 * T, draw: () => { const post = prop('gatePost'); g.drawImage(post, x * T, 18 * T - post.height + 2); if (x === 13) g.drawImage(prop('nameplate'), x * T - 22, 18 * T - 32); } });
+    list.push({ z: 17 * T, draw: () => { const l = prop('gateLeaf'); g.drawImage(l, 14 * T - 12, 17 * T - 24, 18, 48); g.drawImage(l, 17 * T - 8, 17 * T - 24, 18, 48); } });
     for (const d of decor) {
       const spr = prop(`d_${d.item}`), flat = d.item === 'rangoli' || d.item === 'cushion';
-      const x = d.x * T + Math.round((T - spr.width) / 2), y = (d.y + 1) * T - spr.height + (d.wall ? -4 : 0);
-      list.push({ z: flat ? 0 : (d.y + 1) * T, draw: () => { g.drawImage(spr, x, y); if (d.item === 'diya') flame(x + 7, y + 3, d.x, loud); } });
+      const x = d.x * T + Math.round((T - spr.width) / 2), y = (d.y + 1) * T - spr.height + (d.wall ? -8 : 0);
+      list.push({ z: flat ? 0 : (d.y + 1) * T, draw: () => { g.drawImage(spr, x, y); if (d.item === 'diya') flame(x + 15, y + 8, d.x, loud); } });
     }
-    list.push({ z: 16 * T + 1, draw: () => g.drawImage(prop('cat'), 9 * T + 10, 15 * T - 8) });
+    for (const gift of parcels) list.push({ z: (gift.y + 1) * T + 2, draw: () => {
+      const spr = prop('parcel'), bob = reduced || !gift.mine ? 0 : Math.round(Math.sin(clock * 2 + gift.x) * 2);
+      g.drawImage(spr, gift.x * T, (gift.y + 1) * T - spr.height + bob);
+    } });
+    list.push({ z: 16 * T + 2, draw: () => g.drawImage(prop('cat'), 9 * T + 20, 15 * T - 16) });
     // Whoever is sitting on something is drawn after it.
-    for (const p of people.values()) list.push({ z: (p.y + 1) * T - 1 + (p.spot.pose === 'sit' && !p.path.length ? 4 : 0), draw: () => drawPerson(p) });
+    for (const p of people.values()) list.push({ z: (p.y + 1) * T - 1 + (p.spot.pose === 'sit' && !p.path.length ? 8 : 0), draw: () => drawPerson(p) });
     list.sort((a, b) => a.z - b.z).forEach(o => o.draw());
-    drawFan();
     if (!reduced) for (const q of petals) {
       const x = Math.round(q.x), y = Math.round(q.y), turn = Math.floor(clock * 2 + q.ph) % 2;
-      if (q.leaf) { R('neemDark', x, y, turn ? 3 : 2, 2); R('neemLight', x, y, turn ? 2 : 1, 1); }
-      else { R('marigold', x, y, turn ? 3 : 2, turn ? 2 : 3); R('marigoldLight', x, y, 1, 1); }
+      if (q.leaf) { R('neemDark', x, y + 1, turn ? 6 : 4, 2); R('neem', x + 1, y, turn ? 4 : 2, 2); R('neemLight', x + 1, y, 2, 1); }
+      else { R('terracotta', x + 1, y + (turn ? 3 : 4), 3, 1); R('marigold', x, y, turn ? 5 : 4, turn ? 3 : 4); R('marigoldLight', x + 1, y, 2, 2); }
     }
   }
 
@@ -302,7 +297,7 @@ export function createEngine(host, { onTap = () => {}, onArrive = () => {}, redu
     const s = cam.s, free = freeArea();
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.imageSmoothingEnabled = false;
-    g.fillStyle = C.grass;
+    g.fillStyle = '#8db255';
     g.fillRect(0, 0, view.width, view.height);
     const tx = Math.round((free.x + free.w / 2) * dpr - cam.x * s), ty = Math.round((free.y + free.h / 2) * dpr - cam.y * s);
     g.setTransform(s, 0, 0, s, tx, ty);
@@ -314,9 +309,9 @@ export function createEngine(host, { onTap = () => {}, onArrive = () => {}, redu
       g.fillStyle = ghost.ok ? 'rgba(134,171,90,.65)' : 'rgba(217,54,44,.6)';
       g.fillRect(ghost.x * T, ghost.y * T, T, T);
       g.globalAlpha = .85;
-      g.drawImage(spr, ghost.x * T + Math.round((T - spr.width) / 2), (ghost.y + 1) * T - spr.height + (ghost.wall ? -4 : 0));
+      g.drawImage(spr, ghost.x * T + Math.round((T - spr.width) / 2), (ghost.y + 1) * T - spr.height + (ghost.wall ? -8 : 0));
       g.globalAlpha = 1;
-      g.strokeStyle = ghost.ok ? C.neemDark : '#a82320'; g.lineWidth = 1; g.strokeRect(ghost.x * T + .5, ghost.y * T + .5, T - 1, T - 1);
+      g.strokeStyle = ghost.ok ? C.neemDark : '#a82320'; g.lineWidth = 2; g.strokeRect(ghost.x * T + 1, ghost.y * T + 1, T - 2, T - 2);
     }
 
     let painting = false;
@@ -351,10 +346,10 @@ export function createEngine(host, { onTap = () => {}, onArrive = () => {}, redu
     const fit = ([, , w, h]) => Math.max(1, Math.floor(Math.min((free.w * dpr) / w, (free.h * dpr) / h)));
     if (phone()) {
       // One room fits across the screen; the camera walks with you.
-      const s = Math.max(2, Math.floor((cssW * dpr) / 214));
+      const s = Math.max(1, Math.floor((cssW * dpr) / 380));
       const halfW = (free.w * dpr) / s / 2, halfH = (free.h * dpr) / s / 2;
-      const x = Math.min(Math.max(me.x * T + 8, 8 + halfW), 488 - halfW);
-      const y = halfH * 2 >= 290 ? 156 : Math.min(Math.max(me.y * T - 6, 14 + halfH), 304 - halfH);
+      const x = Math.min(Math.max(me.x * T + 16, 16 + halfW), 976 - halfW);
+      const y = halfH * 2 >= 580 ? 312 : Math.min(Math.max(me.y * T - 12, 28 + halfH), 608 - halfH);
       return { x, y, s };
     }
     const rect = FRAMES[mode] ?? FRAMES.home;
@@ -395,7 +390,7 @@ export function createEngine(host, { onTap = () => {}, onArrive = () => {}, redu
     const win = prop('window');
     for (const [name, x, y] of WALL_ITEMS) if (name === 'window') sg.drawImage(win, x, y);
     for (const f of FURNITURE) if (!f.flat) { const p = spritePos(f); sg.drawImage(p.s, p.x, p.y); }
-    for (const p of people.values()) { const img = person(p.id, p.dir); sg.drawImage(img, p.x * T, p.y * T - img.height + T - 1); }
+    for (const p of people.values()) { const img = person(p.id, p.dir); sg.drawImage(img, p.x * T - 1, p.y * T - img.height + T - 3); }
     paint = createPaint(still, { x: (19.5 + MX) * T, y: (12.6 + MT) * T }, reduced);
   }
   if (intro) startPaint();
@@ -411,8 +406,8 @@ export function createEngine(host, { onTap = () => {}, onArrive = () => {}, redu
     if (host.dataset.decorating) { const found = decorAt(tile); return onTap(found ? { decor: found } : { tile }); }
     let hit = null, best = Infinity;
     for (const p of people.values()) {
-      const dx = Math.abs(at.x - (p.x * T + 8)), dy = Math.abs(at.y - (p.y * T + 4));
-      if (dx < Math.max(8, at.pad) && dy < Math.max(14, at.pad) && dx + dy < best) { hit = p; best = dx + dy; }
+      const dx = Math.abs(at.x - (p.x * T + 16)), dy = Math.abs(at.y - (p.y * T + 6));
+      if (dx < Math.max(16, at.pad) && dy < Math.max(28, at.pad) && dx + dy < best) { hit = p; best = dx + dy; }
     }
     if (hit) return onTap({ person: hit.id });
     const found = decorAt(tile);
@@ -454,9 +449,32 @@ export function createEngine(host, { onTap = () => {}, onArrive = () => {}, redu
     setSelected(id) { selected = id; },
     setLoudness(v) { loud = reduced ? 0 : Math.min(1, v); },
     gust() { gust = 1; },
-    tvPoint: () => clientPoint(248, 55),
+    tvPoint: () => clientPoint(496, 108),
+    setRadio(on) { radioOn = on; },
+    setParcels(list) { parcels = list; },
+    // A reaction played out by one person, facing you, for a few seconds.
+    act(id, pose, ms = 2600) {
+      const p = people.get(id);
+      if (!p) return;
+      clearTimeout(p.timer);
+      p.act = pose;
+      p.timer = setTimeout(() => { p.act = null; }, ms);
+    },
+    // Someone walks over to you, does it, and goes back.
+    visit(id, pose, ms = 3600) {
+      const p = people.get(id), me = people.get(viewer);
+      if (!p || p === me) return;
+      const beside = { x: Math.round(me.x) + 1, y: Math.round(me.y), dir: 'down' };
+      order(p, beside);
+      clearTimeout(p.visit);
+      p.visit = setTimeout(() => {
+        this.act(id, pose, ms);
+        p.visit = setTimeout(() => order(p, p.spot), ms + 200);
+      }, reduced ? 0 : (p.path.length / 2.4) * 1000 + 100);
+    },
     destroy() {
       dead = true; cancelAnimationFrame(raf); watcher.disconnect();
+      for (const p of people.values()) { clearTimeout(p.timer); clearTimeout(p.visit); }
       document.removeEventListener('visibilitychange', visible);
       view.remove(); labels.remove();
     },
