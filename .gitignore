@@ -1,0 +1,8 @@
+.env*
+!.env.example
+node_modules/
+dist/
+.vercel/
+__pycache__/
+*.png
+.DS_Store
