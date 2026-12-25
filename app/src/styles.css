@@ -111,7 +111,7 @@ h1, h2, h3, p { margin: 0; }
   .top { gap: 6px; padding: 6px 6px 8px; }
   .sign { font-size: 18px; padding: 1px 8px 2px; }
   .clocks { gap: 8px; padding: 2px 8px; font-size: 16px; margin-left: auto; }
-  .top nav { margin: 0; width: 100%; display: grid; grid-template-columns: repeat(3, auto); gap: 4px; }
+  .top nav { margin: 0; width: 100%; display: grid; grid-template-columns: repeat(2, auto); gap: 4px; }
   .top nav .btn { flex-direction: column; gap: 0; justify-content: flex-start; padding: 3px 1px; font-size: 16px; line-height: 1; }
   .top .icon { width: 24px; height: 24px; }
   .dock { gap: 7px; padding: 4px 6px calc(8px + env(safe-area-inset-bottom)); }

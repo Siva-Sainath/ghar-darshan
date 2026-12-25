@@ -1,0 +1,91 @@
+import { useState } from 'react';
+import { set, get, chooseFamily, watchAs, familyNow, applyNeeds, needsOf, reset } from '../state/store.js';
+import { FAMILIES } from '../core/families.js';
+import { HARD, hardIn } from '../core/welcome.js';
+import { listenTo } from '../core/needs.js';
+import { HOMES } from '../iso/homes.js';
+import { kindsOn } from '../state/notifying.js';
+import together from '../data/together.json';
+import OwnFamily from '../ui/OwnFamily.jsx';
+import TalkRow from '../ui/TalkRow.jsx';
+import Face from '../ui/Face.jsx';
+
+const SIZES = ['Normal words', 'Bigger words', 'Biggest words'];
+// What "hard to see or hear" turns on when nothing more is said.
+const EASIER = { words: 'xl', strong: true, captions: true, waits: true, slow: true };
+
+const Toggle = ({ on, onClick, children }) => <button type="button" className="btn" aria-pressed={on} onClick={onClick}>{children}: {on ? 'on' : 'off'}</button>;
+
+export default function Settings({ state }) {
+  const family = familyNow(state);
+  const needs = needsOf(state);
+  const hard = needs.hard ?? [];
+  const [own, setOwn] = useState(false);
+  const [sure, setSure] = useState(false);
+  const slow = (state.prefs[state.viewer]?.pace ?? family.people.find(p => p.id === state.viewer)?.prefs.pace) === 'slow';
+  const kinds = kindsOn(state);
+
+  // Changing family keeps you inside: no welcome again.
+  function move(id, entry) {
+    chooseFamily(id, entry);
+    set({ greeted: [...new Set([...get().greeted, get().viewer])] });
+    setOwn(false);
+  }
+  function setHard(list, heard) {
+    const settings = list.includes('see') ? { ...EASIER, ...heard } : {};
+    applyNeeds({ ...settings, hard: list });
+    if (hard.includes('see') && !list.includes('see')) set({ big: 0, contrast: false, prefs: { ...get().prefs, [get().viewer]: { ...get().prefs[get().viewer], pace: 'normal' } } });
+  }
+  const say = words => {
+    const found = hardIn(words);
+    if (found.length) setHard([...new Set([...hard, ...found])], listenTo(words).settings);
+  };
+
+  if (own) return <OwnFamily onDone={entry => move('own', entry)} onBack={() => setOwn(false)} />;
+  return (
+    <>
+      <h3>Who I am</h3>
+      <div className="choices">{family.people.map(p => <button type="button" key={p.id} className="btn chip" aria-pressed={p.id === state.viewer} onClick={() => watchAs(p.id)}><Face id={p.id} size={32} />{p.name}</button>)}</div>
+
+      <h3>Home style</h3>
+      <div className="choices">{Object.entries(HOMES).map(([id, h]) => <button type="button" key={id} className="btn" aria-pressed={(state.style ?? family.home) === id} onClick={() => set({ style: id })}>{h.label}</button>)}</div>
+
+      <h3>Family</h3>
+      <div className="choices">
+        {FAMILIES.map(f => <button type="button" key={f.id} className="btn" aria-pressed={state.family === f.id} onClick={() => move(f.id)}>{f.name}</button>)}
+        {state.own && <button type="button" className="btn" aria-pressed={state.family === 'own'} onClick={() => move('own')}>{state.own.name}</button>}
+        <button type="button" className="btn" onClick={() => setOwn(true)}>Make your own</button>
+      </div>
+
+      <h3>Sound</h3>
+      <div className="choices">
+        <Toggle on={!state.muted} onClick={() => set({ muted: !state.muted })}>Sound</Toggle>
+        <Toggle on={slow} onClick={() => set({ prefs: { ...state.prefs, [state.viewer]: { ...state.prefs[state.viewer], pace: slow ? 'normal' : 'slow' } } })}>Speak slowly</Toggle>
+        <Toggle on={!state.quiet} onClick={() => set({ quiet: !state.quiet })}>Mention new stories</Toggle>
+      </div>
+
+      <h3>Comfort</h3>
+      <div className="choices">{SIZES.map((label, i) => <button type="button" key={label} className="btn" aria-pressed={state.big === i} onClick={() => set({ big: i })}>{label}</button>)}</div>
+      <div className="choices">
+        <Toggle on={state.contrast} onClick={() => set({ contrast: !state.contrast })}>Stronger colours</Toggle>
+        <Toggle on={state.still} onClick={() => set({ still: !state.still })}>Stay still</Toggle>
+      </div>
+
+      <h3>Tell me when</h3>
+      <div className="choices">
+        {Object.entries(together.notify.kinds).map(([id, k]) => <Toggle key={id} on={kinds[id]} onClick={() => set({ notify: { ...state.notify, [state.viewer]: { ...state.notify[state.viewer], [id]: !kinds[id] } } })}>{k.label}</Toggle>)}
+      </div>
+
+      <h3>What’s hard lately</h3>
+      <p className="note">Only you see this.</p>
+      <div className="choices">{Object.entries(HARD).map(([id, h]) => <button type="button" key={id} className="btn" aria-pressed={hard.includes(id)} onClick={() => setHard(hard.includes(id) ? hard.filter(x => x !== id) : [...hard, id])}>{h.say}</button>)}</div>
+      <TalkRow label="Or say it your way" onWords={say} />
+
+      <h3>Start again</h3>
+      {sure ? (
+        <div className="announce"><p>This forgets your choices and messages on this device.</p>
+          <div className="choices"><button type="button" className="btn primary" onClick={reset}>Yes, start again</button><button type="button" className="btn" onClick={() => setSure(false)}>No, keep them</button></div></div>
+      ) : <button type="button" className="btn" onClick={() => setSure(true)}>Start again</button>}
+    </>
+  );
+}

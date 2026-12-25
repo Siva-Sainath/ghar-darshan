@@ -19,6 +19,9 @@ flowchart TD
 ```
 Every step can be skipped. A returning person goes straight in.
 
+Settings changes any of it later: who you are, home style, family, sound, comfort, each kind of notice, what's hard
+lately, and start again.
+
 ## The daily loop
 ```mermaid
 flowchart LR

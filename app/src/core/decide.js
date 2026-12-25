@@ -22,6 +22,7 @@ const SHARE = /^\s*(?:please\s+)?(?:tell|message)\s+(?:everyone|everybody|the fa
 export function shortcut(words) {
   const t = words.trim().toLowerCase().replace(/[.!]$/, '');
   if (/^(home|go home|back|go back|close|all rooms)$/.test(t)) return 'home';
+  if (/^(open |show )?(my |the )?settings$/.test(t)) return 'settings';
   if (/^(open |show )?(the )?(family )?(chat|messages)$/.test(t)) return 'chat';
   return null;
 }
@@ -51,6 +52,7 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
     case 'news': return { say: 'Putting on the TV.', open: 'tv', params: named ? { about: named } : {} };
     case 'radio': return { say: 'Turning on the radio.', open: 'radio' };
     case 'quiet': return { say: 'The news in big words, with no sound.', open: 'see' };
+    case 'settings': return { say: 'Here are your settings.', open: 'easy' };
     case 'chat': return { say: 'Here’s the family chat.', open: 'chat' };
     case 'share': return { say: 'It’s written in the family chat. Press Send when you’re ready.', open: 'chat', params: { words: words.replace(SHARE, '').trim() } };
     case 'react': {

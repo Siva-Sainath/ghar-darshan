@@ -312,7 +312,7 @@ export default function App() {
       {entered && (
         <>
           {full ? <TvFull state={state} mark={mark} more={more} onMore={() => setMore(m => !m)} onBack={close} onSound={() => set({ muted: !state.muted })} />
-            : <TopBar barRef={topRef} clocks={family.clocks} name={me.name} muted={state.muted} onSound={() => set({ muted: !state.muted })} onOpen={open} />}
+            : <TopBar barRef={topRef} clocks={family.clocks} muted={state.muted} onSound={() => set({ muted: !state.muted })} onOpen={open} />}
           {shown && (card.name !== 'tv' || full) && (
             <Card key={card.name + (card.person ?? '')} folded={card.name === 'tv' && !more} title={typeof shown.title === 'function' ? shown.title(card) : shown.title} line={shown.line} wide={shown.wide} onHome={close} cardRef={setCardEl}>
               {shown.Body && <shown.Body state={state} app={app} card={card} />}

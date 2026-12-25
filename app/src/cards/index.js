@@ -3,7 +3,7 @@ import Tv from './Tv.jsx';
 import Chat from './Chat.jsx';
 import Radio from './Radio.jsx';
 import See from './See.jsx';
-import Easy from './Easy.jsx';
+import Settings from './Settings.jsx';
 import Who from './Who.jsx';
 import Everyone from './Everyone.jsx';
 import Person from './Person.jsx';
@@ -18,6 +18,6 @@ export const CARDS = {
   everyone: { title: 'Call your family', line: 'Who’s around just now.', Body: Everyone },
   person: { title: card => nameOf(card.person), Body: Person },
   rooms: { title: 'Rooms', Body: Rooms },
-  easy: { title: 'Make it comfy', line: 'Change anything that bothers you.', Body: Easy },
+  easy: { title: 'Settings', line: 'Change anything. Or just tell me.', Body: Settings },
   who: { title: 'Who is holding this?', line: 'Each person sees news about the others.', Body: Who },
 };
