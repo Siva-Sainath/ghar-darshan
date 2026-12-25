@@ -1,0 +1,46 @@
+import { useEffect, useRef, useState } from 'react';
+import { useShow } from './OnAir.jsx';
+import { react, voice, answersIn, nameOf } from '../state/store.js';
+import { quickKinds, whoAnswered } from '../core/family.js';
+import reactions from '../data/reactions.json';
+import Face from './Face.jsx';
+import Sticker from './Sticker.jsx';
+
+// One tap while a story plays: the thing flies up the screen, and it is kept for the person whose news it is.
+export default function Cheers({ state, mark, onMark }) {
+  const show = useShow(), { story } = show;
+  const [flying, setFlying] = useState([]);
+  const count = useRef(0), shown = useRef(null);
+  function throwUp(kind) {
+    const fresh = Array.from({ length: 7 }, (_, i) => ({ key: ++count.current, kind, i, x: 6 + Math.random() * 78, turn: Math.random() * 70 - 35, size: 44 + Math.random() * 40 }));
+    setFlying(now => [...now, ...fresh].slice(-28));
+  }
+  // Yours, whether tapped here, chosen in the list or said out loud; and the family's, as each one speaks.
+  useEffect(() => { if (mark) throwUp(mark.kind); }, [mark]);
+  useEffect(() => { if (show.beat === 'react' && show.reaction !== shown.current) throwUp(show.reaction.kind); shown.current = show.reaction; }, [show.beat, show.reaction]);
+
+  const onAir = show.at === 'story' && story;
+  const answered = onAir ? whoAnswered(story, state.reactions, answersIn(state)) : {};
+  return (
+    <>
+      <div className="flying-up" aria-hidden="true">
+        {flying.map(f => <span key={f.key} style={{ left: `${f.x}%`, '--turn': `${f.turn}deg`, animationDelay: `${f.i * 70}ms` }} onAnimationEnd={() => setFlying(now => now.filter(x => x.key !== f.key))}><Sticker kind={f.kind} size={f.size} /></span>)}
+      </div>
+      {onAir && (
+        <div className="cheers" role="group" aria-label="Answer this story">
+          {quickKinds(story, reactions).map(kind => {
+            const who = answered[kind] ?? [], mine = who.includes(state.viewer);
+            return (
+              <button type="button" key={kind} aria-pressed={mine} aria-label={`${reactions.names[kind]}${who.length ? `. From ${who.map(id => (id === state.viewer ? 'you' : nameOf(id))).join(', ')}` : ''}`}
+                onClick={() => { react(story.id, kind); voice.cue(kind); onMark(kind); }}>
+                <Sticker kind={kind} />
+                <span>{reactions.names[kind]}</span>
+                {who.length > 0 && <i>{who.slice(-2).map(id => <Face key={id} id={id} size={24} />)}</i>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+}

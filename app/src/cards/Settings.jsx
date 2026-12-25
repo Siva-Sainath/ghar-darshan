@@ -9,6 +9,7 @@ import together from '../data/together.json';
 import OwnFamily from '../ui/OwnFamily.jsx';
 import Avatars from '../ui/Avatars.jsx';
 import TalkRow from '../ui/TalkRow.jsx';
+import { TONGUES } from '../core/tongues.js';
 import Face from '../ui/Face.jsx';
 
 const SIZES = ['Normal words', 'Bigger words', 'Biggest words'];
@@ -53,6 +54,10 @@ export default function Settings({ state, app }) {
     <>
       <h3>Who I am</h3>
       <div className="choices">{family.people.map(p => <button type="button" key={p.id} className="btn chip" aria-pressed={p.id === state.viewer} onClick={() => watchAs(p.id)}><Face id={p.id} size={32} />{p.name}</button>)}</div>
+
+      <h3>Tara tells me the news in</h3>
+      <div className="choices tongues">{Object.entries(TONGUES).map(([id, t]) => <button type="button" key={id} className="btn" lang={id} aria-label={t.name} aria-pressed={(state.prefs[state.viewer]?.tongue ?? 'en') === id} onClick={() => set({ prefs: { ...state.prefs, [state.viewer]: { ...state.prefs[state.viewer], tongue: id } } })}>{t.own}</button>)}</div>
+      <p className="by">Everyone speaks in their own language. You hear it in yours.</p>
 
       <h3>How I look</h3>
       <Avatars />

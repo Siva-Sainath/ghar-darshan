@@ -8,7 +8,7 @@ import { createDirector } from '../src/core/director.js';
 import { callWindow } from '../src/core/callwindow.js';
 
 test('every family loads with people, a viewer, a clock for each city and a cast', () => {
-  assert.strictEqual(FAMILIES.length, 4);
+  assert.strictEqual(FAMILIES.length, 5);
   for (const { id } of FAMILIES) {
     const f = familyOf(id);
     assert.ok(f.people.some(p => p.id === f.you), id);
@@ -97,6 +97,9 @@ test('nobody in a sample family is a stranger', () => {
   assert.strictEqual(familyOf('raichand').relation('dadi', 'krish').line, 'your great-grandson');
 });
 
-test('the demo evening is 7:40 in India', () => {
-  assert.deepStrictEqual([clockFor('Kochi').time, clockFor('London').time, clockFor('Toronto').time, clockFor('Dubai').time], ['19:40', '14:10', '09:10', '18:10']);
+test('every city shows its real time, summer time and all', () => {
+  const at = iso => ['Kochi', 'London', 'Toronto', 'Dubai'].map(c => clockFor(c, new Date(iso)).time);
+  assert.deepStrictEqual(at('2026-12-25T14:10:00Z'), ['19:40', '14:10', '09:10', '18:10']);
+  assert.deepStrictEqual(at('2026-07-01T14:10:00Z'), ['19:40', '15:10', '10:10', '18:10']);
+  assert.strictEqual(clockFor('Toronto', new Date('2026-12-25T02:00:00Z')).offset, -300);
 });

@@ -67,7 +67,7 @@ export function shade(b, img, { lights, sky, ambient = .4 }) {
   }
   const roll = v => (v < .8 ? v : .8 + (1 - Math.exp(-(v - .8) * 2)) * .32);
   for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
-    const i = py * W + px, k = i * 4, j = i * 3; if (!b.id[i]) { const c = sky(px, py); out[k] = c[0]; out[k + 1] = c[1]; out[k + 2] = c[2]; out[k + 3] = 255; continue; }
+    const i = py * W + px, k = i * 4, j = i * 3; if (!b.id[i]) { if (sky) { const c = sky(px, py); out[k] = c[0]; out[k + 1] = c[1]; out[k + 2] = c[2]; out[k + 3] = 255; } continue; }
     let r = b.col[j], g = b.col[j + 1], e = b.col[j + 2];
     if (!b.glow[i]) { const q = BAYER[(py & 3) * 4 + (px & 3)] * .018; r *= roll(lit[j] + q); g *= roll(lit[j + 1] + q); e *= roll(lit[j + 2] + q); }
     const D = b.dep[i], I = b.id[i]; let line = 0; for (const o of [1, -1, W, -W]) { const v = i + o; if (v < 0 || v >= n) continue; if (b.id[v] !== I && b.dep[v] < D - .05 && I > 1) line = Math.max(line, b.glow[i] ? .2 : .46); }

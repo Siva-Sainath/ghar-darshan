@@ -1,54 +1,215 @@
-import { useState } from 'react';
-import { familyNow, membersOf, nameOf, addMemory, addNote, voice } from '../state/store.js';
+import { useEffect, useRef, useState } from 'react';
+import { familyNow, membersOf, nameOf, addMemory, addNote, addDoor, removeDoor, set, get, voice } from '../state/store.js';
+import { allMemories, neighbours, withPerson, nearest, goodYear, FIRST_YEAR } from '../core/memories.js';
+import { shrink, photoSrc, shareFile } from '../ui/photo.js';
+import { postcard } from '../ui/postcard.js';
+import TalkRow from '../ui/TalkRow.jsx';
 import Face from '../ui/Face.jsx';
+import Icon from '../ui/Icon.jsx';
 import Leave from './Leave.jsx';
+import './cards.css';
 
-export const memoryOf = (family, id) => family.memories.find(m => m.id === id) ?? null;
+export const memoryOf = (family, id) => allMemories(family, get().memories).find(m => m.id === id) ?? null;
 
-// One old day: how it is told, one thing hidden in it, what each person adds, and one question for an elder.
-export default function Memory({ state, card }) {
+export default function Memory({ state, app, card }) {
   const family = familyNow(state);
-  const m = memoryOf(family, card.id);
-  const [found, setFound] = useState(false);
-  const [asked, setAsked] = useState('');
-  const added = state.memories.filter(x => x.itemId === card.id);
-  // Someone who was there, the eldest first as the family lists them.
-  const elder = m && family.people.find(p => m.people.includes(p.id) && p.id !== state.viewer && m.ask.includes(p.name));
-  const lines = (
-    <>
-      {added.map(x => (
-        <div key={x.id} className="person-row">
-          <Face id={x.from} size={40} />
-          <p><b>{nameOf(x.from)}:</b> {x.words}</p>
-        </div>
-      ))}
-    </>
-  );
-  if (!m) return (
-    <>
-      <p>{added.length ? 'Your family’s own memory.' : 'This is waiting for your family’s first memory. What happened here?'}</p>
-      {lines}
-      <Leave label="Type what you remember" button="Keep it" onLeave={x => x.text && addMemory(card.id, x.text)} />
-      <p className="note">Words are kept on this device. Voice is turned into words first.</p>
-    </>
-  );
+  const all = allMemories(family, state.memories);
+  const m = all.find(x => x.id === card.id);
+  if (!m) return <Hang state={state} app={app} />;
+  return <Page state={state} app={app} card={card} all={all} m={m} />;
+}
+
+// The same place on every page: the year before, every year, the year after, and whose days to show.
+function Turn({ app, card, all, m }) {
+  const who = card.with, list = withPerson(all, who), { before, after } = neighbours(list, m.id);
+  const to = (page, withId = who) => page && app.open('memory', { id: page.id, with: withId });
+  const faces = [...new Set(all.flatMap(x => x.people ?? []))];
+  const current = useRef(null);
+  useEffect(() => { current.current?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [who]);
+  const keys = useRef(null);
+  keys.current = e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT|AUDIO/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowLeft') to(before);
+    if (e.key === 'ArrowRight') to(after);
+  };
+  useEffect(() => { const f = e => keys.current(e); window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, []);
   return (
     <>
-      <div className="choices">{m.people.map(id => <span key={id} className="who-was"><Face id={id} size={40} />{nameOf(id)}</span>)}</div>
-      {m.tell.map(line => <p key={line}>{line}</p>)}
-      <div className="choices">
-        <button type="button" className="btn" onClick={() => { voice.unlock(); voice.say({ text: m.tell.join(' '), role: 'tara' }, new AbortController().signal); }}>Read it to me</button>
-        <button type="button" className="btn primary" onClick={() => { setFound(true); voice.cue('ping'); }}>{m.find.replace(/^Tap/, 'Look at')}</button>
+      <nav className="album-turn" aria-label="Turn the pages">
+        <button type="button" className="btn before" disabled={!before} onClick={() => to(before)} aria-label={before ? `Back to ${before.year}, ${before.title}` : 'This is the first page'}>‹ {before?.year ?? 'Start'}</button>
+        <div className="years" role="group" aria-label="Jump to a year">
+          {list.map(x => <button type="button" key={x.id} ref={x.id === m.id ? current : null} className="year-dot" aria-current={x.id === m.id ? 'page' : undefined} aria-label={`${x.year}, ${x.title}`} onClick={() => to(x)}>{x.year}</button>)}
+          <button type="button" className="year-dot add" aria-label="Hang a new memory" onClick={() => app.open('memory', { id: 'm-new-0' })}>+ New</button>
+        </div>
+        <button type="button" className="btn after" disabled={!after} onClick={() => to(after)} aria-label={after ? `On to ${after.year}, ${after.title}` : 'This is the last page'}>{after?.year ?? 'End'} ›</button>
+      </nav>
+      <div className="with-row" role="group" aria-label="Show only days with">
+        <button type="button" className="face-chip" aria-pressed={!who} onClick={() => to(m, undefined)}>All days</button>
+        {faces.map(id => (
+          <button type="button" key={id} className="face-chip" aria-pressed={who === id} aria-label={`Only days with ${nameOf(id)}`}
+            onClick={() => (who === id ? to(m, undefined) : to(m.people.includes(id) ? m : nearest(withPerson(all, id), m.year), id))}><Face id={id} size={32} />{who === id ? `with ${nameOf(id)}` : nameOf(id)}</button>
+        ))}
       </div>
-      {found && <p className="announce" role="status">{m.found}</p>}
-      <h3>What do you remember?</h3>
-      {lines}
-      <Leave label="Add your own line" button="Add it" onLeave={x => x.text && addMemory(m.id, x.text)} />
-      <h3>One question</h3>
-      <p>{m.ask}</p>
-      {elder && (asked
-        ? <p className="announce" role="status">{asked}</p>
-        : <Leave label={`Your question for ${elder.name}`} button={`Ask ${elder.name}`} onLeave={x => { addNote({ to: elder.id, text: x.text, clip: x.clip, seconds: x.seconds, room: 'archive', private: true }); setAsked(`Kept for ${elder.name} on this device.`); }} />)}
     </>
+  );
+}
+
+const read = text => { voice.unlock(); voice.say({ text, role: 'tara' }, new AbortController().signal); };
+
+// One old day, as a page of the family album.
+function Page({ state, app, card, all, m }) {
+  const family = familyNow(state);
+  const [found, setFound] = useState(false);
+  const [open, setOpen] = useState(null);
+  const [note, setNote] = useState('');
+  const [sure, setSure] = useState(false);
+  const added = state.memories.filter(x => x.itemId === m.id);
+  // Someone who was there, to ask one thing.
+  const elder = m.ask && family.people.find(p => m.people.includes(p.id) && p.id !== state.viewer && m.ask.includes(p.name));
+  const told = (m.tell ?? []).join(' ');
+
+  // A swipe across the photo turns the page too.
+  const start = useRef(null);
+  const swipe = e => {
+    if (!start.current) return;
+    const dx = e.clientX - start.current.x, dy = e.clientY - start.current.y;
+    start.current = null;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy)) return;
+    const { before, after } = neighbours(withPerson(all, card.with), m.id), page = dx > 0 ? before : after;
+    if (page) app.open('memory', { id: page.id, with: card.with });
+  };
+  async function sendOn() {
+    const how = await shareFile(await postcard({ photo: photoSrc(m.photo), words: `${m.year}. ${m.title}`, by: nameOf(state.viewer), family: family.name }), m.title);
+    setNote(how === 'saved' ? 'Saved to your downloads. You can send it from there.' : '');
+  }
+  function takeDown() {
+    const { before, after } = neighbours(all, m.id), page = before ?? after;
+    removeDoor(m.id);
+    app.open(page ? 'memory' : null, page ? { id: page.id } : undefined);
+  }
+  // Words and voice both stay under the picture.
+  function add({ text, clip, seconds }) {
+    if (clip) set(s => ({ memories: [...s.memories, { id: `v${Date.now().toString(36)}`, itemId: m.id, from: s.viewer, words: text, clip, seconds }] }));
+    else addMemory(m.id, text);
+    setOpen(null);
+  }
+  function askThem({ text, clip, seconds }) {
+    addNote({ to: elder.id, text, clip, seconds, room: 'archive', private: true });
+    setOpen(null);
+    setNote(`${elder.name} will find your question. Only ${elder.name} can see it.`);
+  }
+
+  return (
+    <article className="album">
+      <Turn app={app} card={card} all={all} m={m} />
+      <figure className="print" onPointerDown={e => { start.current = { x: e.clientX, y: e.clientY }; }} onPointerUp={swipe} onPointerCancel={() => { start.current = null; }}>
+        {m.photo ? <img src={photoSrc(m.photo)} alt={m.title} draggable="false" /> : <div className="no-photo"><span>No photo of this day yet</span></div>}
+        <figcaption><span className="big-year">{m.year}</span><span className="title">{m.title}</span></figcaption>
+      </figure>
+      {m.people?.length > 0 && (
+        <ul className="were-there" aria-label="Who was there">
+          {m.people.map(id => <li key={id}><Face id={id} size={56} /><span>{nameOf(id)}</span></li>)}
+        </ul>
+      )}
+      {told && <div className="telling">{m.tell.map(line => <p key={line}>{line}</p>)}</div>}
+      {m.door && <p className="by">{m.from === state.viewer ? 'You hung this one.' : `${nameOf(m.from)} hung this one.`}</p>}
+      <div className="choices">
+        {told && <button type="button" className="btn primary" onClick={() => read(`${m.year}. ${told}`)}>Read it to me</button>}
+        {m.find && <button type="button" className="btn" onClick={() => { setFound(true); voice.cue('ping'); }}>{m.find.replace(/^Tap/, 'Look at')}</button>}
+        {m.photo && <button type="button" className="btn" onClick={sendOn}><Icon name="send" size={24} />Send it on</button>}
+      </div>
+      {found && <p className="slip found" role="status">{m.found}</p>}
+
+      <section className="remembered">
+        {added.length > 0 && <h3>The family remembers</h3>}
+        {added.map(x => (
+          <div key={x.id} className="slip">
+            <Face id={x.from} size={40} />
+            <div><p><b>{nameOf(x.from)}</b></p>{x.words && <p>{x.words}</p>}{x.clip && <audio controls src={x.clip} aria-label={`${nameOf(x.from)}’s voice`} />}</div>
+          </div>
+        ))}
+        {open === 'add'
+          ? <Leave label="What do you remember?" button="Put it under the photo" onLeave={add} />
+          : <button type="button" className="btn" onClick={() => setOpen('add')}><Icon name="mic" size={24} />Add what you remember</button>}
+      </section>
+
+      {elder && (
+        <section className="ask-slip">
+          <p>{m.ask}</p>
+          {open === 'ask'
+            ? <Leave label={`Your question for ${elder.name}`} button={`Ask ${elder.name}`} onLeave={askThem} />
+            : <button type="button" className="btn" onClick={() => setOpen('ask')}><Face id={elder.id} size={32} />Ask {elder.name}</button>}
+        </section>
+      )}
+      {note && <p className="slip found" role="status">{note}</p>}
+      <button type="button" className="btn" onClick={() => app.open('memory', { id: 'm-new-0' })}><Icon name="photo" size={24} />Hang a new memory</button>
+      {m.door && m.from === state.viewer && <button type="button" className="quiet-link" onClick={() => (sure ? takeDown() : setSure(true))}>{sure ? 'Yes, take it down' : 'Take it down'}</button>}
+    </article>
+  );
+}
+
+// An empty door: one photo or a few words, the year, and who was there.
+function Hang({ state, app }) {
+  const now = new Date().getFullYear();
+  const [photo, setPhoto] = useState(null);
+  const [year, setYear] = useState(String(now));
+  const [words, setWords] = useState('');
+  const [people, setPeople] = useState([]);
+  const [note, setNote] = useState('');
+  async function choose(e) {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    setNote('');
+    try { setPhoto(await shrink(f)); } catch { setNote('That photo didn’t open. Try another one.'); }
+  }
+  const step = by => setYear(y => String(Math.min(now, Math.max(FIRST_YEAR, (Number(goodYear(y)) || now) + by))));
+  function hang() {
+    const out = addDoor({ year, words, photo, people });
+    if (!out.ok) return setNote(out.why === 'needs-yes' ? `That’s big news about ${out.about.map(nameOf).join(' and ')}. They should be the one to tell it.` : out.why);
+    voice.cue('ping');
+    app.open('memory', { id: out.id });
+  }
+  const decades = [1960, 1970, 1980, 1990, 2000, 2010, 2020];
+  return (
+    <article className="album hang">
+      <h3 className="hang-title">Hang a memory here</h3>
+      <div className="print">
+        {photo ? <img src={photo} alt="The photo you chose" /> : <div className="no-photo"><Icon name="photo" size={48} /><span>Your photo goes here</span></div>}
+        <div className="choices">
+          <label className={`btn file${photo ? '' : ' primary'}`}>{photo ? 'Another photo' : 'Choose a photo'}<input type="file" accept="image/*" onChange={choose} /></label>
+          {!photo && <label className="btn file">Take one now<input type="file" accept="image/*" capture="environment" onChange={choose} /></label>}
+        </div>
+      </div>
+
+      <section>
+        <h3>Which year was it?</h3>
+        <div className="year-pick">
+          <button type="button" className="btn" aria-label="One year earlier" onClick={() => step(-1)}>‹</button>
+          <input aria-label="Year" inputMode="numeric" maxLength={4} value={year} onChange={e => setYear(e.target.value.replace(/\D/g, ''))} />
+          <button type="button" className="btn" aria-label="One year later" onClick={() => step(1)}>›</button>
+        </div>
+        <div className="with-row" role="group" aria-label="Jump to a time">
+          {decades.map(d => <button type="button" key={d} className="face-chip" aria-pressed={year.slice(0, 3) === String(d).slice(0, 3)} onClick={() => setYear(String(d))}>{d}s</button>)}
+        </div>
+      </section>
+
+      <section>
+        <h3>What happened?</h3>
+        <textarea className="lined" aria-label="What happened" placeholder="A line or two is plenty." rows="3" maxLength={400} value={words} onChange={e => setWords(e.target.value)} />
+        <TalkRow speakOnly label="Say what happened" onWords={w => setWords(old => (old.trim() ? `${old.trim()} ${w}` : w))} />
+      </section>
+
+      <section>
+        <h3>Who was there?</h3>
+        <div className="faces" role="group" aria-label="Who was there">
+          {membersOf(state).map(p => <button type="button" key={p.id} className="face-tile" aria-pressed={people.includes(p.id)} onClick={() => setPeople(x => (x.includes(p.id) ? x.filter(id => id !== p.id) : [...x, p.id]))}><Face id={p.id} size={56} /><span>{p.name}</span></button>)}
+        </div>
+      </section>
+
+      {note && <p className="slip found" role="alert">{note}</p>}
+      <button type="button" className="btn primary big" onClick={hang}>Hang it up</button>
+      <p className="by">It stays on this device for now.</p>
+    </article>
   );
 }

@@ -1,8 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createHome } from '../iso/home.js';
-import { drawScene, SCENE_W, SCENE_H } from '../art/scenes.js';
+import { livingRoomSet } from './OnAir.jsx';
 import { canvas as surface } from '../art/draw.js';
-import { director, familyNow } from '../state/store.js';
 import { photoSrc } from './photo.js';
 import { loadImage } from './postcard.js';
 
@@ -14,7 +13,7 @@ const box = ({ x, y, w, h, kind }) => {
 };
 
 // The room that fills the screen, with a real button over everything in it that can be tapped.
-export default function Home({ aside, room, homeStyle, cast, still, memories, intro, label, onPick, homeRef, upside, photos = [], city }) {
+export default function Home({ aside, room, homeStyle, cast, still, memories, intro, label, onPick, homeRef, upside, photos = [], city, focus }) {
   const view = useRef(null), home = useRef(null), dragged = useRef(0);
   const [spots, setSpots] = useState([]);
 
@@ -36,19 +35,7 @@ export default function Home({ aside, room, homeStyle, cast, still, memories, in
   }, [wall, doors.join('|'), still]);
 
   // What is on the news is on the set in the living room too.
-  useEffect(() => {
-    const tv = surface(SCENE_W, SCENE_H), g = tv.getContext('2d', { willReadFrequently: true });
-    const show = () => {
-      const now = director.get(), story = ['story', 'replay'].includes(now.at) ? now.story : null;
-      if (story) {
-        g.imageSmoothingEnabled = false;
-        drawScene(g, { ...story, by: familyNow().sprites[story.by] ?? story.by }, still ? 1.5 : performance.now() / 1000, now.beat === 'tape' ? now.tape : null);
-      }
-      home.current?.set({ tv: story ? tv : null });
-    };
-    const timer = setInterval(show, still ? 1000 : 120);
-    return () => clearInterval(timer);
-  }, [still]);
+  useEffect(() => livingRoomSet(home, still), [still]);
 
   // A drag moves the view on a phone; letting go over a button must not count as a tap.
   const down = e => {
@@ -70,11 +57,20 @@ export default function Home({ aside, room, homeStyle, cast, still, memories, in
     }
     return s => show.has(s.id);
   }, [spots, intro, label]);
+  // The camera goes to what you tapped, and stays clear of the panel.
+  const near = focus && aside && spots.find(s => s.id === focus);
+  const camera = useMemo(() => {
+    if (!near) return undefined;
+    const w = innerWidth, h = innerHeight, tall = h > w, k = tall ? 1.18 : 1.42, card = document.querySelector('.card')?.offsetWidth ?? 460;
+    const cx = tall ? w / 2 : aside === 'left' ? (w + card) / 2 : (w - card) / 2, cy = tall ? h * .26 : h * .44, x = near.x + near.w / 2, y = near.y + near.h / 2;
+    return { transform: `translate(${cx - x * k}px, ${Math.min(0, Math.max(h * (tall ? 1.2 : 1) * (1 - k) - (tall ? h * .2 : 0), cy - y * k))}px) scale(${k})` };
+  }, [near?.id, aside]);
   return (
-    <main className={`stage${aside ? ` aside ${aside}` : ''}${upside ? ' upside' : ''}`} onPointerDown={down} aria-label="The home">
+    <main className={`stage${aside ? ` aside ${aside}` : ''}${upside ? ' upside' : ''}`} style={camera} onPointerDown={down} aria-label="The home">
       <canvas ref={view} aria-hidden="true" />
       {[...spots].sort((a, b) => a.x - b.x).map(s => (
         <button type="button" key={`${s.kind}-${s.id}`} data-spot={s.id} className={`spot ${s.kind}${named(s) ? ' named' : ''}`} style={box(s)}
+          onPointerEnter={() => home.current?.hover(s.id)} onPointerLeave={() => home.current?.hover(null)} onFocus={e => e.target.matches(':focus-visible') && home.current?.hover(s.id)} onBlur={() => home.current?.hover(null)}
           onClick={e => { if (e.detail === 0 || dragged.current <= 6) onPick(s); }}>
           <span className="tag">{label(s)}</span>
         </button>

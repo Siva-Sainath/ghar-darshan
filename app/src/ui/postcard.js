@@ -13,7 +13,7 @@ export function wrap(g, text, width) {
   for (const word of String(text).split(/\s+/)) { const next = line ? `${line} ${word}` : word; if (g.measureText(next).width > width && line) { lines.push(line); line = word; } else line = next; }
   return line ? [...lines, line] : lines;
 }
-export const READ = "'Anek Latin Variable', system-ui, sans-serif", TITLE = "'Pixelify Sans Variable', 'Anek Latin Variable', sans-serif";
+export const READ = "'Anek Latin Variable', 'Anek Telugu Variable', 'Anek Devanagari Variable', 'Anek Tamil Variable', 'Anek Malayalam Variable', 'Anek Kannada Variable', 'Anek Gujarati Variable', 'Anek Gurmukhi Variable', 'Anek Bangla Variable', system-ui, sans-serif", TITLE = "'Shrikhand', 'Anek Latin Variable', sans-serif";
 export async function postcard({ photo, words, by, family }) {
   const img = await loadImage(photo), c = Object.assign(document.createElement('canvas'), { width: 1080, height: 1350 }), g = c.getContext('2d');
   await document.fonts.ready;

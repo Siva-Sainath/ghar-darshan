@@ -1,0 +1,104 @@
+/* The family album: cream paper, soft shadows, photos as prints. */
+
+/* A page of the album is given room to breathe. */
+.card.card-small:has(.album) { z-index: 4; top: 72px; max-height: none; width: max(640px, var(--card-w)); }
+.card:has(.album:not(.scrapbook)) .card-head h2 { font-size: 0; }
+.card:has(.album:not(.scrapbook)) .card-head h2::after { content: 'Our album'; font-size: calc(var(--fs) * 1.3); }
+.card:has(.album) .card-body { padding-top: 0; }
+
+.album, .person, .say { display: flex; flex-direction: column; gap: 18px; }
+.album > *, .person > *, .say > * { flex: none; }
+.album section, .say section { display: flex; flex-direction: column; gap: 10px; }
+.album .choices { justify-content: center; }
+.by { display: block; font-size: max(16px, .8em); color: var(--teak-dark); }
+
+/* The pages turn from the same place every time. */
+.album-turn { position: sticky; top: -1px; z-index: 2; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 0 10px; background: var(--paper, var(--lime)); box-shadow: 0 8px 8px -8px rgb(59 36 24 / .35); }
+.album-turn .btn { min-width: 84px; padding: 4px 14px; white-space: nowrap; }
+.album-turn .btn:disabled { opacity: .4; cursor: default; }
+.years, .with-row { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: thin; padding: 4px; }
+.years > :first-child { margin-left: auto; }
+.years > :last-child { margin-right: auto; }
+.year-dot { flex: none; min-width: 48px; min-height: 48px; padding: 0 4px; font: 600 17px var(--read); color: var(--teak-dark); background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer; }
+.year-dot.add { color: var(--terracotta-dark); white-space: nowrap; }
+.year-dot[aria-current] { color: var(--ink); background: var(--marigold-light); border-bottom-color: var(--terracotta-dark); border-radius: 8px 8px 0 0; }
+.with-row { flex: none; margin-top: -10px; }
+.face-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 2px 14px 2px 8px; font: 500 17px var(--read); color: var(--ink); background: var(--white); border: 0; border-radius: 24px; box-shadow: 0 1px 3px rgb(59 36 24 / .3); cursor: pointer; }
+.face-chip[aria-pressed='true'] { background: var(--marigold-light); box-shadow: inset 0 0 0 2px var(--terracotta-dark); font-weight: 700; }
+
+/* The side arrows of the house stay behind these. */
+.card:has(.person), .card:has(.say) { z-index: 3; }
+
+/* A print: white edge, soft shadow, a little askew. */
+.print { margin: 4px 6px; display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 14px; background: var(--white); box-shadow: 0 2px 4px rgb(59 36 24 / .2), 0 10px 24px rgb(59 36 24 / .22); transform: rotate(-.6deg); touch-action: pan-y; }
+.print > img { display: block; width: 100%; aspect-ratio: 4 / 3; max-height: 40vh; object-fit: cover; user-select: none; }
+.print figcaption { display: flex; align-items: center; gap: 12px; }
+.print .title { display: block; font-size: calc(var(--fs) * 1.2); font-weight: 600; line-height: 1.2; }
+.big-year { font-family: var(--title); font-size: calc(var(--fs) * 2.4); line-height: 1; color: var(--terracotta-dark); }
+.no-photo { display: grid; place-content: center; justify-items: center; gap: 8px; min-height: 180px; padding: 16px; text-align: center; color: var(--teak-dark); background: var(--lime2); }
+
+.were-there { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.were-there li { display: grid; justify-items: center; gap: 2px; font-size: max(16px, .85em); font-weight: 600; }
+.telling { display: flex; flex-direction: column; gap: 10px; padding: 0 8px; font-size: calc(var(--fs) * 1.2); line-height: 1.5; }
+
+/* Slips of paper: something said, something found. */
+.slip { display: flex; align-items: flex-start; gap: 12px; margin: 0; padding: 12px 16px; background: var(--white); border-radius: 4px; box-shadow: 0 1px 4px rgb(59 36 24 / .28); }
+.slip audio, .say audio, .album > audio { width: 100%; max-width: 100%; }
+.slip.found { background: var(--marigold-light); }
+.ask-slip { padding: 14px 16px; background: var(--lime2); border-radius: 6px; font-size: calc(var(--fs) * 1.1); }
+.quiet-link { align-self: center; min-height: 48px; padding: 0 16px; font: 500 16px var(--read); color: var(--teak-dark); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+
+/* Hanging a new one. */
+.hang-title { text-align: center; padding-top: 8px; }
+.hang h3 { text-align: center; }
+.year-pick { display: flex; justify-content: center; align-items: center; gap: 14px; }
+.year-pick .btn { min-width: 64px; min-height: 64px; font-size: 32px; }
+.year-pick input { width: 4.2ch; min-height: 64px; padding: 0; text-align: center; font: 700 calc(var(--fs) * 2) var(--title); color: var(--terracotta-dark); background: none; border: 0; border-bottom: 3px solid var(--lime3); }
+.hang .with-row { margin: 0; flex-wrap: wrap; justify-content: center; }
+.hang .face-chip { padding: 2px 14px; }
+.album textarea.lined { width: 100%; padding: 4px 14px; font: inherit; line-height: 36px; color: var(--ink); background: repeating-linear-gradient(var(--white) 0 35px, var(--lime3) 35px 36px) local; border: 0; border-radius: 4px; box-shadow: 0 1px 4px rgb(59 36 24 / .28); resize: vertical; }
+.faces { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.face-tile { display: grid; justify-items: center; gap: 4px; min-width: 88px; padding: 10px 6px 8px; font: 600 17px var(--read); color: var(--ink); background: var(--white); border: 0; border-radius: 8px; box-shadow: 0 1px 4px rgb(59 36 24 / .28); cursor: pointer; }
+.face-tile[aria-pressed='true'] { background: var(--marigold-light); box-shadow: inset 0 0 0 3px var(--terracotta-dark); }
+
+/* Moti's scrapbook. */
+.scrapbook { padding-top: 10px; }
+.snaps { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; padding: 0 6px; }
+.snap { padding: 6px 6px 12px; background: var(--white); border: 0; box-shadow: 0 2px 8px rgb(59 36 24 / .3); cursor: pointer; }
+.snap:nth-child(odd) { transform: rotate(-1.5deg); }
+.snap:nth-child(even) { transform: rotate(1.5deg); }
+.snap[aria-pressed='true'] { background: var(--marigold-light); }
+.snap img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.say-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
+.say-row .btn:disabled { opacity: .45; }
+.doings { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.doings li { display: grid; grid-template-columns: minmax(150px, auto) 1fr; align-items: center; gap: 12px; }
+
+/* One person. */
+.who-is { display: flex; align-items: center; gap: 16px; }
+.kin { font-size: calc(var(--fs) * 1.3); font-weight: 700; line-height: 1.2; }
+
+/* Saying something: big words, one big button. */
+.say-main { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.say-main > button { min-height: 88px; }
+.say .listened { flex-direction: column; align-items: center; text-align: center; font-size: calc(var(--fs) * 1.2); background: var(--marigold-light); }
+.their-faces { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+@media (max-width: 759px) {
+  .card.card-small:has(.album) { top: 8px; max-height: none; width: auto; }
+  .card:has(.person), .card:has(.say) { top: 28%; }
+  .album-turn { grid-template-columns: 1fr 1fr; grid-template-areas: 'before after' 'years years'; padding-bottom: 4px; }
+  .album-turn .before { grid-area: before; justify-self: start; }
+  .album-turn .after { grid-area: after; justify-self: end; }
+  .album-turn .years { grid-area: years; }
+  .print > img { max-height: 34vh; }
+}
+
+/* How a message became news: one line for each of the newsroom. */
+.how { margin: 12px 0 0; }
+.how summary { min-height: 48px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.how summary::before { content: '›'; margin-right: 10px; font-size: 1.5em; line-height: 1; transition: transform .2s; }
+.how[open] summary::before { transform: rotate(90deg); }
+.how ol { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 3px solid #f5b63f; display: grid; gap: 12px; }
+.how li { display: grid; gap: 2px; font-size: calc(var(--fs) * .92); }
+.how li b { color: #7d1f2b; font-size: .85em; }

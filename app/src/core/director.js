@@ -1,5 +1,6 @@
 // The only owner of what is on air and of sound. Screens read its state and call its methods.
-import { mayAir, bulletinFor, relatedTape } from './bulletin.js';
+import { mayAir, relatedTape } from './bulletin.js';
+import { episodeFor } from './episode.js';
 
 export const VOICE_FOR = { cricket: 'bunty', truck: 'bunty', matchbox: 'bunty', topper: 'bunty', missing: 'bunty', board: 'station', card: 'station', tape: 'album', tender: 'tara' };
 const OFF = { at: 'off', story: null, beat: null, line: '', speaker: null, justIn: false, tape: null, why: '', reaction: null };
@@ -11,10 +12,10 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
   const set = patch => { now = { ...now, ...patch }; listeners.forEach(f => f()); };
   const allowed = story => { const c = context(); return mayAir(story, c.audience, c.members, c.state); };
 
-  async function line(text, speaker, audio, signal) {
+  async function line(text, speaker, audio, signal, tongue) {
     set({ line: text, speaker });
     const c = context(), pace = c.members.find(m => m.id === c.audience[0]).prefs.pace;
-    await say({ text, role: speaker, audio, pace }, signal);
+    await say({ text, role: speaker, audio, pace, tongue }, signal);
     signal.throwIfAborted();
     set({ speaker: null });
   }
@@ -26,18 +27,29 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
       set({ at: 'justin', story, beat: null, justIn, why });
       cue('whistle');
       await pause(1900, signal);
-      await line(c.desk.justin.text, 'tara', c.desk.justin.audio, signal);
+      await line(c.desk.justin.text, 'tara', c.desk.justin.audio, signal, c.desk.justin.tongue);
     } else {
       set({ at: 'between', story: null, beat: null, speaker: null });
       if (story.show !== 'tender') cue('wipe');
       await pause(story.show === 'tender' ? 1200 : 600, signal);
     }
+    // Told in the language and the family words of whoever is watching.
+    story = await (c.told?.(story) ?? story);
+    signal.throwIfAborted();
     if (!allowed(story)) return;
     set({ at: 'story', story, beat: 'headline', justIn, why, line: story.headline, tape: null, reaction: null });
     await pause(1100, signal);
     set({ beat: 'anchor' });
-    await line(story.anchor, 'tara', story.audio?.anchor, signal);
+    await line(story.anchor, 'tara', story.audio?.anchor, signal, story.tongue);
     context().onAired?.(story);
+    // Then the sender, in their own voice.
+    if (story.clip) {
+      if (!allowed(story)) return;
+      set({ beat: 'voice', speaker: story.by, line: story.source });
+      await say({ clip: story.clip, seconds: story.seconds, text: story.source, role: story.by }, signal);
+      signal.throwIfAborted();
+      set({ speaker: null });
+    }
     const comedy = c.members.find(m => m.id === c.audience[0]).prefs.comedy;
     const role = VOICE_FOR[story.show] ?? 'bunty';
     if (story.sidekick && story.show === 'tender') await line(story.sidekick, 'tara', story.audio?.sidekick, signal);
@@ -48,7 +60,7 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
       await line(story.sidekick, role, story.audio?.sidekick, signal);
     }
     set({ beat: 'ask' });
-    await pause(1800, signal);
+    await pause(story.picture ? 700 : 1800, signal);
     // Then the family answers back, each in their own voice.
     for (const r of context().answers?.(story) ?? []) {
       set({ beat: 'react', reaction: r });
@@ -66,6 +78,8 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
   // One old tape, after the news is over, about someone who was in it. Never straight after a quiet story.
   async function replay(signal) {
     const c = context();
+    // The album is told in English, so it waits for someone who watches in English.
+    if (c.desk.open.tongue) return;
     let story = null, tape = null;
     if (!usedTapes.length && aired.at(-1)?.show !== 'tender')
       for (story of aired) if (story.show !== 'tender' && (tape = relatedTape(story, c.tapes, c.audience, c.members, c.state, usedTapes))) break;
@@ -88,11 +102,12 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
         set({ ...OFF, at: 'open' });
         cue('open');
         await pause(2600, signal);
-        await line(c.desk.open.text, 'tara', c.desk.open.audio, signal);
+        c.prepare?.(episodeFor(c.audience, c.stories, c.members, c.state).items.map(x => x.story));
+        await line(c.desk.open.text, 'tara', c.desk.open.audio, signal, c.desk.open.tongue);
       }
       for (;;) {
         c = context();
-        const list = bulletinFor(c.audience, c.stories, c.members, c.state).items;
+        const list = episodeFor(c.audience, c.stories, c.members, c.state).items;
         const urgent = queue.shift();
         const item = urgent
           ? { story: urgent.story, why: urgent.justIn ? 'Just in from the family chat' : list.find(x => x.story.id === urgent.story.id)?.why ?? 'You asked for it' }
@@ -106,7 +121,7 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
       c = context();
       const desk = seen.size ? c.desk.end : c.desk.none;
       set({ ...OFF, at: 'signoff' });
-      await line(desk.text, 'tara', desk.audio, signal);
+      await line(desk.text, 'tara', desk.audio, signal, desk.tongue);
       set({ at: 'idle' });
     } catch (e) { if (!signal.aborted) throw e; }
   }

@@ -1,6 +1,14 @@
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/anek-latin';
-import '@fontsource-variable/pixelify-sans';
+import '@fontsource/shrikhand/latin-400.css';
+import '@fontsource-variable/anek-telugu';
+import '@fontsource-variable/anek-devanagari';
+import '@fontsource-variable/anek-tamil';
+import '@fontsource-variable/anek-malayalam';
+import '@fontsource-variable/anek-kannada';
+import '@fontsource-variable/anek-gujarati';
+import '@fontsource-variable/anek-gurmukhi';
+import '@fontsource-variable/anek-bangla';
 import './styles.css';
 import App from './App.jsx';
 import { cssVars } from './art/palette.js';

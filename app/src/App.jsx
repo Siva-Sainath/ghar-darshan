@@ -23,6 +23,8 @@ import { lookId } from './ui/looks.js';
 import { WAYS } from './ui/ways.js';
 import { CARDS } from './cards/index.js';
 import { compose } from './core/together.js';
+import { answersForYou } from './core/family.js';
+import reactions from './data/reactions.json';
 import { jarsFor } from './core/cooking.js';
 import { announce, ask, permission, kindsOn } from './state/notifying.js';
 import { kindOfNote } from './core/notify.js';
@@ -57,8 +59,12 @@ export default function App() {
   const stopListening = useRef(null), moved = useRef(false);
   const [cardEl, setCardEl] = useState(null);
   const [at, setAt] = useState('living');
+  // What was tapped in the room, so the view can go to it.
+  const [focus, setFocus] = useState(null);
+  useEffect(() => { if (!card) setFocus(null); }, [card]);
   const [full, setFull] = useState(false);
   const [mark, setMark] = useState(null);
+  const throwIt = kind => setMark({ kind });
   // The TV's extra buttons stay folded away on a phone until asked for.
   const [more, setMore] = useState(false);
   useEffect(() => { setMore(false); }, [card?.name]);
@@ -302,9 +308,23 @@ export default function App() {
       announced.current.add(id);
       const story = storiesOf(state).find(x => x.id === id);
       if (!story || card || state.quiet || !mayAir(story, audienceOf(state), membersOf(state), consentOf(state))) continue;
-      say(`On the TV: ${story.headline}`, { label: 'Watch', run: () => open('tv') });
+      voice.cue('ping');
+      say(`A new family broadcast is ready: ${story.headline}`, { label: 'Watch it', run: () => open('tv') });
     }
   }, [state.arrived, entered]);
+
+  // Something the family sent has been read, checked and made into news: a new broadcast is ready.
+  const airing = useRef(null);
+  useEffect(() => {
+    if (!entered) return;
+    const ready = tonight(state).map(x => x.story).filter(x => x.sent), fresh = airing.current && ready.find(x => !airing.current.has(x.id));
+    airing.current = new Set(ready.map(x => x.id));
+    if (!fresh) return;
+    announce('broadcast', { count: ready.length, name: nameOf(fresh.by) });
+    if (card || state.quiet) return;
+    voice.cue('ping');
+    say(`A new family broadcast is ready. ${nameOf(fresh.by)} has news.`, { label: 'Watch it', run: () => open('tv') });
+  }, [state.read, entered]);
 
   // Things worth a notification while you are looking elsewhere.
   const seenNotes = useRef(null), seenHere = useRef(Date.now());
@@ -359,6 +379,19 @@ export default function App() {
     });
   }, [state.viewer, card, entered]);
 
+  // Someone sent love, or a chappal, for your news.
+  const sentYou = entered && !card && !state.quiet ? answersForYou(storiesOf(state), state.reactions, state.viewer, state.heard) : null;
+  useEffect(() => {
+    if (!sentYou) return;
+    const t = setTimeout(() => {
+      const { last, story, others, ids } = sentYou;
+      set({ heard: [...get().heard, ...ids] });
+      voice.cue(last.kind);
+      say(`${nameOf(last.from)}${others ? ` and ${others} more` : ''} ${reactions.did[last.kind]} your news: ${story.headline}`, { label: `Call ${nameOf(last.from)}`, run: () => open('person', { person: last.from }) });
+    }, 3500);
+    return () => clearTimeout(t);
+  }, [sentYou?.last.id]);
+
   const labelOf = spot => {
     if (spot.kind === 'person') {
       if (prank?.kind === 'names' && !prank.found) return nameOf(state.viewer);
@@ -370,6 +403,7 @@ export default function App() {
   };
   // What a tap on something in the room does.
   function pick(spot) {
+    setFocus(spot.id);
     if (spot.kind === 'door') return go(spot.id.slice(5));
     if (spot.kind === 'person') {
       return spot.id === state.viewer ? open('who') : open('person', { person: spot.id });
@@ -405,14 +439,14 @@ export default function App() {
   }, [freshId]);
 
   const shown = card && CARDS[card.name];
-  const app = { open, hear, home: goHome, go, room: at, say, card, fly, chatOpened, closeMore: () => setMore(false), mark: setMark };
+  const app = { open, hear, home: goHome, go, room: at, say, card, fly, chatOpened, closeMore: () => setMore(false), mark: throwIt };
 
   // The family's memories, then the ones added here; and the newest pictures this person may see.
   const memories = useMemo(() => [...(family.memories ?? []), ...state.memories.filter(m => m.door)].sort((a, b) => a.year - b.year), [family, state.memories]);
-  const wall = useMemo(() => [...picturesFor(state.pictures, state.viewer).filter(p => p.photo && p.about !== 'moti').map(p => p.photo), ...tonight(state).map(x => x.story.photo).filter(Boolean)].slice(0, 6), [state.pictures, state.viewer, family]);
+  const wall = useMemo(() => [...picturesFor(state.pictures, state.viewer).filter(p => p.photo && p.about !== 'moti').map(p => p.photo), ...tonight(state).map(x => x.story.photo).filter(Boolean)].filter((p, i, all) => all.indexOf(p) === i).slice(0, 6), [state.pictures, state.viewer, family]);
   return (
     <>
-      <Home city={family.city} aside={entered && card && card.name !== 'tv' && (shown?.left ? 'left' : 'right')} room={at} homeStyle={state.style ?? family.home} cast={cast} still={state.still || stillWanted()} memories={memories} intro={intro} label={labelOf} onPick={spot => (prank && !prank.found ? found() : pick(spot))} homeRef={home} upside={prank?.kind === 'upside' && !prank.found} photos={wall} />
+      <Home focus={focus} city={family.city} aside={entered && card && card.name !== 'tv' && (shown?.left ? 'left' : 'right')} room={at} homeStyle={state.style ?? family.home} cast={cast} still={state.still || stillWanted()} memories={memories} intro={intro} label={labelOf} onPick={spot => (prank && !prank.found ? found() : pick(spot))} homeRef={home} upside={prank?.kind === 'upside' && !prank.found} photos={wall} />
       <ul className="sr-only" aria-label="Who is where">
         {members.map(m => <li key={m.id}>{m.id === state.viewer ? `${m.name} (you)` : m.name}: {family.doing[m.id]}.</li>)}
       </ul>
@@ -421,8 +455,8 @@ export default function App() {
       {stage === 'welcome' && <Welcome boxRef={setCardEl} onDone={welcomed} />}
       {entered && (
         <>
-          {full ? <TvFull state={state} mark={mark} more={more} onMore={() => setMore(m => !m)} onBack={close} onSound={() => set({ muted: !state.muted })} />
-            : <TopBar barRef={topRef} clocks={family.clocks} muted={state.muted} onSound={() => set({ muted: !state.muted })} onOpen={open} />}
+          {full ? <TvFull state={state} mark={mark} more={more} onMore={() => setMore(m => !m)} onMark={throwIt} onBack={close} onSound={() => set({ muted: !state.muted })} />
+            : <TopBar barRef={topRef} family={family} muted={state.muted} onSound={() => set({ muted: !state.muted })} onOpen={open} />}
           {shown && (card.name !== 'tv' || full) && (
             <Card key={card.name + (card.person ?? '') + (card.id ?? '')} folded={card.name === 'tv' && !more} title={typeof shown.title === 'function' ? shown.title(card) : shown.title} line={shown.line} wide={shown.wide} small={shown.small} left={shown.left} onHome={close} cardRef={setCardEl}>
               {shown.Body && <shown.Body state={state} app={app} card={card} />}

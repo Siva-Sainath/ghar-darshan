@@ -1,0 +1,68 @@
+/* Inside the television: the news is the whole screen, the words are said along the bottom. */
+.tvfull { position: fixed; inset: 0; z-index: 1; padding: 0; background: #1a1638; animation: card-in .3s; }
+.tvfull > .screen { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; background: #1a1638; }
+.screen canvas.news, .screen video.news { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.screen video.news { object-fit: cover; }
+.screen .scene { image-rendering: auto; }
+.tvfull header { position: absolute; z-index: 2; left: 16px; top: 16px; display: flex; gap: 10px; }
+.tvfull .btn { color: #fbf1da; background: rgb(26 22 56 / .72); box-shadow: inset 0 0 0 1px rgb(251 241 218 / .2); backdrop-filter: blur(8px); }
+.tvfull .btn:hover { background: rgb(60 50 100 / .9); }
+.tvfull .btn[aria-pressed='true'] { color: #fbf1da; background: rgb(26 22 56 / .72); }
+.tvfull .btn.primary { color: #1a1638; background: #f5b63f; box-shadow: none; }
+.tvwords { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; }
+.tvwords .caption { width: 100%; max-width: none; max-height: none; background: none; border: 0; border-radius: 0; box-shadow: none; display: flex; align-items: center; gap: 24px; min-height: 112px; padding: 12px 28px 14px; color: #fbf1da; font: 500 calc(var(--fs) * 1.2)/1.35 var(--read); }
+.tvwords .caption-words { flex: 1; min-width: 0; min-height: 0; }
+.tvwords .caption-words p, .tvwords .caption-words h3 { margin: 0; text-wrap: pretty; }
+.tvwords .caption .speaker { font-family: var(--read); font-size: .72em; font-weight: 700; color: #f5b63f; }
+.tvwords .who, .tvwords .means { font-size: .8em; color: #cfc8e6; }
+.tvwords .choices { flex: none; flex-wrap: nowrap; }
+.tvfull .banner { top: 84px; left: 16px; right: auto; max-width: calc(100% - 32px); justify-content: flex-start; gap: 10px; padding: 6px 18px 6px 6px; font: 700 20px/1.2 var(--read); color: #1a1638; background: #fbf1da; border-radius: 999px; box-shadow: 0 6px 20px rgb(0 0 0 / .35); animation: banner-in .35s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes banner-in { from { opacity: 0; transform: translateY(-12px) scale(.9); } }
+:root[data-inside] .dock { display: none; }
+:root[data-inside] .card { top: 16px; bottom: 128px; z-index: 3; }
+:root[data-inside] .card.folded { display: none; }
+.tvfull .btn.more { display: inline-flex; }
+@media (max-width: 759px) {
+  .tvfull header { left: 8px; top: 8px; }
+  .tvfull header .btn { min-height: 48px; padding: 2px 14px; font-size: 16px; }
+  .tvfull header .btn:last-child { font-size: 0; gap: 0; width: 48px; padding: 0; }
+  .tvwords .caption { flex-direction: column; align-items: stretch; gap: 10px; min-height: 176px; justify-content: space-between; padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); font-size: 20px; }
+  .tvwords .choices { gap: 8px; }
+  .tvwords .choices .btn { flex: 1; min-height: 50px; padding: 2px 8px; font-size: 16px; }
+  .tvfull .banner { top: 66px; left: 8px; font-size: 17px; }
+  :root[data-inside] .card { top: auto; bottom: 8px; height: 62vh; }
+}
+
+/* Sending the news out, in the card beside the TV. */
+.send { display: flex; flex-direction: column; gap: 10px; }
+.send-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.send .btn.row { border-radius: 16px; }
+.send .btn.row[aria-pressed='true'] small { font-weight: 700; }
+.send .btn.row[aria-pressed='true'] b { text-decoration: line-through; }
+.send progress { width: 100%; height: 14px; accent-color: #7d1f2b; }
+.send-look { display: block; width: auto; max-width: 100%; max-height: 420px; margin: 0 auto; border-radius: 12px; }
+
+/* One tap answers, up the side where a thumb reaches, and what gets thrown. */
+.cheers { position: absolute; z-index: 2; right: 14px; top: 84px; display: grid; gap: 6px; padding: 8px; border-radius: 26px; background: rgb(26 22 56 / .62); backdrop-filter: blur(8px); }
+.cheers button { position: relative; display: grid; justify-items: center; gap: 1px; width: 76px; min-height: 66px; padding: 6px 2px 4px; border: 0; border-radius: 18px; color: #fbf1da; background: none; font: 600 15px/1.1 var(--read); cursor: pointer; transition: transform .15s, background .15s; }
+.cheers button:hover { background: rgb(251 241 218 / .14); transform: scale(1.06); }
+.cheers button:active { transform: scale(.9); }
+.cheers button[aria-pressed='true'] { background: #fbf1da; color: #1a1638; }
+.cheers button:focus-visible { outline: 3px solid #f5b63f; outline-offset: 1px; }
+.cheers i { position: absolute; left: -8px; top: 0; display: flex; }
+.cheers i .face { border-radius: 50%; border: 2px solid #fbf1da; background: #fbf1da; }
+.cheers i .face + .face { margin-left: -10px; }
+.sticker { display: block; overflow: visible; }
+.flying-up { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+.flying-up span { position: absolute; bottom: calc(var(--foot, 112px) - 40px); opacity: 0; animation: fly-up 2.200s cubic-bezier(.2, .6, .4, 1) both; }
+@keyframes fly-up { 0% { opacity: 0; transform: translateY(40px) scale(.3); } 15% { opacity: 1; transform: translateY(-8vh) scale(1.15); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-68vh) rotate(var(--turn)); } }
+:root[data-still] .flying-up { display: none; }
+@media (prefers-reduced-motion: reduce) { .flying-up { display: none; } }
+@media (max-width: 759px) {
+  .tvfull header .wide { display: none; }
+  .cheers { right: 6px; top: 62px; padding: 4px; gap: 3px; border-radius: 22px; }
+  .cheers button { width: 60px; min-height: 52px; padding: 3px 2px 2px; font-size: 13px; }
+  .cheers .sticker { width: 30px; height: 30px; }
+}
+@media (max-height: 640px) { .cheers button { min-height: 48px; } .cheers button > span { display: none; } }
+.tvfull header .wide { margin-left: -5px; }

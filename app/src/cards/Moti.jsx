@@ -1,40 +1,99 @@
-import { useState } from 'react';
-import { familyNow, nameOf, forMoti } from '../state/store.js';
+import { useEffect, useRef, useState } from 'react';
+import { familyNow, nameOf, forMoti, addMotiLine, answerPicture, heardPicture, seePictures, voice } from '../state/store.js';
+import { picturesFor } from '../core/share.js';
+import { photoSrc, shareFile } from '../ui/photo.js';
+import { postcard } from '../ui/postcard.js';
+import TalkRow from '../ui/TalkRow.jsx';
+import Face from '../ui/Face.jsx';
+import Icon from '../ui/Icon.jsx';
+import './cards.css';
 
-const DID = { fed: 'fed Moti', ball: 'threw the ball', treat: 'left a treat' };
-const at = when => new Date(when).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+const SAY = { love: 'Love it', laugh: 'Ha ha', more: 'Tell me more' };
+const DOES = [
+  ['fed', 'Feed him', 'Moti ate it all and looked for more.', 'fed him'],
+  ['ball', 'Throw the ball', 'He ran, he fetched, he did not give it back.', 'threw the ball'],
+  ['treat', 'Leave a treat', 'A treat is waiting for him.', 'left a treat'],
+];
+const when = at => new Date(at).toLocaleString('en-IN', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
 
-// A photo from this phone, made small enough to keep.
-async function shrink(file) {
-  const image = await createImageBitmap(file), k = Math.min(1, 480 / Math.max(image.width, image.height));
-  const c = Object.assign(document.createElement('canvas'), { width: Math.round(image.width * k), height: Math.round(image.height * k) });
-  c.getContext('2d').drawImage(image, 0, 0, c.width, c.height);
-  return c.toDataURL('image/jpeg', .8);
-}
+// The house dog: everyone's pictures of him, how he is today, and a few things to do with him.
+export default function Moti({ state, app }) {
+  const album = picturesFor(state.pictures, state.viewer, 'moti').filter(p => p.photo);
+  const [chosen, setChosen] = useState(null);
+  const [words, setWords] = useState('');
+  const [note, setNote] = useState('');
+  const [sent, setSent] = useState('');
+  const [done, setDone] = useState('');
+  const big = album.find(p => p.id === chosen) ?? album[0];
+  const top = useRef(null);
+  useEffect(() => { seePictures(album.map(p => p.id)); }, [album.length]);
+  const who = id => (id === state.viewer ? 'You' : nameOf(id));
+  const lines = state.moti.filter(x => x.what === 'said').slice(-3).reverse();
 
-// The house dog: feed him, throw the ball, leave a treat, and keep his photos.
-export default function Moti({ state }) {
-  const [said, setSaid] = useState('');
-  const [bad, setBad] = useState(false);
-  const did = state.moti.filter(x => x.what !== 'photo').slice(-3).reverse();
-  const photo = state.moti.filter(x => x.what === 'photo').at(-1);
-  const walker = familyNow(state).id === 'raichand' ? ' with Krish' : '';
-  const act = (what, words) => { forMoti({ what }); setSaid(words); };
+  function tell(text = words) {
+    const out = addMotiLine(text);
+    if (!out.ok) return setNote(out.why === 'needs-yes' ? 'That sounds like big family news. Share it with them first.' : out.why);
+    setWords(''); setNote(''); voice.cue('ping');
+  }
+  async function sendOn() {
+    const how = await shareFile(await postcard({ photo: photoSrc(big.photo), words: big.words || 'Moti', by: nameOf(big.from), family: familyNow(state).name }), big.words);
+    setSent(how === 'saved' ? 'Saved to your downloads. You can send it from there.' : '');
+  }
+
   return (
-    <>
-      <div className="choices">
-        <button type="button" className="btn primary" onClick={() => act('fed', 'Moti ate it all and looked for more.')}>Feed him</button>
-        <button type="button" className="btn primary" onClick={() => act('ball', 'He ran, he fetched, he did not give it back.')}>Throw the ball</button>
-        <button type="button" className="btn" onClick={() => act('treat', 'A treat is waiting for him. The next person here will see it.')}>Leave a treat</button>
-      </div>
-      {said && <p className="announce" role="status">{said}</p>}
-      {did.map(x => <p key={x.id}>{x.from === state.viewer ? 'You' : nameOf(x.from)} {DID[x.what]} at {at(x.at)}.</p>)}
-      <p>Last walk: this morning, 25 minutes{walker}. <span className="note">Sample, not from a tracker.</span></p>
-      {photo && <img className="pet-photo" src={photo.photo} alt={`Photo of the dog, added by ${nameOf(photo.from)}`} />}
-      <label className="btn">{photo ? 'Change his photo' : 'Add his photo'}
-        <input type="file" accept="image/*" className="sr-only" onChange={async e => { const f = e.target.files[0]; if (!f) return; setBad(false); try { forMoti({ what: 'photo', photo: await shrink(f) }); } catch { setBad(true); } }} />
-      </label>
-      {bad && <p className="note" role="status">That photo didn’t open. Try another one.</p>}
-    </>
+    <article className="album scrapbook" ref={top}>
+      {big ? (
+        <>
+          <figure className="print">
+            <img src={photoSrc(big.photo)} alt={big.words || `Moti, from ${nameOf(big.from)}`} />
+            <figcaption><Face id={big.from} size={40} /><span>{big.words && <span className="title">{big.words}</span>}<span className="by">{who(big.from)}, {big.when ?? when(big.at)}</span></span></figcaption>
+          </figure>
+          {big.clip && <audio controls src={big.clip} onPlay={() => heardPicture(big.id)} aria-label={`${nameOf(big.from)}’s voice`} />}
+          {big.said?.length > 0 && <p className="by">{big.said.map(x => `${who(x.from)}: ${SAY[x.kind] ?? x.kind}`).join(' · ')}</p>}
+          <div className="choices">
+            {big.from !== state.viewer && Object.entries(SAY).map(([k, label]) => <button type="button" key={k} className="btn small" aria-pressed={big.said?.some(x => x.from === state.viewer && x.kind === k) ?? false} onClick={() => { answerPicture(big.id, k); voice.cue(k === 'more' ? 'ping' : k); }}>{label}</button>)}
+            <button type="button" className="btn small" onClick={sendOn}><Icon name="send" size={24} />Send it on</button>
+          </div>
+          {sent && <p className="by" role="status">{sent}</p>}
+          {album.length > 1 && (
+            <div className="snaps" role="group" aria-label="More pictures of Moti">
+              {album.map(p => <button type="button" key={p.id} className="snap" aria-pressed={p.id === big.id} aria-label={`Make bigger: ${p.words || 'a picture'}, from ${nameOf(p.from)}`} onClick={() => { setChosen(p.id); setSent(''); top.current?.scrollIntoView({ block: 'start' }); }}><img src={photoSrc(p.photo)} alt="" /></button>)}
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="print"><div className="no-photo"><Icon name="photo" size={48} /><span>No pictures of Moti yet. Yours can be the first.</span></div></div>
+      )}
+      <button type="button" className="btn primary big" onClick={() => app.open('picture', { about: 'moti' })}><Icon name="photo" size={24} />Add a picture of Moti</button>
+
+      <section>
+        <h3>How is he today?</h3>
+        {lines.map(x => (
+          <div key={x.id} className="slip"><Face id={x.from} size={40} /><div><p>{x.words}</p><p className="by">{who(x.from)}, {when(x.at)}</p></div></div>
+        ))}
+        <textarea className="lined" aria-label="How is Moti today" placeholder="Moti ate my slipper." rows="2" maxLength={140} value={words} onChange={e => setWords(e.target.value)} />
+        <div className="say-row">
+          <TalkRow speakOnly label="Say how he is" onWords={setWords} />
+          <button type="button" className="btn" disabled={!words.trim()} onClick={() => tell()}>Tell the family</button>
+        </div>
+        {note && <p className="slip found" role="alert">{note}</p>}
+      </section>
+
+      <section>
+        <h3>Spend a moment with him</h3>
+        <ul className="doings">
+          {DOES.map(([what, label, reply, did]) => {
+            const last = state.moti.filter(x => x.what === what).at(-1);
+            return (
+              <li key={what}>
+                <button type="button" className="btn small" onClick={() => { forMoti({ what }); setDone(reply); voice.cue('ping'); }}>{label}</button>
+                <span className="by">{last ? `${who(last.from)} ${did}, ${when(last.at)}` : 'Nobody yet'}</span>
+              </li>
+            );
+          })}
+        </ul>
+        {done && <p className="slip found" role="status">{done}</p>}
+      </section>
+    </article>
   );
 }

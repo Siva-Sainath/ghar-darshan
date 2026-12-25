@@ -5,16 +5,18 @@ import raichand from '../data/raichand.json' with { type: 'json' };
 import home from '../data/home.json' with { type: 'json' };
 import archive from '../data/archive.json' with { type: 'json' };
 import reactions from '../data/reactions.json' with { type: 'json' };
+import shared from '../data/shared.json' with { type: 'json' };
 import { TOPICS, topicsOf } from './topics.js';
 import { relation, treeFrom, RELATIONS } from './kin.js';
 
 export const FAMILIES = list.families;
-export const CITIES = { Delhi: 330, Mumbai: 330, Jaipur: 330, Bengaluru: 330, Kochi: 330, Dubai: 240, London: 0, Toronto: -300 };
-// The demo runs on one fixed evening: 7:40 pm in India.
-const NOON_UTC = 14 * 60 + 10;
-export const clockFor = city => {
-  const offset = CITIES[city] ?? 330, m = ((NOON_UTC + offset) % 1440 + 1440) % 1440;
-  return { city, offset, time: `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}` };
+export const CITIES = { Delhi: 330, Mumbai: 330, Jaipur: 330, Amritsar: 330, Bengaluru: 330, Kochi: 330, Dubai: 240, London: 0, Toronto: -300 };
+const ZONES = { Dubai: 'Asia/Dubai', London: 'Europe/London', Toronto: 'America/Toronto' };
+// The real time in someone's city, summer time and all.
+export const clockFor = (city, now = new Date()) => {
+  const part = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: ZONES[city] ?? 'Asia/Kolkata', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now).map(p => [p.type, p.value]));
+  const offset = Math.round((Date.UTC(part.year, part.month - 1, part.day, part.hour, part.minute) - now) / 60000);
+  return { city, offset, time: `${part.hour}:${part.minute}` };
 };
 
 const ROOM_DOING = { living: 'In the living room', chai: 'On the chai balcony', kitchen: 'In the kitchen', archive: 'Looking at old memories', pets: 'Out in the courtyard' };
@@ -83,7 +85,7 @@ function plain(f) {
   const elders = at.filter(x => x.gen < 2 && x.p.id !== f.you).map(x => x.p.id);
   const used = new Set();
   const sprites = Object.fromEntries(at.map(x => {
-    if (!f.custom) return [x.p.id, x.p.id];
+    if (!f.custom) return [x.p.id, x.p.look ?? x.p.id]; // `look` borrows someone's drawing
     const like = `${x.sex}${Math.min(3, x.gen)}`, free = [...BORROW[like], ...Object.entries(BORROW).filter(([k]) => k[0] === x.sex).flatMap(([, v]) => v)].find(s => !used.has(s));
     used.add(free);
     return [x.p.id, free ?? BORROW[like][0]];
@@ -91,7 +93,7 @@ function plain(f) {
   return {
     people: members, stories, rooms, sprites,
     doing: Object.fromEntries(members.map(m => [m.id, ROOM_DOING[rooms[m.id]]])),
-    relation: related(tree),
+    relation: related(tree), tree,
     cooks: { any: cooks }, advisers: { any: elders },
     tapes: [], incoming: [], suggestions: {}, letters: [], reactions: [], diyas: [], decor: [],
     chat: stories.map((s, i) => ({ id: `${f.id}-c${i}`, by: s.by, at: `${4 + i}:${15 + i * 7} pm`, story: s.id, text: s.source })),
@@ -107,7 +109,7 @@ const theRaichands = tree => ({
   rooms: Object.fromEntries(Object.entries(home.people).map(([id, p]) => [id, p.room])),
   sprites: Object.fromEntries(raichand.people.map(p => [p.id, p.id])),
   doing: Object.fromEntries(Object.entries(home.people).map(([id, p]) => [id, p.doing])),
-  relation: related(tree),
+  relation: related(tree), tree,
   cooks: { ...listed('cook'), any: ['nandini', 'dadi'] }, advisers: { ...listed('advice'), any: ['yash', 'nandini'] },
 });
 
@@ -125,6 +127,12 @@ export function customFamily({ fid, name, home: style, city, you, people }) {
   return { id: 'own', fid: fid || Math.random().toString(36).slice(2, 10), told, custom: true, name: name?.trim().slice(0, 40) || 'Our family', home: style, city, you: me.id, tree, people: [{ ...me, gen: gen(0) }, ...rest], stories: [] };
 }
 
+// The sample pictures and pranks, timed from now. A typed-in family starts with none.
+function sharedBy(id) {
+  const timed = ({ minsAgo = 0, ...x }) => ({ ...x, at: Date.now() - minsAgo * 60000 });
+  return { pictures: (shared[id]?.pictures ?? []).map(timed), pranks: (shared[id]?.pranks ?? []).map(timed) };
+}
+
 const built = new Map();
 // `own` is the typed-in family, used when the id is 'own'. One made before families had a tree is left out.
 export function familyOf(id, own = null) {
@@ -135,10 +143,11 @@ export function familyOf(id, own = null) {
   const cities = [...new Set([entry.city, ...body.people.map(p => p.city)])];
   const family = {
     id: entry.id, key: entry.fid ? `own-${entry.fid}` : entry.id, name: entry.name, home: entry.home, city: entry.city, you: entry.you, line: entry.line, wink: entry.wink,
-    desk: raichand.desk, clocks: cities.map(clockFor),
+    desk: raichand.desk, get clocks() { return cities.map(c => clockFor(c)); },
     elders: Object.entries(entry.tree ? agesOf({ ...entry, people: body.people }) : {}).filter(([, a]) => a < 2).map(([id]) => id),
     memories: entry.data === 'raichand' ? archive.memories : entry.memories ?? [],
     ...body,
+    ...sharedBy(entry.id),
     cast: viewer => (entry.cast ?? entry.people.map(p => p.id)).map(member => ({ id: body.sprites[member], member, room: body.rooms[member] ?? 'living', you: member === viewer })),
   };
   built.set(entry, family);

@@ -8,7 +8,7 @@ export function clockWords(total) {
 }
 export const duration = m => [Math.floor(m / 60) ? `${Math.floor(m / 60)} h` : '', m % 60 ? `${m % 60} min` : ''].filter(Boolean).join(' ');
 
-// `clocks` is the fixed demo clock: one entry per city with its local time and UTC offset.
+// `clocks` has one entry per city with its local time and UTC offset.
 export function callWindow(member, clocks, now) {
   const clock = clocks.find(c => c.city === member.city) ?? clocks[0];
   const local = now ?? minutes(clock.time);

@@ -1,14 +1,17 @@
 // What the family has said and chosen. Saved on this device only.
 import { useSyncExternalStore } from 'react';
 import { familyOf } from '../core/families.js';
-import { toStory } from '../core/newsroom.js';
+import { newsFrom, sharedThings, namedIn } from '../core/submissions.js';
 import { createDirector } from '../core/director.js';
-import { mayAir, bulletinFor } from '../core/bulletin.js';
+import { mayAir } from '../core/bulletin.js';
+import { episodeFor } from '../core/episode.js';
 import { open as openGift } from '../core/gifts.js';
 import { answersTo } from '../core/family.js';
 import { checkPicture, makePrank, KEEP_PICTURES } from '../core/share.js';
+import { goodYear, titleFrom } from '../core/memories.js';
 import reactions from '../data/reactions.json';
 import { createVoice } from '../voice/voice.js';
+import { toldFor, getReady, deskNow } from './telling.js';
 
 // This device: which family, and how the screen behaves.
 const DEVICE = 'ghar-device-v1';
@@ -18,7 +21,7 @@ const KEY = 'ghar-darshan-v3';
 // The things in the house everyone shares; other tabs on this device see them change.
 const SHARED = 'ghar-shared-v1';
 const MINE = ['viewer', 'room', 'sent', 'arrived', 'results', 'yes', 'off', 'prefs', 'silent', 'way', 'heard', 'needs', 'greeted', 'look', 'notify', 'visited', 'noticed', 'asked', 'seenPics'];
-const OURS = ['decor', 'diyas', 'notes', 'gifts', 'reactions', 'memories', 'here', 'recipes', 'sat', 'moti', 'pictures', 'pranks', 'noPranks'];
+const OURS = ['decor', 'diyas', 'notes', 'gifts', 'reactions', 'memories', 'here', 'recipes', 'sat', 'moti', 'pictures', 'pranks', 'noPranks', 'read'];
 // The Raichands keep the names these were first saved under.
 const under = (key, family) => (family === 'raichand' ? key : `${key}:${family}`);
 
@@ -30,13 +33,13 @@ function load(id, own) {
   const f = familyOf(id, own);
   const start = {
     viewer: f.you, room: [], sent: [], arrived: [], results: {}, yes: {}, off: [], prefs: {}, silent: [], way: {}, heard: [], needs: {}, greeted: [], look: {}, notify: {}, visited: [], noticed: [], asked: false, seenPics: [],
-    decor: f.decor, diyas: f.diyas, notes: [], gifts: [], reactions: [], memories: [], here: {}, recipes: [], sat: {}, moti: [], pictures: f.pictures ?? [], pranks: f.pranks ?? [], noPranks: [],
+    decor: f.decor, diyas: f.diyas, notes: [], gifts: [], reactions: [], memories: [], here: {}, recipes: [], sat: {}, moti: [], pictures: f.pictures ?? [], pranks: f.pranks ?? [], noPranks: [], read: {},
   };
   const saved = { ...start, ...pick(read(under(KEY, f.key)), MINE), ...pick(read(under(SHARED, f.key)), OURS) };
   return f.people.some(p => p.id === saved.viewer) ? saved : { ...saved, viewer: f.you };
 }
 const first = device();
-let state = { ...first, ...load(first.family, first.own), live: false };
+let state = { ...first, ...load(first.family, first.own) };
 
 const listeners = new Set();
 const tell = () => listeners.forEach(f => f());
@@ -52,6 +55,7 @@ export function set(patch) {
     if (has(OURS)) localStorage.setItem(under(SHARED, familyNow().key), JSON.stringify(pick(state, OURS)));
   } catch { kept = false; /* storage full or blocked: this visit still works */ }
   tell();
+  if (has(['pictures', 'moti', 'pranks'])) readShared();
   return kept;
 }
 globalThis.addEventListener?.('storage', e => { const key = under(SHARED, familyNow().key); if (e.key === key) { state = { ...state, ...pick(read(key), OURS) }; tell(); } });
@@ -65,9 +69,10 @@ export function chooseFamily(id, own) {
   const entry = own ?? state.own;
   const family = familyOf(id, entry).id;
   // A new family brings its own home; you can change it afterwards.
-  state = { ...state, ...load(family, entry), family, own: entry, style: null, live: state.live };
+  state = { ...state, ...load(family, entry), family, own: entry, style: null };
   try { localStorage.setItem(DEVICE, JSON.stringify(pick(state, DEVICE_KEYS))); } catch { /* this visit still works */ }
   tell();
+  readShared();
 }
 export const membersOf = s => familyNow(s).people.map(p => ({ ...p, prefs: { ...p.prefs, ...s.prefs[p.id] } }));
 export const audienceOf = s => [s.viewer, ...s.room.filter(id => id !== s.viewer)];
@@ -77,11 +82,25 @@ const PHOTOS = ['outfits', 'homework', 'letters', 'marathon', 'sunday', 'kheer']
 export const withPhoto = x => (PHOTOS.includes(x.id) && !x.photo ? { ...x, photo: `${x.id}.jpg`, sample: true } : x);
 // Every story the family has so far: this morning's, plus what messages have brought in.
 export function storiesOf(s) {
-  const fromMessages = Object.values(s.results).map(r => r.story).filter(Boolean);
-  const curated = familyNow(s).stories.filter(x => !x.live || s.arrived.includes(x.id)).map(withPhoto);
-  return [...fromMessages, ...curated];
+  const shared = new Map(sharedThings(s).map(t => [`m-${t.id}`, t]));
+  // Photos and voices are kept once, with the thing that was sent, and joined up here.
+  const fromShared = Object.values(s.read).flatMap(({ story }) => {
+    const t = story && shared.get(story.id);
+    return t ? [{ ...story, photo: t.photo, clip: t.clip, seconds: t.seconds }] : [];
+  });
+  const fromMessages = Object.values(s.results).map(r => r.story).filter(Boolean).map(story => voiced(s, story));
+  // A sample line you sent yourself is one of tonight's things too.
+  const curated = familyNow(s).stories.filter(x => !x.live || s.arrived.includes(x.id)).map(x => {
+    const m = s.sent.find(y => y.storyId === x.id && !y.received);
+    return withPhoto(m ? { ...x, sent: true, at: m.sentAt } : x);
+  });
+  return [...fromShared, ...fromMessages, ...curated];
 }
-export const tonight = s => bulletinFor(audienceOf(s), storiesOf(s), membersOf(s), consentOf(s)).items;
+const voiced = (s, story) => {
+  const m = s.sent.find(x => `m-${x.id}` === story.id);
+  return m?.clip ? { ...story, clip: m.clip, seconds: m.voice } : story;
+};
+export const tonight = s => episodeFor(audienceOf(s), storiesOf(s), membersOf(s), consentOf(s)).items;
 export const nameOf = id => familyNow().people.find(p => p.id === id)?.name ?? (id === 'desk' ? 'The family album' : id);
 export const messagesOf = s => [...familyNow(s).chat.map(m => ({ ...m, storyId: m.story })), ...s.sent];
 
@@ -89,7 +108,7 @@ export const voice = createVoice({ isMuted: () => state.muted });
 export const director = createDirector({
   say: voice.say,
   cue: voice.cue,
-  context: () => ({ audience: audienceOf(state), members: membersOf(state), stories: storiesOf(state), tapes: familyNow().tapes, state: consentOf(state), desk: familyNow().desk, silent: state.silent, waits: needsOf(state).waits, answers: story => answersTo(story, state.viewer, answersIn()) }),
+  context: () => ({ audience: audienceOf(state), members: membersOf(state), stories: storiesOf(state), tapes: familyNow().tapes, state: consentOf(state), desk: deskNow(familyNow().desk), told: toldFor, prepare: getReady, silent: state.silent, waits: needsOf(state).waits, answers: story => answersTo(story, state.viewer, answersIn()) }),
 });
 
 // The family's recorded answers, with the kinds of answer everyone has.
@@ -98,30 +117,72 @@ const clock = () => new Date().toLocaleTimeString('en-IN', { hour: 'numeric', mi
 export const storyFor = (s, message) => {
   const id = s.results[message.id]?.storyId ?? message.storyId;
   const found = s.results[message.id]?.story ?? familyNow(s).stories.find(x => x.id === id);
-  return found ? withPhoto(found) : null;
+  return found ? withPhoto(voiced(s, found)) : null;
 };
 export const canAir = (s, story) => mayAir(story, audienceOf(s), membersOf(s), consentOf(s));
 
+// Sarvam reads the message and writes the story. With no server, the newsroom quotes it instead.
 async function remoteWriter(message, sender) {
-  const res = await fetch('/api/write', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: message.text, sender: sender.id }) });
-  if (!res.ok) return null;
-  const out = await res.json();
-  return out;
+  const sex = familyNow().tree?.[sender.id]?.sex;
+  const body = JSON.stringify({ text: message.text, sender: sender.name, she: sex && sex === 'f', names: familyNow().people.map(p => p.name) });
+  const res = await fetch('/api/write', { method: 'POST', headers: { 'content-type': 'application/json' }, body, signal: AbortSignal.timeout(15_000) });
+  return res.ok ? res.json() : null;
+}
+export async function hearClip(clip) {
+  try {
+    const said = await (await fetch(clip)).blob();
+    const res = await fetch('/api/hear', { method: 'POST', headers: { 'content-type': said.type }, body: said, signal: AbortSignal.timeout(14_000) });
+    return res.ok ? (await res.json()).text?.trim() ?? '' : '';
+  } catch { return ''; }
+}
+
+// Everything sent into the house goes to the newsroom once. What nobody could read yet is tried again.
+const reading = new Map();
+function readOnce(id, job) {
+  if (!reading.has(id)) reading.set(id, job().finally(() => reading.delete(id)));
+  return reading.get(id);
+}
+function readShared() {
+  // The samples a family starts with are already written.
+  const samples = new Set([...(familyNow().pictures ?? []), ...(familyNow().pranks ?? [])].map(x => x.id));
+  for (const thing of sharedThings(state)) {
+    if (!samples.has(thing.id) && (state.read[thing.id]?.kind ?? 'unread') === 'unread') readOnce(thing.id, () => readThing(thing));
+  }
+  for (const m of state.sent) if (state.results[m.id]?.kind === 'unread') readOnce(m.id, () => readMessage(m));
+}
+async function readThing(thing) {
+  const family = familyNow().key, members = membersOf(state);
+  const { kind, why, story, trace } = await newsFrom(thing, members, { writer: remoteWriter });
+  const result = { kind, why, trace, story: story && { ...story, photo: undefined } };
+  if (familyNow().key !== family) return result;
+  // Words in another script are only understood now, so the wall learns who to hide it from.
+  const hide = story?.means ? namedIn(story, members) : [];
+  set(s => ({
+    read: { ...s.read, [thing.id]: result },
+    ...(hide.length && { pictures: s.pictures.map(p => (p.id === thing.id ? { ...p, hide: [...new Set([...(p.hide ?? []), ...hide])] } : p)) }),
+  }));
+  return result;
+}
+async function readMessage(message, sample) {
+  const family = familyNow().key, words = message.text || message.heard || (message.clip && !sample ? await hearClip(message.clip) : '');
+  const result = await newsFrom({ ...message, text: words, at: message.sentAt }, membersOf(state), { writer: sample ? null : remoteWriter });
+  if (familyNow().key !== family) return result;
+  if (result.story) Object.assign(result.story, { sent: !message.received }, message.video && { video: message.video });
+  set(s => ({
+    ...(!message.text && words && { sent: s.sent.map(m => (m.id === message.id ? { ...m, heard: words } : m)) }),
+    ...(!sample && { results: { ...s.results, [message.id]: result } }),
+  }));
+  return result;
 }
 
 // A new line in the family chat. A sample line uses its checked script; anything else goes to the newsroom.
-export async function post({ id, by, at = clock(), text, photo, photos, video, voice: seconds, clip, story, source }) {
-  const message = { id: id ?? `u${stamp()}`, by, at, text, photo: photo ?? photos?.[0], photos, video, voice: seconds, clip, source };
+export async function post({ id, by, at = clock(), text, photo, photos, video, voice: seconds, clip, story, source }, { received } = {}) {
+  const message = { id: id ?? `u${stamp()}`, by, at, sentAt: Date.now(), text, photo: photo ?? photos?.[0], photos, video, voice: seconds, clip, source, received };
   const sample = familyNow().stories.find(x => x.id === story && x.source === text && x.by === by);
   set(s => ({ sent: [...s.sent.filter(m => m.id !== message.id), { ...message, storyId: sample?.id }] }));
   voice.cue('ping');
-  const result = await toStory(message, membersOf(state), { writer: !sample && state.live ? remoteWriter : null });
-  if (sample) {
-    set(s => ({ arrived: [...new Set([...s.arrived, sample.id])], results: { ...s.results, [message.id]: { kind: sample.sensitive && !s.yes[sample.id] ? 'waiting' : 'story', trace: result.trace, storyId: sample.id } } }));
-  } else {
-    if (result.story && video) result.story.video = video;
-    set(s => ({ results: { ...s.results, [message.id]: result } }));
-  }
+  const result = await readOnce(message.id, () => readMessage(message, sample));
+  if (sample) set(s => ({ arrived: [...new Set([...s.arrived, sample.id])], results: { ...s.results, [message.id]: { kind: sample.sensitive && !s.yes[sample.id] ? 'waiting' : 'story', trace: result.trace, storyId: sample.id } } }));
   return { message, result, story: sample ? withPhoto(sample) : result.story };
 }
 export const send = (text, extra = {}) => post({ by: state.viewer, text, ...extra });
@@ -130,7 +191,7 @@ export const send = (text, extra = {}) => post({ by: state.viewer, text, ...extr
 export function receive(line) {
   // A sample yes: Poo's own words say "you can tell everyone".
   if (line.story === 'engaged') set(s => ({ yes: { ...s.yes, engaged: ['poo'] } }));
-  return post(line);
+  return post(line, { received: true });
 }
 
 // What someone told Tara, turned into how the house behaves for them.
@@ -170,11 +231,36 @@ export function thankNote(note) {
 export const addGift = gift => set(s => ({ gifts: [...s.gifts, { ...gift, id: stamp() }] }));
 export const unwrap = id => set(s => ({ gifts: s.gifts.map(g => (g.id === id ? openGift(g, s.viewer) : g)) }));
 export const thankFor = id => set(s => ({ gifts: s.gifts.map(g => (g.id === id && g.to === s.viewer ? { ...g, thanked: true } : g)) }));
-export const react = (storyId, kind) => set(s => ({ reactions: [...s.reactions, { id: stamp(), storyId, kind, from: s.viewer }] }));
+// Tapping the same one again is the same answer, not another.
+export const react = (storyId, kind) => state.reactions.some(r => r.storyId === storyId && r.kind === kind && r.from === state.viewer) || set(s => ({ reactions: [...s.reactions, { id: stamp(), storyId, kind, from: s.viewer }] }));
 export const addMemory = (itemId, words) => set(s => ({ memories: [...s.memories, { id: stamp(), itemId, from: s.viewer, words }] }));
+// A new door in the memory room: a photo or a few words about one old day. The words are checked like a picture's.
+export function addDoor({ year, title = '', words = '', photo, people = [] }) {
+  const when = goodYear(year), told = words.trim(), named = title.trim() || titleFrom(told, when);
+  if (!when) return { ok: false, why: `Which year was it? Anything from 1930 to ${new Date().getFullYear()}.` };
+  if (!photo && !told) return { ok: false, why: 'Add a photo, or say what happened.' };
+  const check = checkPicture({ from: state.viewer, to: 'all', words: `${title} ${told}`.trim(), people: membersOf(state) });
+  if (!check.ok) return check;
+  const id = `m-u${stamp()}`;
+  const kept = set(s => ({ memories: [...s.memories, { id, door: true, from: s.viewer, year: when, title: named, tell: told ? [told] : [], photo, people }] }));
+  return { ok: true, id, kept };
+}
+// Only the one who hung it can take it down, with the lines people added under it.
+export function removeDoor(id) {
+  if (!state.memories.some(m => m.id === id && m.door && m.from === state.viewer)) return;
+  set(s => ({ memories: s.memories.filter(m => m.id !== id && m.itemId !== id) }));
+}
 export const leaveRecipe = ({ text, clip, seconds, jar, to }) => set(s => ({ recipes: [...s.recipes, { id: stamp(), jar, from: s.viewer, to, text, clip, seconds, at: Date.now() }] }));
 export const sitHere = () => set(s => ({ sat: { ...s.sat, [s.viewer]: Date.now() } }));
 export const forMoti = what => set(s => ({ moti: [...s.moti.filter(x => what.what !== 'photo' || x.what !== 'photo'), { id: stamp(), from: s.viewer, at: Date.now(), ...what }].slice(-20) }));
+// How he is today, in a line, with no photo needed.
+export function addMotiLine(words) {
+  const said = words.trim().slice(0, 140);
+  if (!said) return { ok: false, why: 'Say a few words about him.' };
+  const check = checkPicture({ from: state.viewer, to: 'all', words: said, people: membersOf(state) });
+  if (check.ok) forMoti({ what: 'said', words: said });
+  return check;
+}
 // A picture for everyone or one person. It is checked first; `about: 'moti'` puts it in the dog's album too.
 export function sharePicture({ to = 'all', photo, words = '', about, clip, seconds }) {
   const check = checkPicture({ from: state.viewer, to, words, people: membersOf(state) });
@@ -198,4 +284,9 @@ export function reset() {
   director.stop();
   try { for (const k of Object.keys(localStorage)) if (k.startsWith('ghar-')) localStorage.removeItem(k); } catch { /* private mode */ }
   location.reload();
+}
+
+if (globalThis.window) {
+  setTimeout(readShared);
+  setInterval(readShared, 60_000);
 }

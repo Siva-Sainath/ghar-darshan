@@ -1,9 +1,14 @@
-import { useSyncExternalStore } from 'react';
-import { director, needsOf, nameOf } from '../state/store.js';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { canvas as surface } from '../art/draw.js';
+import { director, needsOf, nameOf, tonight, get } from '../state/store.js';
 import { PRESENTERS } from '../voice/presenters.js';
 import reactions from '../data/reactions.json';
 import { familyNow } from '../state/store.js';
-import { Scene, Photo } from './Screen.jsx';
+import { NewsCanvas } from './Screen.jsx';
+import { drawNews, newsOf, cachedImage } from './broadcast.js';
+import { photoSrc } from './photo.js';
+import { toldAlready } from '../state/telling.js';
+import { needsReading } from '../core/tongues.js';
 import Bars from './Bars.jsx';
 import Face from './Face.jsx';
 import Icon from './Icon.jsx';
@@ -15,24 +20,78 @@ export const whoIs = (state, id) => {
   return relation ? `${nameOf(id)}, ${relation.line}` : nameOf(id);
 };
 
-// What is on the big television: laid over the glass of the set in the room.
-export function Picture({ state, mark, style }) {
+// The other headlines of the evening, for the line that crawls along the bottom.
+// On a one-story evening it says what anyone at home would.
+export const tickerFor = (state, id) => {
+  const rest = tonight(state).filter(x => x.story.id !== id).map(x => toldAlready(x.story, state).headline);
+  return (rest.length ? rest : ['Ghar Darshan, the news from your own home', 'Seen something funny today? Tell everyone', 'A call home takes two minutes']).join('     •     ');
+};
+const clock = () => new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+
+// The small set in the living room: what is on air, or else tonight's photos, one after another.
+export function livingRoomSet(home, still) {
+  // Drawn large, then smoothed down to about the size of the set, so faces stay clear in the room.
+  const big = surface(480, 270), g = big.getContext('2d', { willReadFrequently: true });
+  const tv = surface(160, 90), small = tv.getContext('2d', { willReadFrequently: true });
+  small.imageSmoothingQuality = 'high';
+  let on = null, since = 0;
+  const show = () => {
+    const now = director.get(), live = ['story', 'replay'].includes(now.at) ? now.story : null;
+    const items = tonight(get()), clockNow = performance.now();
+    const photos = items.filter(x => x.story.photo), list = photos.length ? photos : items;
+    const story = live ?? list[Math.floor(clockNow / 6000) % list.length]?.story;
+    const tape = live && ['tape', 'turn'].includes(now.beat) ? now.tape : null;
+    const frame = story ? newsOf(story, { tape, justIn: live && now.justIn }) : { kicker: 'TONIGHT AT HOME', headline: 'News from home' };
+    const img = cachedImage(frame.src);
+    if (img === null) return;
+    const key = (tape ?? story)?.id;
+    if (key !== on) { on = key; since = clockNow; }
+    drawNews(g, 480, 270, { ...frame, img: img || null, t: still ? 14 : (clockNow - since) / 1000, small: true });
+    small.drawImage(big, 0, 0, tv.width, tv.height);
+    home.current?.set({ tv });
+  };
+  show();
+  const timer = setInterval(show, still ? 1000 : 125);
+  return () => clearInterval(timer);
+}
+
+// What is on the big television.
+export function Picture({ state, mark, style, foot = 0 }) {
   const show = useShow();
   const { story, tape } = show;
   const onAir = ['story', 'replay'].includes(show.at) && story;
+  // Between two stories the last picture stays up, and the next one swipes over it.
+  const held = useRef(null);
+  const [joke, setJoke] = useState(null);
+  useEffect(() => { if (show.beat === 'sidekick') setJoke(story?.id); else if (show.beat === 'headline') setJoke(null); }, [show.beat, story?.id]);
+  // Tonight's photos are fetched before they are needed.
+  useEffect(() => { for (const x of tonight(state)) if (x.story.photo) cachedImage(photoSrc(x.story.photo)); }, [state]);
+
+  const old = tape && (show.beat === 'tape' || show.beat === 'turn') ? tape : null;
+  let next;
+  if (onAir) {
+    const frame = newsOf(story, { tape: old, justIn: show.justIn, by: story.by === 'desk' ? '' : `From ${whoIs(state, story.by)}` });
+    next = { id: (old ?? story).id, frame: { ...frame, ticker: tickerFor(state, story.id), time: clock() }, gag: !old && joke === story.id };
+  } else if (show.at === 'between' && held.current) next = held.current;
+  else {
+    const quiet = show.at === 'idle' || show.at === 'off';
+    next = {
+      id: show.at === 'justin' ? `justin-${story.id}` : quiet ? 'idle' : 'desk',
+      frame: show.at === 'justin'
+        ? { kicker: 'JUST IN', headline: `Something from ${nameOf(story.by)}`, ticker: tickerFor(state, story.id), time: clock() }
+        : { kicker: 'TONIGHT AT HOME', headline: quiet ? 'That’s all for now.' : 'News from home', ticker: tickerFor(state), time: clock() },
+    };
+  }
+  held.current = next;
+  next = { ...next, frame: { ...next.frame, foot } };
+
+  const video = onAir && !old && story.video;
+  const answer = onAir && show.beat === 'react' ? { id: show.reaction.by, name: nameOf(show.reaction.by), kind: show.reaction.kind } : mark ? { id: state.viewer, name: 'You', kind: mark.kind } : null;
   return (
     <div className="screen" style={style}>
-      {onAir ? (
-        <>
-          <Scene story={story} tape={show.beat === 'tape' || show.beat === 'turn' ? tape : null} mark={mark ?? show.reaction?.kind} />
-          {!tape && story.video ? <video className="photo" src={story.video} autoPlay muted loop playsInline onClick={e => { e.currentTarget.muted = !e.currentTarget.muted; }} title="Play its sound" /> : !tape && story.photo && <Photo key={story.id} story={story} />}
-          {show.beat === 'react' && <p className="banner"><Face id={show.reaction.by} size={32} />{nameOf(show.reaction.by)}: {reactions.kinds[show.reaction.kind].toLowerCase()}</p>}
-          {tape && <p className="banner">From the family album, {tape.year}</p>}
-          {!tape && show.justIn && show.beat !== 'react' && <p className="banner">Just in, from {whoIs(state, story.by)}</p>}
-        </>
-      ) : (
-        <div className="ident"><b>{show.at === 'justin' ? 'Just in' : 'Ghar Darshan'}</b><span>{show.at === 'justin' ? `From ${nameOf(story.by)}` : show.at === 'idle' || show.at === 'off' ? 'That’s all for now.' : 'News from home'}</span></div>
-      )}
+      <NewsCanvas {...next} label={`${next.frame.kicker}. ${next.frame.headline}${next.frame.sample ? '. Sample photo' : ''}`} />
+      {video && <video className="news" src={story.video} autoPlay muted loop playsInline onClick={e => { e.currentTarget.muted = !e.currentTarget.muted; }} title="Play its sound" />}
+      {answer && <p className="banner" key={`${answer.id}-${answer.kind}`}><Face id={answer.id} size={40} />{answer.name} {reactions.act[answer.kind]}</p>}
     </div>
   );
 }
@@ -47,17 +106,18 @@ export function Caption({ state, style, more, onMore }) {
   return (
     <div className="caption" style={style}>
       <div className="caption-words">
-        {onAir && !tape && <h3>{story.headline}</h3>}
+        {onAir && !tape && story.video && <h3>{story.headline}</h3>}
         {onAir && !tape && needsOf(state).whoIsWho && story.by !== 'desk' && <p className="who"><Face id={story.by} size={32} />From {whoIs(state, story.by)}</p>}
         <p className="speaker">{teller ?? 'Ghar Darshan'} <Bars on={Boolean(show.speaker)} /></p>
         {idle ? <p>Watch it again, or call someone who made you smile.</p> : show.line !== story?.headline && <p>{show.line}</p>}
+        {onAir && show.beat === 'voice' && story.means && !story.tongue && needsReading(story.source) && <p className="means">{story.means}</p>}
       </div>
       <div className="choices">
         {idle
           ? <button type="button" className="btn primary" onClick={() => director.start()}><Icon name="play" size={24} />Watch again</button>
           : <><button type="button" className="btn primary" onClick={() => director.skip()}><Icon name="next" size={24} />Next</button>
             <button type="button" className="btn" onClick={() => director.stop()}><Icon name="stop" size={24} />Stop</button></>}
-        <button type="button" className="btn more" aria-expanded={more} onClick={onMore}>{more ? 'Close' : 'Answer'}</button>
+        <button type="button" className="btn more" aria-expanded={more} onClick={onMore}>{more ? 'Close' : 'Answer or send'}</button>
       </div>
     </div>
   );

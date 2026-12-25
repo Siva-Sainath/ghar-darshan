@@ -10,6 +10,47 @@
   "whistle": "Whistled",
   "hug": "Sent a hug"
  },
+ "names": {
+  "love": "Love",
+  "laugh": "Haha",
+  "clap": "Taali",
+  "proud": "Laddoo",
+  "scold": "Chappal",
+  "whistle": "Seeti",
+  "hug": "Hug",
+  "tease": "Tease",
+  "fuss": "Eat!"
+ },
+ "act": {
+  "love": "sent love",
+  "laugh": "laughed",
+  "clap": "clapped",
+  "proud": "sent a laddoo",
+  "scold": "threw a chappal",
+  "whistle": "whistled",
+  "hug": "sent a hug",
+  "tease": "joked about it",
+  "fuss": "said, eat first!"
+ },
+ "did": {
+  "love": "sent love for",
+  "laugh": "laughed at",
+  "clap": "clapped for",
+  "proud": "sent a laddoo for",
+  "scold": "threw a chappal at",
+  "whistle": "whistled for",
+  "hug": "sent a hug for",
+  "tease": "teased you about",
+  "fuss": "fussed over"
+ },
+ "quick": [
+  "love",
+  "laugh",
+  "clap",
+  "proud",
+  "scold",
+  "whistle"
+ ],
  "gentleOnly": [
   "love",
   "hug",

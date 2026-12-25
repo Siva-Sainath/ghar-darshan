@@ -1,58 +1,57 @@
 import { useEffect, useRef } from 'react';
-import { drawScene, drawMark, SCENE_W, SCENE_H } from '../art/scenes.js';
-import { LOOK } from '../art/people.js';
-import { familyNow } from '../state/store.js';
+import { drawNews, newsOf, cachedImage } from './broadcast.js';
 
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.hasAttribute('data-still');
+export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.hasAttribute('data-still');
 
-// A story's moving picture, with any reaction marks over it.
-export function Scene({ story, tape, mark }) {
-  const ref = useRef(null);
-  // The scene is drawn with the teller's sprite; without one, the words stand on their own.
-  const teller = familyNow().sprites[story.by] ?? story.by;
-  const drawn = tape || story.by === 'desk' || LOOK[teller];
+// The news picture, drawn to fit its box. `id` changes when the story does, and the new one swipes in.
+// The old picture stays up until the new photo has arrived, so nothing flashes.
+export function NewsCanvas({ id, frame, gag = false, label, className = 'news' }) {
+  const ref = useRef(null), latest = useRef();
+  latest.current = { id, frame, gag };
   useEffect(() => {
-    if (!drawn) return;
-    const g = ref.current.getContext('2d');
-    let raf = 0, start = performance.now();
-    const frame = now => {
-      const t = still() ? 1.5 : (now - start) / 1000;
-      drawScene(g, { ...story, by: teller }, t, tape);
-      if (mark) drawMark(g, mark, t);
-      raf = requestAnimationFrame(frame);
+    const canvas = ref.current, g = canvas.getContext('2d'), prev = document.createElement('canvas');
+    let raf = 0, last = 0, on = null, since = 0, swiped = -1e9, gagAt = 0, drawn = '', fonts = false, held = null;
+    document.fonts.ready.then(() => { fonts = true; });
+    const tick = now => {
+      raf = requestAnimationFrame(tick);
+      if (now - last < 30 || !canvas.clientWidth || !canvas.clientHeight) return;
+      last = now;
+      const want = latest.current, img = cachedImage(want.frame.src), quiet = still();
+      // Not arrived yet: keep what is showing.
+      const next = img === null && held ? held : { ...want, img: img || null };
+      held = next;
+      const changed = next.id !== on;
+      const k = Math.min(1, canvas.clientWidth ? 1600 / (canvas.clientWidth * devicePixelRatio) : 1) * devicePixelRatio;
+      const w = Math.round(canvas.clientWidth * k), h = Math.round(canvas.clientHeight * k);
+      if (changed) {
+        if (on !== null && !quiet && canvas.width) { prev.width = canvas.width; prev.height = canvas.height; prev.getContext('2d').drawImage(canvas, 0, 0); swiped = now; }
+        on = next.id; since = now; gagAt = 0;
+      }
+      if (!next.gag) gagAt = 0; else if (!gagAt) gagAt = now;
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; drawn = ''; }
+      const frame = { ...next.frame, foot: (next.frame.foot ?? 0) * k, img: next.img, t: quiet ? 14 : (now - since) / 1000, gagOn: !gagAt ? 0 : quiet ? 1 : Math.min(1, (now - gagAt) / 520) };
+      if (quiet) {
+        const key = JSON.stringify([next.id, next.frame, Boolean(next.img), frame.gagOn, w, h, fonts]);
+        if (key === drawn) return;
+        drawn = key;
+      }
+      const slide = (now - swiped) / 340;
+      if (slide < 1) {
+        const e = 1 - (1 - slide) ** 3;
+        g.save(); g.translate(Math.round(w * (1 - e)), 0); drawNews(g, w, h, frame); g.restore();
+        g.drawImage(prev, Math.round(-w * e), 0, w, h);
+      } else drawNews(g, w, h, frame);
     };
-    raf = requestAnimationFrame(frame);
+    raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [story?.id, tape?.id, mark]);
-  if (!drawn) return <div className="scene words"><b>{story.scene?.title}</b><span>{story.headline}</span></div>;
-  return <canvas ref={ref} className="scene" width={SCENE_W} height={SCENE_H} role="img" aria-label="A small moving picture of the story" />;
+  }, []);
+  return <canvas ref={ref} className={className} role="img" aria-label={label} />;
 }
 
-// The photo arrives as big squares and sharpens in four steps.
-export function Photo({ story, className = 'photo' }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const img = new Image();
-    let timers = [];
-    img.onload = () => {
-      const c = ref.current;
-      if (!c) return;
-      c.width = 320; c.height = Math.round(320 * img.height / img.width);
-      const g = c.getContext('2d'), small = document.createElement('canvas');
-      (still() ? [1] : [20, 10, 5, 1]).forEach((n, i) => timers.push(setTimeout(() => {
-        small.width = Math.ceil(c.width / n); small.height = Math.ceil(c.height / n);
-        small.getContext('2d').drawImage(img, 0, 0, small.width, small.height);
-        g.imageSmoothingEnabled = n === 1;
-        g.drawImage(n === 1 ? img : small, 0, 0, c.width, c.height);
-      }, i * 200)));
-    };
-    img.src = story.photo.startsWith('data:') || story.photo.startsWith('blob:') ? story.photo : `/photos/${story.photo}`;
-    return () => timers.forEach(clearTimeout);
-  }, [story.photo]);
-  return (
-    <figure className={className}>
-      <canvas ref={ref} role="img" aria-label={story.sample ? 'Sample photo' : 'Photo from the sender'} />
-      {story.sample && <figcaption>Sample photo</figcaption>}
-    </figure>
-  );
+// One story's picture, for the screens that show a story at a time.
+export function Scene({ story, tape }) {
+  const frame = newsOf(story, { tape });
+  return <NewsCanvas id={(tape ?? story).id} frame={frame} label={`${frame.headline}${frame.sample ? '. Sample photo' : ''}`} className="scene" />;
 }
+// The photo is now part of the picture itself.
+export const Photo = () => null;

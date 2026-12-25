@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { familyNow, membersOf, nameOf, sharePicture, answerPicture, removePicture, heardPicture, seePictures, post, voice } from '../state/store.js';
+import { familyNow, membersOf, nameOf, sharePicture, answerPicture, removePicture, heardPicture, seePictures, voice } from '../state/store.js';
 import { picturesFor } from '../core/share.js';
-import { isNews } from '../core/feed.js';
 import { shrink, photoSrc, shareFile } from '../ui/photo.js';
 import { postcard } from '../ui/postcard.js';
 import TalkRow from '../ui/TalkRow.jsx';
@@ -71,8 +70,6 @@ export function NewPicture({ state, app, card }) {
   async function send() {
     const out = sharePicture({ to, photo, words, about: card.about });
     if (!out.ok) return setNote(out.why === 'needs-yes' ? `That’s big news about ${out.about.map(nameOf).join(' and ')}. Send it to them first. They decide who hears it.` : out.why);
-    // One with news in its words can be on everyone's TV as well.
-    if (to === 'all' && isNews(words)) post({ by: state.viewer, text: words.trim(), photos: [photo] });
     voice.cue('ping');
     setDone({ ...out, to });
   }

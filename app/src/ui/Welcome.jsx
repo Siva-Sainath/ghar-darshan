@@ -108,7 +108,7 @@ export default function Welcome({ onDone, boxRef }) {
                 {FAMILIES.map(f => (
                   <button type="button" key={f.id} className="btn family" onClick={() => pickFamily(f.id)}>
                     <FamilyPicture id={f.id} still={state.still} />
-                    <b>{f.name}</b><span>{f.line}</span><small>If you love {f.wink}</small>
+                    <b>{f.name}</b><span>{f.line}</span>{f.wink && <small>If you love {f.wink}</small>}
                   </button>
                 ))}
               </div>
