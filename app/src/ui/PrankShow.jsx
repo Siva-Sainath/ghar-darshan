@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { PRANKS } from '../core/share.js';
-import { nameOf } from '../state/store.js';
+import { nameOf, voice } from '../state/store.js';
 import { lizard, parcel } from '../art/pranks.js';
 import { moti } from '../iso/home.js';
 import Face from './Face.jsx';
+import Icon from './Icon.jsx';
 
 function Sprite({ draw, frames = 2, size, still }) {
   const ref = useRef(null);
@@ -22,6 +23,15 @@ const nine = [...Array(9)].map((_, i) => ({ top: `${28 + (i * 37) % 44}%`, anima
 // The prank itself, then who did it. Any tap ends it, and there is always a plain button that does.
 export default function PrankShow({ prank, relation, still, onFound, onDone }) {
   const [box, setBox] = useState(0);
+  // Two of them are heard as well as seen. Finding it out stops them.
+  useEffect(() => {
+    if (prank.found) return;
+    const stop = new AbortController();
+    if (prank.kind === 'station') voice.say({ text: prank.hindi, role: 'tara', tongue: 'hi' }, stop.signal);
+    if (prank.kind === 'breaking') voice.say({ text: `Breaking news! ${PRANKS.breaking.news.join('. ')}`, role: 'bunty' }, stop.signal);
+    const ring = prank.kind === 'calls' && setInterval(() => voice.cue('ping'), 1400);
+    return () => { stop.abort(); clearInterval(ring); };
+  }, [prank.id, prank.found]);
   const p = PRANKS[prank.kind], by = nameOf(prank.from);
   if (prank.found) return (
     <div className="gotcha" role="dialog" aria-label="It was a prank">
@@ -33,6 +43,7 @@ export default function PrankShow({ prank, relation, still, onFound, onDone }) {
       <div className="choices">
         <button type="button" className="btn primary" autoFocus onClick={() => onDone('laugh')}>Ha ha, okay</button>
         <button type="button" className="btn" onClick={() => onDone('back')}>Get {by} back</button>
+        <button type="button" className="btn" onClick={() => onDone('call')}>Call {by}</button>
         <button type="button" className="btn" onClick={() => onDone('close')}>Close</button>
       </div>
     </div>
@@ -42,6 +53,9 @@ export default function PrankShow({ prank, relation, still, onFound, onDone }) {
       {prank.kind === 'lizard' && <button type="button" className="crawl" onClick={onFound} aria-label="A lizard on the wall"><Sprite draw={lizard} size="184px" still={still} /></button>}
       {prank.kind === 'motis' && nine.map((s, i) => <button type="button" key={i} className="runs" style={still ? { top: s.top, left: s.left } : { top: s.top, animationDelay: s.animationDelay }} onClick={onFound} aria-label="Moti"><Sprite draw={moti} size="112px" still={still} /></button>)}
       {prank.kind === 'boxes' && <button type="button" className="parcel" onClick={() => (box < 2 ? setBox(box + 1) : onFound())}><Sprite key={box} draw={() => parcel(box)} frames={1} size={`${220 - box * 56}px`} /><b>{['Something for you. Open it.', 'Another box?', 'One more. Really.'][box]}</b></button>}
+      {prank.kind === 'station' && <div className="board-sign"><small>सूचना</small><p lang="hi">{prank.hindi}</p></div>}
+      {prank.kind === 'calls' && <button type="button" className="ringing" onClick={() => (box < 3 ? setBox(box + 1) : onFound())}><Icon name="phone" size={64} /><b>{42 + box} missed calls</b><span>{['Pick up.', 'It rang again.', 'And again.', 'Fine. Answer it.'][box]}</span></button>}
+      {prank.kind === 'breaking' && <div className="breaking"><b>BREAKING NEWS</b><h2>{PRANKS.breaking.news[0]}</h2><p>{PRANKS.breaking.news[1]}</p></div>}
       <button type="button" className="btn huh" onClick={onFound}>{prank.kind === 'upside' ? 'Put it back!' : 'What’s going on?'}</button>
     </div>
   );

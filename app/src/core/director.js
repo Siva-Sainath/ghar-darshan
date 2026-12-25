@@ -3,7 +3,7 @@ import { mayAir, relatedTape } from './bulletin.js';
 import { episodeFor } from './episode.js';
 
 export const VOICE_FOR = { cricket: 'bunty', truck: 'bunty', matchbox: 'bunty', topper: 'bunty', missing: 'bunty', board: 'station', card: 'station', tape: 'album', tender: 'tara' };
-const OFF = { at: 'off', story: null, beat: null, line: '', speaker: null, justIn: false, tape: null, why: '', reaction: null };
+const OFF = { at: 'off', story: null, beat: null, line: '', speaker: null, justIn: false, tape: null, why: '', reaction: null, own: null };
 
 export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
   // context() returns { audience, members, stories, tapes, state, desk, onAired } fresh every time.
@@ -33,11 +33,13 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
       if (story.show !== 'tender') cue('wipe');
       await pause(story.show === 'tender' ? 1200 : 600, signal);
     }
+    // The sender in their own voice, in this person's language, is made while Tara is still talking.
+    const own = story.clip && c.own ? c.own(story) : null;
     // Told in the language and the family words of whoever is watching.
     story = await (c.told?.(story) ?? story);
     signal.throwIfAborted();
     if (!allowed(story)) return;
-    set({ at: 'story', story, beat: 'headline', justIn, why, line: story.headline, tape: null, reaction: null });
+    set({ at: 'story', story, beat: 'headline', justIn, why, line: story.headline, tape: null, reaction: null, own: null });
     await pause(1100, signal);
     set({ beat: 'anchor' });
     await line(story.anchor, 'tara', story.audio?.anchor, signal, story.tongue);
@@ -45,8 +47,10 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
     // Then the sender, in their own voice.
     if (story.clip) {
       if (!allowed(story)) return;
-      set({ beat: 'voice', speaker: story.by, line: story.source });
-      await say({ clip: story.clip, seconds: story.seconds, text: story.source, role: story.by }, signal);
+      const mine = await own;
+      signal.throwIfAborted();
+      set({ beat: 'voice', speaker: story.by, line: mine?.text ?? story.source, own: mine?.tongue ?? null });
+      await say({ clip: mine?.clip ?? story.clip, seconds: story.seconds, text: story.source, role: story.by }, signal);
       signal.throwIfAborted();
       set({ speaker: null });
     }

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "regions": ["bom1"],
+  "functions": { "api/read.js": { "maxDuration": 60 }, "api/*.js": { "maxDuration": 45 } },
+  "headers": [
+    { "source": "/(audio|photos)/(.*)", "headers": [{ "key": "cache-control", "value": "public, max-age=86400" }] },
+    { "source": "/(.*)", "headers": [{ "key": "x-content-type-options", "value": "nosniff" }, { "key": "x-frame-options", "value": "DENY" }, { "key": "permissions-policy", "value": "microphone=(self), camera=(self)" }] }
+  ]
+}

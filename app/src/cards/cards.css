@@ -106,3 +106,11 @@
 /* An old letter or recipe: its own words on lined paper. */
 .letter { display: grid; gap: 10px; justify-items: start; }
 .letter-words { white-space: pre-line; width: 100%; margin: 0; padding: 14px 18px; font-size: calc(var(--fs) * 1.05); line-height: 1.7; color: #27408b; background: #fffaf0; border-left: 4px solid #e5387a; border-radius: 6px 14px 14px 6px; box-shadow: 0 1px 4px rgb(60 30 10 / .18); }
+
+/* Before you call: a question, and one line in their language. */
+.before { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.say-this { background: var(--marigold-light); }
+.say-this > div, .mine > div { display: grid; gap: 8px; width: 100%; justify-items: start; }
+.mine .field { width: 100%; }
+.translated { display: grid; gap: 6px; padding: 10px 14px; }
+.translated audio { width: 100%; }

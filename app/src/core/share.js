@@ -21,11 +21,14 @@ export const PRANKS = {
   names: { name: 'Swap the name tags', does: 'Everyone in the room gets their name.', reveal: 'No, they are not all you.' },
   upside: { name: 'Turn the room over', does: 'The whole room hangs from the ceiling.', reveal: 'The floor is the floor again.' },
   boxes: { name: 'A box in a box', does: 'A gift. Then a smaller gift. Then a smaller one.', reveal: 'All that ribbon, and this was inside.' },
+  station: { name: 'Railway announcement', does: 'Your line, in very grand Hindi, over the loudspeaker.', reveal: 'No train is late. It was only this:', says: 'Would the person who ate the last laddoo please come to the kitchen.', hindi: 'जिसने भी आख़िरी लड्डू खाया है, कृपया तुरंत रसोई में पधारें।' },
+  calls: { name: '42 missed calls', does: 'Their phone will not stop ringing.', reveal: 'It was only to ask if you have eaten.' },
+  breaking: { name: 'Breaking news', does: 'The last laddoo is gone. Everyone is a suspect.', reveal: 'The laddoo is safe. Your secret too.', news: ['The last laddoo is missing', 'Everybody in this house is a suspect. Moti has already been questioned. He licked the officer.'] },
   motis: { name: 'Too many Motis', does: 'Nine of him run through the room.', reveal: 'There is only one Moti. Thankfully.' },
 };
-export function makePrank({ id, from, to, kind, words = '', at, noPranks = [] }) {
+export function makePrank({ id, from, to, kind, words = '', hindi, at, noPranks = [] }) {
   if (!PRANKS[kind] || !from || !to || from === to || noPranks.includes(to) || refusalFor(words)) return null;
-  return { id, from, to, kind, words: words.trim().slice(0, 140), at, found: null, laughed: false, told: false };
+  return { id, from, to, kind, words: words.trim().slice(0, 140), at, found: null, laughed: false, told: false, ...(kind === 'station' && { hindi: `यात्रीगण कृपया ध्यान दें। ${words.trim() && hindi ? hindi : PRANKS.station.hindi}`, words: (hindi && words.trim().slice(0, 140)) || PRANKS.station.says }) };
 }
 export const waitingPrank = (pranks, viewer, room, noPranks = []) => (noPranks.includes(viewer) ? null : pranks.find(p => p.to === viewer && !p.found && (PRANKS[p.kind].room ?? room) === room) ?? null);
 export const prankNews = (pranks, viewer) => pranks.find(p => p.from === viewer && p.found && !p.told) ?? null;

@@ -9,7 +9,7 @@ export async function POST(request) {
   const other = tongue && tongue !== 'en' ? TONGUES[tongue] : null;
   const speaker = other ? other.voice : cast.family[role] ?? (typeof cast[role] === 'string' && role !== 'model' ? cast[role] : cast.tara);
   const { data, error } = await sarvam('/text-to-speech', { method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ text: text.trim(), speaker, model: cast.model, language_code: other?.code ?? 'en-IN', output_audio_codec: 'mp3', speech_sample_rate: 24000 }) });
+    body: JSON.stringify({ text: text.trim(), speaker, model: cast.model, language_code: other?.code ?? 'en-IN', output_audio_codec: 'mp3', speech_sample_rate: 24000 }) }, text.length * .002 + .01);
   if (error) return error;
   return new Response(Buffer.from(data.audios[0], 'base64'), { headers: { 'content-type': 'audio/mpeg', 'cache-control': 'private, max-age=86400' } });
 }

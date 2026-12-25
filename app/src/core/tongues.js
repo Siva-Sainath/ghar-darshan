@@ -33,3 +33,16 @@ export function wellWritten(text, tongue) {
   const letters = [...text].filter(c => /[\p{L}\p{M}]/u.test(c) && !/[\p{Script=Latin}\p{Script=Inherited}\p{Script=Common}]/u.test(c));
   return letters.length > 0 && letters.every(c => own.test(c));
 }
+
+// Is it really English, or another language spelled in English letters? English can't go far without its small words.
+const SMALL = new Set('a an the i we you he she it they my our your his her their me us him them is are was were am be been do did does have has had will can to of in on at for from with and but so not this that there when what how who'.split(' '));
+export function plainEnglish(text) {
+  const words = text.toLowerCase().match(/[a-z’']+/g) ?? [];
+  return words.length > 0 && !needsReading(text) && words.filter(w => SMALL.has(w)).length / words.length >= .1;
+}
+
+// Which language something is written in, from its letters. Hindi and Marathi share theirs, so there it is a good guess.
+export function tongueIn(text) {
+  const found = Object.entries(TONGUES).filter(([, t]) => t.script).map(([id, t]) => [id, (text.match(new RegExp(`\\p{Script=${t.script}}`, 'gu')) ?? []).length]).sort((a, b) => b[1] - a[1])[0];
+  return found[1] > 3 ? found[0] : 'en';
+}

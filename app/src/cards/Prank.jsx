@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { familyNow, membersOf, nameOf, playPrank, watchAs, set, get } from '../state/store.js';
 import { PRANKS } from '../core/share.js';
+import { phraseIn } from '../voice/phrase.js';
 import { ROOM_NAMES } from '../iso/rooms.js';
 import Face from '../ui/Face.jsx';
 
@@ -12,8 +13,13 @@ export default function Prank({ state, app, card }) {
   const [done, setDone] = useState(null);
   const [note, setNote] = useState('');
   const mine = state.pranks.filter(p => p.from === state.viewer).slice(-4).reverse();
-  function play() {
-    const prank = playPrank({ to, kind, words });
+  const [busy, setBusy] = useState(false);
+  async function play() {
+    // The loudspeaker needs its Hindi first. With no words of yours, or no server, it has a line of its own.
+    setBusy(true);
+    const hindi = kind === 'station' && words.trim() ? (await phraseIn(words.trim(), 'hi', { formal: true }))?.text : undefined;
+    setBusy(false);
+    const prank = playPrank({ to, kind, words, hindi });
     prank ? setDone(prank) : setNote('Keep it kind. Try other words.');
   }
   if (done) {
@@ -32,12 +38,13 @@ export default function Prank({ state, app, card }) {
       <div className="choices" role="group" aria-label="Who is it for">
         {people.map(p => <button type="button" key={p.id} className="btn chip small" aria-pressed={to === p.id} onClick={() => setTo(p.id)}><Face id={p.id} size={32} />{p.name}</button>)}
       </div>
+      {!to && <p>Who gets it tonight?</p>}
       {to && <p>{relation ? `${nameOf(to)}, ${relation.line}. What happens to them?` : `What happens to ${nameOf(to)}?`}</p>}
       {to && <div className="people">{Object.entries(PRANKS).map(([id, p]) => <button type="button" key={id} className="btn row" aria-pressed={kind === id} onClick={() => setKind(id)}><b>{p.name}</b><small>{p.does}</small></button>)}</div>}
       {kind && (
         <>
-          <textarea aria-label="What they see at the end" placeholder="A line for the end, if you like" rows="2" maxLength={140} value={words} onChange={e => setWords(e.target.value)} />
-          <button type="button" className="btn primary big" onClick={play}>Set it up</button>
+          <textarea aria-label={kind === 'station' ? 'What the announcement says' : 'What they see at the end'} placeholder={kind === 'station' ? PRANKS.station.says : 'A line for the end, if you like'} rows="2" maxLength={140} value={words} onChange={e => setWords(e.target.value)} />
+          <button type="button" className="btn primary big" disabled={busy} onClick={play}>{busy ? 'Finding the grandest Hindi' : 'Set it up'}</button>
         </>
       )}
       {note && <p className="announce" role="alert">{note}</p>}

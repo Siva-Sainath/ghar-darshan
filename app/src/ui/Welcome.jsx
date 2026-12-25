@@ -87,11 +87,11 @@ export default function Welcome({ onDone, boxRef }) {
   return (
     <section className={`welcome-wrap step-${step}`} aria-labelledby="welcome-ask">
       <div className="board welcome" ref={boxRef}>
-        <h2 id="welcome-ask" aria-live="polite">{reply ? reply.text : own ? 'Tell me about your family.' : step === 'hard' ? welcome.ask.text : welcome[step].text}</h2>
+        <h2 id="welcome-ask" aria-live="polite">{reply ? reply.text : own ? 'Tell me about your family.' : step === 'who' && !picked ? 'Which family shall we visit?' : step === 'hard' ? welcome.ask.text : welcome[step].text}</h2>
 
         {!reply && step === 'who' && (own ? <OwnFamily onDone={entry => { pickFamily('own', entry); setStep('look'); }} onBack={() => setOwn(false)} /> : (
           <>
-            <TalkRow speakOnly label="Your name" onStart={hush} onWords={who} />
+            {picked && <TalkRow speakOnly label="Your name" onStart={hush} onWords={who} />}
             {note && <p className="note" role="status">{note}</p>}
             {picked ? (
               <>
@@ -104,13 +104,13 @@ export default function Welcome({ onDone, boxRef }) {
               </>
             ) : (
               <div className="families">
-                <button type="button" className="btn family" onClick={() => setOwn(true)}><FamilyPicture still={state.still} /><b>Make your own</b><span>Your names, your home.</span></button>
                 {FAMILIES.map(f => (
                   <button type="button" key={f.id} className="btn family" onClick={() => pickFamily(f.id)}>
                     <FamilyPicture id={f.id} still={state.still} />
                     <b>{f.name}</b><span>{f.line}</span>{f.wink && <small>If you love {f.wink}</small>}
                   </button>
                 ))}
+                <button type="button" className="btn family" onClick={() => setOwn(true)}><FamilyPicture still={state.still} /><b>Your own family</b><span>Type your names. It takes a minute.</span></button>
               </div>
             )}
           </>

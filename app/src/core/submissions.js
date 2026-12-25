@@ -8,14 +8,14 @@ import { PRANKS } from './share.js';
 export function sharedThings({ pictures = [], moti = [], pranks = [], noPranks = [] }) {
   const open = x => !x.to || x.to === 'all';
   return [
-    ...pictures.filter(open).map(p => ({ id: p.id, by: p.from, text: p.words ?? '', photo: p.photo, clip: p.clip, seconds: p.seconds, hide: p.hide, at: p.at })),
+    ...pictures.filter(open).map(p => ({ id: p.id, by: p.from, text: p.words ?? '', photo: p.photo, clip: p.clip, seconds: p.seconds, own: p.own, asked: p.asked, hide: p.hide, at: p.at })),
     ...moti.filter(x => x.what === 'said' && open(x)).map(x => ({ id: x.id, by: x.from, text: x.words, at: x.at, moti: true })),
     ...pranks.filter(p => p.found && !noPranks.includes(p.to)).map(p => ({ id: p.id, by: p.from, at: p.found, prank: { to: p.to, kind: p.kind } })),
   ];
 }
 
 const wordCount = text => text.split(/\s+/).filter(Boolean).length;
-const PRANK_LINES = { lizard: 'met a rubber lizard', names: 'found the name tags swapped', upside: 'saw the room turn upside down', boxes: 'opened a box inside a box', motis: 'saw nine Motis' };
+const PRANK_LINES = { lizard: 'met a rubber lizard', names: 'found the name tags swapped', upside: 'saw the room turn upside down', boxes: 'opened a box inside a box', motis: 'saw nine Motis', station: 'heard a railway announcement at home', calls: 'found 42 missed calls', breaking: 'was a suspect in a laddoo case' };
 
 function prankStory({ id, by, at, prank: { to, kind } }, members) {
   const name = x => members.find(m => m.id === x)?.name;

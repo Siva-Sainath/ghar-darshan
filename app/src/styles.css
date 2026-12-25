@@ -59,6 +59,8 @@ h1, h2, h3, p { margin: 0; }
 .card, .board { color: #35191b; background: linear-gradient(180deg, #fffaf0, var(--paper) 30%, #f9edd8); border-radius: 26px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .7), 0 24px 70px rgb(10 5 25 / .55), 0 4px 14px rgb(10 5 25 / .3); }
 .card { position: fixed; z-index: 2; top: 76px; right: 16px; bottom: calc(var(--dock, 220px) + 8px); width: var(--card-w); max-width: calc(100vw - 24px); display: flex; flex-direction: column; overflow: hidden; animation: card-in .42s .12s cubic-bezier(.2, .9, .25, 1.05) both; }
 .card:focus { outline: none; }
+/* Only as tall as what is in it, so a short question is not lost in an empty sheet. */
+:root:not([data-inside]) .card:not(.card-wide):not(.card-small) { bottom: auto; max-height: calc(100vh - 84px - var(--dock, 220px)); }
 .card-wide { width: 58vw; }
 /* A room's own panel: only as tall as it needs, at the bottom right. */
 .card-small { top: auto; max-height: calc(100vh - var(--dock, 220px) - 96px); }
@@ -165,6 +167,7 @@ div.person-row > img, div.person-row > .face { flex: none; }
   .card-head h2 { font-size: calc(var(--fs) * 1.2); }
   .card-head .btn { flex: none; font-size: 16px; padding: 4px 8px; }
   .feedback:has(p:empty) { display: none; }
+  :root:not([data-inside]) .card:not(.card-wide):not(.card-small), .card-small { top: auto; bottom: calc(var(--dock, 82px) + 2px); max-height: min(62vh, calc(100vh - 160px)); }
   .card, .card-wide { top: 46%; left: 6px; right: 6px; bottom: calc(var(--dock, 82px) + 2px); width: auto; max-width: none; }
 }
 
@@ -291,10 +294,26 @@ body { background: #120d26; }
 .parcel canvas { animation: drop .5s cubic-bezier(.2, 1.4, .4, 1); }
 .parcel b { padding: 6px 20px; font: 650 var(--fs) var(--read); color: #35191b; background: var(--paper); border-radius: 999px; box-shadow: var(--soft); }
 @keyframes drop { from { transform: translateY(-80px) scale(.6); opacity: 0; } }
+/* The loudspeaker board, the phone that will not stop, and the laddoo case. */
+.board-sign, .breaking, .ringing { position: absolute; left: 50%; top: 42%; width: min(640px, calc(100vw - 32px)); transform: translate(-50%, -50%); text-align: center; border: 0; box-shadow: var(--soft); }
+.board-sign { padding: 20px 26px 26px; color: #2b1c05; background: #ffd23e; border-radius: 10px; outline: 6px solid #2b1c05; }
+.board-sign small { font: 700 18px var(--read); }
+.board-sign p { font: 700 calc(var(--fs) * 1.5)/1.4 var(--read); }
+.ringing { display: grid; justify-items: center; gap: 6px; width: min(340px, calc(100vw - 48px)); padding: 26px 20px; color: #fbf1da; background: #1f5b3a; border-radius: 32px; cursor: pointer; font: 500 var(--fs) var(--read); animation: buzz .9s infinite; }
+.ringing b { font: 400 30px var(--title); }
+@keyframes buzz { 0%, 40%, 100% { rotate: 0deg; } 10%, 30% { rotate: -2.5deg; } 20% { rotate: 2.5deg; } }
+.breaking { padding: 0 0 22px; color: #35191b; background: var(--paper); border-radius: 14px; overflow: hidden; }
+.breaking > b { display: block; padding: 10px; color: #fff; background: #b3202c; font: 800 24px var(--read); }
+.breaking h2 { padding: 18px 24px 8px; font-size: calc(var(--fs) * 1.8); line-height: 1.1; color: var(--maroon); }
+.breaking p { padding: 0 24px; font-size: var(--fs); line-height: 1.4; }
 .gotcha { position: fixed; z-index: 6; inset: 0; margin: auto; width: min(480px, calc(100vw - 24px)); height: fit-content; display: grid; justify-items: center; gap: 14px; padding: 30px 26px; text-align: center; font-size: var(--fs); color: #35191b; background: linear-gradient(#fffaf0, var(--paper2)); border-radius: 28px; box-shadow: 0 30px 80px rgb(10 5 25 / .6); animation: drop .35s; }
 .gotcha h2 { font-size: calc(var(--fs) * 1.9); line-height: 1.05; color: var(--maroon); }
 .gotcha .choices { justify-content: center; }
 
+/* The menu: six things to do, each a picture and two words. */
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.btn.tile { position: relative; flex-direction: column; gap: 6px; min-height: 96px; padding: 12px 6px; border-radius: 20px; font-size: 18px; line-height: 1.15; }
+.tile em { position: absolute; right: 8px; top: 8px; min-width: 24px; padding: 2px 6px; border-radius: 99px; font: 700 15px/1.3 var(--read); color: #fff3dc; background: var(--maroon); }
 .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .shot { margin: 0; display: grid; gap: 10px; padding: 12px 12px 14px; background: #fff; border-radius: 20px; box-shadow: 0 6px 20px rgb(60 30 20 / .14); }
 .shot > img { width: 100%; max-height: 420px; object-fit: cover; border-radius: 12px; }
@@ -339,3 +358,12 @@ body { background: #120d26; }
 
 /* A panel is open: the arrow behind it steps aside. */
 @media (min-width: 801px) { body:has(.card) .way.right { display: none; } }
+
+/* Daughter and Son sit side by side, level with the boxes beside them. */
+.own .field .choices { flex-wrap: nowrap; align-items: center; min-height: 50px; gap: 6px; }
+.own .field .btn { min-height: 48px; padding: 2px 16px; font-size: 18px; }
+.field.inline { display: inline-grid; min-width: 150px; }
+.check small { display: block; font-size: 16px; line-height: 1.35; opacity: .85; }
+/* Room enough that the way on is always in sight. */
+.welcome-wrap.step-home .board, .welcome-wrap.step-look .board { max-height: 50vh; }
+@media (max-width: 759px) { .welcome-wrap.step-home .board, .welcome-wrap.step-look .board { max-height: 62vh; } }

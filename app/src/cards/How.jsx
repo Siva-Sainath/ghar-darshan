@@ -1,8 +1,8 @@
 import { stepsFor } from '../core/team.js';
 
 // How one message became news, step by step, with who did each one.
-export default function How({ result, spoken, words }) {
-  const steps = stepsFor(result, { spoken, words });
+export default function How({ result, spoken, words, wrote }) {
+  const steps = stepsFor(result, { spoken, words, wrote });
   if (!steps.length) return null;
   return (
     <details className="how">

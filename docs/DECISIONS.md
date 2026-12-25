@@ -23,3 +23,8 @@
 | Cooking questions about allergy, illness or food safety are never sent to the model | A wrong answer can hurt someone | Some harmless questions get the same refusal |
 | Jars and memories start empty for other families | Showing the Raichands' memories as theirs would be a lie | Less to see on a first visit |
 | No button for anything not built | A button that opens an empty card breaks trust | The house offers less for now |
+| A copied voice only with a tick, off by default, for one message | It is someone's voice; it must never say what they didn't | Fewer people will hear it |
+| A second check before a copied voice speaks | In testing the model added "I'm making avakaya" to other people's messages | About half a second, and now and then it falls back to the original |
+| Mayura's own English letters, not the transliterate endpoint | That one slipped Hindi words into Telugu and Odia | Nothing |
+| "Watch tonight's news" on the front door | Five steps stood between a visitor and the point of it | They start in a sample family |
+| Every prank ends with "Call" | Laughing together is the reason, the call is the goal | Nothing |

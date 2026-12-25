@@ -59,7 +59,7 @@ The team is written down in `core/team.js`, and the app shows its steps under "H
 
 ```mermaid
 flowchart LR
-  V[Ammamma talks<br/>in Telugu] --> L[Listener<br/>Saaras]
+  V[Ammamma talks<br/>in Telugu] --> L[Listener<br/>Dictate]
   L --> R[Reader<br/>Sarvam 105B<br/>what does it mean?]
   R --> E1{Editor<br/>house rules<br/>unkind? famous? about whom?}
   E1 -->|not for air| Stay[Stays in the family]
@@ -77,7 +77,9 @@ flowchart LR
 
 | Who | Runs on | Takes | Gives | When it fails |
 |---|---|---|---|---|
-| Listener | Saaras `saaras:v4` | a recording, any Indian language | the words, the language | the voice stays off TV and the sender is told |
+| Listener | Dictate `/v2/dictate`, with the family's names as vocabulary | a recording, any Indian language | what the person meant to say, the language | Saaras `saaras:v4` writes down every word; if that fails too, the voice stays off TV and the sender is told |
+| Voice | 105B, a second 105B check, then voice cloning `/voices/clone` | the sender's recording and words, with their yes | the same message in your language, in their voice | you hear the original recording |
+| Phrasebook | Mayura `mayura:v1` | one English line | that line in their language, in its own letters and in English letters | you are told, and can still call |
 | Reader | Sarvam 105B | the words, the family's names | `means`, `news`, unkind, private, famous | it waits and is read again a minute later |
 | Writer | Sarvam 105B | the meaning | headline, two or three sentences, a reason to call | the plain meaning is read out |
 | Checker | Sarvam 105B | the news and the message | same, or what was added | the plain meaning is read out |
@@ -103,7 +105,7 @@ love, a hug and pride. The person whose news it was is told once who answered, w
 - Every voice is Sarvam's or a family member's own recording. If a line can't be made, the captions stay up. The phone's robot voice is never used.
 
 ## Server
-`app/api/` holds six small functions: `hear` (Saaras), `route` (Prism), `write` and `cook` (105B), `speak` (Bulbul), `read` (Document AI, then 105B). They reach Sarvam
+`app/api/` holds eight small functions: `hear` (Dictate, Saaras), `own` (105B, voice cloning), `phrase` (Mayura), `route` (Prism), `write` and `cook` (105B), `speak` (Bulbul), `read` (Document AI, then 105B). They reach Sarvam
 through `api/_sarvam.js`, the only place the key is used; it retries when Sarvam is busy and has a limit per running server.
 Allergy, illness and food safety questions are refused by `core/cooking.js` before any call. The Vite dev server runs these functions locally.
 `scripts/tell-check.mjs` sends sample messages through the whole team, with planted mistakes the checks must catch.
@@ -115,3 +117,9 @@ There is no push server: nothing arrives once the app is fully closed.
 ## Not built yet
 Push when the app is closed, a stored spending cap (today's brake is per running server), real device and tracker
 connections, two people at once, and deployment. Today everything is saved on one device.
+
+## The credit limit online
+Everyone who opens the public link spends the same Sarvam credits. `api/_spend.js` keeps what was spent in one private Vercel Blob file.
+A server takes ₹1 at a time before it spends, and the file is only written if nobody else changed it first, so the limit holds across servers.
+There is a total, a limit for each day, and a part that opens only when judging starts. When it is used up, or the file can't be reached, no call is made:
+the recorded shows still play. `test/spend.test.js` races three servers against each other.

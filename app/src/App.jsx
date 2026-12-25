@@ -233,7 +233,7 @@ export default function App() {
     if (get().greeted.includes(get().viewer)) { setStage('in'); offer(); } else setStage('welcome');
   }
   // Into the room that fits what they said.
-  function welcomed({ room, hard, voiceOnly, speaking, then }) {
+  function welcomed({ room, hard = [], voiceOnly, speaking, then }) {
     talk.current = speaking ?? null;
     set({ greeted: [...new Set([...get().greeted, get().viewer])] });
     setAt(room);
@@ -426,7 +426,7 @@ export default function App() {
   useEffect(() => { if (!waiting) return; const t = setTimeout(() => { voice.cue('ping'); setPrank(waiting); }, 2600); return () => clearTimeout(t); }, [waiting?.id]);
   useEffect(() => { setPrank(null); }, [state.viewer]);
   function found() { markPrank(prank.id, { found: Date.now() }); setPrank({ ...prank, found: Date.now() }); voice.cue('laugh'); }
-  function afterPrank(what) { const p = prank; if (what === 'laugh') { markPrank(p.id, { laughed: true }); voice.cue('laugh'); } setPrank(null); if (what === 'back') open('prank', { to: p.from }); else say(what === 'laugh' ? `${nameOf(p.from)} will hear that you laughed.` : ''); }
+  function afterPrank(what) { const p = prank; if (what === 'laugh') { markPrank(p.id, { laughed: true }); voice.cue('laugh'); } setPrank(null); if (what === 'call') open('person', { person: p.from }); else if (what === 'back') open('prank', { to: p.from }); else say(what === 'laugh' ? `${nameOf(p.from)} will hear that you laughed.` : ''); }
   // The one who set it up hears that it worked, and new pictures are mentioned once.
   const fell = entered && !card && !prank ? prankNews(state.pranks, state.viewer) : null;
   useEffect(() => { if (!fell) return; markPrank(fell.id, { told: true }); say(fell.laughed ? `${nameOf(fell.to)} found your ${PRANKS[fell.kind].name.toLowerCase()}, and laughed.` : `${nameOf(fell.to)} fell for it: ${PRANKS[fell.kind].name.toLowerCase()}.`); }, [fell?.id]);
@@ -450,7 +450,7 @@ export default function App() {
       <ul className="sr-only" aria-label="Who is where">
         {members.map(m => <li key={m.id}>{m.id === state.viewer ? `${m.name} (you)` : m.name}: {family.doing[m.id]}.</li>)}
       </ul>
-      {stage === 'door' && <Arrival boardRef={setCardEl} name={state.greeted.includes(state.viewer) ? me.name : null} onEnter={enter} onTalk={() => { voice.cue('ping'); voice.unlock(); setStage('talkin'); }} invite={invite} onJoin={join} onStay={() => { history.replaceState(null, '', location.pathname); setInvite(null); }} />}
+      {stage === 'door' && <Arrival boardRef={setCardEl} name={state.greeted.includes(state.viewer) ? me.name : null} onEnter={enter} onNews={() => { voice.cue('ping'); voice.unlock(); welcomed({ room: 'living', then: 'tv' }); }} onTalk={() => { voice.cue('ping'); voice.unlock(); setStage('talkin'); }} invite={invite} onJoin={join} onStay={() => { history.replaceState(null, '', location.pathname); setInvite(null); }} />}
       {stage === 'talkin' && <TalkIn boxRef={setCardEl} known={state.greeted.includes(state.viewer)} onDone={welcomed} onTap={() => setStage('welcome')} />}
       {stage === 'welcome' && <Welcome boxRef={setCardEl} onDone={welcomed} />}
       {entered && (

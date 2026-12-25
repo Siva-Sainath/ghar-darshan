@@ -1,7 +1,9 @@
 # Ghar Darshan
 
 **The news from your own home.** Ammamma says one sentence in Telugu. Sarvam understands it, writes it as news, checks that
-nothing was added, and tells each person in the family in their own language, with the word they call her. Then they hear her own voice.
+nothing was added, and tells each person in the family in their own language, with the word they call her. Then they hear her: if she says yes, in her own voice, speaking their language.
+
+**[Open it](https://ghar-darshan.vercel.app)** and tap "Watch tonight's news". Works on a phone.
 
 **[Watch the 35-second demo](docs/video/ghar-darshan-demo.mp4)**: the real app, live Sarvam calls, one sentence told to three people in three languages. (Ammamma's voice in it is made with Bulbul.)
 
@@ -14,10 +16,15 @@ Built for the Sarvam Year-End Hackathon, track "Call Family More", for people wh
 
 Around it is a small shared house: a kitchen with jars and recipes, evening chai, a memory room where Ammamma's handwritten recipe can be read out in her own language, the dog's courtyard, and pranks.
 
+Before you ring someone, their card gives you a question you have probably never asked them, and one line in their language to open with.
+
 ## What Sarvam does here
 | Product | Its job |
 |---|---|
-| Saaras | Hears what was said, in the language it was said in |
+| Dictate | Writes down what the person meant: no ums, "Nandini, no sorry, Anjali" becomes Anjali, and family names spelled right |
+| Content Studio (voice cloning) | Says the sender's own message in your language, in their own voice, only if they tick yes, only for that message |
+| Mayura | Gives you one line to say in their language before you call, and the grand Hindi of the railway prank |
+| Saaras | Hears what you ask the home to do, in any language, and backs up Dictate |
 | Sarvam 105B | Understands, writes, checks, and puts the news into eleven languages, ten of them Indian |
 | Document AI | Reads a photo of an old handwritten letter or recipe into the memory room |
 | Bulbul | Reads it aloud, with a voice for each language |
@@ -41,16 +48,22 @@ You need Node 22 or newer.
 For live news, [make a Sarvam key](https://indus.sarvam.ai/key-management), put `SARVAM_API_KEY=...` in `app/.env.local` (never committed), and start again.
 Without it the sample families still work.
 
-To try the main thing: come in, tap **More**, then **Say something**. Talk, tap Stop, then **See it on TV**.
+To try the main thing: come in, tap **Tell family**. Talk, tap Stop, then **See it on TV**.
 
 ## Rules the product keeps
 - Nobody sees news about themselves.
 - Only what was sent. No invented reasons, places, numbers or names.
+- Nobody's voice is copied without their yes. Each copy is checked against what they said, and labelled on screen.
 - Engagements, weddings and babies need a yes first. Silence means no.
 - The sample families are made up. Sample photos are marked on screen and credited in `app/public/photos/CREDITS.txt`.
 
 ## Not yet
 Everything is saved on one device. Two phones don't share a home yet, and there is no push when the app is closed.
+
+## Why it is built this way
+- People feel closer after hearing a voice than after typing, and expect it to be more awkward than it is ([Kumar and Epley, 2021](https://doi.org/10.1037/xge0000962)). So the voice comes first, and every story ends in a call.
+- Children who know more of their family's stories tend to do better ([Duke, Lazarus and Fivush, 2008](https://doi.org/10.1037/0033-3204.45.2.268)); the link is a correlation. So the home hands you a question to ask.
+- A small message out of nowhere is welcomed more than the sender expects ([Liu and others, 2022](https://www.eurekalert.org/news-releases/958120)). So a laddoo, a chappal or a prank is one tap.
 
 ## Read more
 - [Architecture](docs/ARCHITECTURE.md)

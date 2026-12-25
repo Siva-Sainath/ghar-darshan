@@ -6,14 +6,20 @@ import { added } from './factcheck.js';
 const text = { type: 'string' }, yes = { type: 'boolean' };
 
 export const UNDERSTAND = `You read one message from a person to their own family in India, in any language or mix of languages.
-means: the message in plain English, in 1 to 4 short sentences, using their name instead of "I". State it directly: "Nani made pickle", never "Nani told the family that", "Nani stated that" or "Nani asked the family to". Use what the words mean in an Indian home: putting avakaya or achaar means making pickle, not planting; a buffalo giving a calf means the buffalo gave birth. Keep home words such as papad, avakaya, Nani, Maa. Keep every number as digits. Add nothing.
+means: the message in plain English, in 1 to 4 short sentences, using their name instead of "I". State it directly: "Nani made pickle", never "Nani told the family that", "Nani stated that" or "Nani asked the family to". Use what the words mean in an Indian home: putting avakaya or achaar means making pickle, not planting; a buffalo giving a calf means the buffalo gave birth. Leave out greetings and pet names (nanna, kanna, beta said to someone younger). If they ask the listener something, leave that question out: you do not know who the listener is, so never guess a name. Keep home words such as papad, avakaya, Nani, Maa. Keep every number as digits. Add nothing.
 news: true if it tells the family something that happened or will happen. false for a greeting, a question or a one-word reply.
 unkind: true if it insults or threatens someone.
-famous: true if it is about a real politician, film star, cricketer or other public person.
+famous: the name of the real politician, film star, cricketer or other public person it talks about. none if there is no such person. A film, a song, a book, a team or a match is not a person, and neither is anyone in the family.
 private: true if it is about an engagement, wedding, baby, illness, hospital, death, divorce, job loss or money trouble of a person in the family. An animal having young is not private.`;
 
-export const understand = (ask, sender, said, names = []) =>
-  ask(UNDERSTAND, `Speaker: ${sender}${names.length ? `\nPeople in this family: ${names.join(', ')}. When one of them is named, in any script, spell the name exactly like this.` : ''}\nThey said: ${said}`, { means: text, news: yes, unkind: yes, famous: yes, private: yes }, 400);
+// "Ammamma asked when he would come" is a question for one listener, not news for all of them.
+export function withoutQuestions(means) {
+  const all = means.match(/[^.!?।]+[.!?।]*/g) ?? [], kept = all.filter(s => !/\?\s*$|\basked (?:\w+ )?(?:when|if|whether|why|what|how|where|who)\b/i.test(s));
+  return kept.length ? kept.join('').trim() : means;
+}
+
+export const understand = (ask, sender, said, names = [], asked = '') =>
+  ask(UNDERSTAND, `Speaker: ${sender}${names.length ? `\nPeople in this family: ${names.join(', ')}. When one of them is named, in any script, spell the name exactly like this.` : ''}${asked ? `\nThey were asked: “${asked}” Say what they answered so that it makes sense without the question. An answer about the old days is news.` : ''}\nThey said: ${said}`, { means: text, news: yes, unkind: yes, famous: text, private: yes }, 400);
 
 const TELL = `You write one item for a family's own TV news. You sound like a warm cousin on the phone.
 headline: under 8 words. Who, and what they did.

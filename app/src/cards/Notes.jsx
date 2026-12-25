@@ -11,10 +11,11 @@ export default function Notes({ state, app }) {
         <li key={n.id}>
           <Face id={n.from} size={40} />
           <div className="bubble">
-            <p className="meta"><b>{nameOf(n.from)}</b></p>
+            <p className="meta"><b>{nameOf(n.from)}</b>{n.ask && ' asks'}</p>
             {n.text && <p>{n.text}</p>}
             {n.clip && <audio controls src={n.clip} />}
             <div className="choices">
+              {n.ask && <button type="button" className="btn small primary" onClick={() => app.open('say', { ask: n.text, from: n.from })}>Answer out loud</button>}
               {n.text && <button type="button" className="btn small" onClick={() => { voice.unlock(); voice.say({ text: n.text, role: 'tara' }, new AbortController().signal); }}>Read it to me</button>}
               {n.thanked ? <span className="note">You said thank you.</span> : <button type="button" className="btn small" onClick={() => thankNote(n)}>Say thank you</button>}
             </div>

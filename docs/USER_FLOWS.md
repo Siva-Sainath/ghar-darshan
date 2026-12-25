@@ -22,6 +22,16 @@ Every step can be skipped. A returning person goes straight in.
 Settings changes any of it later: who you are, home style, family, sound, comfort, each kind of notice, what's hard
 lately, and start again.
 
+One tap on "Watch tonight's news" skips all of this and opens the TV in the sample family.
+
+## Before you call
+Person card → a question to ask (another one, or leave it for them to answer out loud) → one line in their language, to read or hear slowly → Call.
+Someone who was left a question sees it under "Left for you", taps "Answer out loud", and the answer becomes news.
+
+## Your voice, their language
+Tell family → tick "Say it in my voice" → talk → hear yourself in any language first. On TV, someone who watches in another language hears that version, with a label.
+Without the tick, or if the check fails, they hear the real recording.
+
 ## Notices
 Nothing is asked on first load. The phone's permission box appears only when you turn a kind on in Settings, or tap
 yes after the first news ends. A notice comes while the app is open in the background, at most two a day, never in

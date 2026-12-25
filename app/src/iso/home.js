@@ -34,8 +34,8 @@ export function createHome(canvas, { still = false, onSpots = () => {}, onRoom =
   function build() {
     const { tall, h: h_ } = size(), h = HOMES[now.home] ?? HOMES.modern; swingArt.clear();
     b = buffer(W, H, Math.round(W / 2), Math.round(UP * Z + (tall ? Math.max(58, h_ * .1) : 10) / S)); K = ROOMS[now.room](b, h, SIDE, { memories: now.memories ?? [] });
-    // On a phone, start with you in the middle of the view.
-    if (fresh) { fresh = false; setPan(!tall ? 0 : (W / 2 - b.at(K.you.x, K.you.y, 0)[0]) * S); }
+    // On a phone, start between the sofa and you, so the family and the TV are both in view.
+    if (fresh) { fresh = false; setPan(!tall ? 0 : (W / 2 - b.at(K.you.x, K.you.y, 0)[0]) * S * (now.room === 'living' ? .4 : 1)); }
     const dusk = now.room === 'chai' || now.room === 'pets', out = skyOver({ mid: W / 4, ground: b.oy / 2 + 34, place: h.outside, city: now.city, sunset: dusk });
     const img = ctx.createImageData(W, H); shade(b, img, { lights: K.lamps, ambient: { living: .44, archive: .36, kitchen: .5, chai: .56, pets: .66 }[now.room] });
     // Real family photos, in the frames on the wall.

@@ -11,7 +11,8 @@ import { checkPicture, makePrank, KEEP_PICTURES } from '../core/share.js';
 import { goodYear, titleFrom } from '../core/memories.js';
 import reactions from '../data/reactions.json';
 import { createVoice } from '../voice/voice.js';
-import { toldFor, getReady, deskNow } from './telling.js';
+import { toldFor, getReady, deskNow, tongueNow } from './telling.js';
+import { ownVoice } from '../voice/own.js';
 
 // This device: which family, and how the screen behaves.
 const DEVICE = 'ghar-device-v1';
@@ -86,7 +87,7 @@ export function storiesOf(s) {
   // Photos and voices are kept once, with the thing that was sent, and joined up here.
   const fromShared = Object.values(s.read).flatMap(({ story }) => {
     const t = story && shared.get(story.id);
-    return t ? [{ ...story, photo: t.photo, clip: t.clip, seconds: t.seconds }] : [];
+    return t ? [{ ...story, photo: t.photo, clip: t.clip, seconds: t.seconds, own: t.own }] : [];
   });
   const fromMessages = Object.values(s.results).map(r => r.story).filter(Boolean).map(story => voiced(s, story));
   // A sample line you sent yourself is one of tonight's things too.
@@ -104,11 +105,15 @@ export const tonight = s => episodeFor(audienceOf(s), storiesOf(s), membersOf(s)
 export const nameOf = id => familyNow().people.find(p => p.id === id)?.name ?? (id === 'desk' ? 'The family album' : id);
 export const messagesOf = s => [...familyNow(s).chat.map(m => ({ ...m, storyId: m.story })), ...s.sent];
 
+// Their own message in your language and their voice, when they said yes to that.
+export const isShe = id => { const sex = familyNow().tree?.[id]?.sex; return sex ? sex === 'f' : undefined; };
+export const ownFor = (thing, to = tongueNow(state)) => ownVoice(thing, to, isShe(thing.by ?? thing.from));
+
 export const voice = createVoice({ isMuted: () => state.muted });
 export const director = createDirector({
   say: voice.say,
   cue: voice.cue,
-  context: () => ({ audience: audienceOf(state), members: membersOf(state), stories: storiesOf(state), tapes: familyNow().tapes, state: consentOf(state), desk: deskNow(familyNow().desk), told: toldFor, prepare: getReady, silent: state.silent, waits: needsOf(state).waits, answers: story => answersTo(story, state.viewer, answersIn()) }),
+  context: () => ({ audience: audienceOf(state), members: membersOf(state), stories: storiesOf(state), tapes: familyNow().tapes, state: consentOf(state), desk: deskNow(familyNow().desk), told: toldFor, own: ownFor, prepare: getReady, silent: state.silent, waits: needsOf(state).waits, answers: story => answersTo(story, state.viewer, answersIn()) }),
 });
 
 // The family's recorded answers, with the kinds of answer everyone has.
@@ -124,16 +129,17 @@ export const canAir = (s, story) => mayAir(story, audienceOf(s), membersOf(s), c
 // Sarvam reads the message and writes the story. With no server, the newsroom quotes it instead.
 async function remoteWriter(message, sender) {
   const sex = familyNow().tree?.[sender.id]?.sex;
-  const body = JSON.stringify({ text: message.text, sender: sender.name, she: sex && sex === 'f', names: familyNow().people.map(p => p.name) });
+  const body = JSON.stringify({ text: message.text, asked: message.asked, sender: sender.name, she: sex && sex === 'f', names: familyNow().people.map(p => p.name) });
   const res = await fetch('/api/write', { method: 'POST', headers: { 'content-type': 'application/json' }, body, signal: AbortSignal.timeout(15_000) });
   return res.ok ? res.json() : null;
 }
 export async function hearClip(clip) {
   try {
     const said = await (await fetch(clip)).blob();
-    const res = await fetch('/api/hear', { method: 'POST', headers: { 'content-type': said.type }, body: said, signal: AbortSignal.timeout(14_000) });
-    return res.ok ? (await res.json()).text?.trim() ?? '' : '';
-  } catch { return ''; }
+    const res = await fetch('/api/hear', { method: 'POST', headers: { 'content-type': said.type, 'x-names': encodeURIComponent(JSON.stringify(familyNow().people.map(p => p.name))) }, body: said, signal: AbortSignal.timeout(16_000) });
+    const { text, by } = res.ok ? await res.json() : {};
+    return { words: text?.trim() ?? '', by };
+  } catch { return { words: '' }; }
 }
 
 // Everything sent into the house goes to the newsroom once. What nobody could read yet is tried again.
@@ -164,7 +170,7 @@ async function readThing(thing) {
   return result;
 }
 async function readMessage(message, sample) {
-  const family = familyNow().key, words = message.text || message.heard || (message.clip && !sample ? await hearClip(message.clip) : '');
+  const family = familyNow().key, words = message.text || message.heard || (message.clip && !sample ? (await hearClip(message.clip)).words : '');
   const result = await newsFrom({ ...message, text: words, at: message.sentAt }, membersOf(state), { writer: sample ? null : remoteWriter });
   if (familyNow().key !== family) return result;
   if (result.story) Object.assign(result.story, { sent: !message.received }, message.video && { video: message.video });
@@ -262,10 +268,10 @@ export function addMotiLine(words) {
   return check;
 }
 // A picture for everyone or one person. It is checked first; `about: 'moti'` puts it in the dog's album too.
-export function sharePicture({ to = 'all', photo, words = '', about, clip, seconds }) {
+export function sharePicture({ to = 'all', photo, words = '', about, clip, seconds, own, asked, wrote }) {
   const check = checkPicture({ from: state.viewer, to, words, people: membersOf(state) });
   if (!check.ok) return check;
-  const picture = { id: stamp(), from: state.viewer, to, photo, words: words.trim(), at: Date.now(), about, clip, seconds, hide: check.hide, said: [], heardBy: [] };
+  const picture = { id: stamp(), from: state.viewer, to, photo, words: words.trim(), at: Date.now(), about, clip, seconds, own, asked, wrote, hide: check.hide, said: [], heardBy: [] };
   const kept = set(s => ({ pictures: [picture, ...s.pictures].sort((a, b) => b.at - a.at).slice(0, KEEP_PICTURES) }));
   return { ...check, picture, kept };
 }
@@ -274,8 +280,8 @@ export const answerPicture = (id, kind) => set(s => ({ pictures: s.pictures.map(
 export const heardPicture = id => set(s => ({ pictures: s.pictures.map(p => (p.id === id && p.from !== s.viewer && !p.heardBy?.includes(s.viewer) ? { ...p, heardBy: [...(p.heardBy ?? []), s.viewer] } : p)) }));
 export const removePicture = id => set(s => ({ pictures: s.pictures.filter(p => p.id !== id || p.from !== s.viewer) }));
 export const seePictures = ids => { const fresh = ids.filter(id => !state.seenPics.includes(id)); if (fresh.length) set(s => ({ seenPics: [...s.seenPics, ...fresh].slice(-200) })); };
-export function playPrank({ to, kind, words }) {
-  const prank = makePrank({ id: stamp(), from: state.viewer, to, kind, words, at: Date.now(), noPranks: state.noPranks });
+export function playPrank({ to, kind, words, hindi }) {
+  const prank = makePrank({ id: stamp(), from: state.viewer, to, kind, words, hindi, at: Date.now(), noPranks: state.noPranks });
   if (prank) set(s => ({ pranks: [...s.pranks, prank].slice(-40) }));
   return prank;
 }

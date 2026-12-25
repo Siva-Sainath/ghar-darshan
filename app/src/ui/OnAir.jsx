@@ -8,7 +8,7 @@ import { NewsCanvas } from './Screen.jsx';
 import { drawNews, newsOf, cachedImage } from './broadcast.js';
 import { photoSrc } from './photo.js';
 import { toldAlready } from '../state/telling.js';
-import { needsReading } from '../core/tongues.js';
+import { needsReading, TONGUES } from '../core/tongues.js';
 import Bars from './Bars.jsx';
 import Face from './Face.jsx';
 import Icon from './Icon.jsx';
@@ -110,7 +110,8 @@ export function Caption({ state, style, more, onMore }) {
         {onAir && !tape && needsOf(state).whoIsWho && story.by !== 'desk' && <p className="who"><Face id={story.by} size={32} />From {whoIs(state, story.by)}</p>}
         <p className="speaker">{teller ?? 'Ghar Darshan'} <Bars on={Boolean(show.speaker)} /></p>
         {idle ? <p>Watch it again, or call someone who made you smile.</p> : show.line !== story?.headline && <p>{show.line}</p>}
-        {onAir && show.beat === 'voice' && story.means && !story.tongue && needsReading(story.source) && <p className="means">{story.means}</p>}
+        {onAir && show.beat === 'voice' && show.own && <p className="means">{nameOf(story.by)}’s own voice, put into {TONGUES[show.own].name} by Sarvam.</p>}
+        {onAir && show.beat === 'voice' && !show.own && story.means && !story.tongue && needsReading(story.source) && <p className="means">{story.means}</p>}
       </div>
       <div className="choices">
         {idle

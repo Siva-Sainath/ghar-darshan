@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { callsFor } from '../src/core/homewords.js';
-import { digitsIn, needsReading, wellWritten, TONGUES } from '../src/core/tongues.js';
-import { tell, putInto, same } from '../src/core/telling.js';
+import { digitsIn, needsReading, wellWritten, TONGUES, plainEnglish, tongueIn } from '../src/core/tongues.js';
+import { tell, putInto, same, withoutQuestions } from '../src/core/telling.js';
 import desk from '../src/data/tongues.json' with { type: 'json' };
 import { treeFrom } from '../src/core/kin.js';
 
@@ -49,4 +49,16 @@ test('a translation that changed the story is dropped, and so is one nobody coul
 test('Tara has every line of her own in every language, in its own letters', () => {
   for (const id of Object.keys(TONGUES)) for (const line of ['open', 'justin', 'voice', 'end', 'none']) assert.ok(wellWritten(desk[id][line], id), `${id} ${line}`);
   assert.equal(wellWritten('বেশ শান্ত ਮਾਹੌਲ', 'bn'), false, 'a Punjabi word in a Bengali line');
+});
+test('another language in English letters is not mistaken for English', () => {
+  assert.ok(!plainEnglish('Amma, eeroju nenu avakaya pettanu. Nandini vachi sahayam chesindi.'));
+  assert.ok(!plainEnglish('Aaj maine achaar banaya, Nandini ne madad ki.'));
+  assert.ok(plainEnglish('Amma, today I made avakaya. Nandini came and helped. It turned out really well.'));
+  assert.strictEqual(tongueIn('ఈరోజు ఆవకాయ పెట్టాను'), 'te');
+  assert.strictEqual(tongueIn('Rajma chawal today'), 'en');
+});
+test('a question to the listener is not read out as news', () => {
+  assert.strictEqual(withoutQuestions('Ammamma made avakaya. Ammamma asked when Ravi would come.'), 'Ammamma made avakaya.');
+  assert.strictEqual(withoutQuestions('Dadi made 2.5 kilos of achaar today. When will you come?'), 'Dadi made 2.5 kilos of achaar today.');
+  assert.strictEqual(withoutQuestions('Dadi asked how Rohan is.'), 'Dadi asked how Rohan is.');
 });

@@ -1,5 +1,5 @@
 // The first screen: a name board and one way in. With an invitation, it says who it is from.
-export default function Arrival({ name, onEnter, onTalk, boardRef, invite, onJoin, onStay }) {
+export default function Arrival({ name, onEnter, onNews, onTalk, boardRef, invite, onJoin, onStay }) {
   const own = invite?.own, me = own?.people.find(p => p.id === invite.as);
   return (
     <section className="arrival" aria-labelledby="arrival-title">
@@ -13,9 +13,14 @@ export default function Arrival({ name, onEnter, onTalk, boardRef, invite, onJoi
           </>
         ) : (
           <>
-            <p className="lead">Everyone’s home.</p>
-            <button type="button" className="btn primary big" onClick={onEnter}>{name ? `Come in as ${name}` : 'Come in'}</button>
-            {!name && <button type="button" className="btn" onClick={onTalk}>Just talk to me</button>}
+            <p className="lead">Your family’s day, told as the evening news. Then you call them.</p>
+            {name ? <button type="button" className="btn primary big" onClick={onEnter}>Come in as {name}</button> : (
+              <>
+                <button type="button" className="btn primary big" onClick={onNews}>Watch tonight’s news</button>
+                <button type="button" className="btn" onClick={onEnter}>Choose a family</button>
+                <button type="button" className="btn" onClick={onTalk}>Just talk to me</button>
+              </>
+            )}
           </>
         )}
         <p className="note">{own ? 'What you choose is kept on this device.' : 'A pretend family with sample stories. What you choose is kept on this device.'}</p>

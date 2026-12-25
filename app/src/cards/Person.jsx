@@ -6,6 +6,7 @@ import { photoSrc } from '../ui/photo.js';
 import Face from '../ui/Face.jsx';
 import Icon from '../ui/Icon.jsx';
 import Recorder from '../ui/Recorder.jsx';
+import BeforeYouCall from './BeforeYouCall.jsx';
 import './cards.css';
 
 const capital = text => text[0].toUpperCase() + text.slice(1);
@@ -34,12 +35,13 @@ export default function Person({ state, app, card }) {
       </div>
       <p className="slip"><span><b>{now.line}</b><br />It’s {now.time} in {now.city}.</span></p>
       <button type="button" className="btn primary big" onClick={() => setNote(noNumber)}><Icon name="phone" />Call {m.name}</button>
+      {note && <p className="slip found" role="status" ref={el => el?.scrollIntoView({ block: 'nearest' })}>{note}</p>}
+      <BeforeYouCall state={state} m={m} relation={relation} />
       <div className="choices">
         <button type="button" className="btn" onClick={() => app.open('picture', { to: m.id })}><Icon name="photo" size={24} />Send a picture</button>
         <Recorder label="Voice note" onDone={({ clip, seconds }) => { addNote({ to: m.id, text: '', clip, seconds, room: 'chai', private: true }); setNote(`Only ${m.name} will hear it. Kept on this device.`); }} />
-        {!state.noPranks.includes(m.id) && <button type="button" className="btn" onClick={() => app.open('prank', { to: m.id })}><Icon name="next" size={24} />Play a prank</button>}
+        {!state.noPranks.includes(m.id) && <button type="button" className="btn" onClick={() => app.open('prank', { to: m.id })}><Icon name="prank" size={24} />Play a prank</button>}
       </div>
-      {note && <p className="slip found" role="status" ref={el => el?.scrollIntoView({ block: 'nearest' })}>{note}</p>}
       {last && (
         <figure className="print">
           <img src={photoSrc(last.photo)} alt={last.words || `A picture from ${m.name}`} />

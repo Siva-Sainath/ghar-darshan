@@ -5,6 +5,8 @@ const PROMPT = { listening: 'Listening. Say what you need.', thinking: 'One mome
 // For someone who wants it simple: four things, said plainly, each a big button.
 const EASY = [['tv', 'tv', 'Family news'], ['say', 'mic', 'Say something'], ['pictures', 'photo', 'Pictures'], ['everyone', 'phone', 'Call someone']];
 
+const narrow = () => matchMedia('(max-width: 759px)').matches;
+
 export default function Dock({ dockRef, card, feedback, voiceState, heard, onSend, onMic, onRooms, onOpen, inputRef, muted, onSound, easy, fresh }) {
   const [text, setText] = useState('');
   const send = e => { e.preventDefault(); if (text.trim()) { onSend(text.trim()); setText(''); } };
@@ -25,9 +27,9 @@ export default function Dock({ dockRef, card, feedback, voiceState, heard, onSen
         <form className="bar" onSubmit={send}>
           <button type="button" className={`btn mic${listening ? ' on' : ''}`} aria-pressed={listening} onClick={onMic}><Icon name="mic" />{listening ? 'Stop' : 'Speak'}</button>
           <label className="sr-only" htmlFor="prompt">Say or type what you need</label>
-          <input id="prompt" ref={inputRef} value={text} onChange={e => setText(e.target.value)} placeholder={PROMPT[voiceState] ?? PROMPT.idle} autoComplete="off" enterKeyHint="send" />
+          <input id="prompt" ref={inputRef} value={text} onChange={e => setText(e.target.value)} placeholder={voiceState === 'idle' || !PROMPT[voiceState] ? (narrow() ? 'Ask me' : PROMPT.idle) : PROMPT[voiceState]} autoComplete="off" enterKeyHint="send" />
           {text.trim() ? <button type="submit" className="btn primary"><Icon name="send" size={24} />Send</button>
-            : <button type="button" className="btn primary" onClick={() => onOpen('picture')}><Icon name="photo" size={24} />Picture</button>}
+            : <button type="button" className="btn primary" onClick={() => onOpen('say')}><Icon name="heart" size={24} />Tell family</button>}
           <button type="button" className="btn" aria-current={card === 'rooms' ? 'page' : undefined} onClick={onRooms}><Icon name="home" size={24} />More</button>
         </form>
       )}

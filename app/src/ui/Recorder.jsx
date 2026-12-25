@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 
 // A voice note of up to 30 seconds, kept on this device.
-export default function Recorder({ onDone, label = 'Voice note' }) {
+export default function Recorder({ onDone, label = 'Voice note', main }) {
   const [secs, setSecs] = useState(null);
   const [failed, setFailed] = useState(false);
   const rec = useRef(null), timer = useRef(0);
@@ -32,7 +32,7 @@ export default function Recorder({ onDone, label = 'Voice note' }) {
 
   return (
     <>
-      <button type="button" className={`btn${secs === null ? '' : ' recording'}`} onClick={secs === null ? start : stop}>
+      <button type="button" className={`btn${main ? ' primary' : ''}${secs === null ? '' : ' recording'}`} onClick={secs === null ? start : stop}>
         <Icon name="mic" size={24} />{secs === null ? label : `Stop (${secs} s)`}
       </button>
       {failed && <p className="note">The microphone did not work here. You can type instead.</p>}

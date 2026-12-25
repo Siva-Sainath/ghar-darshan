@@ -1,14 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
-import { familyNow, membersOf, nameOf, sharePicture, answerPicture, removePicture, heardPicture, seePictures, voice } from '../state/store.js';
+import { ownFor, familyNow, membersOf, nameOf, sharePicture, answerPicture, removePicture, heardPicture, seePictures, voice } from '../state/store.js';
 import { picturesFor } from '../core/share.js';
 import { shrink, photoSrc, shareFile } from '../ui/photo.js';
 import { postcard } from '../ui/postcard.js';
+import { needsOwn } from '../voice/own.js';
+import { tongueNow } from '../state/telling.js';
+import { TONGUES } from '../core/tongues.js';
 import TalkRow from '../ui/TalkRow.jsx';
 import Face from '../ui/Face.jsx';
 import Icon from '../ui/Icon.jsx';
 
 const SAY = { love: ['Love it', 'loves this'], laugh: ['Ha ha', 'laughed'], proud: ['So proud', 'is proud'], more: ['Tell me more', 'wants to hear more'] };
 const when = p => p.when ?? new Date(p.at).toLocaleString('en-IN', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+
+// The same message in your language, in their voice, for those who said yes to that.
+function Translated({ p, to }) {
+  const [made, setMade] = useState(null);
+  if (made?.clip) return <div className="translated"><p lang={to}>“{made.text}”</p><audio controls autoPlay src={made.clip} onPlay={() => heardPicture(p.id)} aria-label={`${nameOf(p.from)}, in ${TONGUES[to].name}`} /><small>{nameOf(p.from)}’s own voice, put into {TONGUES[to].name} by Sarvam.</small></div>;
+  return <button type="button" className="btn small" disabled={made === 'wait'} onClick={async () => { setMade('wait'); setMade(await ownFor(p, to) ?? 'no'); }}>{made === 'wait' ? 'One moment' : made === 'no' ? 'Not just now. Try again' : `Hear ${nameOf(p.from)} in ${TONGUES[to].name}`}</button>;
+}
 
 // One picture: who sent it, what they said, and what you can say back.
 export function Shot({ p, state, app }) {
@@ -22,6 +32,7 @@ export function Shot({ p, state, app }) {
     <figure className="shot">
       {p.photo && <img src={photoSrc(p.photo)} alt={p.words || `A picture from ${nameOf(p.from)}`} loading="lazy" />}
       {p.clip && <audio controls src={p.clip} onPlay={() => heardPicture(p.id)} aria-label={`${nameOf(p.from)}’s voice`} />}
+      {p.clip && !mine && needsOwn(p, tongueNow(state)) && <Translated p={p} to={tongueNow(state)} />}
       <figcaption>
         <Face id={p.from} size={40} />
         <p><b>{mine ? 'You' : nameOf(p.from)}</b>{kin && <small>, {kin.line}</small>}<br />{p.words}<br /><small>{when(p)}{p.to !== 'all' && `. Only ${mine ? nameOf(p.to) : 'you'} can see this`}{p.sample && '. Sample photo'}</small></p>
