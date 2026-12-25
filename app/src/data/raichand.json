@@ -1,0 +1,403 @@
+{
+ "name": "The Raichands",
+ "people": [
+  {
+   "id": "dadi",
+   "name": "Dadi",
+   "city": "Delhi",
+   "find": [
+    "dadi"
+   ]
+  },
+  {
+   "id": "yash",
+   "name": "Yash",
+   "city": "Delhi",
+   "find": [
+    "yash"
+   ]
+  },
+  {
+   "id": "nandini",
+   "name": "Nandini",
+   "city": "Delhi",
+   "find": [
+    "nandini"
+   ]
+  },
+  {
+   "id": "rahul",
+   "name": "Rahul",
+   "city": "Delhi",
+   "find": [
+    "rahul"
+   ]
+  },
+  {
+   "id": "anjali",
+   "name": "Anjali",
+   "city": "Delhi",
+   "find": [
+    "anjali"
+   ]
+  },
+  {
+   "id": "rohan",
+   "name": "Rohan",
+   "city": "London",
+   "find": [
+    "rohan"
+   ]
+  },
+  {
+   "id": "poo",
+   "name": "Poo",
+   "city": "London",
+   "find": [
+    "poo",
+    "pooja"
+   ]
+  },
+  {
+   "id": "krish",
+   "name": "Krish",
+   "city": "Delhi",
+   "find": [
+    "krish"
+   ]
+  }
+ ],
+ "stories": [
+  {
+   "id": "auto",
+   "by": "rahul",
+   "people": [
+    "rahul"
+   ],
+   "show": "serial",
+   "live": true,
+   "headline": "Rahul is home. By auto!",
+   "anchor": "Rahul Raichand is home. Not by helicopter this time. By auto. And yes, by the meter.",
+   "sidekick": "One auto. One suitcase. And one very big gate, that had never seen a three-wheeler.",
+   "ask": "Ask him what the meter said.",
+   "more": "The auto stopped at the gate at a normal speed, which nobody in this house has seen before. There was no driver and there were no flowers. There was one suitcase, and he carried it himself.",
+   "year": null
+  },
+  {
+   "id": "voicenote",
+   "by": "yash",
+   "people": [
+    "yash"
+   ],
+   "show": "topper",
+   "live": false,
+   "headline": "Yash sends the first voice note of his life",
+   "anchor": "Yash Raichand has sent his first voice note ever. It is four seconds long.",
+   "sidekick": "Congratulations! First voice note, first attempt! Admissions now open for all fathers!",
+   "ask": "Ask him to send the second one.",
+   "more": "The full text of the historic recording is as follows: “Hello? Is it on?” Experts agree that it was on.",
+   "year": null
+  },
+  {
+   "id": "outfits",
+   "by": "poo",
+   "people": [
+    "poo"
+   ],
+   "show": "cricket",
+   "live": false,
+   "headline": "Poo changes six times for one lunch",
+   "anchor": "London. Poo changed six times for one lunch today. The lunch was at home.",
+   "sidekick": "And that is a SIX! Six outfits, one lunch! The cupboard is all out!",
+   "ask": "Ask her which one won.",
+   "more": "The lunch was dal and rice. Outfit three is said to have been the strongest, but it lost points for sleeves near the dal.",
+   "year": null
+  },
+  {
+   "id": "homework",
+   "by": "anjali",
+   "people": [
+    "krish",
+    "anjali"
+   ],
+   "show": "missing",
+   "live": false,
+   "headline": "Krish says the dog ate his homework. There is no dog",
+   "anchor": "Krish has told his teacher that the dog ate his homework. The family does not have a dog.",
+   "sidekick": "No dog. No bowl. No bark. Only one question remains. Who ate page forty-two?",
+   "ask": "Ask him the dog’s name.",
+   "more": "Page 42 was maths. Our desk has checked the garden, the sofa and the neighbours. No dog has come forward.",
+   "year": null
+  },
+  {
+   "id": "letters",
+   "by": "dadi",
+   "people": [
+    "dadi"
+   ],
+   "show": "tender",
+   "live": false,
+   "headline": "Dadi finds a box of old letters",
+   "anchor": "Dadi found a box of Dada’s old letters today. She read one, and kept the rest for tomorrow.",
+   "sidekick": "There is no joke in this story. If you have ten minutes, ask her to read you the next one.",
+   "ask": "Ask her to read you one.",
+   "more": "The box was behind the winter quilts. The ink has faded a little. The handwriting, she says, is as bad as it always was.",
+   "year": null
+  },
+  {
+   "id": "marathon",
+   "by": "anjali",
+   "people": [
+    "anjali"
+   ],
+   "show": "topper",
+   "live": false,
+   "headline": "Anjali finishes her first 10 km run",
+   "anchor": "Anjali has finished her first ten kilometre run. She began in January, unable to finish one.",
+   "sidekick": "Ten kilometres! One medal! Full marks to the legs!",
+   "ask": "Ask her how the legs are.",
+   "more": "She says the last kilometre was run on pure spite. The medal is now hanging where the calendar was.",
+   "year": null
+  },
+  {
+   "id": "sunday",
+   "by": "rohan",
+   "people": [
+    "rohan"
+   ],
+   "show": "board",
+   "live": false,
+   "headline": "Rohan is coming home on Sunday",
+   "anchor": "A sweet one from London. Rohan is coming home this Sunday.",
+   "sidekick": "Your attention please. One son is arriving on Sunday. He is carrying laundry.",
+   "ask": "Ask him what he wants to eat first.",
+   "more": "He has asked that nobody make a fuss. A fuss is being made.",
+   "year": null
+  },
+  {
+   "id": "engaged",
+   "by": "poo",
+   "people": [
+    "poo"
+   ],
+   "show": "card",
+   "live": true,
+   "headline": "Poo is engaged, and says we may tell",
+   "anchor": "The happiest news of the week. Poo is engaged, and she has said we may tell you.",
+   "sidekick": "With great joy, the family is invited to ring her, one at a time please.",
+   "ask": "Call and congratulate her.",
+   "more": "She said yes first, and asked about the lehenga second.",
+   "year": null
+  },
+  {
+   "id": "kheer",
+   "by": "nandini",
+   "people": [
+    "nandini",
+    "rahul"
+   ],
+   "show": "poster",
+   "live": true,
+   "headline": "Nandini had the kheer ready since morning",
+   "anchor": "An update on the auto story. Nandini had the kheer ready since morning. She says she just had a feeling.",
+   "sidekick": "No app. No tracking. Just one mother, and one pot of kheer. Maa Ka Radar!",
+   "ask": "Ask her how she knew.",
+   "more": "Rahul had told nobody he was coming. The kheer had almonds, which in this house means the news was confirmed.",
+   "year": null
+  },
+  {
+   "id": "train",
+   "by": "rohan",
+   "people": [
+    "rohan"
+   ],
+   "show": "board",
+   "live": true,
+   "headline": "Rohan misses train by one minute, blames samosa",
+   "anchor": "London. Rohan missed his train by one minute. He was buying a samosa.",
+   "sidekick": "Your attention please. Passenger Rohan is running one minute late. The train was not. The samosa has arrived safely.",
+   "ask": "Ask him if it was worth it.",
+   "more": "He has described the samosa as “worth it”. The next train was in twenty minutes. The next samosa was in two.",
+   "year": null
+  },
+  {
+   "id": "dhaniya",
+   "by": "anjali",
+   "people": [
+    "anjali"
+   ],
+   "show": "truck",
+   "live": true,
+   "headline": "Anjali gets the coriander free, plus two chillies",
+   "anchor": "Anjali has brought the price of coriander down to zero rupees. She also got two green chillies.",
+   "sidekick": "Ten rupees to zero! Walk away slowly, and the price comes running after you!",
+   "ask": "Ask her for the technique.",
+   "more": "Witnesses say she used only two words, “leave it”, and began to walk. Economists have asked for a meeting.",
+   "year": null
+  }
+ ],
+ "tapes": [
+  {
+   "id": "t-wedding",
+   "by": "desk",
+   "people": [
+    "nandini"
+   ],
+   "show": "tape",
+   "live": false,
+   "headline": "Nandini outdances the wedding band",
+   "anchor": "Winter, 1999. Nandini began to dance at eight. The band went home at eleven. Nandini did not.",
+   "sidekick": null,
+   "ask": "Ask her which song it was.",
+   "more": "",
+   "year": "1999"
+  },
+  {
+   "id": "t-car",
+   "by": "desk",
+   "people": [
+    "rohan"
+   ],
+   "show": "tape",
+   "live": false,
+   "headline": "Rohan drives for the first time, flowerpot missing",
+   "anchor": "Two thousand four. Rohan drove the car for the first time. The flowerpot was never found.",
+   "sidekick": null,
+   "ask": "Ask him about the flowerpot.",
+   "more": "",
+   "year": "2004"
+  },
+  {
+   "id": "t-glasses",
+   "by": "desk",
+   "people": [
+    "yash"
+   ],
+   "show": "tape",
+   "live": false,
+   "headline": "Yash searches two hours for glasses on his own head",
+   "anchor": "Two thousand nine. Yash searched for his glasses for two hours. They were on his head. Nobody told him.",
+   "sidekick": null,
+   "ask": "Ask him who knew.",
+   "more": "",
+   "year": "2009"
+  },
+  {
+   "id": "t-photo",
+   "by": "desk",
+   "people": [
+    "poo"
+   ],
+   "show": "tape",
+   "live": false,
+   "headline": "Poo takes 212 shots for one passport photo",
+   "anchor": "Two thousand thirteen. Poo needed one passport photo. The studio took two hundred and twelve.",
+   "sidekick": null,
+   "ask": "Ask her which one they used.",
+   "more": "",
+   "year": "2013"
+  },
+  {
+   "id": "t-video",
+   "by": "desk",
+   "people": [
+    "dadi"
+   ],
+   "show": "tape",
+   "live": false,
+   "headline": "Family meets Dadi’s forehead on video call",
+   "anchor": "Two thousand twenty. Dadi made her first video call. For forty minutes, the family spoke to her forehead.",
+   "sidekick": null,
+   "ask": "Video call her today.",
+   "more": "",
+   "year": "2020"
+  }
+ ],
+ "chat": [
+  {
+   "by": "dadi",
+   "at": "6:02 am",
+   "art": "morning",
+   "text": ""
+  },
+  {
+   "by": "rohan",
+   "at": "6:40 am",
+   "text": "Dadi it is 1 am here 😂 good morning"
+  },
+  {
+   "by": "yash",
+   "at": "10:15 am",
+   "voice": 4,
+   "story": "voicenote",
+   "text": "Hello? Is it on?"
+  },
+  {
+   "by": "anjali",
+   "at": "10:16 am",
+   "text": "IT WAS ON 😭 save this everyone"
+  },
+  {
+   "by": "rohan",
+   "at": "11:30 am",
+   "story": "sunday",
+   "text": "Booked it. Home on Sunday. No fuss please."
+  },
+  {
+   "by": "anjali",
+   "at": "12:05 pm",
+   "story": "marathon",
+   "text": "DID IT. 10K. First time ever 🏅"
+  },
+  {
+   "by": "poo",
+   "at": "1:20 pm",
+   "story": "outfits",
+   "text": "changed 6 times for one lunch. at HOME. dal chawal."
+  },
+  {
+   "by": "anjali",
+   "at": "3:45 pm",
+   "story": "homework",
+   "text": "Krish told his teacher the dog ate his homework. WHICH DOG"
+  },
+  {
+   "by": "dadi",
+   "at": "5:10 pm",
+   "voice": 9,
+   "story": "letters",
+   "text": "Dada ki purani chitthiyan mil gayi. Ek padhi. Baaki kal."
+  }
+ ],
+ "incoming": [
+  {
+   "by": "rahul",
+   "story": "auto",
+   "text": "landed. no driver, no flowers. taking an auto"
+  },
+  {
+   "by": "nandini",
+   "story": "kheer",
+   "text": "Kheer is ready since morning. Rahul, wash your hands first."
+  },
+  {
+   "by": "yash",
+   "text": "ok"
+  },
+  {
+   "by": "poo",
+   "text": "He asked. I said yes!! Tara, you can tell everyone 💍",
+   "story": "engaged"
+  },
+  {
+   "by": "rohan",
+   "story": "train",
+   "text": "missed the train by 1 min. was buying a samosa. worth it"
+  },
+  {
+   "by": "anjali",
+   "story": "dhaniya",
+   "text": "Bhaiya gave dhaniya FREE. plus 2 chillies. I only said leave it"
+  }
+ ]
+}

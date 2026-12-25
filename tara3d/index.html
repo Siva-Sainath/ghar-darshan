@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ghar Darshan: Tara, live</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="studio.css">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/","@pixiv/three-vrm":"./node_modules/@pixiv/three-vrm/lib/three-vrm.module.js"}}</script>
+</head><body>
+<div class="set"><i class="glow a"></i><i class="glow b"></i><i class="ring"></i><i class="floor"></i></div>
+<canvas id="stage"></canvas>
+<div class="desk"></div>
+<header><span class="live">LIVE</span><b>GHAR DARSHAN</b><span class="clock">9:00 PM</span></header>
+<figure class="inset" id="inset" hidden><img id="insetimg" alt=""></figure>
+<div class="lower" id="lower" hidden><div class="tag" id="tag"></div><h1 id="head"></h1><p id="line"></p></div>
+<div class="start" id="start"><h2>Tara is ready</h2><button id="go" disabled>Loading…</button></div>
+<nav id="try" hidden></nav>
+<script src="../prototype/data/registry.js"></script><script src="../prototype/data/raichand.js"></script>
+<script type="module" src="tara.js"></script>
+</body></html>
