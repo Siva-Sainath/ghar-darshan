@@ -1,14 +1,24 @@
 # Ghar Darshan
 
-Your family chat, as a TV news show. Built for the Sarvam Year-End Hackathon (track: Call Family More).
+A shared family home for people who live apart. The family chats as usual; the living-room TV turns what matters into a
+short, voice-led news show about your own family. Built for the Sarvam Year-End Hackathon, track "Call Family More".
+
+## Run it
+    cd app
+    npm install
+    npm run dev        # http://localhost:5180
+    npm test
+
+The recorded voices are in the repo, so the show plays with no key and no network service.
+To record or check lines, put `SARVAM_API_KEY=...` in `app/.env.local` (never committed).
 
 ## Rules the product keeps
-- Nobody ever sees news about themselves.
-- Only say what was in the message.
-- Engagements, weddings and babies need a yes before airing.
-- Sample families use Indian film family names, with made-up stories and invented faces.
+- Nobody sees news about themselves.
+- Only true things from what was sent. No invented reasons, places, numbers or names.
+- Engagements, weddings and babies need a yes first. Silence means no.
+- The family, their messages and their presence are made-up sample data. Sample photos are credited in `app/public/photos/CREDITS.txt`.
 
-## Layout
-- `prototype/` the first working version (plain HTML and JavaScript)
-- `photos/` the script that makes the demo family's photos
-- `test/` run with `node --test`
+## Read more
+- [Architecture](docs/ARCHITECTURE.md)
+- [User flows](docs/USER_FLOWS.md)
+- [Decisions](docs/DECISIONS.md)
