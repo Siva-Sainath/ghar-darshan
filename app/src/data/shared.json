@@ -1,0 +1,64 @@
+{
+  "raichand": {
+    "pictures": [
+      { "id": "p-rc-moti1", "from": "krish", "to": "all", "photo": "moti-tyres.jpg", "words": "Moti has found a new bed. It’s a pile of tyres.", "about": "moti", "minsAgo": 25, "sample": true, "said": [{"from": "dadi", "kind": "love"}, {"from": "nandini", "kind": "laugh"}], "heardBy": [], "hide": [] },
+      { "id": "p-rc-moti2", "from": "dadi", "to": "all", "photo": "moti-smile.jpg", "words": "Moti says good evening. He wants a biscuit.", "about": "moti", "minsAgo": 140, "sample": true, "said": [{"from": "anjali", "kind": "love"}], "heardBy": [], "hide": [] },
+      { "id": "p-rc-lamp", "from": "nandini", "to": "rahul", "photo": "table-lamp.jpg", "words": "Your lamp is still on your table. Call me.", "minsAgo": 55, "sample": true, "said": [], "heardBy": [], "hide": [] },
+      { "id": "p-rc-rangoli", "from": "anjali", "to": "all", "photo": "diwali-puja.jpg", "words": "Diwali at home. Please don’t sit on the diyas.", "minsAgo": 210, "sample": true, "said": [{"from": "nandini", "kind": "proud"}], "heardBy": [], "hide": [] },
+      { "id": "p-rc-sparklers", "from": "anjali", "to": "all", "photo": "diwali-sparklers.jpg", "words": "Sparklers at Diwali. Nobody would go in.", "minsAgo": 320, "sample": true, "said": [{"from": "dadi", "kind": "love"}], "heardBy": [], "hide": [] },
+      { "id": "p-rc-marine", "from": "poo", "to": "all", "photo": "marine-drive.jpg", "words": "Old photo of the sea. Missing it today.", "minsAgo": 600, "sample": true, "said": [{"from": "anjali", "kind": "more"}], "heardBy": [], "hide": [] }
+    ],
+    "pranks": [
+      { "id": "k-rc", "from": "rohan", "to": "rahul", "kind": "lizard", "words": "Don’t look at the kitchen wall.", "found": null, "laughed": false, "told": false }
+    ]
+  },
+  "saraf": {
+    "pictures": [
+      { "id": "p-sf-moti1", "from": "ronak", "to": "all", "photo": "moti-stand.jpg", "words": "Moti heard my poem. He is still here.", "about": "moti", "minsAgo": 30, "sample": true, "said": [{"from": "pinky", "kind": "laugh"}], "heardBy": [], "hide": [] },
+      { "id": "p-sf-moti2", "from": "ila", "to": "all", "photo": "moti-happy.jpg", "words": "Moti got a head scratch. He is not moving now.", "about": "moti", "minsAgo": 180, "sample": true, "said": [{"from": "harish", "kind": "laugh"}, {"from": "ronak", "kind": "love"}], "heardBy": [], "hide": [] },
+      { "id": "p-sf-chai", "from": "ila", "to": "kabir", "photo": "chai.jpg", "words": "Your chai, poured properly. Come and have it.", "minsAgo": 45, "sample": true, "said": [], "heardBy": [], "hide": [] },
+      { "id": "p-sf-sea", "from": "harish", "to": "all", "photo": "backwater.jpg", "words": "My walk by the water. No directions given.", "minsAgo": 90, "sample": true, "said": [{"from": "ila", "kind": "love"}], "heardBy": [], "hide": [] },
+      { "id": "p-sf-jalebi", "from": "pinky", "to": "all", "photo": "jalebi.jpg", "words": "Jalebi in Toronto. I did not ask the price twice.", "minsAgo": 400, "sample": true, "said": [{"from": "kabir", "kind": "laugh"}], "heardBy": [], "hide": [] }
+    ],
+    "pranks": [
+      { "id": "k-sf", "from": "ronak", "to": "kabir", "kind": "boxes", "words": "A present. Open it carefully.", "found": null, "laughed": false, "told": false }
+    ]
+  },
+  "menon": {
+    "pictures": [
+      { "id": "p-mn-moti1", "from": "unni", "to": "all", "photo": "moti-tyres.jpg", "words": "Moti is guarding the old tyres. Very well.", "about": "moti", "minsAgo": 20, "sample": true, "said": [{"from": "leela", "kind": "laugh"}, {"from": "ammamma", "kind": "laugh"}], "heardBy": [], "hide": [] },
+      { "id": "p-mn-moti2", "from": "leela", "to": "all", "photo": "moti-happy.jpg", "words": "Moti after one appam. Only one.", "about": "moti", "minsAgo": 160, "sample": true, "said": [{"from": "unni", "kind": "love"}], "heardBy": [], "hide": [] },
+      { "id": "p-mn-billu", "from": "unni", "to": "all", "photo": "billu-stretching.jpg", "words": "Billu is stretching. Nobody move.", "minsAgo": 110, "sample": true, "said": [{"from": "leela", "kind": "laugh"}], "heardBy": [], "hide": [] },
+      { "id": "p-mn-appam", "from": "leela", "to": "arjun", "photo": "appam.jpg", "words": "I saved you the photo. Not the appam.", "minsAgo": 50, "sample": true, "said": [], "heardBy": [], "hide": [] },
+      { "id": "p-mn-water", "from": "leela", "to": "all", "photo": "menons-laughing.jpg", "words": "All of us, laughing. Nobody remembers the joke.", "minsAgo": 240, "sample": true, "said": [{"from": "leela", "kind": "proud"}], "heardBy": [], "hide": [] },
+      { "id": "p-mn-rain", "from": "ammamma", "to": "all", "photo": "rain.jpg", "words": "It is raining. Somebody take in the clothes.", "minsAgo": 75, "sample": true, "said": [{"from": "leela", "kind": "more"}], "heardBy": [], "hide": [] }
+    ],
+    "pranks": [
+      { "id": "k-mn", "from": "unni", "to": "arjun", "kind": "upside", "words": "You said one minute. I waited.", "found": null, "laughed": false, "told": false }
+    ]
+  },
+  "agarwal": {
+    "pictures": [
+      { "id": "p-ag-moti1", "from": "golu", "to": "all", "photo": "moti-smile.jpg", "words": "Moti has one bathroom token. Number 1.", "about": "moti", "minsAgo": 35, "sample": true, "said": [{"from": "sunita", "kind": "laugh"}, {"from": "maaji", "kind": "love"}], "heardBy": [], "hide": [] },
+      { "id": "p-ag-moti2", "from": "maaji", "to": "all", "photo": "moti-stand.jpg", "words": "Moti is looking for my keys. Good boy.", "about": "moti", "minsAgo": 200, "sample": true, "said": [{"from": "golu", "kind": "love"}], "heardBy": [], "hide": [] },
+      { "id": "p-ag-roti", "from": "sunita", "to": "meenu", "photo": "rotis.jpg", "words": "We made too many. Come home.", "minsAgo": 60, "sample": true, "said": [], "heardBy": [], "hide": [] },
+      { "id": "p-ag-kites", "from": "vinod", "to": "all", "photo": "kites.jpg", "words": "Evening on the roof. Nobody gave up the spool.", "minsAgo": 300, "sample": true, "said": [{"from": "babuji", "kind": "proud"}], "heardBy": [], "hide": [] },
+      { "id": "p-ag-keys", "from": "maaji", "to": "all", "photo": "keys.jpg", "words": "Keys. With me. Do not search.", "minsAgo": 130, "sample": true, "said": [{"from": "sunita", "kind": "laugh"}], "heardBy": [], "hide": [] }
+    ],
+    "pranks": [
+      { "id": "k-ag", "from": "golu", "to": "meenu", "kind": "motis", "words": "I did nothing.", "found": null, "laughed": false, "told": false }
+    ]
+  },
+  "sandhu": {
+    "pictures": [
+      { "id": "p-sd-moti1", "from": "harpreet", "to": "all", "photo": "moti-stand.jpg", "words": "Moti has checked the lane. All fine.", "about": "moti", "minsAgo": 15, "sample": true, "said": [{"from": "baldev", "kind": "proud"}], "heardBy": [], "hide": [] },
+      { "id": "p-sd-moti2", "from": "bebe", "to": "all", "photo": "moti-tyres.jpg", "words": "This is Moti working. Do not disturb him.", "about": "moti", "minsAgo": 220, "sample": true, "said": [{"from": "manjit", "kind": "laugh"}, {"from": "harpreet", "kind": "love"}], "heardBy": [], "hide": [] },
+      { "id": "p-sd-rotis", "from": "manjit", "to": "gurleen", "photo": "rotis.jpg", "words": "Eat something before you sleep.", "minsAgo": 40, "sample": true, "said": [], "heardBy": [], "hide": [] },
+      { "id": "p-sd-field", "from": "baldev", "to": "all", "photo": "baldev-stick.jpg", "words": "Me in the field. Working very hard.", "minsAgo": 480, "sample": true, "said": [{"from": "bebe", "kind": "love"}], "heardBy": [], "hide": [] },
+      { "id": "p-sd-buffalo", "from": "bebe", "to": "all", "photo": "buffalo.jpg", "words": "The mother is fine. The calf has a name.", "minsAgo": 100, "sample": true, "said": [{"from": "manjit", "kind": "love"}], "heardBy": [], "hide": [] }
+    ],
+    "pranks": [
+      { "id": "k-sd", "from": "harpreet", "to": "gurleen", "kind": "names", "words": "Now you are all Harpreet.", "found": null, "laughed": false, "told": false }
+    ]
+  }
+}

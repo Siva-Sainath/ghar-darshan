@@ -442,7 +442,10 @@
    "audio": {
     "anchor": "dal-1-c79b10",
     "sidekick": "dal-2-0fe57b"
-   }
+   },
+   "gag": "BURNT. PROUD.",
+   "photo": "dal.jpg",
+   "sample": true
   },
   {
    "id": "voicenote",
@@ -468,7 +471,10 @@
    "audio": {
     "anchor": "voicenote-1-768e0a",
     "sidekick": "voicenote-2-4e30f8"
-   }
+   },
+   "gag": "IT WAS ON!",
+   "photo": "phone-table.jpg",
+   "sample": true
   },
   {
    "id": "outfits",
@@ -509,7 +515,8 @@
    "audio": {
     "anchor": "outfits-1-c32a3f",
     "sidekick": "outfits-2-9fb7fc"
-   }
+   },
+   "gag": "6 OUTFITS, 1 LUNCH"
   },
   {
    "id": "homework",
@@ -540,7 +547,8 @@
    "audio": {
     "anchor": "homework-1-124856",
     "sidekick": "homework-2-d2d718"
-   }
+   },
+   "gag": "WHICH DOG?!"
   },
   {
    "id": "letters",
@@ -565,7 +573,8 @@
    "audio": {
     "anchor": "letters-1-749000",
     "sidekick": "letters-2-372696"
-   }
+   },
+   "gag": "TO BE CONTINUED"
   },
   {
    "id": "marathon",
@@ -590,7 +599,8 @@
    "audio": {
     "anchor": "marathon-1-a733c5",
     "sidekick": "marathon-2-2a2a19"
-   }
+   },
+   "gag": "10K: DONE!"
   },
   {
    "id": "sunday",
@@ -631,7 +641,8 @@
    "audio": {
     "anchor": "sunday-1-a3ce0d",
     "sidekick": "sunday-2-b2a62d"
-   }
+   },
+   "gag": "NO FUSS. SURE."
   },
   {
    "id": "engaged",
@@ -660,7 +671,10 @@
    "audio": {
     "anchor": "engaged-1-ec6078",
     "sidekick": "engaged-2-6e20d4"
-   }
+   },
+   "gag": "SHE SAID YES!",
+   "photo": "poo-ring.jpg",
+   "sample": true
   },
   {
    "id": "kheer",
@@ -688,7 +702,8 @@
    "audio": {
     "anchor": "kheer-1-ad71d8",
     "sidekick": "kheer-2-ebd49d"
-   }
+   },
+   "gag": "HANDS FIRST!"
   },
   {
    "id": "train",
@@ -731,7 +746,10 @@
    "audio": {
     "anchor": "train-1-50490d",
     "sidekick": "train-2-2af38c"
-   }
+   },
+   "gag": "SAMOSA: 1, TRAIN: 0",
+   "photo": "platform.jpg",
+   "sample": true
   },
   {
    "id": "dhaniya",
@@ -759,7 +777,10 @@
    "audio": {
     "anchor": "dhaniya-1-cc8a49",
     "sidekick": "dhaniya-2-86c0f2"
-   }
+   },
+   "gag": "DHANIYA: FREE!",
+   "photo": "dhaniya.jpg",
+   "sample": true
   }
  ],
  "tapes": [
@@ -783,7 +804,9 @@
    "audio": {
     "anchor": "t-wedding-1-03a9cd",
     "sidekick": null
-   }
+   },
+   "photo": "dancing.jpg",
+   "sample": true
   },
   {
    "id": "t-car",
@@ -871,7 +894,9 @@
    "audio": {
     "anchor": "t-video-1-221f1d",
     "sidekick": null
-   }
+   },
+   "photo": "on-the-phone.jpg",
+   "sample": true
   }
  ],
  "letters": [
