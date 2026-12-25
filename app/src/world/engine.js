@@ -65,6 +65,7 @@ function garden(b) {
 }
 
 export function createEngine(host, { onTap = () => {}, onArrive = () => {}, reduced = false, intro = true } = {}) {
+  const systemStill = reduced;
   const view = canvas(1, 1), g = view.getContext('2d');
   view.className = 'house-canvas';
   view.setAttribute('role', 'img');
@@ -449,6 +450,8 @@ export function createEngine(host, { onTap = () => {}, onArrive = () => {}, redu
     setSelected(id) { selected = id; },
     setLoudness(v) { loud = reduced ? 0 : Math.min(1, v); },
     gust() { gust = 1; },
+    // "Stay still": the button, or the system setting.
+    setStill(on) { reduced = on || systemStill; },
     tvPoint: () => clientPoint(496, 108),
     setRadio(on) { radioOn = on; },
     setParcels(list) { parcels = list; },

@@ -3,6 +3,8 @@ import { make } from './draw.js';
 import { remaster } from './remaster.js';
 
 const DRAW = {
+  radio: b => b.r(1, 5, 14, 9, 'teak').r(1, 5, 14, 2, 'teakLight').r(3, 8, 6, 4, 'lime').r(3, 9, 6, 1, 'teakDark').r(3, 11, 6, 1, 'teakDark').r(10, 8, 4, 4, 'brass').p(11, 9, 'brassLight').line(9, 4, 14, 1, 'steelDark'),
+  eye: b => b.r(4, 4, 8, 8, 'lime').r(2, 6, 12, 4, 'lime').r(1, 7, 14, 2, 'lime').r(6, 5, 4, 6, 'indigo').r(7, 7, 2, 2, 'ink').p(7, 6, 'white'),
   tv: b => b.r(2, 4, 12, 10, 'teak').r(3, 5, 8, 7, 'indigoLight').r(4, 6, 3, 1, 'steelLight').p(12, 6, 'brassLight').p(12, 9, 'brassLight').line(7, 3, 4, 1, 'ink').line(8, 3, 11, 1, 'ink'),
   pot: b => b.r(3, 7, 10, 7, 'steel').r(3, 7, 2, 7, 'steelLight').r(11, 7, 2, 7, 'steelDark').r(2, 5, 12, 2, 'steelLight').r(7, 3, 2, 2, 'ink').r(1, 8, 2, 2, 'ink').r(13, 8, 2, 2, 'ink').p(5, 1, 'steelDark').p(11, 2, 'steelDark').p(12, 1, 'steelDark'),
   study: b => b.r(2, 3, 6, 10, 'lime').r(8, 3, 6, 10, 'lime2').r(1, 4, 1, 10, 'indigo').r(14, 4, 1, 10, 'indigo').r(2, 13, 12, 1, 'indigo').r(7, 3, 2, 10, 'teakDark').r(3, 5, 3, 1, 'indigoLight').r(3, 7, 3, 1, 'indigoLight').r(10, 5, 3, 1, 'indigoLight').r(10, 7, 3, 1, 'indigoLight').r(10, 9, 3, 1, 'indigoLight'),

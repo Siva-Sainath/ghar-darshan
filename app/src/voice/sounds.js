@@ -28,6 +28,15 @@ export function createSounds(getContext) {
     missing: () => { tone(120, 0, .5, 'sine', .4, 40); tone(330, .1, .5, 'sawtooth', .04, 311); },
     ping: () => { tone(880, 0, .14, 'sine', .1); tone(1175, .09, .2, 'sine', .1); },
     thump: () => { tone(90, 0, .25, 'sine', .5, 40); noise(.05, .3, .2, 3000); },
+    // Reactions, about a second each.
+    scold: () => [0, .16, .32].forEach(t => tone(300, t, .1, 'square', .05, 240)),
+    tease: () => [660, 520, 660, 520].forEach((f, i) => tone(f, i * .12, .1, 'triangle', .12)),
+    proud: () => [392, 494, 587, 784].forEach((f, i) => tone(f, i * .12, .4, 'triangle', .12)),
+    fuss: () => [520, 620, 540].forEach((f, i) => tone(f, i * .18, .16, 'sine', .14, f * 1.1)),
+    laugh: () => [0, .14, .28, .42].forEach((t, i) => tone(620 - i * 40, t, .11, 'triangle', .14, 520 - i * 40)),
+    love: () => { tone(523, 0, .35, 'sine', .14); tone(659, .2, .5, 'sine', .14); },
+    clap: () => [0, .17, .34, .51, .68].forEach(t => noise(t, .06, .3, 1500)),
+    hug: () => { tone(330, 0, .7, 'sine', .14); tone(415, .1, .7, 'sine', .1); },
   };
   return name => all[name]?.();
 }

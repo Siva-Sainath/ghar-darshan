@@ -1,0 +1,42 @@
+{
+  "today": "2026-12-25",
+  "seedDiyas": ["dadi", "nandini", "krish"],
+  "seedDecor": [
+    { "id": "s1", "item": "garland", "x": 7, "y": 11, "by": "dadi" },
+    { "id": "s2", "item": "kite", "x": 18, "y": 11, "by": "krish" },
+    { "id": "s3", "item": "plant", "x": 26, "y": 14, "by": "poo" }
+  ],
+  "relation": {
+    "rahul": { "dadi": "your grandmother", "yash": "your father", "nandini": "your mother", "anjali": "your wife", "rohan": "your brother", "poo": "your cousin", "krish": "your son" },
+    "dadi": { "yash": "your son", "nandini": "your daughter-in-law", "rahul": "your grandson", "anjali": "your granddaughter-in-law", "rohan": "your grandson", "poo": "your granddaughter", "krish": "your great-grandson" }
+  },
+  "clocks": [
+    { "city": "Delhi", "time": "19:40", "offset": 330 },
+    { "city": "London", "time": "14:10", "offset": 0 }
+  ],
+  "people": {
+    "dadi": { "status": "chai", "doing": "Having chai on the diwan", "cook": ["dal", "kheer", "pickle"], "advice": [] },
+    "nandini": { "status": "ladle", "doing": "Cooking in the kitchen", "cook": ["dal", "kheer", "roti", "paratha"], "advice": ["Money"] },
+    "yash": { "status": "book", "doing": "Reading in the study", "cook": ["chai"], "advice": ["Career", "Money"] },
+    "anjali": { "status": "watch", "doing": "Watching TV in the living room", "cook": ["paratha", "chai"], "advice": ["Studies", "Career"] },
+    "krish": { "status": "chai", "doing": "Out in the courtyard", "cook": [], "advice": [] },
+    "poo": { "status": "chai", "doing": "On the swing with chai", "cook": ["cake"], "advice": ["Career"] },
+    "rohan": { "status": "book", "doing": "Busy in the study", "cook": ["maggi", "chai"], "advice": ["Studies"] },
+    "rahul": { "status": "chai", "doing": "Out in the courtyard", "cook": ["chai"], "advice": ["Career", "Money"] }
+  },
+  "adviceAbout": {
+    "yash": "Interviews, office life and saving money",
+    "nandini": "Running a home on a budget",
+    "anjali": "School, exams and new jobs",
+    "poo": "First jobs and speaking up",
+    "rohan": "Studying abroad and exams",
+    "rahul": "Jobs in another country and pay"
+  },
+  "recipes": {
+    "dal": { "title": "Dal with tadka", "by": "dadi", "lines": ["Cook the dal with turmeric and salt until soft.", "Heat ghee. Add cumin and wait for it to crackle.", "Turn the flame low, then add garlic and chilli.", "Pour it over the dal the moment it smells good."] },
+    "kheer": { "title": "Kheer", "by": "nandini", "lines": ["Soak a small handful of rice.", "Boil milk, add the rice, and keep stirring.", "When it is thick, add sugar and cardamom.", "Scatter almonds on top."] },
+    "roti": { "title": "Soft roti", "by": "nandini", "lines": ["Knead the dough with warm water.", "Let it rest under a damp cloth.", "Roll it thin and even.", "Cook on a hot tawa and puff it on the flame."] },
+    "paratha": { "title": "Aloo paratha", "by": "anjali", "lines": ["Mash boiled potatoes with green chilli and coriander.", "Fill the dough and seal it well.", "Roll gently.", "Cook with a little ghee on both sides."] },
+    "pickle": { "title": "Lemon pickle", "by": "dadi", "lines": ["Cut lemons and remove the seeds.", "Mix with salt and chilli.", "Fill a clean, dry jar.", "Leave it in the sun and shake it every day."] }
+  }
+}

@@ -6,7 +6,7 @@ const OFF = { at: 'off', story: null, beat: null, line: '', speaker: null, justI
 
 export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
   // context() returns { audience, members, stories, tapes, state, desk, onAired } fresh every time.
-  let now = OFF, abort = null, seen = new Set(), queue = [], usedTapes = [];
+  let now = OFF, abort = null, seen = new Set(), queue = [], usedTapes = [], aired = [];
   const listeners = new Set();
   const set = patch => { now = { ...now, ...patch }; listeners.forEach(f => f()); };
   const allowed = story => { const c = context(); return mayAir(story, c.audience, c.members, c.state); };
@@ -39,27 +39,33 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
     await line(story.anchor, 'tara', story.audio?.anchor, signal);
     context().onAired?.(story);
     const comedy = c.members.find(m => m.id === c.audience[0]).prefs.comedy;
+    const role = VOICE_FOR[story.show] ?? 'bunty';
     if (story.sidekick && story.show === 'tender') await line(story.sidekick, 'tara', story.audio?.sidekick, signal);
-    else if (story.sidekick && comedy) {
+    // A presenter who has been turned off takes their joke with them.
+    else if (story.sidekick && comedy && !context().silent?.includes(role)) {
       set({ beat: 'sidekick' });
       cue(story.show);
-      await line(story.sidekick, VOICE_FOR[story.show] ?? 'bunty', story.audio?.sidekick, signal);
+      await line(story.sidekick, role, story.audio?.sidekick, signal);
     }
     set({ beat: 'ask' });
     await pause(2600, signal);
   }
 
-  async function replay(story, signal) {
+  // One old tape, after the news is over, about someone who was in it. Never straight after a quiet story.
+  async function replay(signal) {
     const c = context();
-    const tape = !usedTapes.length && story.show !== 'tender' && relatedTape(story, c.tapes, c.audience, c.members, c.state, usedTapes);
+    let story = null, tape = null;
+    if (!usedTapes.length && aired.at(-1)?.show !== 'tender')
+      for (story of aired) if (story.show !== 'tender' && (tape = relatedTape(story, c.tapes, c.audience, c.members, c.state, usedTapes))) break;
     if (!tape) return;
     usedTapes.push(tape.id);
     set({ at: 'replay', tape, story, beat: 'turn' });
-    await line(`This reminds our desk of something. From the family album, ${tape.year}.`, 'tara', null, signal);
+    await line(`That reminds me. Here is one from the family album, ${tape.year}.`, 'tara', null, signal);
     cue('rewind');
     set({ beat: 'tape' });
     await pause(900, signal);
-    await line(tape.anchor, 'album', tape.audio?.anchor, signal);
+    const off = context().silent?.includes('album');
+    await line(tape.anchor, off ? 'tara' : 'album', off ? null : tape.audio?.anchor, signal);
     await pause(1200, signal);
   }
 
@@ -76,13 +82,16 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
         c = context();
         const list = bulletinFor(c.audience, c.stories, c.members, c.state).items;
         const urgent = queue.shift();
-        const item = urgent ? { story: urgent, why: 'Just in from the family chat' } : list.find(x => !seen.has(x.story.id));
+        const item = urgent
+          ? { story: urgent.story, why: urgent.justIn ? 'Just in from the family chat' : list.find(x => x.story.id === urgent.story.id)?.why ?? 'You asked for it' }
+          : list.find(x => !seen.has(x.story.id));
         if (!item) break;
         seen.add(item.story.id);
         if (!allowed(item.story)) continue;
-        await tell(item.story, item.why, Boolean(urgent), signal);
-        if (!queue.length) await replay(item.story, signal);
+        await tell(item.story, item.why, Boolean(urgent?.justIn), signal);
+        aired.push(item.story);
       }
+      await replay(signal);
       c = context();
       const desk = seen.size ? c.desk.end : c.desk.none;
       set({ ...OFF, at: 'signoff' });
@@ -96,16 +105,16 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
   return {
     subscribe: f => (listeners.add(f), () => listeners.delete(f)),
     get: () => now,
-    start() { seen = new Set(); queue = []; usedTapes = []; return begin(true); },
+    start() { seen = new Set(); queue = []; usedTapes = []; aired = []; return begin(true); },
     // A story that just arrived. It interrupts, and is refused if this audience may not see it.
     breaking(story) {
       if (!allowed(story)) return false;
-      queue.push(story);
+      queue.push({ story, justIn: true });
       if (now.at === 'idle' || now.at === 'signoff' || now.at === 'story' || now.at === 'replay') begin(false);
       return true;
     },
-    play(story) { if (!allowed(story)) return false; queue = [story]; begin(false); return true; },
-    skip() { if (now.at !== 'off') begin(false); },
+    play(story, { justIn = false } = {}) { if (!allowed(story)) return false; queue = [{ story, justIn }]; begin(false); return true; },
+    skip() { if (now.at !== 'off' && now.at !== 'idle') begin(false); },
     stop() { abort?.abort(); queue = []; set(OFF); },
   };
 }

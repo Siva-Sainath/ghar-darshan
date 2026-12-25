@@ -1,8 +1,7 @@
 // One call, four sources, in this order: recorded file, Sarvam (through our server), the phone's own voice,
-// and silent reading time. Sound that goes through Web Audio is also measured, for the anchor's mouth.
+// and silent reading time. Sound that goes through Web Audio is also measured, for the TV's sound bars.
 import { createSounds } from './sounds.js';
-
-const BROWSER = { tara: [1.08, .98, 0], bunty: [1.3, 1.18, 1], station: [1.2, .86, 2], album: [.7, .86, 3] };
+import { PRESENTERS } from './presenters.js';
 
 export function createVoice({ isMuted, signed }) {
   let ctx = null, analyser = null, player = null, sounds = null;
@@ -45,7 +44,7 @@ export function createVoice({ isMuted, signed }) {
     const voices = synth?.getVoices().filter(v => v.lang.startsWith('en')) ?? [];
     if (!voices.length) return fail(new Error('no voice'));
     const indian = voices.filter(v => /IN$/.test(v.lang)), pool = indian.length > 1 ? indian : voices;
-    const [pitch, rate, pick] = BROWSER[role] ?? BROWSER.tara;
+    const { pitch, rate, pick } = PRESENTERS[role] ?? PRESENTERS.tara;
     const u = new SpeechSynthesisUtterance(text);
     u.voice = pool[pick % pool.length]; u.pitch = pitch; u.rate = pace === 'slow' ? rate * .85 : rate;
     // Some browsers never fire onend, so reading time is also a limit.
@@ -59,7 +58,7 @@ export function createVoice({ isMuted, signed }) {
   async function say({ text, role, audio, pace }, signal) {
     if (signal.aborted) return;
     if (isMuted() || !ctx) return silent(text, signal, pace);
-    const rate = pace === 'slow' ? .92 : 1;
+    const rate = pace === 'slow' ? .85 : 1;
     const tries = [
       audio && (() => file(`/audio/${audio}.mp3`, signal, rate)),
       signed.has(text) && (() => server(text, role, pace, signal)),
