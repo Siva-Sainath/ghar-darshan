@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ghar Darshan: four looks</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Bebas+Neue&family=Alfa+Slab+One&family=Libre+Caslon+Text:wght@400;700&family=UnifrakturMaguntia&display=swap">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0 }
+body { font-family: Inter, system-ui, sans-serif; background: #111; color: #fff }
+.view { display: none; position: relative; width: 100vw; height: 100dvh; overflow: hidden }
+.view.on { display: block }
+img { display: block; width: 100%; height: 100%; object-fit: cover }
+.tara { position: absolute; inset: 0 } .tara img { object-position: 30% 30% }
+.wave { display: inline-flex; gap: 3px; align-items: center; height: 18px }
+.wave i { width: 3px; background: currentColor; border-radius: 2px; animation: w .9s ease-in-out infinite alternate }
+.wave i:nth-child(odd) { animation-delay: .3s } .wave i:nth-child(3n) { animation-delay: .6s }
+@keyframes w { from { height: 4px } to { height: 18px } }
+
+/* 1. Prime Time: cinema, glass, one red */
+#v1 .shade { position: absolute; inset: 0; background: linear-gradient(0deg, #000d 0, #0000 48%, #0000 80%, #0008) }
+#v1 header { position: absolute; top: 28px; left: 36px; right: 36px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; letter-spacing: .02em }
+#v1 .live { background: #e11d2e; border-radius: 6px; padding: 5px 10px; font-size: 12px; letter-spacing: .12em; margin-right: 12px }
+#v1 .inset { position: absolute; right: 36px; top: 86px; width: 30%; aspect-ratio: 3/2; border-radius: 18px; overflow: hidden; box-shadow: 0 30px 80px #000a; border: 1px solid #fff3 }
+#v1 .lower { position: absolute; left: 36px; right: 36px; bottom: 32px }
+#v1 .tag { font-size: 13px; font-weight: 700; color: #ff6b77; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 10px }
+#v1 h1 { font-size: clamp(30px, 4.6vw, 66px); line-height: 1.02; letter-spacing: -.035em; font-weight: 800; max-width: 17ch }
+#v1 .sub { margin-top: 16px; display: flex; gap: 14px; align-items: center; background: #ffffff1a; backdrop-filter: blur(18px); border: 1px solid #fff2; border-radius: 14px; padding: 14px 18px; font-size: 16px; line-height: 1.45 }
+
+/* 2. Doordarshan 1988: a warm television set */
+#v2 { background: radial-gradient(#6b3f23, #2a160c); }
+#v2 .set { position: absolute; inset: 3.5vmin 3.5vmin 17vh; border-radius: 42px; background: #111; padding: 14px; box-shadow: 0 0 0 10px #c99a55, 0 30px 70px #000b }
+#v2 .screen { position: relative; width: 100%; height: 100%; border-radius: 30px; overflow: hidden }
+#v2 .screen img { filter: sepia(.28) saturate(1.15) contrast(.96) }
+#v2 .screen::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(#0000 0 3px, #0002 3px 4px); box-shadow: inset 0 0 120px #000a }
+#v2 .logo { position: absolute; z-index: 2; top: 22px; right: 28px; font-family: 'Alfa Slab One'; font-size: 20px; color: #ffe2a1; text-shadow: 2px 2px #7a2d12; text-align: right }
+#v2 .pic { position: absolute; z-index: 2; right: 26px; bottom: 126px; width: 27%; aspect-ratio: 4/3; border: 6px solid #f6e7c1; border-radius: 12px; overflow: hidden; transform: rotate(2deg) }
+#v2 .band { position: absolute; z-index: 2; left: 24px; right: 24px; bottom: 22px; background: #0f6b68; border-top: 6px solid #f2b134; border-radius: 6px 6px 16px 16px; padding: 14px 22px }
+#v2 h1 { font-family: 'Alfa Slab One'; font-weight: 400; font-size: clamp(22px, 2.9vw, 42px); color: #fff3d0 }
+#v2 .band p { color: #d8f1ea; font-size: 15px; margin-top: 4px }
+#v2 .dial { position: absolute; left: 0; right: 0; bottom: 3vh; display: flex; justify-content: center; gap: 14px }
+#v2 .dial span { background: #f6e7c1; color: #5a2a10; font-weight: 700; border-radius: 40px; padding: 12px 22px; box-shadow: 0 5px 0 #a8763a }
+
+/* 3. Evening Edition: calm, editorial, photo and words side by side */
+#v3 { background: #f4efe6; color: #1c1a17; display: none; grid-template-columns: 1.35fr 1fr; grid-template-rows: 76px 1fr }
+#v3.on { display: grid }
+#v3 header { grid-column: 1/-1; display: flex; justify-content: space-between; align-items: center; padding: 0 40px; border-bottom: 1px solid #1c1a1722; font-family: Fraunces; font-size: 24px; font-weight: 800 }
+#v3 header small { font: 500 13px Inter; color: #6d665c }
+#v3 .stage { position: relative; margin: 28px 0 28px 40px; border-radius: 6px; overflow: hidden }
+#v3 .stage span { position: absolute; left: 16px; bottom: 16px; background: #f4efe6; color: #1c1a17; border-radius: 40px; padding: 8px 14px; font-size: 13px; font-weight: 600; display: flex; gap: 10px; align-items: center }
+#v3 article { padding: 28px 44px; display: flex; flex-direction: column; justify-content: center; gap: 20px; min-height: 0 }
+#v3 .kicker { color: #a8321f; font-weight: 700; font-size: 13px; letter-spacing: .12em; text-transform: uppercase }
+#v3 h1 { font-family: Fraunces; font-weight: 600; font-size: clamp(30px, 3.9vw, 58px); line-height: 1.04; letter-spacing: -.02em }
+#v3 p { font-family: Fraunces; font-size: 19px; line-height: 1.5; color: #46413a }
+#v3 figure { height: 30vh; border-radius: 6px; overflow: hidden }
+
+/* 4. Filmi: poster type, saffron and rani pink */
+#v4 { background: #d8125b }
+#v4 .stage { position: absolute; inset: 0 0 0 36%; clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%) }
+#v4 .stage img { object-position: 35% 30%; filter: saturate(1.25) contrast(1.08) }
+#v4 .words { position: absolute; left: 40px; top: 40px; bottom: 130px; width: 40%; display: flex; flex-direction: column; justify-content: space-between }
+#v4 .logo { font-family: 'Bebas Neue'; font-size: 30px; letter-spacing: .1em; color: #ffd23f }
+#v4 h1 { font-family: 'Bebas Neue'; font-weight: 400; font-size: clamp(52px, 8.4vw, 132px); line-height: .9; text-shadow: 6px 6px #5b0626 }
+#v4 h1 em { font-style: normal; color: #ffd23f; display: block }
+#v4 p { font-size: 17px; font-weight: 500; max-width: 34ch; line-height: 1.45 }
+#v4 .pic { position: absolute; right: 36px; top: 36px; width: 23%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 8px solid #ffd23f }
+#v4 .strip { position: absolute; left: 0; right: 0; bottom: 0; height: 92px; background: #ffb000; color: #3a0418; display: flex; align-items: center; gap: 22px; padding: 0 40px; font-family: 'Bebas Neue'; font-size: 30px; letter-spacing: .04em; white-space: nowrap; overflow: hidden; border-top: 8px solid #3a0418 }
+
+/* The newspaper */
+#paper { background: #d9d5cc; color: #161513; height: auto; min-height: 100dvh; overflow: visible; padding: 28px 12px }
+#paper .sheet { max-width: 900px; margin: auto; background: #faf7f0; padding: 34px 40px 40px; box-shadow: 0 20px 60px #0004; font-family: 'Libre Caslon Text', serif }
+#paper .mast { font-family: UnifrakturMaguntia; font-weight: 400; font-size: clamp(44px, 9vw, 86px); text-align: center; line-height: 1.1 }
+#paper .date { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid; border-bottom: 3px double; padding: 6px 0; font: 600 11px Inter; letter-spacing: .1em; text-transform: uppercase }
+#paper h2 { font-size: clamp(30px, 6vw, 58px); line-height: 1.04; text-align: center; margin: 22px 0 16px; letter-spacing: -.015em }
+#paper .lead img { height: auto; aspect-ratio: 16/9 }
+#paper .cap { font: italic 13px 'Libre Caslon Text'; color: #555; margin: 6px 0 12px }
+#paper p { font-size: 15.5px; line-height: 1.55; hyphens: auto }
+#paper .lead .body { columns: 2; column-gap: 28px; text-align: justify }
+#paper .row { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 24px; border-top: 2px solid; padding-top: 18px }
+#paper .row article { padding: 0 16px; border-left: 1px solid #0003 } #paper .row article:first-child { border: 0; padding-left: 0 } #paper .row article:last-child { padding-right: 0 }
+#paper .row img { height: auto; aspect-ratio: 4/3; margin-bottom: 10px }
+#paper h3 { font-size: 21px; line-height: 1.15; margin-bottom: 8px }
+
+@media (max-width: 640px) {
+  .tara img { object-position: 28% 20% }
+  #v1 header { left: 16px; right: 16px; top: 16px } #v1 .inset { right: 16px; top: 62px; width: 46% } #v1 .lower { left: 16px; right: 16px; bottom: 20px } #v1 .sub { font-size: 14px }
+  #v2 .set { inset: 14px 14px 100px; border-radius: 28px } #v2 .pic { width: 44%; bottom: 190px; right: 12px } #v2 .band { left: 10px; right: 10px; bottom: 10px; padding: 12px 14px } #v2 .dial span { padding: 10px 14px; font-size: 13px } #v2 .logo { top: 14px; right: 16px; font-size: 16px }
+  #v3.on { grid-template-columns: 1fr; grid-template-rows: 56px 44% 1fr } #v3 header { padding: 0 18px; font-size: 19px } #v3 header small { display: none } #v3 .stage { margin: 14px 14px 0 } #v3 article { padding: 16px 18px; justify-content: flex-start; gap: 12px; overflow: hidden } #v3 p { font-size: 16px } #v3 figure { display: none }
+  #v4 .stage { inset: 0 0 42% 0; clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%) } #v4 .words { left: 18px; right: 18px; width: auto; top: 18px; bottom: 84px } #v4 h1 { font-size: 58px; margin-top: auto; margin-bottom: 10px } #v4 p { font-size: 14px } #v4 .pic { width: 34%; right: 14px; top: 14px; border-width: 5px } #v4 .strip { height: 66px; padding: 0 16px; font-size: 22px }
+  #paper { padding: 0 } #paper .sheet { padding: 18px 16px } #paper .lead .body { columns: 1; text-align: left } #paper .row { grid-template-columns: 1fr; gap: 20px } #paper .row article { padding: 0; border: 0 } #paper .date span:nth-child(2) { display: none }
+}
+</style></head><body>
+
+<section class="view" id="v1">
+  <div class="tara"><img src="../photos/web/tara.jpg" alt="Tara"></div><div class="shade"></div>
+  <header><div><span class="live">LIVE</span>GHAR DARSHAN</div><div>9:00 PM</div></header>
+  <figure class="inset"><img src="../photos/web/arrival.jpg" alt=""></figure>
+  <div class="lower"><div class="tag">Delhi · Rahul</div><h1>Rahul comes home. By auto!</h1>
+    <div class="sub"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span>Not by helicopter this time. By auto. And yes, by the meter.</div></div>
+</section>
+
+<section class="view" id="v2">
+  <div class="set"><div class="screen"><div class="tara"><img src="../photos/web/tara.jpg" alt="Tara"></div>
+    <div class="logo">GHAR<br>DARSHAN</div><figure class="pic"><img src="../photos/web/arrival.jpg" alt=""></figure>
+    <div class="band"><h1>Rahul comes home. By auto!</h1><p>Not by helicopter this time. And yes, by the meter.</p></div></div></div>
+  <div class="dial"><span>TV</span><span>Radio</span><span>Paper</span><span>Old clips</span></div>
+</section>
+
+<section class="view" id="v3">
+  <header>Ghar Darshan <small>Friday, 25 December · The Raichands</small></header>
+  <div class="stage"><img src="../photos/web/tara.jpg" alt="Tara" style="object-position:28% 30%"><span><span class="wave"><i></i><i></i><i></i><i></i></span>Tara is reading</span></div>
+  <article><div class="kicker">Homecoming · Delhi</div><h1>Rahul comes home. By auto!</h1><p>Not by helicopter this time. By auto. And yes, by the meter.</p><figure><img src="../photos/web/arrival.jpg" alt=""></figure></article>
+</section>
+
+<section class="view" id="v4">
+  <div class="stage"><img src="../photos/web/tara.jpg" alt="Tara"></div>
+  <figure class="pic"><img src="../photos/web/arrival.jpg" alt=""></figure>
+  <div class="words"><div class="logo">★ GHAR DARSHAN ★</div><div><h1>Rahul is home <em>by auto!</em></h1><p>Not by helicopter this time. And yes, by the meter.</p></div></div>
+  <div class="strip">Coming up: Anjali finishes her first 10K ★ Dadi finds a box of old letters ★ Rohan is home on Sunday</div>
+</section>
+
+<section class="view" id="paper"><div class="sheet">
+  <div class="mast">The Ghar Darshan</div>
+  <div class="date"><span>Delhi Edition</span><span>Friday, 25 December 2026</span><span>Price: one phone call</span></div>
+  <div class="lead"><h2>Rahul Comes Home, and He Comes by Auto</h2>
+    <img src="../photos/web/arrival.jpg" alt=""><div class="cap">Rahul at the gate on Friday evening with one suitcase.</div>
+    <div class="body"><p>Rahul Raichand is home. He did not arrive by helicopter this time. He took an auto, and he paid by the meter. There was no driver and there were no flowers. There was one suitcase, and he carried it himself. The family is invited to ask him what the meter said.</p></div></div>
+  <div class="row">
+    <article><img src="../photos/web/marathon.jpg" alt=""><h3>Anjali Finishes Her First 10K</h3><p>Anjali has run ten kilometres for the first time, and has the medal to show for it.</p></article>
+    <article><img src="../photos/web/letters.jpg" alt=""><h3>Dadi Finds a Box of Old Letters</h3><p>Dadi has found Dada’s old letters. She has read one. The rest, she says, are for tomorrow.</p></article>
+    <article><img src="../photos/web/family.jpg" alt=""><h3>Rohan Is Home on Sunday</h3><p>Rohan has confirmed he is coming this Sunday. Someone should tell the kitchen.</p></article>
+  </div>
+</div></section>
+
+<script>document.getElementById(location.hash.slice(1) || 'v1').classList.add('on'); addEventListener('hashchange', () => location.reload())</script>
+</body></html>

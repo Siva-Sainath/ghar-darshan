@@ -28,4 +28,6 @@ if __name__ == "__main__":
         width, height, seed, subject = SHOTS[name]
         image = model.generate_image(seed=seed, prompt=f"{subject}. {CAMERA}", num_inference_steps=9, width=width, height=height)
         image.save(path=str(OUT / f"{name}.png"), overwrite=True)
+        (OUT / "web").mkdir(exist_ok=True)
+        image.image.convert("RGB").save(OUT / "web" / f"{name}.jpg", quality=86)
         print("saved", name, flush=True)
