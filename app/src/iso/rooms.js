@@ -44,7 +44,7 @@ function living(b, h, R) {
   lamps.push({ x: 3.4, y: 3.2, z: 3.1, r: 10, i: .74 }, { x: .5, y: 5.8, z: 1.7, r: 3.2, i: .42, shadow: false }, { x: 3.2, y: .7, z: 1.5, r: 2.2, i: .38, shadow: false }, { x: 6.4, y: 6.2, z: 2.8, r: 8, i: .5, shadow: false });
   K.seats = [...seats, { x: 2.35, y: 3.85, pose: 'sit' }, { x: 1.55, y: 5.45, dir: 'right' }, { x: 3.9, y: 5.4 }, { x: 6.7, y: 1.6 }, { x: 2.7, y: 6.3, dir: 'right' }]; K.you = { x: 4.35, y: 1.2 }; K.dog = { x: 3.75, y: 4.05 }; return K;
 }
-const kolam = (b, kx, ky, s = .9) => { b.obj(); b.top(kx - s, ky - s, 2 * s, 2 * s, .006, (u, v) => { const x = (u - s) / s, y = (v - s) / s, r = Math.hypot(x, y), a = Math.atan2(y, x); return Math.abs(r - (.62 + .26 * Math.cos(a * 8))) < .065 || Math.abs(r - (.3 + .12 * Math.cos(a * 8 + Math.PI))) < .055 || r < .09 ? "#fff6e2" : null; }); };
+const kolam = (b, kx, ky, s = .9) => { b.obj(); b.top(kx - s, ky - s, 2 * s, 2 * s, .006, (u, v) => { const x = (u - s) / s, y = (v - s) / s, r = Math.hypot(x, y), p = Math.abs(Math.cos(Math.atan2(y, x) * 4)) ** .6; return r < .14 ? '#ffc648' : r < .2 ? '#fff6e2' : r < .2 + .3 * p ? '#e8517a' : r < .3 + .32 * p ? '#fff6e2' : r < .4 + .46 * p ? '#f0961e' : r < .5 + .5 * p ? '#fff6e2' : null; }); };
 
 // ---------------- balcony: evening chai ----------------
 function chai(b, h, R) {
@@ -114,13 +114,13 @@ export const WORLDS = {
   train: (u, v) => { if (v < .5) return v > .44 ? '#c99a3c' : '#2f5a8a'; if (v > 1.7) return '#2f5a8a'; if (mod(u, .56) < .08 || v < .58 || v > 1.62) return '#8fb3c9'; if (noise(Math.floor(u * 9), Math.floor(v * 9)) > .86 && v < 1.1) return '#ffe2a0'; return v < .85 ? '#1d2a44' : '#2a3a5e'; },
   terrace: (u, v) => { const k = Math.abs(u - .62) + Math.abs(v - 1.4); if (k < .17) return u > .62 === v > 1.4 ? '#e8434a' : '#ffd45a'; if (Math.abs(u - .62 - (1.4 - v) * .4) < .015 && v < 1.4 && v > .5) return '#fff6e2'; return v < .3 ? '#d9b08a' : v < .55 ? (mod(u, .12) < .03 ? '#c99a78' : '#e9caa6') : '#9fd0e6'; },
 };
-function archive(b, h, R, { memories = [] } = {}) {
+function archive(b, h, R, { memories = [], waiting = false } = {}) {
   const K = kit(b, h, R), { box, soft, top, sideX, sideY, obj } = b, { lamps } = K, deep = { modern: '#39566b', south: '#6a3a30', north: '#7a3350', joint: '#3f6a5e' }[h.key] ?? '#39566b';
   const pat = (u, v) => v > 2.3 && v < 2.5 ? (Math.abs(mod(u, .24) - .12) + Math.abs(v - 2.4) < .08 ? '#f0c25a' : mix(deep, '#000000', .3)) : v > .13 && v < HT - .1 ? (Math.abs(mod(u, .5) - .25) < .02 && Math.abs(mod(v, .5) - .25) < .05 ? mix(deep, '#ffffff', .18) : deep) : null;
   K.shell({ dadoX: pat, dadoY: pat, floor: h.key === 'south' || h.key === 'joint' ? h.floor : (x, y) => { const p = .2, k = Math.floor(x / p), s = mod(y + (k % 2) * .6 + noise(k, 1), 1.2); return mod(x, p) < .02 || s < .02 ? '#5e3c28' : mix('#a06a44', '#b98055', noise(k, Math.floor((y + (k % 2) * .6 + noise(k, 1)) / 1.2))); } });
-  memories.slice(0, 6).forEach((m, i) => { const wall = i % 2 ? 'x' : 'y', at = .55 + Math.floor(i / 2) * 1.95, w = 1.3, H = 2.12, view = WORLDS[m.world] ?? WORLDS.hills; const f = (u0, v) => { const u = wall === 'x' ? w - u0 : u0, a = Math.abs(u - w / 2) / (w / 2), y0 = H - .5 + .5 * Math.sqrt(Math.max(0, 1 - a * a)); if (v > y0) return null; if (u < .1 || u > w - .1 || v > y0 - .1 || v < .06) return '#d9a02e'; return view(u - .1, v - .06); };
+  memories.slice(0, 6).forEach((m, i) => { const wall = i % 2 ? 'x' : 'y', at = .55 + Math.floor(i / 2) * 1.95, w = 1.3, H = 2.12, view = waiting ? (u, v) => mod(u, .55) < .03 || Math.abs(v - .9) < .02 ? mix(h.wood, '#000000', .35) : Math.hypot(u - .95, v - .85) < .05 ? '#f0c25a' : h.wood : WORLDS[m.world] ?? WORLDS.hills; const f = (u0, v) => { const u = wall === 'x' ? w - u0 : u0, a = Math.abs(u - w / 2) / (w / 2), y0 = H - .5 + .5 * Math.sqrt(Math.max(0, 1 - a * a)); if (v > y0) return null; if (u < .1 || u > w - .1 || v > y0 - .1 || v < .06) return '#d9a02e'; return view(u - .1, v - .06); };
     obj(m.id); wall === 'x' ? sideX(.03, at, w, .02, H, f, .5) : sideY(.03, at, w, .02, H, f, .5); b.glowing = true;
-    obj(m.id); const pw = 21 / 24, px = at + w / 2 - pw / 2, plate = (u, v) => { const q = Math.floor((wall === 'x' ? pw - u : u) * 24), r = 6 - Math.floor(v * 29); return digits(String(m.year), q - 3, r - 0) ? '#fff2c8' : '#7d2418'; }; wall === 'x' ? sideX(.06, px, pw, 2.2, 9 / 29, plate) : sideY(.06, px, pw, 2.2, 9 / 29, plate);
+    obj(m.id); const pw = 21 / 24, px = at + w / 2 - pw / 2, plate = (u, v) => { const q = Math.floor((wall === 'x' ? pw - u : u) * 24), r = 6 - Math.floor(v * 29); return !waiting && digits(String(m.year), q - 3, r) ? '#fff2c8' : '#7d2418'; }; wall === 'x' ? sideX(.06, px, pw, 2.2, 9 / 29, plate) : sideY(.06, px, pw, 2.2, 9 / 29, plate);
     lamps.push(wall === 'x' ? { x: .8, y: at + w / 2, z: 1.1, r: 2.3, i: .5, shadow: false } : { x: at + w / 2, y: .8, z: 1.1, r: 2.3, i: .5, shadow: false }); });
   K.rug(1.7, 1.7, 3.9, 3.2);
   // reading table: the paper, an album, a lamp
