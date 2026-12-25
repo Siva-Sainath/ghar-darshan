@@ -9,6 +9,6 @@ const MAX_WORDS = 16;
 export function stiff(text) {
   const problems = text.split(/(?<=[.!?]["”]?)\s+/).filter(s => s.split(/\s+/).length > MAX_WORDS).map(s => `too long: ${s}`);
   for (const rule of STIFF) { const hit = text.match(rule); if (hit) problems.push(`stiff: ${hit[0]}`); }
-  if (/^(it|this|that|one)\b/i.test(text)) problems.push('starts before we know what it is about');
+  if (/^(it|this|that|one)\b(?![’'])/i.test(text)) problems.push('starts before we know what it is about');
   return problems;
 }

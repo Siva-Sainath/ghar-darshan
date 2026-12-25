@@ -1,0 +1,48 @@
+{
+ "ask": {
+  "text": "Come, sit. Is anything hard for you, like seeing or hearing? You can just tell me.",
+  "audio": "welcome-ask-24ea9e"
+ },
+ "private": {
+  "text": "What you tell me stays on this phone. And if you’d rather not say, that’s perfectly fine.",
+  "audio": "welcome-private-90bf6a"
+ },
+ "fine": {
+  "text": "Lovely. If anything bothers you later, just tell me.",
+  "audio": "welcome-fine-824d63"
+ },
+ "unclear": {
+  "text": "Sorry, I didn’t quite get that. Could you tell me once more?",
+  "audio": "welcome-unclear-6a7810"
+ },
+ "replies": {
+  "sight": {
+   "text": "No problem at all. I’ll make everything big, and read it out to you.",
+   "audio": "welcome-sight-87554d"
+  },
+  "blind": {
+   "text": "I’m right here. I’ll tell you everything, and you only need to speak.",
+   "audio": "welcome-blind-f2164c"
+  },
+  "hearing": {
+   "text": "That’s all right. I’ll write everything in big words, so you won’t miss a thing.",
+   "audio": "welcome-hearing-8e3668"
+  },
+  "speed": {
+   "text": "Of course. We’ll go slowly. There’s no hurry at home.",
+   "audio": "welcome-speed-c02fe2"
+  },
+  "memory": {
+   "text": "Don’t worry. One thing at a time, and I’ll remind you who’s who.",
+   "audio": "welcome-memory-29c210"
+  },
+  "hands": {
+   "text": "No trouble. You needn’t touch anything. Just say it.",
+   "audio": "welcome-hands-e1b43c"
+  },
+  "motion": {
+   "text": "Okay, I’ll keep everything still for you.",
+   "audio": "welcome-motion-92107e"
+  }
+ }
+}

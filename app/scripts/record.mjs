@@ -4,8 +4,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { VOICE_FOR } from '../src/core/director.js';
 
-const DATA = 'src/data/raichand.json', REACT = 'src/data/reactions.json';
-const data = JSON.parse(readFileSync(DATA)), cast = JSON.parse(readFileSync('src/voice/cast.json')), reactions = JSON.parse(readFileSync(REACT));
+const DATA = 'src/data/raichand.json', REACT = 'src/data/reactions.json', WELCOME = 'src/data/welcome.json';
+const data = JSON.parse(readFileSync(DATA)), cast = JSON.parse(readFileSync('src/voice/cast.json')), reactions = JSON.parse(readFileSync(REACT)), welcome = JSON.parse(readFileSync(WELCOME));
 const jobs = [];
 const add = (holder, key, role, text, name, speaker = cast[role]) => {
   if (!text) { holder[key] = null; return; }
@@ -17,6 +17,7 @@ for (const t of data.tapes) add(t.audio, 'anchor', 'album', t.anchor, `${t.id}-1
 for (const [k, d] of Object.entries(data.desk)) add(d, 'audio', 'tara', d.text, `desk-${k}`);
 
 for (const r of reactions.seeded) add(r, 'audio', null, r.text, `re-${r.on}-${r.by}`, cast.family[r.by]);
+for (const [k, w] of [...Object.entries(welcome).filter(([k]) => k !== 'replies'), ...Object.entries(welcome.replies)]) add(w, 'audio', 'tara', w.text, `welcome-${k}`);
 
 let characters = 0; const failed = [], queue = [...jobs];
 async function record({ id, speaker, text, save }) {
@@ -35,4 +36,5 @@ async function record({ id, speaker, text, save }) {
 await Promise.all([1, 2, 3].map(async () => { while (queue.length) await record(queue.shift()).catch(e => failed.push(e.message)); }));
 writeFileSync(DATA, `${JSON.stringify(data, null, 1)}\n`);
 writeFileSync(REACT, `${JSON.stringify(reactions, null, 1)}\n`);
+writeFileSync(WELCOME, `${JSON.stringify(welcome, null, 1)}\n`);
 console.log({ lines: jobs.length, characters, failed });

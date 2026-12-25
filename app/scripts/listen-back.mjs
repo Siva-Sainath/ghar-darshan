@@ -7,6 +7,7 @@ const lines = [
   ...data.stories.flatMap(s => [[s.audio.anchor, s.anchor], [s.audio.sidekick, s.sidekick]]),
   ...data.tapes.map(t => [t.audio.anchor, t.anchor]), ...Object.values(data.desk).map(d => [d.audio, d.text]),
   ...JSON.parse(readFileSync('src/data/reactions.json')).seeded.map(r => [r.audio, r.text]),
+  ...((w) => [w.ask, w.private, w.fine, w.unclear, ...Object.values(w.replies)])(JSON.parse(readFileSync('src/data/welcome.json'))).map(x => [x.audio, x.text]),
 ].filter(([id, text]) => id && text);
 const SMALL = 'zero one two three four five six seven eight nine ten eleven twelve'.split(' ');
 const plain = t => t.toLowerCase().replace(/[’']/g, '').replace(/\b(\d{1,2})\b/g, n => SMALL[n] ?? n).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
