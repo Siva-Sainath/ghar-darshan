@@ -10,7 +10,7 @@
 | Nobody sees news about themselves | Keeps it a way to learn about others, not a mirror | A personal highlight reel |
 | Plain spoken English, rewritten from the message | The first scripts shuffled the sender's words and nobody understood them | Quoting word for word |
 | Recorded voices ship with the app | The show must work when the service is slow or down | Live variety |
-| Ask "is anything hard for you?" instead of a settings menu | A list of disabilities feels like a form | Explicit control up front (still available later) |
+| Ask "what's been hard lately?" instead of a settings menu | A list of disabilities feels like a form | Explicit control up front (still available later) |
 | Original art and sample photos with credits | No copied game art, no real family | Photographic sample faces |
 | Device-only storage for now | Honest demo, no accounts | Real sharing between phones |
 | Our own chat and WhatsApp export, no bot | WhatsApp does not let an app read a personal group | Automatic import |

@@ -17,7 +17,7 @@ for (const t of data.tapes) add(t.audio, 'anchor', 'album', t.anchor, `${t.id}-1
 for (const [k, d] of Object.entries(data.desk)) add(d, 'audio', 'tara', d.text, `desk-${k}`);
 
 for (const r of reactions.seeded) add(r, 'audio', null, r.text, `re-${r.on}-${r.by}`, cast.family[r.by]);
-for (const [k, w] of [...Object.entries(welcome).filter(([k]) => k !== 'replies'), ...Object.entries(welcome.replies)]) add(w, 'audio', 'tara', w.text, `welcome-${k}`);
+for (const [k, w] of [...Object.entries(welcome).filter(([k]) => k !== 'replies' && k !== 'kind'), ...Object.entries(welcome.replies), ...Object.entries(welcome.kind).map(([k, v]) => [`kind-${k}`, v])]) add(w, 'audio', 'tara', w.text, `welcome-${k}`);
 
 let characters = 0; const failed = [], queue = [...jobs];
 async function record({ id, speaker, text, save }) {

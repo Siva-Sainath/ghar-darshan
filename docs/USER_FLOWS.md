@@ -4,17 +4,20 @@ Status: voice and typing, the five rooms, the TV, radio, silent TV, family chat 
 the kitchen, chai, memory and pet rooms do, gifts and two-people-at-once are planned.
 
 ## First visit
+Four steps, each with an answer already chosen. Tapping through takes about eight seconds.
 ```mermaid
 flowchart TD
-  A[Your living room] --> B[Come in]
-  B --> C{Tara asks: is anything hard for you?}
-  C -->|says what| D[Home adjusts: bigger words, slower, silent with text...]
-  C -->|I'm fine| E[As it is]
-  D --> F[Six stories came in while you were away]
-  E --> F
-  F -->|voice or one tap| G[The view goes into the TV]
-  G --> H[React, send something back, or call]
+  A[Come in] --> B[Who are you in this family?<br/>speak, type or tap: family and person<br/>or make your own]
+  B --> C[Which home feels like yours?]
+  C --> D[Here's you: keep or change the colour]
+  D --> E{What's been hard lately? private}
+  E -->|eating together| K[Kitchen]
+  E -->|worry| Ch[Evening chai]
+  E -->|time zones| T[Living room, who is free]
+  E -->|see or hear| S[Living room, bigger and slower]
+  E -->|alone, or nothing| L[Living room, the news]
 ```
+Every step can be skipped. A returning person goes straight in.
 
 ## The daily loop
 ```mermaid

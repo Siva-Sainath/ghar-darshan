@@ -14,6 +14,7 @@ import { whoIs } from './ui/OnAir.jsx';
 import Arrival from './ui/Arrival.jsx';
 import Welcome, { lineFor, speak } from './ui/Welcome.jsx';
 import { listenTo } from './core/needs.js';
+import { lookId } from './ui/looks.js';
 import { WAYS } from './ui/ways.js';
 import { CARDS } from './cards/index.js';
 
@@ -173,16 +174,21 @@ export default function App() {
   }
 
   function enter() {
+    // A door bell, then in.
+    voice.cue('ping');
     voice.unlock();
     if (get().greeted.includes(get().viewer)) { setStage('in'); offer(); } else setStage('welcome');
   }
-  function welcomed(settings, speaking) {
+  // Into the room that fits what they said.
+  function welcomed({ room, hard, voiceOnly, speaking }) {
     talk.current = speaking ?? null;
-    set({ greeted: [...get().greeted, get().viewer] });
+    set({ greeted: [...new Set([...get().greeted, get().viewer])] });
+    setAt(room);
     setStage('in');
     // Someone who cannot see has the radio start by itself.
-    if (settings?.voiceOnly && settings.listen) return open('radio');
-    offer();
+    if (voiceOnly) return open('radio');
+    if (hard[0] === 'time') return say('See who is free right now.', { label: 'Who is free', run: () => open('everyone') });
+    if (room === 'living') offer();
   }
 
   useEffect(() => () => stopListening.current?.cancel(), []);
@@ -269,7 +275,7 @@ export default function App() {
     });
   }, [state.viewer, card, entered]);
 
-  const memberOf = sprite => members.find(m => family.sprites[m.id] === sprite)?.id;
+  const memberOf = sprite => members.find(m => family.sprites[m.id] === sprite.split('~')[0])?.id;
   const labelOf = spot => {
     if (spot.kind === 'person') {
       const id = memberOf(spot.id);
@@ -290,7 +296,7 @@ export default function App() {
     say(`${labelOf(spot)}: not ready yet.`);
   }
   // You are wherever you are looking; the others are where the family left them.
-  const cast = family.cast(state.viewer).map(({ id, member, room, you }) => ({ id, room: you ? at : room, you, name: nameOf(member) }));
+  const cast = family.cast(state.viewer).map(({ id, member, room, you }) => ({ id: lookId(id, state.look[member]), room: you ? at : room, you, name: nameOf(member) }));
 
   const shown = card && CARDS[card.name];
   const app = { open, home: goHome, go, room: at, say, card, fly, chatOpened, closeMore: () => setMore(false), mark: setMark };
@@ -301,7 +307,7 @@ export default function App() {
       <ul className="sr-only" aria-label="Who is where">
         {members.map(m => <li key={m.id}>{m.id === state.viewer ? `${m.name} (you)` : m.name}: {family.doing[m.id]}.</li>)}
       </ul>
-      {stage === 'door' && <Arrival boardRef={setCardEl} name={me.name} onEnter={enter} />}
+      {stage === 'door' && <Arrival boardRef={setCardEl} name={state.greeted.includes(state.viewer) ? me.name : null} onEnter={enter} />}
       {stage === 'welcome' && <Welcome boxRef={setCardEl} onDone={welcomed} />}
       {entered && (
         <>

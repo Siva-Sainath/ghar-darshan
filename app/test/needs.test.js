@@ -23,6 +23,6 @@ test('two troubles are both helped, and earlier ones are kept', () => {
 });
 
 test('every line Tara says here sounds like a person', () => {
-  const lines = [welcome.ask, welcome.private, welcome.fine, welcome.unclear, ...Object.values(welcome.replies)];
+  const lines = [welcome.who, welcome.home, welcome.look, welcome.ask, welcome.private, welcome.fine, welcome.unclear, ...Object.values(welcome.kind), ...Object.values(welcome.replies)];
   for (const { text } of lines) assert.deepStrictEqual(stiff(text), [], text);
 });

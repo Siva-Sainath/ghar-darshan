@@ -1,11 +1,18 @@
 {
+ "who": {
+  "text": "Come in! Who are you in this family?"
+ },
+ "home": {
+  "text": "Which home feels like yours?"
+ },
+ "look": {
+  "text": "Here’s you, by the door. Happy with this?"
+ },
  "ask": {
-  "text": "Come, sit. Is anything hard for you, like seeing or hearing? You can just tell me.",
-  "audio": "welcome-ask-24ea9e"
+  "text": "And what’s been hard lately?"
  },
  "private": {
-  "text": "What you tell me stays on this phone. And if you’d rather not say, that’s perfectly fine.",
-  "audio": "welcome-private-90bf6a"
+  "text": "Only you see this. If you speak, Sarvam turns your voice into words."
  },
  "fine": {
   "text": "Lovely. If anything bothers you later, just tell me.",
@@ -14,6 +21,23 @@
  "unclear": {
   "text": "Sorry, I didn’t quite get that. Could you tell me once more?",
   "audio": "welcome-unclear-6a7810"
+ },
+ "kind": {
+  "eating": {
+   "text": "Eating alone gets quiet. Come to the kitchen, there’s a plate for you."
+  },
+  "time": {
+   "text": "Those hours do get in the way. I’ll show you when to call."
+  },
+  "worry": {
+   "text": "It’s hard to worry from far away. Come, sit on the balcony."
+  },
+  "see": {
+   "text": "No problem at all. I’ll make things big and go slowly."
+  },
+  "alone": {
+   "text": "You’re not on your own here. Come, sit with everyone."
+  }
  },
  "replies": {
   "sight": {
