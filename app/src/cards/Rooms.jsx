@@ -4,6 +4,7 @@ import Icon from '../ui/Icon.jsx';
 
 // What you came for first, then the rooms.
 const DO = [['tv', 'tv', 'Family news'], ['say', 'mic', 'Tell the family'], ['everyone', 'phone', 'Call someone'], ['picture', 'photo', 'Share a picture'], ['prank', 'prank', 'Play a prank'], ['notes', 'heart', 'Left for you']];
+const CHAT = ['chat', 'people', 'Family chat'];
 const ALSO = [['radio', 'radio', 'Radio'], ['invite', 'people', 'Bring family in']];
 
 export default function Rooms({ state, app }) {
@@ -12,6 +13,7 @@ export default function Rooms({ state, app }) {
   return (
     <>
       <div className="tiles">{DO.map(tile)}</div>
+      {tile(CHAT)}
       <button type="button" className="btn" onClick={() => app.open('pictures')}>Family pictures{fresh ? `, ${fresh} new` : ''}</button>
       <h3>Walk to</h3>
       <div className="choices">{WALK.map(id => <button type="button" key={id} className="btn small" aria-current={app.room === id ? 'page' : undefined} onClick={() => app.go(id)}>{ROOM_NAMES[id]}</button>)}</div>

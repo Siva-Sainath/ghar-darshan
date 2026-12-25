@@ -2,7 +2,7 @@
 import { mix, noise, rgb } from './draw.js';
 
 const mod = (v, m) => ((v % m) + m) % m;
-const EVENING = [[0, '#1d2050'], [.3, '#443a78'], [.55, '#96508a'], [.78, '#e0786f'], [1, '#f9bd7c']];
+const EVENING = [[0, '#12275a'], [.3, '#2d4a8c'], [.55, '#8a5a9e'], [.76, '#ef8a6a'], [1, '#ffd48a']];
 const SUNSET = [[0, '#3c3f80'], [.28, '#7d5296'], [.52, '#d76a80'], [.76, '#f59d6c'], [1, '#ffd792']];
 const grade = (stops, k) => { for (let i = 1; i < stops.length; i++) if (k <= stops[i][0]) return mix(stops[i - 1][1], stops[i][1], (k - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0])); return rgb(stops.at(-1)[1]); };
 // Slow, joined-up noise for clouds.
@@ -20,7 +20,22 @@ const MARK = {
   Kochi: (x, y) => palm(x, y, 58) || palm(x + 26, y, 44) || palm(x - 30, y, 48),
   Bengaluru: (x, y) => { const h = -y; return (Math.abs(x) < 26 && h > 0 && h < 26 && !(mod(x, 7) > 2 && mod(x, 7) < 5 && h > 4 && h < 19)) || onion(x, y + 26, 13) || onion(x + 21, y + 26, 5) || onion(x - 21, y + 26, 5) || tree(x + 48, y, 24) || tree(x - 48, y, 21); },
 };
-const LAYERS = [{ w: 21, lift: 40, vary: 26, col: '#7b4f86', seed: 3, lit: .84 }, { w: 27, lift: 21, vary: 25, col: '#523a6c', seed: 11, lit: .7 }, { w: 37, lift: 3, vary: 21, col: '#33264f', seed: 23, lit: .56 }];
+// Far roofs are pale with haze and near ones dark, with fewer windows lit, so the home stands out in front.
+const LAYERS = [{ w: 21, lift: 36, vary: 24, col: '#8a6a9c', seed: 3, lit: .93 }, { w: 27, lift: 18, vary: 22, col: '#4f4a78', seed: 11, lit: .86 }, { w: 37, lift: 1, vary: 19, col: '#262a52', seed: 23, lit: .78 }];
+const KITES = [[-196, -112, 7, '#ff5a4a', '#ffd23f'], [-64, -138, 5, '#3fd0c4', '#fff1cd'], [92, -124, 6, '#ffc648', '#e8517a'], [214, -90, 5, '#8fd06a', '#fff1cd']];
+// A paper kite and its string, and sky lanterns going up.
+const flying = (px, py, mid, ground) => {
+  for (const [dx, dy, r, a, b] of KITES) {
+    const x = px - mid - dx, y = py - ground - dy;
+    if (Math.abs(x) + Math.abs(y) * .8 <= r) return x * y > 0 ? a : b;
+    if (y > r && y < r + 34 && Math.abs(x - Math.sin(y / 7) * 3 - (y - r) * .35) < .6) return '#e9d9ee';
+  }
+  for (let i = 0; i < 9; i++) {
+    const x = px - mid - (noise(i, 41) - .5) * 520, y = py - ground + 34 + noise(i, 43) * 96;
+    if (Math.abs(x) < 2.5 && Math.abs(y) < 3.5) return y > 1.5 ? '#fff0b0' : '#ff9d4a';
+  }
+  return null;
+};
 
 const flat = (px, a, b, k) => soft(px / a + k, k * 1.7) * .65 + soft(px / b, k) * .35;
 // Everything that is not a city. Each answers with a colour, or null for sky. `d` is how far below the horizon line.
@@ -79,7 +94,9 @@ export function skyOver({ mid, ground, place = 'city', city, sunset, high }) {
     // Long flat clouds, lit from underneath.
     const cl = soft(px / 46 + 5, py / 9) * .65 + soft(px / 17, py / 4) * .35;
     if (cl > .6 && k > .12 && k < .9) c = mix(c, soft(px / 46 + 5, (py + 2) / 9) * .65 + soft(px / 17, (py + 2) / 4) * .35 < .6 ? '#ffd3a4' : '#b96a92', .3 + Math.min(.3, (cl - .6) * 2));
-    if (out) { const o = out(px, py - ground, mid); return o ? mix(o, sunset ? '#e8906a' : '#4a3a7a', py < ground - 30 ? .2 : .1) : c; }
+    const fly = flying(px, py, mid, ground);
+    if (out) { const o = out(px, py - ground, mid); return o ? mix(o, sunset ? '#e8906a' : '#4a3a7a', py < ground - 30 ? .2 : .1) : fly ? rgb(fly) : c; }
+    if (fly) c = rgb(fly);
     for (const s of [-1, 1]) if (mark(px - mid - s * 158, py - ground + 24)) c = mix('#6a4680', '#e0786f', .12);
     for (const l of LAYERS) {
       const n = Math.floor(px / l.w), x = px - n * l.w, r = noise(n, l.seed), top = ground - l.lift - (leafy ? .35 : 1) * l.vary * r, tank = noise(n, l.seed + 1);

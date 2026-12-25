@@ -2,6 +2,8 @@
 // a shared picture and a shared video all come from drawNews, so they always match.
 import { cover, wrap, READ } from './postcard.js';
 import { photoSrc } from './photo.js';
+import { programmeFor } from '../core/programmes.js';
+import { motif, reporter, lineUp } from './channel.js';
 
 const MAROON = '#7d1f2b', MARIGOLD = '#f5b63f', CREAM = '#fbf1da', NIGHT = '#1a1638', RED = '#c92532';
 
@@ -46,6 +48,7 @@ export function newsOf(story, { tape, justIn, by = '' } = {}) {
     by: tape ? '' : by,
     gag: tape ? '' : gagFor(story),
     sample: Boolean(item.sample),
+    show: tape || story.prank || story.picture || story.series ? null : story.show ?? null,
   };
 }
 
@@ -77,20 +80,21 @@ function lines(g, fitted, x, y, lead, weight, fill) {
 
 // A warm studio for when there is no photo.
 function studio(g, w, h, t) {
-  const bg = g.createLinearGradient(0, 0, w * .4, h);
-  bg.addColorStop(0, '#3b1f4a'); bg.addColorStop(.55, MAROON); bg.addColorStop(1, NIGHT);
-  g.fillStyle = bg; g.fillRect(0, 0, w, h);
-  const x = w / 2, y = -h * .15, far = Math.hypot(w, h) * 1.2;
-  const ray = g.createRadialGradient(x, y, 0, x, y, far * .8);
-  ray.addColorStop(0, 'rgba(245,182,63,.34)'); ray.addColorStop(1, 'rgba(245,182,63,0)');
-  g.fillStyle = ray;
-  for (let i = 0; i < 9; i++) {
-    const a = Math.PI * (.08 + i * .105) + Math.sin(t * .25 + i) * .025;
-    g.beginPath(); g.moveTo(x, y); g.arc(x, y, far, a, a + .045); g.closePath(); g.fill();
+  // A newsroom at night: a lit wall, slow beams, a globe of dots and the anchor's desk.
+  const sky = g.createRadialGradient(w / 2, h * .34, 0, w / 2, h * .34, Math.max(w, h) * .75);
+  sky.addColorStop(0, '#b4434a'); sky.addColorStop(.45, '#5a2450'); sky.addColorStop(1, NIGHT);
+  g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  g.save(); g.translate(w / 2, h * 1.1); g.rotate(Math.sin(t * .18) * .12);
+  g.fillStyle = 'rgba(255,196,92,.1)';
+  const reach = Math.hypot(w, h);
+  for (let i = -6; i <= 6; i += 2) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, reach, -Math.PI / 2 + i * .16, -Math.PI / 2 + i * .16 + .08); g.fill(); }
+  g.restore();
+  const r = Math.min(w, h) * .42;
+  g.fillStyle = 'rgba(255,226,170,.22)';
+  for (let lat = -4; lat <= 4; lat++) for (let lon = 0; lon < 24; lon++) {
+    const a = lon * Math.PI / 12 + t * .12, b = lat * Math.PI / 10, z = Math.cos(a) * Math.cos(b);
+    if (z > 0) g.fillRect(w / 2 + Math.sin(a) * Math.cos(b) * r, h * .34 + Math.sin(b) * r, 1 + z * 2.5, 1 + z * 2.5);
   }
-  const glow = g.createRadialGradient(x, h * .42, 0, x, h * .42, Math.max(w, h) * .55);
-  glow.addColorStop(0, 'rgba(255,214,140,.22)'); glow.addColorStop(1, 'rgba(255,214,140,0)');
-  g.fillStyle = glow; g.fillRect(0, 0, w, h);
 }
 
 const soft = typeof document === 'undefined' ? null : document.createElement('canvas');
@@ -150,14 +154,14 @@ function ticker(g, w, y, high, u, t, text, time) {
   }
 }
 
-function tab(g, text, x, y, high, u, t, max) {
+function tab(g, text, x, y, high, u, t, max, fill = RED, ink = CREAM) {
   const fitted = fit(g, text, max - 4.4 * u, 1, high * .56, 800);
   font(g, fitted.size, 800);
   const width = g.measureText(fitted.lines[0] ?? '').width + 4.4 * u;
   const left = x - (1 - out(t / .45)) * (x + width);
-  g.fillStyle = RED;
+  g.fillStyle = fill;
   g.beginPath(); g.roundRect(left, y, width, high, [1.2 * u, 1.2 * u, 0, 0]); g.fill();
-  g.fillStyle = CREAM; g.textBaseline = 'middle'; g.textAlign = 'left';
+  g.fillStyle = ink; g.textBaseline = 'middle'; g.textAlign = 'left';
   g.fillText(fitted.lines[0] ?? '', left + 2.2 * u, y + high * .54);
   return width;
 }
@@ -195,12 +199,15 @@ function sticker(g, text, x, y, width, u, on) {
 
 // frame: { img, headline, kicker, by, gag, gagOn, words, ticker, time, t, sample, live, small }
 export function drawNews(g, w, h, frame) {
+  const programme = programmeFor(frame.show);
+  const extra = { programme, person: frame.person, cast: frame.cast };
+  if (programme && frame.kicker === 'BREAKING NEWS') frame = { ...frame, kicker: programme.name };
   const { img, headline = '', kicker = '', by = '', gag = '', gagOn = 0, words = '', t = 0, sample, live = true, small } = frame;
   g.save();
   g.textAlign = 'left';
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-  if (h > w * 1.05) tall(g, w, h, { img, headline, kicker, by, gag, gagOn, words, t, sample, live, ticker: frame.ticker, time: frame.time, foot: frame.foot });
-  else wide(g, w, h, { img, headline, kicker, by, gag, gagOn, t, sample, live, small, ticker: frame.ticker, time: frame.time, foot: frame.foot });
+  if (h > w * 1.05) tall(g, w, h, { ...extra, img, headline, kicker, by, gag, gagOn, words, t, sample, live, ticker: frame.ticker, time: frame.time, foot: frame.foot });
+  else wide(g, w, h, { ...extra, img, headline, kicker, by, gag, gagOn, t, sample, live, small, ticker: frame.ticker, time: frame.time, foot: frame.foot });
   g.restore();
 }
 
@@ -223,8 +230,10 @@ function wide(g, w, h, f) {
     g.save(); g.beginPath(); g.rect(pad, strapY, strapW, strapH); g.clip();
     lines(g, head, pad + bar + inner, strapY + 1.9 * u, 1.1, 800, MAROON);
     g.restore();
-    const tabH = 6.6 * u, tabW = tab(g, f.kicker, pad, strapY - tabH, tabH, u, t, w * .7);
-    if (f.by && !small && t > .4) chip(g, f.by, pad + tabW + 1.4 * u, strapY - .8 * u, 3 * u, u);
+    if (f.programme && !small) motif(g, f.programme, pad, strapY, strapW, u, t);
+    const tabH = 6.6 * u, tabW = tab(g, f.kicker, pad, strapY - tabH, tabH, u, t, w * .7, f.programme?.accent, f.programme?.ink);
+    if (f.person && !small) reporter(g, f.person, f.programme, pad, strapY - tabH - 2 * u, 25 * u, u, t, font);
+    else if (f.by && !small && t > .4) chip(g, f.by, pad + tabW + 1.4 * u, strapY - .8 * u, 3 * u, u);
     if (f.sample && !small) chip(g, 'Sample photo', w - pad - (f.foot ? 100 : 0), strapY - .8 * u, Math.max(11, 2.4 * u), u, true);
   } else {
     const head = fit(g, f.headline, w * .82, 2, 13 * u, 800), block = head.lines.length * head.size * 1.12;
@@ -233,6 +242,7 @@ function wide(g, w, h, f) {
     lines(g, head, w / 2, y, 1.12, 800, CREAM);
     g.textAlign = 'left';
     const tabH = 7 * u;
+    if (f.cast?.length && !small) lineUp(g, f.cast, w / 2, tickerY - 1.5 * u, Math.min(15 * u, y - tabH - 6 * u), w * .8, u, t);
     if (f.kicker) {
       const k = fit(g, f.kicker, w * .7, 1, tabH * .56, 800);
       font(g, k.size, 800);
@@ -277,7 +287,7 @@ function tall(g, w, h, f) {
     let size = 5.6 * u, said;
     do { said = fit(g, f.words, w - 2 * pad, 5, size, 500); size *= .94; } while (said.lines.length * said.size * 1.34 > tickerY - y - 2 * u && size > u);
     lines(g, said, pad, y, 1.34, 500, '#ffe9bd');
-  } else if (f.by) {
+  } else if (f.by && !f.person) {
     font(g, 4.4 * u, 600); g.fillStyle = '#ffe9bd'; g.textBaseline = 'middle';
     g.fillText(f.by, x, Math.min(y + 2 * u, ph + room));
   }
@@ -286,11 +296,16 @@ function tall(g, w, h, f) {
   if (f.kicker) {
     let at = pad;
     if (mid) { const k = fit(g, f.kicker, w - 2 * pad - 4.4 * u, 1, tabH * .56, 800); font(g, k.size, 800); at = (w - g.measureText(k.lines[0]).width - 4.4 * u) / 2; }
-    tab(g, f.kicker, at, (f.img ? ph : top - 2 * u) - tabH, tabH, u, t, w - 2 * pad);
+    tab(g, f.kicker, at, (f.img ? ph : top - 2 * u) - tabH, tabH, u, t, w - 2 * pad, f.programme?.accent, f.programme?.ink);
   }
+  if (f.programme && f.img) motif(g, f.programme, pad, top - .5 * u, w - 2 * pad, u * 1.1, t);
+  // The person the news is about, in the space under the headline.
+  const space = tickerY - y - u;
+  if (f.person && !f.words && space > 18 * u) reporter(g, f.person, f.programme, pad, tickerY - 2 * u, Math.min(space, 36 * u), u * 1.2, t, font);
+  if (f.cast?.length && !f.words) lineUp(g, f.cast, w / 2, tickerY - 3 * u, Math.min(22 * u, tickerY - y - 8 * u), w - 2 * pad, u * 1.2, t);
   if (f.words && f.by) chip(g, f.by, pad, (f.img ? ph : top - 2 * u) - tabH - 2 * u, 3.8 * u, u);
   // Under the picture, clear of the answers that sit along its side.
-  if (f.sample && f.img) chip(g, 'Sample photo', w - pad, Math.min(y + 2 * u, ph + room), 3 * u, u, true);
+  if (f.sample && f.img) chip(g, 'Sample photo', f.person ? pad : w - pad, f.person ? ph - 12.5 * u : Math.min(y + 2 * u, ph + room), 3 * u, u, !f.person);
   if (foot) { g.fillStyle = NIGHT; g.fillRect(0, h - foot, w, foot); }
   ticker(g, w, tickerY, tickerH, u, t, f.ticker, f.time);
   mark(g, w, u * 1.15, t, f.live);

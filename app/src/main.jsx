@@ -11,6 +11,7 @@ import '@fontsource-variable/anek-gurmukhi';
 import '@fontsource-variable/anek-bangla';
 import '@fontsource-variable/anek-odia';
 import './styles.css';
+import './design.css';
 import App from './App.jsx';
 import { cssVars } from './art/palette.js';
 import { frameUrl } from './art/frame.js';

@@ -18,6 +18,8 @@ export function createSounds(getContext) {
     open: () => { [294, 370, 440, 587, 554].forEach((f, i) => tone(f, i * .16, .5, 'triangle', .14)); tone(147, .64, 1.2, 'triangle', .16); cooker(1.2); },
     whistle: () => { cooker(0); cooker(.55); cooker(1.1); },
     wipe: () => noise(0, .35, .08, 900),
+    // Static, then the set finds the station.
+    tune: () => { noise(0, .9, .1, 2400); tone(400, .1, .7, 'sine', .04, 1400); tone(880, .9, .35, 'sine', .12); },
     rewind: () => { noise(0, .5, .12, 700); tone(900, 0, .5, 'sawtooth', .03, 180); },
     board: () => [0, .08, .16, .24, .32, .4].forEach(t => noise(t, .05, .25, 2600)),
     card: () => [659, 523, 587, 392].forEach((f, i) => tone(f, i * .22, .6, 'sine', .16)),

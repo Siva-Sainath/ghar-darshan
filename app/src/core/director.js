@@ -144,7 +144,8 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
       return true;
     },
     play(story, { justIn = false } = {}) { if (!allowed(story)) return false; queue = [{ story, justIn }]; begin(false); return true; },
-    skip() { if (now.at !== 'off' && now.at !== 'idle') begin(false); },
+    // Next during the sign-off ends the news. Starting it over would only say the sign-off again.
+    skip() { if (now.at === 'signoff') { abort?.abort(); set({ at: 'idle' }); } else if (now.at !== 'off' && now.at !== 'idle') begin(false); },
     stop() { abort?.abort(); queue = []; set(OFF); },
   };
 }

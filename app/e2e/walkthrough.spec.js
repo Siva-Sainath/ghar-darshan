@@ -1,0 +1,66 @@
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+const button = (page, name) => page.getByRole('button', { name }).first();
+let errors;
+
+test.beforeEach(async ({ page }) => {
+  errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.clock.setFixedTime(new Date('2026-12-26T19:00:00+05:30'));
+  await page.goto('/');
+});
+test.afterEach(() => expect(errors).toEqual([]));
+
+async function accessible(page, where) {
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+  expect(violations.map(v => `${where}: ${v.id} ${v.nodes.map(n => n.target.join(' ')).join(', ')}`)).toEqual([]);
+}
+
+// Press Next until the bulletin is over.
+async function toTheEnd(page) {
+  const again = page.getByRole('button', { name: 'Watch again' });
+  await expect(async () => {
+    if (!(await again.isVisible())) await button(page, /^Next/).click({ timeout: 1000 });
+    await expect(again).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 60_000, intervals: [300] });
+}
+
+test('door, news, the ending and the first prank', async ({ page }) => {
+  await expect(button(page, /Watch tonight/)).toBeVisible();
+  await expect(page.getByText('Not connected with the film')).toBeVisible();
+  await page.waitForTimeout(2500);
+  await expect(page).toHaveScreenshot('door.png');
+  await accessible(page, 'door');
+
+  await button(page, /Watch tonight/).click();
+  await button(page, /^Next/).click();
+  await page.waitForTimeout(2500);
+  // The ticker never stops and the reactions arrive on their own time.
+  await expect(page).toHaveScreenshot('news.png', { maxDiffPixelRatio: 0.06 });
+  await accessible(page, 'news');
+
+  await toTheEnd(page);
+  await expect(button(page, /Now tell them something/)).toBeVisible();
+  const tell = await button(page, /Now tell them something/).boundingBox();
+  expect(tell.height, 'the main button stays on one or two lines').toBeLessThan(64);
+  await accessible(page, 'ending');
+
+  await button(page, /^Back/).click();
+  await expect(button(page, /What’s going on/)).toBeVisible({ timeout: 10_000 });
+});
+
+test('calling a made-up family member is never a dead end', async ({ page }) => {
+  await button(page, /Watch tonight/).click();
+  await button(page, /^Back/).click();
+  await button(page, /^More/).click();
+  await expect(button(page, /^Family chat/)).toBeVisible();
+  await accessible(page, 'more');
+  await button(page, /^Call someone/).click();
+  await button(page, /^Dadi/).click();
+  await button(page, /^Call Dadi/).click();
+  await expect(page.getByText('A practice call')).toBeVisible({ timeout: 10_000 });
+  await accessible(page, 'call');
+  await button(page, /Hang up/).click();
+  await expect(page.getByText('A practice call')).toBeHidden();
+});

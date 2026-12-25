@@ -1,0 +1,12 @@
+// Each kind of story is its own programme on the family channel: a name, a colour and a motif. Pure.
+export const PROGRAMMES = {
+  cricket: { name: 'CRICKET DESK', accent: '#1f7a4a', ink: '#eafff0', motif: 'score', badge: 'SIX!' },
+  board: { name: 'ARRIVALS BOARD', accent: '#1d4e89', ink: '#eaf4ff', motif: 'flaps', badge: 'ON TIME?' },
+  topper: { name: 'TOPPER TIMES', accent: '#a3182f', ink: '#fff6d8', motif: 'bunting', badge: 'RANK 1' },
+  missing: { name: 'CASE FILE', accent: '#3a3440', ink: '#ffe9a8', motif: 'tape', badge: 'UNSOLVED' },
+  card: { name: 'SHUBH SAMACHAR', accent: '#b8315f', ink: '#fff3dc', motif: 'garland', badge: 'BADHAI' },
+  matchbox: { name: 'KITCHEN SPECIAL', accent: '#c4571f', ink: '#fff6e2', motif: 'rays', badge: 'GARAM' },
+  truck: { name: 'HORN OK PLEASE', accent: '#0f7d86', ink: '#fff1b8', motif: 'truck', badge: 'BEST DEAL' },
+  tender: { name: 'FROM HOME', accent: '#5a4a86', ink: '#f4ecff', motif: null, badge: null },
+};
+export const programmeFor = show => PROGRAMMES[show] ?? null;

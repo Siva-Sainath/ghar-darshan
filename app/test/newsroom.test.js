@@ -110,3 +110,18 @@ test('the director only speaks what this viewer may hear', async () => {
   for (const s of forbidden) assert.ok(!spoken.includes(s.anchor), s.id);
   assert.ok(spoken.includes(story('train').anchor));
 });
+
+test('Next during the sign-off ends the news', async () => {
+  const context = () => ({ audience: ['nandini'], members, stories: [], tapes: [], state: {}, desk: data.desk });
+  // Lines never finish on their own, as when a long sign-off is playing.
+  const director = createDirector({ say: ({ signal }) => new Promise(() => {}), wait: async () => {}, context });
+  director.play(story('train'));
+  director.stop();
+  director.skip();
+  assert.strictEqual(director.get().at, 'off');
+  let ends = 0;
+  const quick = createDirector({ say: async ({ text }) => { if (text === data.desk.none.text && !ends++) quick.skip(); }, wait: async () => {}, context });
+  await quick.start();
+  assert.strictEqual(quick.get().at, 'idle');
+  assert.strictEqual(ends, 1);
+});

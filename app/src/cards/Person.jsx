@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { callWindow } from '../core/callwindow.js';
 import { picturesFor } from '../core/share.js';
 import { membersOf, addNote, familyNow } from '../state/store.js';
+import CallScreen from '../ui/CallScreen.jsx';
 import { photoSrc } from '../ui/photo.js';
 import Face from '../ui/Face.jsx';
 import Icon from '../ui/Icon.jsx';
@@ -20,9 +21,7 @@ export default function Person({ state, app, card }) {
   const now = callWindow(m, family.clocks);
   const relation = family.relation(state.viewer, m.id);
   const last = picturesFor(state.pictures, state.viewer).find(p => p.from === m.id && p.photo);
-  const noNumber = family.id === 'own'
-    ? `I don’t have ${m.name}’s number yet. Please ring from your phone.`
-    : `This is a pretend family, so there’s no number to ring. With your own family, this would call ${m.name}.`;
+  const [calling, setCalling] = useState(false);
   return (
     <div className="person">
       <div className="who-is">
@@ -34,7 +33,8 @@ export default function Person({ state, app, card }) {
         </div>
       </div>
       <p className="slip"><span><b>{now.line}</b><br />It’s {now.time} in {now.city}.</span></p>
-      <button type="button" className="btn primary big" onClick={() => setNote(noNumber)}><Icon name="phone" />Call {m.name}</button>
+      <button type="button" className="btn primary big" onClick={() => setCalling(true)}><Icon name="phone" />Call {m.name}</button>
+      {calling && <CallScreen family={family} member={m} onEnd={() => setCalling(false)} />}
       {note && <p className="slip found" role="status" ref={el => el?.scrollIntoView({ block: 'nearest' })}>{note}</p>}
       <BeforeYouCall state={state} m={m} relation={relation} />
       <div className="choices">

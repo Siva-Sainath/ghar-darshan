@@ -1,6 +1,7 @@
 // What someone said, in another language, still in their own voice. Sarvam 105B puts the words across, then Sarvam's
 // voice cloning says them, using only the recording of this one message. No voice is saved to use again, and it is
 // made only for a message whose sender ticked the box.
+import { guard } from './_guard.js';
 import { sarvam, chat, json } from './_sarvam.js';
 import { TONGUES, digitsIn, wellWritten, plainEnglish } from '../src/core/tongues.js';
 
@@ -17,6 +18,8 @@ Calling a younger person nanna, kanna, amma, beta or raja is a pet name. Put it 
 
 // { clip: a WAV data address, text: the words in it, to, she, agreed: true } gives { text, audio }.
 export async function POST(request) {
+  const stop = guard(request, 'own', 6);
+  if (stop) return stop;
   const { clip, text, to, she, agreed } = await request.json().catch(() => ({}));
   if (agreed !== true) return json({ error: 'only with a yes from the person speaking' }, 403);
   const sound = /^data:audio\/wav;base64,([A-Za-z0-9+/=]+)$/.exec(typeof clip === 'string' ? clip : '')?.[1];

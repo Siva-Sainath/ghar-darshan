@@ -1,4 +1,5 @@
 // A photo of a letter or a recipe to its words, with Document AI. Then what it says in plain English, with Sarvam 105B.
+import { guard } from './_guard.js';
 import { sarvam, chat, json } from './_sarvam.js';
 import { TONGUES, tongueOf, tongueIn } from '../src/core/tongues.js';
 
@@ -9,6 +10,8 @@ english: its translation into plain English that someone who knows no Indian lan
 
 // { photo: a data address of a JPEG or PNG, tongue: 'en' when it is written in English } gives { text, tongue, english }.
 export async function POST(request) {
+  const stop = guard(request, 'read', 8);
+  if (stop) return stop;
   const { photo, tongue } = await request.json().catch(() => ({}));
   const [, type, data] = /^data:(image\/(?:jpeg|png));base64,([A-Za-z0-9+/=]+)$/.exec(typeof photo === 'string' ? photo : '') ?? [];
   if (!data || data.length > 4_000_000) return json({ error: 'one photo of the page, please' }, 400);

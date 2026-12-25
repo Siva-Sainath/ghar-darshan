@@ -1,9 +1,12 @@
 // Words to a voice, with Bulbul. Used only for lines that were not recorded ahead of time.
+import { guard } from './_guard.js';
 import { sarvam, json } from './_sarvam.js';
 import { TONGUES } from '../src/core/tongues.js';
 import cast from '../src/voice/cast.json' with { type: 'json' };
 
 export async function POST(request) {
+  const stop = guard(request, 'speak', 120);
+  if (stop) return stop;
   const { text, role, tongue } = await request.json().catch(() => ({}));
   if (typeof text !== 'string' || !text.trim() || text.length > 500) return json({ error: 'say something short' }, 400);
   const other = tongue && tongue !== 'en' ? TONGUES[tongue] : null;

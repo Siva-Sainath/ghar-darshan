@@ -1,7 +1,10 @@
 // Speech in any of 23 languages to words, with Saaras; or, for the family's news, with Dictate. The body is the recording itself, up to 30 seconds.
+import { guard } from './_guard.js';
 import { sarvam, json } from './_sarvam.js';
 
 export async function POST(request) {
+  const stop = guard(request, 'hear', 60);
+  if (stop) return stop;
   const type = (request.headers.get('content-type') ?? 'audio/webm').split(';')[0];
   const audio = await request.arrayBuffer();
   if (!audio.byteLength || audio.byteLength > 2_000_000) return json({ error: 'recording is empty or too long' }, 400);

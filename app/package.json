@@ -7,7 +7,9 @@
     "test": "node --test",
     "dev": "vite --port 5180 --strictPort",
     "build": "vite build",
-    "preview": "vite preview --port 5181 --strictPort"
+    "preview": "vite preview --port 5181 --strictPort",
+    "e2e": "playwright test --trace off",
+    "e2e:update": "playwright test --trace off --update-snapshots"
   },
   "keywords": [],
   "author": "",
@@ -31,6 +33,8 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.63.0",
     "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^6.4.0",
     "tailwindcss": "^4.3.5",

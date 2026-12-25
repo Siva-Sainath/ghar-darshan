@@ -6,12 +6,17 @@ import reactions from '../data/reactions.json';
 import { familyNow } from '../state/store.js';
 import { NewsCanvas } from './Screen.jsx';
 import { drawNews, newsOf, cachedImage } from './broadcast.js';
+import { personFor } from './channel.js';
+import { lookId } from './looks.js';
 import { photoSrc } from './photo.js';
 import { toldAlready } from '../state/telling.js';
 import { needsReading, TONGUES } from '../core/tongues.js';
 import Bars from './Bars.jsx';
 import Face from './Face.jsx';
 import Icon from './Icon.jsx';
+
+// The face the sender pulls when the family answers.
+const REACT_POSE = { scold: 'scold', tease: 'tease', proud: 'proud', fuss: 'fuss', love: 'love', clap: 'clap', whistle: 'whistle', hug: 'hug' };
 
 export const useShow = () => useSyncExternalStore(director.subscribe, director.get);
 // "Rohan, your brother", for someone who asked to be reminded.
@@ -84,6 +89,18 @@ export function Picture({ state, mark, style, foot = 0 }) {
   }
   held.current = next;
   next = { ...next, frame: { ...next.frame, foot } };
+  const sprite = id => lookId(familyNow().sprites[id] ?? id, state.look[id]);
+  if (onAir && !old) {
+    const id = story.by === 'desk' ? story.people.find(p => p !== 'desk') : story.by;
+    const react = show.beat === 'react' && show.reaction;
+    const pose = show.speaker === story.by ? 'speak' : react ? REACT_POSE[react.kind] ?? 'laugh' : joke === story.id ? 'laugh' : 'stand';
+    const person = id && personFor(sprite(id), nameOf(id), pose);
+    if (person) next = { ...next, frame: { ...next.frame, person } };
+  } else if (!onAir) {
+    // Between shows, everyone in tonight's news stands in the studio.
+    const ids = [...new Set(tonight(state).map(x => x.story.by).filter(id => id !== 'desk'))].slice(0, 6);
+    next = { ...next, frame: { ...next.frame, cast: ids.map(id => personFor(sprite(id), nameOf(id), 'wave')).filter(Boolean) } };
+  }
 
   const video = onAir && !old && story.video;
   const answer = onAir && show.beat === 'react' ? { id: show.reaction.by, name: nameOf(show.reaction.by), kind: show.reaction.kind } : mark ? { id: state.viewer, name: 'You', kind: mark.kind } : null;
@@ -97,7 +114,7 @@ export function Picture({ state, mark, style, foot = 0 }) {
 }
 
 // The words, large, under the set, with the show's two buttons.
-export function Caption({ state, style, more, onMore }) {
+export function Caption({ state, style, more, onMore, onTell }) {
   const show = useShow();
   const { story, tape } = show;
   const onAir = ['story', 'replay'].includes(show.at) && story;
@@ -113,9 +130,10 @@ export function Caption({ state, style, more, onMore }) {
         {onAir && show.beat === 'voice' && show.own && <p className="means">{nameOf(story.by)}’s own voice, put into {TONGUES[show.own].name} by Sarvam.</p>}
         {onAir && show.beat === 'voice' && !show.own && story.means && !story.tongue && needsReading(story.source) && <p className="means">{story.means}</p>}
       </div>
-      <div className="choices">
+      <div className={idle ? 'choices idle' : 'choices'}>
         {idle
-          ? <button type="button" className="btn primary" onClick={() => director.start()}><Icon name="play" size={24} />Watch again</button>
+          ? <>{onTell && <button type="button" className="btn primary" onClick={onTell}><Icon name="mic" size={24} />Now tell them something</button>}
+            <button type="button" className={onTell ? 'btn' : 'btn primary'} onClick={() => director.start()}><Icon name="play" size={24} />Watch again</button></>
           : <><button type="button" className="btn primary" onClick={() => director.skip()}><Icon name="next" size={24} />Next</button>
             <button type="button" className="btn" onClick={() => director.stop()}><Icon name="stop" size={24} />Stop</button></>}
         <button type="button" className="btn more" aria-expanded={more} onClick={onMore}>{more ? 'Close' : 'Answer or send'}</button>

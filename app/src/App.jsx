@@ -13,7 +13,7 @@ import Ways from './ui/Ways.jsx';
 import PrankShow from './ui/PrankShow.jsx';
 import TalkIn from './ui/TalkIn.jsx';
 import { ROOM_NAMES, beside, QUIRKS } from './iso/rooms.js';
-import { picturesFor, waitingPrank, prankNews, newFor, PRANKS } from './core/share.js';
+import { picturesFor, waitingPrank, prankNews, newFor, makePrank, PRANKS } from './core/share.js';
 import { readInvite } from './core/invite.js';
 import { whoIs } from './ui/OnAir.jsx';
 import Arrival from './ui/Arrival.jsx';
@@ -134,6 +134,15 @@ export default function App() {
     director.stop();
     setCard(null);
     say('');
+  }
+
+  // Back from the news for the first time, a cousin has let too many Motis loose. It shows what a prank is.
+  function leaveTv() {
+    close();
+    const s = get(), from = 'poo';
+    if (familyNow().id !== 'raichand' || s.viewer === from || s.noPranks.includes(s.viewer) || s.pranks.some(p => p.id === `hello-${s.viewer}`) || waitingPrank(s.pranks, s.viewer, at, s.noPranks)) return;
+    const prank = makePrank({ id: `hello-${s.viewer}`, from, to: s.viewer, kind: 'motis', words: 'Gotcha! Now you play one.', at: Date.now() });
+    if (prank) set({ pranks: [...s.pranks, prank] });
   }
 
   // Words from the mic or the text box: Sarvam Prism picks the action, core/decide.js says what it means here.
@@ -455,7 +464,7 @@ export default function App() {
       {stage === 'welcome' && <Welcome boxRef={setCardEl} onDone={welcomed} />}
       {entered && (
         <>
-          {full ? <TvFull state={state} mark={mark} more={more} onMore={() => setMore(m => !m)} onMark={throwIt} onBack={close} onSound={() => set({ muted: !state.muted })} />
+          {full ? <TvFull state={state} mark={mark} more={more} onMore={() => setMore(m => !m)} onMark={throwIt} onBack={leaveTv} onTell={() => open('say')} onSound={() => set({ muted: !state.muted })} />
             : <TopBar barRef={topRef} family={family} muted={state.muted} onSound={() => set({ muted: !state.muted })} onOpen={open} />}
           {shown && (card.name !== 'tv' || full) && (
             <Card key={card.name + (card.person ?? '') + (card.id ?? '')} folded={card.name === 'tv' && !more} title={typeof shown.title === 'function' ? shown.title(card) : shown.title} line={shown.line} wide={shown.wide} small={shown.small} left={shown.left} onHome={close} cardRef={setCardEl}>

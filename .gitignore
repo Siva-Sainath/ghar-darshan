@@ -6,3 +6,6 @@ dist/
 __pycache__/
 *.png
 .DS_Store
+!app/e2e/shots/*.png
+test-results/
+playwright-report/

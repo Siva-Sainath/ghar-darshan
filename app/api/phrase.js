@@ -1,9 +1,12 @@
 // A line in someone else's language, with Mayura. For saying one thing to your grandmother in her own language before
 // you ring her, and for the railway announcement prank, which wants the stiffest Hindi there is.
+import { guard } from './_guard.js';
 import { sarvam, json } from './_sarvam.js';
 import { TONGUES } from '../src/core/tongues.js';
 
 export async function POST(request) {
+  const stop = guard(request, 'phrase', 40);
+  if (stop) return stop;
   const { text, to, she, formal } = await request.json().catch(() => ({}));
   if (typeof text !== 'string' || !text.trim() || text.length > 200 || !TONGUES[to] || to === 'en') return json({ error: 'one short line, please' }, 400);
   const put = script => sarvam('/translate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
