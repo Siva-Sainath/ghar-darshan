@@ -43,11 +43,11 @@ const WORD = {
 };
 // What people call each other at home, by the way that joins them and whether it runs through a man or a woman.
 const CALL = {
-  'P:f': ['maa', 'ma', 'mom', 'mum', 'mummy', 'amma', 'aai', 'mother'], 'P:m': ['dad', 'papa', 'appa', 'achan', 'baba', 'father'],
+  'P:f': ['maa', 'ma', 'mom', 'mum', 'mummy', 'amma', 'aai', 'mother'], 'P:m': ['dad', 'papa', 'appa', 'achan', 'nanna', 'baba', 'father'],
   'S:f': ['didi', 'di', 'behen', 'sister'], 'S:m': ['bhai', 'bhaiya', 'brother'], 'C:f': ['beti', 'daughter'], 'C:m': ['beta', 'son'], 'W:f': ['wife'], 'W:m': ['husband'],
-  'PmP:f': ['dadi', 'achamma', 'grandma'], 'PmP:m': ['dada', 'grandpa'], 'PfP:f': ['nani', 'ammamma', 'grandma'], 'PfP:m': ['nana', 'grandpa'],
+  'PmP:f': ['dadi', 'nanamma', 'achamma', 'paati', 'ajji', 'aaji', 'thakuma', 'grandma'], 'PmP:m': ['dada', 'thathayya', 'tatayya', 'thatha', 'ajja', 'ajoba', 'grandpa'], 'PfP:f': ['nani', 'ammamma', 'paati', 'ajji', 'aaji', 'dida', 'grandma'], 'PfP:m': ['nana', 'thathayya', 'tatayya', 'thatha', 'ajja', 'ajoba', 'grandpa'],
   'CC:f': ['poti', 'granddaughter'], 'CC:m': ['pota', 'grandson'], 'CW:f': ['bahu'], 'CW:m': ['damaad'],
-  'PmS:m': ['chacha', 'chachu', 'tau', 'kaka', 'uncle'], 'PmS:f': ['bua', 'aunty'], 'PfS:m': ['mama', 'uncle'], 'PfS:f': ['masi', 'mausi', 'aunty'],
+  'PmS:m': ['chacha', 'chachu', 'tau', 'kaka', 'uncle'], 'PmS:f': ['bua', 'attayya', 'athai', 'aunty'], 'PfS:m': ['mama', 'mavayya', 'mamayya', 'uncle'], 'PfS:f': ['masi', 'mausi', 'aunty'],
   'PmSW:f': ['chachi', 'tai', 'kaki', 'aunty'], 'PmSW:m': ['fufa', 'uncle'], 'PfSW:f': ['mami', 'aunty'], 'PfSW:m': ['mausa', 'uncle'],
   'SW:f': ['bhabhi'], 'SW:m': ['jiju'], 'WS:f': ['nanad', 'saali'], 'WS:m': ['devar', 'jeth', 'saala'], 'WP:f': ['maa', 'mummy', 'saas'], 'WP:m': ['papa', 'sasur'],
   'PSC:f': ['cousin', 'didi'], 'PSC:m': ['cousin', 'bhai', 'bhaiya'],

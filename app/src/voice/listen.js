@@ -1,15 +1,7 @@
 // The microphone. Records until you stop talking (or tap again, 15 seconds at most), then asks our server
-// for the words. Loudness is reported as you speak. If the server cannot hear, the next tap uses the
-// browser's own recognition where there is one.
-let serverDown = false;
-
+// for the words. Loudness is reported as you speak. If the server cannot hear, you are told, and can type.
 // Returns stop(), which finishes and sends; stop.cancel() throws the recording away.
-export function listen(on) {
-  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  return (serverDown || !window.MediaRecorder) && Recognition ? browser(Recognition, on) : record(on);
-}
-
-function record({ onInterim, onWords, onFail, onLevel }) {
+export function listen({ onInterim, onWords, onFail, onLevel }) {
   let stream = null, ctx = null, rec = null, timer = 0, cancelled = false, stopped = false;
   const parts = [];
   const tidy = () => {
@@ -30,9 +22,10 @@ function record({ onInterim, onWords, onFail, onLevel }) {
       const type = rec.mimeType || 'audio/webm';
       const res = await fetch('/api/hear', { method: 'POST', headers: { 'content-type': type }, body: new Blob(parts, { type }), signal: AbortSignal.timeout(14_000) });
       if (!res.ok) throw new Error('hear');
-      const { text } = await res.json();
-      if (!cancelled) text?.trim() ? onWords(text.trim()) : onFail('silent');
-    } catch { serverDown = true; if (!cancelled) onFail('server'); }
+      const { text, tongue, english } = await res.json();
+      // Said in another language: the home acts on what it means, and shows what was really said.
+      if (!cancelled) text?.trim() ? onWords((tongue && tongue !== 'en' && english?.trim()) || text.trim(), { said: text.trim(), tongue: tongue ?? 'en' }) : onFail('silent');
+    } catch { if (!cancelled) onFail('server'); }
   }
 
   navigator.mediaDevices?.getUserMedia({ audio: true }).then(s => {
@@ -60,23 +53,5 @@ function record({ onInterim, onWords, onFail, onLevel }) {
     }, 80);
   }).catch(() => { if (!cancelled) onFail('mic'); }) ?? onFail('mic');
 
-  return stop;
-}
-
-function browser(Recognition, { onInterim, onWords, onFail, onLevel }) {
-  let settled = false;
-  const r = new Recognition();
-  const fail = why => { if (!settled) { settled = true; onLevel(0); onFail(why); } };
-  r.lang = 'en-IN';
-  r.interimResults = true;
-  r.onresult = e => {
-    const words = [...e.results].map(x => x[0].transcript).join(' ').trim();
-    if (e.results[e.results.length - 1].isFinal) { settled = true; onWords(words); } else onInterim(words);
-  };
-  r.onerror = () => fail('mic');
-  r.onend = () => fail('silent');
-  try { r.start(); } catch { fail('mic'); }
-  const stop = () => { try { r.stop(); } catch { /* already stopped */ } };
-  stop.cancel = () => { settled = true; try { r.abort(); } catch { /* already stopped */ } };
   return stop;
 }

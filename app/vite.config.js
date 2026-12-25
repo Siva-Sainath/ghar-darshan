@@ -6,7 +6,7 @@ import tailwind from '@tailwindcss/vite';
 const localApi = () => ({
   name: 'local-api',
   configureServer(server) {
-    Object.assign(process.env, loadEnv(server.config.mode, process.cwd(), 'SARVAM_'));
+    Object.assign(process.env, { SARVAM_LIMIT: '5000' }, loadEnv(server.config.mode, process.cwd(), 'SARVAM_'));
     server.middlewares.use('/api', async (req, res, next) => {
       const name = req.url.split('?')[0].slice(1);
       if (req.method !== 'POST' || !/^[a-z]+$/.test(name)) return next();
