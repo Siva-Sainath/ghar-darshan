@@ -1,5 +1,6 @@
 // Words to a room. Pure, so it can be tested; anything it cannot place gets an honest "did not catch that".
 import { peopleIn } from './feed.js';
+import { needsIn } from './needs.js';
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const REACTIONS = { scold: /\bscold\b/i, tease: /\btease\b/i, proud: /\bso proud\b/i, fuss: /\bfuss\b/i, laugh: /\b(laugh|haha)\b/i, love: /\blove (that|this|it)\b/i, clap: /\b(clap|well played)\b/i, whistle: /\bwhistle\b/i, hug: /^(send (a )?)?hug\b/i };
@@ -14,13 +15,12 @@ export function route(text, members, viewer = 'rahul') {
   const who = peopleIn(said, members, viewer).filter(id => id !== viewer)[0] ?? null;
   const nameOf = id => members.find(m => m.id === id)?.name;
   const to = (card, room, extra = {}, going) => ({ card, room, person: who, ...extra, say: `Heard: “${said}”. ${going ?? `Going to ${PLACES[card] ?? 'Home'}.`}` });
-  if (!t) return { card: null, room: null, say: 'Say something, or tap a button.', miss: true };
+  if (!t) return { card: null, room: null, say: 'Tell me what you’d like, or tap a button.', miss: true };
 
   const reaction = Object.keys(REACTIONS).find(k => REACTIONS[k].test(t) && t.split(/\s+/).length <= 4);
   if (reaction) return to('react', null, { kind: reaction }, 'Sending that to the TV.');
   if (/\b(quiet|silent) (tv|television)\b|\bno sound\b|\bwithout sound\b/.test(t)) return to('see', 'living');
   if (/\bradio\b|\bjust tell me\b/.test(t)) return to('radio', 'living');
-  if (/\bbigger (words|text|letters)\b/.test(t)) return to('bigger', null, {}, 'Making the words bigger.');
   if (/\bquiet\b/.test(t)) return to('quiet', null, {}, 'I will stay quiet.');
   if (/\b(gift|present|surprise)\b/.test(t)) return to('gift', 'living', { mode: 'gift' });
   if (/\bhide\b/.test(t)) return to('gift', 'court', { mode: 'hide' }, 'Let us hide something.');
@@ -46,9 +46,11 @@ export function route(text, members, viewer = 'rahul') {
     return to('study', 'study', { topic });
   }
   if (/\b(carrom|diya|play|bored|courtyard)\b/.test(t)) return to('court', 'court');
+  // "It's too fast", "I can't see this": said any time, and the house changes.
+  if (needsIn(t).length) return to('needs', null, {}, 'I’m on it.');
   if (/\b(chat|messages?|whatsapp)\b/.test(t)) return to('chat', 'living');
   if (/\b(tv|television|news|put on|what happened|broadcast|bulletin)\b/.test(t)) return to('tv', 'living');
   if (/\b(home|back|close|stop)\b/.test(t)) return to(null, 'home', {}, 'Going Home.');
   if (who) return to('person', null, {}, `Here is ${nameOf(who)}.`);
-  return { card: null, room: null, miss: true, say: 'I did not catch that. Try one of these: Family TV, Cooking Help, Career & Advice, Home.' };
+  return { card: null, room: null, miss: true, say: 'Sorry, I didn’t get that. You can say TV, cooking, advice or home.' };
 }

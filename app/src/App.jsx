@@ -2,14 +2,18 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createEngine } from './world/engine.js';
 import { PEOPLE_SPOTS, roomAt } from './world/map.js';
 import { route } from './core/intent.js';
-import { bulletinFor } from './core/bulletin.js';
+import { mayAir } from './core/bulletin.js';
+import data from './data/raichand.json';
+import reactions from './data/reactions.json';
 import { listen } from './voice/listen.js';
-import { useStore, get, set, membersOf, audienceOf, consentOf, storiesOf, director, voice } from './state/store.js';
+import { useStore, get, set, membersOf, audienceOf, consentOf, storiesOf, messagesOf, storyFor, tonight, receive, nameOf, applyNeeds, needsOf, director, voice } from './state/store.js';
 import home from './data/home.json';
 import TopBar from './ui/TopBar.jsx';
 import Dock from './ui/Dock.jsx';
 import Card from './ui/Card.jsx';
 import Arrival from './ui/Arrival.jsx';
+import Welcome, { lineFor, speak } from './ui/Welcome.jsx';
+import { listenTo } from './core/needs.js';
 import { WAYS } from './ui/ways.js';
 import { CARDS } from './cards/index.js';
 
@@ -22,8 +26,10 @@ export default function App() {
   const state = useStore();
   const members = membersOf(state);
   const me = members.find(m => m.id === state.viewer);
-  const way = state.way[state.viewer] ?? 'watch';
-  const [entered, setEntered] = useState(false);
+  const [stage, setStage] = useState('door');
+  const entered = stage === 'in';
+  const needs = needsOf(state);
+  const talk = useRef(null);
   const [card, setCard] = useState(null);
   const [feedback, setFeedback] = useState({ text: '' });
   const [voiceState, setVoiceState] = useState('idle');
@@ -37,7 +43,12 @@ export default function App() {
   function open(name, params = {}) {
     const e = engine.current;
     if (!name) return goHome();
-    setCard({ name, ...params });
+    if (name !== 'tv') director.stop();
+    // The offer has been taken up.
+    setFeedback(f => (f.action ? { text: '' } : f));
+    // "Laugh at that" answers whatever is on the TV.
+    if (name === 'react') return setCard(c => ({ ...(c?.name === 'tv' ? c : { name: 'tv' }), kind: params.kind, stamp: Date.now() }));
+    setCard({ name, ...params, kind: undefined });
     const room = ROOM_OF[name];
     if (room) { e.goTo(room); e.frame(room); }
   }
@@ -46,11 +57,21 @@ export default function App() {
     setCard(null);
     engine.current.frame('home');
     engine.current.goTo('home');
-    say('You are Home. Say what you need.');
+    say('We’re home. What would you like?');
   }
 
   function act(words) {
+    // Short orders for whatever is open.
+    const command = words.toLowerCase().match(/^(next|again|slower|pause|stop)[.!]?$/)?.[1];
+    if (command && ['tv', 'radio', 'see'].includes(card?.name)) {
+      if (card.name === 'tv') command === 'next' ? director.skip() : command === 'again' ? director.start() : director.stop();
+      setCard(c => ({ ...c, command, stamp: Date.now() }));
+      setVoiceState('success');
+      engine.current.setMood(null);
+      return say(`Heard: “${words}”.`);
+    }
     const r = route(words, membersOf(get()), get().viewer);
+    if (r.card === 'needs') return adjust(words);
     if (r.miss) { setVoiceState('error'); return say(r.say); }
     clearTimeout(timer.current);
     setVoiceState('thinking');
@@ -59,7 +80,6 @@ export default function App() {
     timer.current = setTimeout(() => {
       engine.current.setMood(null);
       setVoiceState('success');
-      if (r.card === 'bigger') return set({ big: Math.min(2, get().big + 1) });
       if (r.card === 'quiet') return set({ quiet: true });
       open(r.card, r);
     }, 500);
@@ -75,19 +95,45 @@ export default function App() {
     stopListening.current = listen({
       onInterim: setHeard,
       onWords: words => { engine.current.setMood(null); act(words); },
-      onFail: () => { engine.current.setMood(null); setVoiceState('error'); say('The microphone did not work here. Type it instead.'); inputRef.current?.focus(); },
+      onFail: () => { engine.current.setMood(null); setVoiceState('error'); say('I couldn’t hear the mic here. Could you type it?'); inputRef.current?.focus(); },
       onLevel: v => engine.current?.setLoudness(v),
     });
   }
 
+  function offer() {
+    const count = tonight(get()).length, w = WAYS[get().way[get().viewer] ?? 'watch'];
+    say(count ? `${count} stories came in while you were away. ${w.offer}?` : 'It’s quiet today. A nice time to call someone.', { label: w.offer, run: () => { talk.current?.abort(); open(w.card); } });
+  }
+  // Said at any time: "it's too fast", "I can't see this". The change shows at once, and Tara answers.
+  async function adjust(words) {
+    const out = listenTo(words, needsOf(get()));
+    applyNeeds(out.settings);
+    const line = lineFor(out.reply), story = director.get().story;
+    director.stop();
+    if (card?.name === 'radio') setCard(c => ({ ...c, command: 'pause', stamp: Date.now() }));
+    setVoiceState('success');
+    engine.current.setMood(null);
+    say(line.text);
+    talk.current?.abort(); talk.current = new AbortController();
+    const signal = talk.current.signal;
+    await speak(line, signal);
+    if (signal.aborted) return;
+    if (card?.name === 'tv' && story) director.play(story);
+    if (card?.name === 'radio') setCard(c => ({ ...c, command: 'again', stamp: Date.now() }));
+  }
+
   function enter() {
     voice.unlock();
-    setEntered(true);
-    set({ way: { ...state.way, [state.viewer]: way } });
     engine.current.goTo('home');
-    const count = bulletinFor(audienceOf(get()), storiesOf(get()), membersOf(get()), consentOf(get())).items.length;
-    const w = WAYS[way];
-    say(count ? `${count} stories came in while you were away. ${w.offer}?` : 'Nothing new while you were away.', { label: w.offer, run: () => open(w.card) });
+    if (get().greeted.includes(get().viewer)) { setStage('in'); offer(); } else setStage('welcome');
+  }
+  function welcomed(settings, speaking) {
+    talk.current = speaking ?? null;
+    set({ greeted: [...get().greeted, get().viewer] });
+    setStage('in');
+    // Someone who cannot see has the radio start by itself.
+    if (settings?.voiceOnly && settings.listen) return open('radio');
+    offer();
   }
 
   useLayoutEffect(() => {
@@ -114,6 +160,9 @@ export default function App() {
   };
 
   useEffect(() => { engine.current.setViewer(state.viewer); }, [state.viewer]);
+  // "Who is who": name tags say how each person is related to you.
+  useEffect(() => { engine.current.setRelations(needs.whoIsWho ? home.relation[state.viewer] ?? {} : {}); }, [needs.whoIsWho, state.viewer]);
+  useEffect(() => { document.documentElement.toggleAttribute('data-one', Boolean(needs.oneThing)); document.documentElement.toggleAttribute('data-talk', Boolean(needs.voiceOnly)); }, [needs.oneThing, needs.voiceOnly]);
   useEffect(() => { engine.current.setDiyas(state.diyas); }, [state.diyas]);
   useEffect(() => { engine.current.setDecor(state.decor); }, [state.decor]);
   useEffect(() => {
@@ -137,10 +186,87 @@ export default function App() {
     for (const el of [topRef.current, dockRef.current, cardEl]) if (el) watch.observe(el);
     window.addEventListener('resize', measure);
     return () => { watch.disconnect(); window.removeEventListener('resize', measure); };
-  }, [cardEl, entered]);
+  }, [cardEl, stage]);
+
+  // The bubble that lifts out of the chat and lands in the TV.
+  function fly(el) {
+    const e = engine.current;
+    if (stillWanted() || get().still) return e.setNews(true);
+    const from = el.getBoundingClientRect(), to = e.tvPoint();
+    const ghost = el.cloneNode(true);
+    ghost.className = 'bubble flying';
+    Object.assign(ghost.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px` });
+    document.body.append(ghost);
+    const dx = to.x - (from.left + from.width / 2), dy = to.y - (from.top + from.height / 2);
+    ghost.animate([{ transform: 'none' }, { transform: `translate(${dx * .5}px, ${dy * .5 - 80}px) scale(.6)`, offset: .5 }, { transform: `translate(${dx}px, ${dy}px) scale(.08)`, opacity: .7 }],
+      { duration: 1200, easing: 'cubic-bezier(.4,0,.3,1)' }).finished.finally(() => { ghost.remove(); e.setNews(true); voice.cue('ping'); });
+  }
+
+  // Lines from the rest of the family arrive by themselves, slowly.
+  const pending = () => data.incoming.filter(line => !get().sent.some(m => m.id === line.id));
+  function deliver(id) {
+    const line = pending().find(x => x.id === id) ?? (id ? null : pending()[0]);
+    if (!line) return;
+    engine.current.ringPhone();
+    receive(line);
+  }
+  const opened = useRef(false);
+  function chatOpened() {
+    if (opened.current) return;
+    opened.current = true;
+    setTimeout(() => deliver('in-ok'), 1500);
+    setTimeout(() => deliver('in-dhaniya'), 3500);
+  }
+  useEffect(() => {
+    if (!entered) return;
+    let t = 0;
+    const next = wait => { t = setTimeout(() => { if (!director.get().speaker) deliver(); next(40000); }, wait); };
+    next(20000);
+    return () => clearTimeout(t);
+  }, [entered]);
+
+  // With nothing open, a new story is mentioned once. Same rule as the TV.
+  const announced = useRef(new Set());
+  useEffect(() => {
+    if (!entered) return;
+    for (const id of state.arrived) {
+      if (announced.current.has(id)) continue;
+      announced.current.add(id);
+      const story = storiesOf(state).find(x => x.id === id);
+      if (!story || card || state.quiet || !mayAir(story, audienceOf(state), membersOf(state), consentOf(state))) continue;
+      engine.current.setNews(true);
+      say(`On the TV: ${story.headline}`, { label: 'Watch', run: () => open('tv') });
+    }
+  }, [state.arrived, entered]);
+
+  // Someone has answered something you sent: they walk over and say it.
+  useEffect(() => {
+    if (!entered || card?.name === 'chat') return;
+    const mine = messagesOf(state).filter(m => m.by === state.viewer && state.results[m.id]).map(m => storyFor(state, m)).filter(Boolean);
+    const reply = reactions.seeded.find(r => r.by !== state.viewer && !state.heard.includes(r.on) && mine.some(x => x.id === r.on));
+    if (!reply || card) return;
+    say(`${reply.by === 'yash' && state.viewer === 'rahul' ? 'Dad' : nameOf(reply.by)} has something to say.`, {
+      label: 'Hear it',
+      run: () => {
+        set({ heard: [...get().heard, reply.on] });
+        voice.unlock();
+        engine.current.visit(reply.by, reply.kind);
+        voice.say({ text: reply.text, role: reply.by, audio: reply.audio }, new AbortController().signal);
+        say(`${nameOf(reply.by)}: “${reply.text}”`);
+      },
+    });
+  }, [state.viewer, card, entered]);
+
+  // The house shows what the TV is doing, and who is answering.
+  useEffect(() => director.subscribe(() => {
+    const now = director.get(), e = engine.current;
+    e.setTv(!['off', 'idle'].includes(now.at));
+    if (now.at === 'story') e.setNews(false);
+    if (now.beat === 'react' && now.speaker) e.act(now.reaction.by, now.reaction.kind);
+  }), []);
 
   const shown = card && CARDS[card.name];
-  const app = { open, home: goHome, say, engine: engine.current, card };
+  const app = { open, home: goHome, say, engine: engine.current, card, fly, chatOpened };
 
   return (
     <>
@@ -148,9 +274,9 @@ export default function App() {
       <ul className="sr-only" aria-label="Who is where">
         {members.map(m => <li key={m.id}>{m.id === state.viewer ? `${m.name} (you)` : m.name}: {home.people[m.id].doing}, {ROOM_WORDS[roomAt(PEOPLE_SPOTS[m.id].x, PEOPLE_SPOTS[m.id].y)] ?? 'at home'}.</li>)}
       </ul>
-      {!entered ? (
-        <Arrival boardRef={setCardEl} name={me.name} way={way} onWay={id => set({ way: { ...state.way, [state.viewer]: id } })} onEnter={enter} />
-      ) : (
+      {stage === 'door' && <Arrival boardRef={setCardEl} name={me.name} onEnter={enter} />}
+      {stage === 'welcome' && <Welcome boxRef={setCardEl} onDone={welcomed} />}
+      {entered && (
         <>
           <TopBar barRef={topRef} name={me.name} muted={state.muted} onSound={() => set({ muted: !state.muted })} onOpen={open} />
           {shown && (

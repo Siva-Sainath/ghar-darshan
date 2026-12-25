@@ -6,6 +6,8 @@ import { route } from '../src/core/intent.js';
 import { callWindow } from '../src/core/callwindow.js';
 import { createDirector } from '../src/core/director.js';
 import { makeGift, open, seenBy } from '../src/core/gifts.js';
+import { answersTo } from '../src/core/family.js';
+import reactions from '../src/data/reactions.json' with { type: 'json' };
 
 const members = data.people;
 const go = text => route(text, members, 'rahul');
@@ -33,7 +35,7 @@ test('words for everyone become a chat line, and the feedback says where you are
 test('nonsense is not guessed at', () => {
   const out = go('purple umbrella seventeen');
   assert.ok(out.miss);
-  assert.match(out.say, /did not catch/);
+  assert.match(out.say, /didn’t get that/);
 });
 
 test('the call window, on the demo clock and across midnight', () => {
@@ -75,4 +77,11 @@ test('radio, silent TV and reactions are understood', () => {
   assert.strictEqual(go('quiet TV').card, 'see');
   assert.strictEqual(go('scold him').kind, 'scold');
   assert.strictEqual(go('laugh at that').kind, 'laugh');
+});
+
+test('the family answers a story, gently when it is big news, and never as you', async () => {
+  const dal = data.stories.find(s => s.id === 'dal');
+  assert.strictEqual(answersTo(dal, 'dadi', reactions).length, 3);
+  assert.ok(answersTo(dal, 'yash', reactions).every(r => r.by !== 'yash'));
+  assert.ok(answersTo(data.stories.find(s => s.id === 'engaged'), 'rahul', reactions).every(r => reactions.gentleOnly.includes(r.kind)));
 });

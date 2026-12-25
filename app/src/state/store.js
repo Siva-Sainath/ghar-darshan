@@ -4,20 +4,22 @@ import data from '../data/raichand.json';
 import home from '../data/home.json';
 import { toStory } from '../core/newsroom.js';
 import { createDirector } from '../core/director.js';
-import { mayAir } from '../core/bulletin.js';
+import { mayAir, bulletinFor } from '../core/bulletin.js';
 import { open as openGift } from '../core/gifts.js';
+import { answersTo } from '../core/family.js';
+import reactions from '../data/reactions.json';
 import { createVoice } from '../voice/voice.js';
 
 // Yours alone.
 const KEY = 'ghar-darshan-v3';
 // The things in the house everyone shares; other tabs on this device see them change.
 const SHARED = 'ghar-shared-v1';
-const MINE = ['viewer', 'room', 'sent', 'arrived', 'results', 'yes', 'off', 'prefs', 'muted', 'silent', 'quiet', 'way', 'big', 'contrast', 'still'];
+const MINE = ['viewer', 'room', 'sent', 'arrived', 'results', 'yes', 'off', 'prefs', 'muted', 'silent', 'quiet', 'way', 'big', 'contrast', 'still', 'heard', 'needs', 'greeted'];
 const OURS = ['decor', 'diyas', 'notes', 'gifts', 'reactions', 'memories'];
 
 const fresh = () => ({
   viewer: 'rahul', room: [], sent: [], arrived: [], results: {}, yes: {}, off: [], prefs: {}, muted: false, silent: [], quiet: false,
-  way: {}, big: 0, contrast: false, still: false,
+  way: {}, big: 0, contrast: false, still: false, heard: [], needs: {}, greeted: [],
   decor: home.seedDecor, diyas: home.seedDiyas, notes: [], gifts: [], reactions: [], memories: [],
 });
 const read = key => { try { return JSON.parse(localStorage.getItem(key)) ?? {}; } catch { return {}; } };
@@ -52,6 +54,8 @@ export function storiesOf(s) {
   const curated = data.stories.filter(x => !x.live || s.arrived.includes(x.id)).map(withPhoto);
   return [...fromMessages, ...curated];
 }
+export const tonight = s => bulletinFor(audienceOf(s), storiesOf(s), membersOf(s), consentOf(s)).items;
+export const nameOf = id => data.people.find(p => p.id === id)?.name ?? (id === 'desk' ? 'The family album' : id);
 export const messagesOf = s => [...data.chat.map(m => ({ ...m, storyId: m.story })), ...s.sent];
 
 export const signed = new Map();
@@ -59,7 +63,7 @@ export const voice = createVoice({ isMuted: () => state.muted, signed });
 export const director = createDirector({
   say: voice.say,
   cue: voice.cue,
-  context: () => ({ audience: audienceOf(state), members: membersOf(state), stories: storiesOf(state), tapes: data.tapes, state: consentOf(state), desk: data.desk, silent: state.silent }),
+  context: () => ({ audience: audienceOf(state), members: membersOf(state), stories: storiesOf(state), tapes: data.tapes, state: consentOf(state), desk: data.desk, silent: state.silent, waits: needsOf(state).waits, answers: story => answersTo(story, state.viewer, reactions) }),
 });
 
 const clock = () => new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
@@ -79,15 +83,18 @@ async function remoteWriter(message, sender) {
 }
 
 // A new line in the family chat. A sample line uses its checked script; anything else goes to the newsroom.
-export async function post({ id, by, at = clock(), text, photo, photos, voice: seconds, clip, story, source }) {
-  const message = { id: id ?? `u${Date.now()}`, by, at, text, photo: photo ?? photos?.[0], photos, voice: seconds, clip, source };
+export async function post({ id, by, at = clock(), text, photo, photos, video, voice: seconds, clip, story, source }) {
+  const message = { id: id ?? `u${stamp()}`, by, at, text, photo: photo ?? photos?.[0], photos, video, voice: seconds, clip, source };
   const sample = data.stories.find(x => x.id === story && x.source === text && x.by === by);
   set(s => ({ sent: [...s.sent.filter(m => m.id !== message.id), { ...message, storyId: sample?.id }] }));
   voice.cue('ping');
   const result = await toStory(message, membersOf(state), { writer: !sample && state.live ? remoteWriter : null });
   if (sample) {
-    set(s => ({ arrived: [...new Set([...s.arrived, sample.id])], results: { ...s.results, [message.id]: { kind: sample.sensitive ? 'waiting' : 'story', trace: result.trace, storyId: sample.id } } }));
-  } else set(s => ({ results: { ...s.results, [message.id]: result } }));
+    set(s => ({ arrived: [...new Set([...s.arrived, sample.id])], results: { ...s.results, [message.id]: { kind: sample.sensitive && !s.yes[sample.id] ? 'waiting' : 'story', trace: result.trace, storyId: sample.id } } }));
+  } else {
+    if (result.story && video) result.story.video = video;
+    set(s => ({ results: { ...s.results, [message.id]: result } }));
+  }
   return { message, result, story: sample ? withPhoto(sample) : result.story };
 }
 export const send = (text, extra = {}) => post({ by: state.viewer, text, ...extra });
@@ -99,6 +106,18 @@ export function receive(line) {
   return post(line);
 }
 
+// What someone told Tara, turned into how the house behaves for them.
+export function applyNeeds(settings) {
+  set(s => ({
+    needs: { ...s.needs, [s.viewer]: settings },
+    big: settings.words === 'xl' ? 2 : settings.words === 'large' ? Math.max(1, s.big) : s.big,
+    contrast: settings.strong ?? s.contrast,
+    still: settings.still ?? s.still,
+    way: { ...s.way, [s.viewer]: settings.see ? 'see' : settings.listen ? 'listen' : 'watch' },
+    prefs: settings.slow ? { ...s.prefs, [s.viewer]: { ...s.prefs[s.viewer], pace: 'slow' } } : s.prefs,
+  }));
+}
+export const needsOf = s => s.needs[s.viewer] ?? {};
 export function watchAs(id) { set({ viewer: id, room: [] }); }
 // The person a story is about says yes. Nobody else can.
 export function sayYes(storyId, personId) {

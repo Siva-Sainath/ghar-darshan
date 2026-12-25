@@ -74,17 +74,20 @@ h1, h2, h3, p { margin: 0; }
 .arrival { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center end; padding: 24px 5vw; pointer-events: none; }
 .board { pointer-events: auto; width: min(440px, 100%); max-height: 100%; overflow: auto; display: grid; gap: 14px; padding: 12px 16px 16px; text-align: center; font-size: var(--fs); animation: card-in .5s 1.6s both; }
 .board h1 { font-size: 44px; line-height: 1; color: var(--terracotta-dark); }
-.board fieldset { margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; }
-.board legend { width: 100%; margin-bottom: 8px; font-size: var(--fs); }
-.way { flex-direction: column; gap: 0; padding: 6px 4px 8px; }
-.way small { font-family: var(--read); font-size: 16px; font-weight: 500; }
+.board.welcome { animation-delay: 0s; }
+.welcome h2 { font-family: var(--read); font-size: calc(var(--fs) * 1.35); font-weight: 600; line-height: 1.3; }
+.welcome .talk { min-height: 84px; }
+.tell { display: flex; gap: 8px; }
+.tell input { flex: 1; min-width: 0; min-height: 52px; padding: 0 12px; font: inherit; color: var(--ink); background: var(--white); border: 3px solid var(--teak-dark); }
+.btn.fine { justify-self: center; font-size: 18px; }
+.extra { display: flex; flex-direction: column; gap: 14px; }
+:root[data-one] .extra { display: none; }
+:root[data-talk] .btn.mic { min-width: 160px; background: var(--marigold-light); }
 
 @media (max-width: 759px) {
   .arrival { place-items: end center; padding: 8px; }
   .board { gap: 10px; padding: 6px 8px 10px; }
   .board h1 { font-size: 36px; }
-  .way small { display: none; }
-  .way { flex-direction: row; gap: 8px; }
   .top { gap: 6px; padding: 6px 6px 8px; }
   .sign { font-size: 18px; padding: 1px 8px 2px; }
   .clocks { gap: 8px; padding: 2px 8px; font-size: 16px; margin-left: auto; }
@@ -110,3 +113,63 @@ h1, h2, h3, p { margin: 0; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; } }
 :root[data-still] *, :root[data-still] *::before { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+
+/* The TV set, its screen and the storybook caption under it. */
+.tvset { padding: 12px; background: var(--teak); border: 4px solid var(--teak-dark); box-shadow: inset 0 4px 0 var(--teak-light), 0 6px 0 var(--teak-dark); }
+.screen { position: relative; aspect-ratio: 5 / 3; background: var(--indigo-dark); border: 6px solid var(--ink); overflow: hidden; }
+.scene { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.photo { position: absolute; right: 8px; bottom: 8px; width: 40%; margin: 0; padding: 4px 4px 0; background: var(--lime); border: 2px solid var(--ink); transform: rotate(2deg); }
+.photo canvas { display: block; width: 100%; }
+video.photo { padding: 2px; }
+.photo figcaption { font-size: 16px; line-height: 1.2; text-align: center; }
+.banner { position: absolute; left: 0; top: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 2px 8px; font-family: var(--title); font-size: 18px; color: var(--lime); background: var(--terracotta-dark); }
+.ident { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: var(--lime); background: repeating-linear-gradient(var(--indigo-dark) 0 6px, var(--indigo) 6px 8px); }
+.ident b { font-family: var(--title); font-size: 36px; color: var(--marigold-light); }
+.caption { padding: 10px 14px; color: var(--lime); background: var(--indigo-dark); border: 3px solid var(--ink); box-shadow: inset 0 0 0 3px var(--indigo); }
+.caption h3 { margin-bottom: 6px; color: var(--marigold-light); }
+.speaker { display: flex; align-items: center; gap: 10px; font-family: var(--title); color: var(--brass-light); }
+.bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 22px; }
+.bars i { width: 5px; height: 22px; background: var(--brass-light); transform-origin: bottom; }
+.bars.off { visibility: hidden; }
+.btn.small { font-size: 18px; padding: 2px 12px; }
+.btn.row { width: 100%; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 12px 10px; text-align: left; }
+.btn.row b { font-weight: 600; }
+.btn.row small { font-family: var(--read); font-size: 16px; font-weight: 500; }
+.tonight, .chat, .timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.timeline { display: flex; flex-wrap: wrap; gap: 6px; }
+.huge { font-size: calc(var(--fs) * 1.7); line-height: 1.15; }
+.huge-text { font-size: calc(var(--fs) * 1.3); line-height: 1.35; }
+.who { display: flex; align-items: center; gap: 10px; }
+.pager { align-items: center; }
+
+/* The radio: cloth front, dial and one big knob. */
+.radio { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 110px; padding: 16px 20px; background: var(--teak); border: 4px solid var(--ink); box-shadow: inset 0 5px 0 var(--teak-light); }
+.dial { flex: 1; height: 100%; display: flex; align-items: center; justify-content: space-around; background: repeating-linear-gradient(90deg, var(--lime3) 0 2px, var(--lime) 2px 12px); border: 3px solid var(--ink); }
+.dial i { width: 6px; height: 100%; }
+.dial i.on { background: var(--terracotta); }
+.knob { width: 64px; height: 64px; border-radius: 50%; background: var(--brass); border: 4px solid var(--ink); box-shadow: inset 0 4px 0 var(--brass-light); position: relative; transition: transform .3s; }
+.knob::after { content: ''; position: absolute; left: 25px; top: 4px; width: 6px; height: 22px; background: var(--ink); }
+.stations { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; }
+
+/* The family chat. */
+.chat li { display: flex; gap: 8px; align-items: flex-start; }
+.chat li.mine { justify-content: flex-end; }
+.bubble { max-width: 85%; padding: 6px 12px 8px; background: var(--white); border: 3px solid var(--teak-dark); overflow-wrap: anywhere; }
+.mine .bubble, .bubble.flying { background: var(--marigold-light); }
+.meta { font-size: 16px; }
+.bubble img:not(.icon), .bubble video { display: block; max-width: 100%; max-height: 180px; margin: 4px 0; }
+.bubble audio { max-width: 100%; }
+.voice-note { display: flex; align-items: center; gap: 6px; }
+.tv-tag { display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 10px; margin-top: 4px; font: 600 18px var(--title); color: var(--lime); background: var(--indigo-dark); border: 0; cursor: pointer; }
+.why { margin: 6px 0 0; padding-left: 20px; font-size: 18px; }
+.flying { position: fixed; z-index: 9; margin: 0; max-width: none; font-size: 18px; list-style: none; pointer-events: none; box-shadow: 0 0 0 6px rgb(247 212 112 / .7); }
+.announce { padding: 10px 14px; background: var(--marigold-light); border: 3px solid var(--teak-dark); display: grid; gap: 10px; }
+.compose { display: flex; gap: 8px; align-items: stretch; }
+.compose textarea { flex: 1; min-width: 0; padding: 8px 12px; font: inherit; color: var(--ink); background: var(--white); border: 3px solid var(--teak-dark); resize: vertical; }
+.suggestion { justify-content: flex-start; text-align: left; font-family: var(--read); }
+.file { position: relative; }
+.file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.file:focus-within { outline: 4px solid var(--brass-light); }
+.check { display: flex; gap: 10px; align-items: flex-start; min-height: 48px; }
+.check input { width: 28px; height: 28px; flex: none; accent-color: var(--terracotta-dark); }
+.btn.recording { background: var(--rani); color: var(--lime); }

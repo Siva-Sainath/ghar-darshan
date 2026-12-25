@@ -2,7 +2,7 @@
 import { mayAir, bulletinFor, relatedTape } from './bulletin.js';
 
 export const VOICE_FOR = { cricket: 'bunty', truck: 'bunty', matchbox: 'bunty', topper: 'bunty', missing: 'bunty', board: 'station', card: 'station', tape: 'album', tender: 'tara' };
-const OFF = { at: 'off', story: null, beat: null, line: '', speaker: null, justIn: false, tape: null, why: '' };
+const OFF = { at: 'off', story: null, beat: null, line: '', speaker: null, justIn: false, tape: null, why: '', reaction: null };
 
 export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
   // context() returns { audience, members, stories, tapes, state, desk, onAired } fresh every time.
@@ -33,7 +33,7 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
       await pause(story.show === 'tender' ? 1200 : 600, signal);
     }
     if (!allowed(story)) return;
-    set({ at: 'story', story, beat: 'headline', justIn, why, line: story.headline, tape: null });
+    set({ at: 'story', story, beat: 'headline', justIn, why, line: story.headline, tape: null, reaction: null });
     await pause(1100, signal);
     set({ beat: 'anchor' });
     await line(story.anchor, 'tara', story.audio?.anchor, signal);
@@ -48,7 +48,19 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
       await line(story.sidekick, role, story.audio?.sidekick, signal);
     }
     set({ beat: 'ask' });
-    await pause(2600, signal);
+    await pause(1800, signal);
+    // Then the family answers back, each in their own voice.
+    for (const r of context().answers?.(story) ?? []) {
+      set({ beat: 'react', reaction: r });
+      cue(r.kind);
+      await line(r.text, r.by, r.audio, signal);
+      await pause(700, signal);
+    }
+    set({ beat: 'ask', reaction: null });
+    aired.push(story);
+    // For someone who likes no hurry, the next story waits for "Next".
+    if (context().waits) await pause(2 ** 31 - 1, signal);
+    await pause(800, signal);
   }
 
   // One old tape, after the news is over, about someone who was in it. Never straight after a quiet story.
@@ -89,7 +101,6 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
         seen.add(item.story.id);
         if (!allowed(item.story)) continue;
         await tell(item.story, item.why, Boolean(urgent?.justIn), signal);
-        aired.push(item.story);
       }
       await replay(signal);
       c = context();

@@ -1,0 +1,185 @@
+import { useEffect, useRef, useState } from 'react';
+import data from '../data/raichand.json';
+import { send, post, messagesOf, storyFor, membersOf, sayYes, keepOff, whoIs, watchAs, director, nameOf, withPhoto } from '../state/store.js';
+import { concerned, blocked } from '../core/bulletin.js';
+import { consentOf } from '../state/store.js';
+import { parseExport, memberFor } from '../core/whatsapp.js';
+import { isNews } from '../core/feed.js';
+import Recorder from '../ui/Recorder.jsx';
+import Face from '../ui/Face.jsx';
+import Icon from '../ui/Icon.jsx';
+
+// A photo, made small enough to keep on this device.
+const shrink = file => new Promise((done, fail) => {
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => {
+    const k = Math.min(1, 640 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    done(c.toDataURL('image/jpeg', .78));
+  };
+  img.onerror = fail;
+  img.src = url;
+});
+const short = file => new Promise(done => {
+  const v = document.createElement('video');
+  v.preload = 'metadata';
+  v.onloadedmetadata = () => done(v.duration <= 31);
+  v.onerror = () => done(false);
+  v.src = URL.createObjectURL(file);
+});
+const src = photo => (photo.startsWith('data:') || photo.startsWith('blob:') ? photo : `/photos/${photo}`);
+
+export default function Chat({ state, app, card }) {
+  const messages = messagesOf(state);
+  const members = membersOf(state);
+  const [text, setText] = useState(card.words ?? '');
+  const [files, setFiles] = useState({ photos: [], video: null });
+  const [why, setWhy] = useState(null);
+  const [note, setNote] = useState('');
+  const [imported, setImported] = useState(null);
+  const end = useRef(null), list = useRef(null);
+  const seen = useRef(null);
+  const onTv = m => { const story = storyFor(state, m); return story && !blocked(story, members, consentOf(state)) ? story : null; };
+  const news = messages.filter(onTv).map(m => m.id);
+
+  // A line that becomes news lifts out of the chat and flies into the TV.
+  useEffect(() => {
+    if (seen.current) for (const id of news) if (!seen.current.has(id)) {
+      const el = list.current.querySelector(`[data-id="${id}"] .bubble`);
+      if (el) setTimeout(() => app.fly(el), 500);
+    }
+    seen.current = new Set([...(seen.current ?? []), ...news]);
+  }, [news.join()]);
+  useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }); }, [messages.length]);
+  useEffect(() => { app.chatOpened(); }, []);
+
+  async function attach(e) {
+    const chosen = [...e.target.files];
+    e.target.value = '';
+    setNote('');
+    const video = chosen.find(f => f.type.startsWith('video/'));
+    if (video && !(await short(video))) return setNote('That video is longer than 30 seconds.');
+    const photos = await Promise.all(chosen.filter(f => f.type.startsWith('image/')).slice(0, 4).map(shrink)).catch(() => []);
+    setFiles({ photos, video: video ? URL.createObjectURL(video) : null });
+  }
+  async function submit(e) {
+    e.preventDefault();
+    const words = text.trim();
+    if (!words && !files.photos.length && !files.video) return;
+    const sample = data.suggestions[state.viewer]?.find(x => x.text === words);
+    setText(''); setFiles({ photos: [], video: null });
+    const out = await send(words, { story: sample?.story, photos: files.photos.length ? files.photos : undefined, video: files.video ?? undefined });
+    setNote(out.result.kind === 'refused' ? out.result.why : out.result.kind === 'chat' ? 'Sent to the chat. It is ordinary talk, so it stays here.' : '');
+  }
+  async function readExport(e) {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const lines = parseExport(await file.text());
+    const found = lines.map(l => ({ ...l, by: memberFor(l.sender, members) })).filter(l => l.by && isNews(l.text)).slice(-20);
+    setImported({ total: lines.length, found, chosen: new Set() });
+  }
+  async function bringIn() {
+    for (const [i, l] of imported.found.entries()) if (imported.chosen.has(i)) await post({ by: l.by, at: l.at, text: l.text, source: 'whatsapp' });
+    setImported(null);
+  }
+
+  const mine = [...messages].reverse().find(m => m.by === state.viewer && state.results[m.id]);
+  const mineResult = mine && state.results[mine.id];
+  const mineStory = mine && storyFor(state, mine);
+  const dadiSees = state.viewer === 'dadi' ? 'yash' : 'dadi';
+  const suggestion = data.suggestions[state.viewer]?.find(x => !messages.some(m => m.by === state.viewer && m.text === x.text));
+
+  function seeAs() {
+    const story = withPhoto(mineStory);
+    watchAs(dadiSees);
+    app.open('tv');
+    director.play(story, { justIn: true });
+    app.say(`You are now ${nameOf(dadiSees)}.`);
+  }
+  const reasons = m => state.results[m.id]?.trace?.map(t => t.result)
+    ?? ['It looked like news.', `It is about ${storyFor(state, m).people.map(nameOf).join(' and ')}. They will not see it.`, 'Sample line with a script that was checked beforehand.'];
+
+  return (
+    <>
+      <ol className="chat" ref={list}>
+        {messages.map(m => {
+          const story = onTv(m);
+          return (
+            <li key={m.id} data-id={m.id} className={m.by === state.viewer ? 'mine' : ''}>
+              {m.by !== state.viewer && <Face id={m.by} size={40} />}
+              <div className="bubble">
+                <p className="meta"><b>{m.by === state.viewer ? 'You' : nameOf(m.by)}</b> {m.at}</p>
+                {m.art && <p>Good morning picture</p>}
+                {(m.photos ?? (m.photo ? [m.photo] : [])).map((p, i) => <img key={i} src={src(p)} alt="Photo from the sender" />)}
+                {m.video && <video src={m.video} controls playsInline />}
+                {m.voice && <p className="voice-note"><Icon name="voice" size={24} />Voice note, {m.voice} seconds</p>}
+                {m.clip && <audio controls src={m.clip} />}
+                {m.text && <p>{m.text}</p>}
+                {story && <button type="button" className="tv-tag" aria-expanded={why === m.id} onClick={() => setWhy(why === m.id ? null : m.id)}><Icon name="tv" size={24} />On the family TV</button>}
+                {why === m.id && <ul className="why">{reasons(m).map((r, i) => <li key={i}>{r}</li>)}</ul>}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      <div ref={end} />
+
+      {mineResult?.kind === 'story' && mineStory && (
+        <div className="announce" role="status">
+          <p>This will play on your family&rsquo;s TV. You will not see news about yourself.</p>
+          <button type="button" className="btn primary" onClick={seeAs}>See it as {nameOf(dadiSees)}</button>
+        </div>
+      )}
+      {mineResult?.kind === 'waiting' && mineStory && (
+        <div className="announce">
+          <p>Big news. It waits for a yes from {concerned(mineStory).map(nameOf).join(' and ')}. Silence means no.</p>
+          {concerned(mineStory).includes(state.viewer) && !state.off.includes(mineStory.id) && (
+            <div className="choices">
+              <button type="button" className="btn primary" onClick={() => sayYes(mineStory.id, state.viewer)}>Yes, tell them</button>
+              <button type="button" className="btn" onClick={() => keepOff(mineStory.id)}>Keep it off the TV</button>
+            </div>
+          )}
+        </div>
+      )}
+      {mineResult?.kind === 'unsure' && (
+        <div className="announce">
+          <p>Who do you mean by {mineResult.story.unsure.join(' and ')}?</p>
+          <div className="choices">{members.filter(p => p.id !== state.viewer).map(p => <button type="button" key={p.id} className="btn small" onClick={() => whoIs(mine.id, p.id)}>{p.name}</button>)}
+            <button type="button" className="btn small" onClick={() => whoIs(mine.id, null)}>Nobody here</button></div>
+        </div>
+      )}
+      {note && <p className="announce" role="status">{note}</p>}
+
+      {suggestion && <button type="button" className="btn suggestion" onClick={() => setText(suggestion.text)}>Use this line: {suggestion.text}</button>}
+      <form className="compose" onSubmit={submit}>
+        <label className="sr-only" htmlFor="line">Write to the family</label>
+        <textarea id="line" rows="2" value={text} onChange={e => setText(e.target.value)} placeholder="Write to the family" />
+        <button type="submit" className="btn primary"><Icon name="send" size={24} />Send</button>
+      </form>
+      <div className="choices">
+        <label className="btn file"><Icon name="photo" size={24} />Photos or video<input type="file" accept="image/*,video/*" multiple onChange={attach} /></label>
+        <Recorder onDone={({ clip, seconds }) => post({ by: state.viewer, text: '', voice: seconds, clip })} />
+      </div>
+      {(files.photos.length > 0 || files.video) && <p className="note">{files.video ? 'Video added. ' : ''}{files.photos.length ? `${files.photos.length} photo${files.photos.length > 1 ? 's' : ''} added. ` : ''}Press Send.</p>}
+      <p className="note">This is a demo. Messages stay on this device.</p>
+
+      <label className="btn file small">Bring in a WhatsApp chat<input type="file" accept=".txt,text/plain" onChange={readExport} /></label>
+      <p className="note">Choose an exported .txt file. It is read on this device and nothing is uploaded. It is a one-time copy, not a live link.</p>
+      {imported && (
+        <div className="announce">
+          <p>{imported.total} lines read, {imported.found.length} could be news. Choose which to add.</p>
+          {imported.found.map((l, i) => (
+            <label key={i} className="check"><input type="checkbox" onChange={e => { const chosen = new Set(imported.chosen); if (e.target.checked) chosen.add(i); else chosen.delete(i); setImported({ ...imported, chosen }); }} /><span><b>{nameOf(l.by)}</b>: {l.text}</span></label>
+          ))}
+          <div className="choices">
+            <button type="button" className="btn primary" disabled={!imported.chosen.size} onClick={bringIn}>Add these</button>
+            <button type="button" className="btn" onClick={() => setImported(null)}>Cancel</button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

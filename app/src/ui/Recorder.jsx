@@ -1,0 +1,41 @@
+import { useEffect, useRef, useState } from 'react';
+import Icon from './Icon.jsx';
+
+// A voice note of up to 30 seconds, kept on this device.
+export default function Recorder({ onDone, label = 'Voice note' }) {
+  const [secs, setSecs] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const rec = useRef(null), timer = useRef(0);
+  const stop = () => { clearInterval(timer.current); if (rec.current?.state === 'recording') rec.current.stop(); };
+  useEffect(() => () => { if (rec.current) rec.current.onstop = null; stop(); rec.current?.stream.getTracks().forEach(t => t.stop()); }, []);
+
+  async function start() {
+    setFailed(false);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const r = new MediaRecorder(stream), parts = [];
+      let n = 0;
+      r.ondataavailable = e => parts.push(e.data);
+      r.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        setSecs(null);
+        const reader = new FileReader();
+        reader.onload = () => onDone({ clip: reader.result, seconds: Math.max(1, n) });
+        reader.readAsDataURL(new Blob(parts, { type: r.mimeType }));
+      };
+      rec.current = r;
+      r.start();
+      setSecs(0);
+      timer.current = setInterval(() => { n += 1; setSecs(n); if (n >= 30) stop(); }, 1000);
+    } catch { setFailed(true); }
+  }
+
+  return (
+    <>
+      <button type="button" className={`btn${secs === null ? '' : ' recording'}`} onClick={secs === null ? start : stop}>
+        <Icon name="mic" size={24} />{secs === null ? label : `Stop (${secs} s)`}
+      </button>
+      {failed && <p className="note">The microphone did not work here. You can type instead.</p>}
+    </>
+  );
+}

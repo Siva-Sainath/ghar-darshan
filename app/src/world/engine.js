@@ -79,6 +79,7 @@ export function createEngine(host, { onTap = () => {}, onArrive = () => {}, redu
   let dpr = 1, cssW = 1, cssH = 1, raf = 0, last = 0, clock = 0, dead = false;
   const inset = { top: 0, right: 0, bottom: 0 };
   let mode = 'home', viewer = 'rahul', mood = null, tvOn = false, news = false, phoneLit = 0, lit = [], decor = [], ghost = null, selected = null;
+  let kin = {};
   let loud = 0, gust = 0, paint = null, radioOn = false, parcels = [], shift = { tx: 0, ty: 0 };
   const cam = { x: 496, y: 300, s: 0 };
   const people = new Map();
@@ -95,7 +96,7 @@ export function createEngine(host, { onTap = () => {}, onArrive = () => {}, redu
 
   const nameTag = p => {
     const name = p.id[0].toUpperCase() + p.id.slice(1);
-    const html = p.id === viewer ? `<b>You</b> ${name}` : p.status ? `<img src="${iconUrl(p.status)}" alt=""><b>${name}</b> ${STATUS_WORD[p.status]}` : `<b>${name}</b>`;
+    const html = p.id === viewer ? `<b>You</b> ${name}` : kin[p.id] ? `<b>${name}</b> ${kin[p.id]}` : p.status ? `<img src="${iconUrl(p.status)}" alt=""><b>${name}</b> ${STATUS_WORD[p.status]}` : `<b>${name}</b>`;
     if (p.html !== html) { p.tag.innerHTML = p.html = html; p.tag.classList.toggle('you', p.id === viewer); }
   };
 
@@ -438,6 +439,7 @@ export function createEngine(host, { onTap = () => {}, onArrive = () => {}, redu
       viewer = id;
       people.get(id).at = null;
     },
+    setRelations(map) { kin = map; },
     setStatus(map) { for (const [id, status] of Object.entries(map)) if (people.has(id)) people.get(id).status = status; },
     // Before "Come in" you are waiting outside the gate.
     waitAtGate() { Object.assign(people.get(viewer), { x: START.x, y: START.y, dir: START.dir, path: [], goal: null }); },
