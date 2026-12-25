@@ -13,3 +13,5 @@
 | Original art and sample photos with credits | No copied game art, no real family | Photographic sample faces |
 | Device-only storage for now | Honest demo, no accounts | Real sharing between phones |
 | Our own chat and WhatsApp export, no bot | WhatsApp does not let an app read a personal group | Automatic import |
+| Sarvam Prism picks the action, word matching only as a fallback | It understood 61 of 66 test sentences; word matching got 34 | A network call for each request |
+| No button for anything not built | A button that opens an empty card breaks trust | The house offers less for now |

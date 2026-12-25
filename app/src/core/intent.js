@@ -3,9 +3,9 @@ import { peopleIn } from './feed.js';
 import { needsIn } from './needs.js';
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
-const REACTIONS = { scold: /\bscold\b/i, tease: /\btease\b/i, proud: /\bso proud\b/i, fuss: /\bfuss\b/i, laugh: /\b(laugh|haha)\b/i, love: /\blove (that|this|it)\b/i, clap: /\b(clap|well played)\b/i, whistle: /\bwhistle\b/i, hug: /^(send (a )?)?hug\b/i };
+export const REACTIONS = { scold: /\bscold\b/i, tease: /\btease\b/i, proud: /\bso proud\b/i, fuss: /\bfuss\b/i, laugh: /\b(laugh|haha)\b/i, love: /\blove (that|this|it)\b/i, clap: /\b(clap|well played)\b/i, whistle: /\bwhistle\b/i, hug: /^(send (a )?)?hug\b/i };
 const DECOR = { rangoli: /rangoli/i, diya: /\bput (a |the )?diya/i, plant: /\bplant\b/i, cushion: /cushion/i, frame: /photo frame/i, garland: /garland|toran/i, lantern: /lantern|kandeel/i, kite: /\bput (a |the )?kite/i };
-const DISHES = ['dal', 'kheer', 'roti', 'paratha', 'pickle', 'chai', 'biryani', 'tadka'];
+export const DISHES = ['dal', 'kheer', 'roti', 'paratha', 'pickle', 'chai', 'biryani', 'tadka'];
 
 const PLACES = { radio: 'the radio', see: 'the TV, without sound', tv: 'the Living Room', cook: 'the Kitchen', study: 'the Study', court: 'the Courtyard', chat: 'the family chat', paper: 'the newspaper', year: 'the TV', gift: 'the gift shelf', decorate: 'Decorate' };
 

@@ -1,7 +1,7 @@
 # User flows
 
-Status: the house, voice bar and cards are in; TV, radio, silent TV and chat are being finished; newspaper, year show and
-decorating are planned.
+Status: voice and typing, the TV room, radio, silent TV, family chat and the call screens work. The kitchen, archive, gifts and
+two-people-at-once are planned.
 
 ## First visit
 ```mermaid
@@ -27,9 +27,12 @@ flowchart LR
 | Say | What happens |
 |---|---|
 | "What did I miss?" | The TV tells tonight's stories |
+| "Any news of Rohan?" | His story, or an offer to call him |
 | "Radio" / "quiet TV" | Listen only, or read with no sound |
-| "Scold him" / "so proud" / "laugh at that" | The family reacts, in character |
-| "Leave a gift for Dadi" | A wrapped gift waits, with your voice |
-| "I'm making dal" | Who in the family can help, and who is free |
-| "When can I call Dadi?" | Good hours across London and Delhi |
-| "Show me our year" (planned) | A told wrap-up of the year |
+| "Scold him" / "so proud" / "laugh at that" | Your reaction, while a story is on |
+| "When can I call Dadi?" / "who is free" | Good hours across London and Delhi |
+| "Tell everyone I got the job" | Written in the family chat, waiting for Send |
+| "My eyes are weak" / "it's too fast" | The home adjusts |
+| "I'm making dal" (kitchen planned) | Says so, and who to call about it |
+| "Leave a gift for Dadi" (planned) | Says so, and offers the family chat |
+| "Order a pizza" | Says it can't, and what it can do |

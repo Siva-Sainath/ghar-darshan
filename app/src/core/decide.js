@@ -1,0 +1,102 @@
+// Words, and what Sarvam Prism made of them, to one thing for the home to do. Pure: no screen, no network,
+// no drawing. Whatever draws the rooms calls this and carries out what comes back:
+//   { say, open?, params?, do?: 'home' | 'hush' | 'comfort' | 'react', kind?, offer?: { label, plan }, miss? }
+// Nothing here ever points at a screen that does not exist.
+import { route, REACTIONS, DISHES } from './intent.js';
+import { peopleIn } from './feed.js';
+import actions from '../data/actions.json' with { type: 'json' };
+
+export const SURE = { act: .7, ask: .4 };
+// The screens that are built.
+export const SCREENS = ['tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who'];
+
+const BY_CARD = { tv: 'news', radio: 'radio', see: 'quiet', paper: 'newspaper', year: 'year', react: 'react', cook: 'cooking', study: 'advice', person: 'call', everyone: 'who', court: 'activity', decorate: 'decorate', needs: 'comfort', quiet: 'hush' };
+const ASK = {
+  news: 'the family news', radio: 'the radio', quiet: 'the news without sound', newspaper: 'the newspaper', year: 'our year', share: 'to tell the family',
+  react: 'to answer the story', gift: 'to leave a gift', support: 'to send some love', cooking: 'help with cooking', advice: 'some advice',
+  call: 'to call someone', who: 'to see who is free', activity: 'to do something together', decorate: 'to decorate', comfort: 'to make this easier', home: 'to go back',
+};
+const SHARE = /^\s*(?:please\s+)?(?:tell|message)\s+(?:everyone|everybody|the family|all)(?:\s+that)?\b[:,]?\s*/i;
+
+// Words that need no help to understand.
+export function shortcut(words) {
+  const t = words.trim().toLowerCase().replace(/[.!]$/, '');
+  if (/^(home|go home|back|go back|close|all rooms)$/.test(t)) return 'home';
+  if (/^(open |show )?(the )?(family )?(chat|messages)$/.test(t)) return 'chat';
+  return null;
+}
+
+// Without the server, the plain word matcher stands in.
+function local(words, members, viewer) {
+  const r = route(words, members, viewer);
+  if (r.miss) return 'unclear';
+  if (r.card === 'gift') return r.mode === 'support' ? 'support' : 'gift';
+  if (r.card === 'chat') return SHARE.test(words) ? 'share' : 'chat';
+  if (r.card === null) return 'home';
+  return BY_CARD[r.card] ?? 'unclear';
+}
+
+// What an action means for this house, today.
+function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir = false }) {
+  const named = peopleIn(words, members, viewer).find(id => id !== viewer) ?? null;
+  const name = id => members.find(m => m.id === id)?.name;
+  const t = words.toLowerCase();
+  const line = (label, id) => ({ label, plan: { say: `Here’s ${name(id)}.`, open: 'person', params: { person: id } } });
+  const soon = (what, instead) => ({ say: `${what} isn’t ready yet. ${instead.say}`, offer: instead.offer });
+  const news = { say: 'I can tell you tonight’s news.', offer: { label: 'Put on the TV', plan: { say: 'Putting on the TV.', open: 'tv' } } };
+  const free = { say: 'You could see who’s free and call.', offer: { label: 'Who is free', plan: { say: 'Here’s everyone.', open: 'everyone' } } };
+
+  switch (action) {
+    case 'news': return { say: 'Putting on the TV.', open: 'tv', params: named ? { about: named } : {} };
+    case 'radio': return { say: 'Turning on the radio.', open: 'radio' };
+    case 'quiet': return { say: 'The news in big words, with no sound.', open: 'see' };
+    case 'chat': return { say: 'Here’s the family chat.', open: 'chat' };
+    case 'share': return { say: 'It’s written in the family chat. Press Send when you’re ready.', open: 'chat', params: { words: words.replace(SHARE, '').trim() } };
+    case 'react': {
+      if (!onAir) return { say: 'Nothing is playing just now. Put on the TV and answer then.', offer: news.offer };
+      return { say: 'Sending that to the TV.', do: 'react', kind: Object.keys(REACTIONS).find(k => REACTIONS[k].test(t)) ?? 'love' };
+    }
+    case 'call': return named ? { say: `Here’s ${name(named)}.`, open: 'person', params: { person: named } } : { say: 'Who would you like? Here’s everyone.', open: 'everyone' };
+    case 'who': return named ? { say: `Here’s ${name(named)}.`, open: 'person', params: { person: named } } : { say: 'Here’s everyone.', open: 'everyone' };
+    case 'gift':
+    case 'support': {
+      const what = action === 'gift' ? 'Leaving gifts' : 'Sending a hug from here';
+      const to = named ? `You can send ${name(named)} a few words in the family chat.` : 'You can send a few words in the family chat.';
+      return soon(what, { say: to, offer: { label: 'Open the chat', plan: { say: 'Here’s the family chat.', open: 'chat' } } });
+    }
+    case 'cooking': {
+      const dish = DISHES.find(d => new RegExp(`\\b${d}\\b`).test(t)) ?? null;
+      const key = dish === 'tadka' ? 'dal' : dish;
+      const cook = named ?? [...(cooks[key] ?? []), 'nandini', 'dadi'].find(id => id !== viewer);
+      return soon('The kitchen', { say: `${name(cook)} ${key ? `knows ${key} well` : 'can help you cook'}.`, offer: line(`See when to call ${name(cook)}`, cook) });
+    }
+    case 'advice': {
+      const topic = /\b(money|salary|sav\w+)\b/.test(t) ? 'Money' : /\b(exam|stud\w+|college)\b/.test(t) ? 'Studies' : 'Career';
+      const who = named ?? [...(advisers[topic] ?? []), 'yash', 'nandini'].find(id => id !== viewer);
+      return { say: `${name(who)} would be a good one to ask.`, offer: line(`See when to call ${name(who)}`, who) };
+    }
+    case 'newspaper': return soon('The family newspaper', news);
+    case 'year': return soon('Our year', news);
+    case 'activity': return soon('Playing together', free);
+    case 'decorate': return soon('Decorating', free);
+    case 'comfort': return { say: 'Of course.', do: 'comfort' };
+    case 'hush': return { say: 'I’ll stay quiet.', do: 'hush' };
+    case 'home': return { say: 'Going home.', do: 'home' };
+    case 'cannot': return { say: actions.cannot.text, miss: true };
+    default: return { say: actions.unclear.text, miss: true };
+  }
+}
+
+// `answer` is { action, sure } from the server, or null when it could not be asked.
+export function decide({ words, answer = null, ...home }) {
+  const short = shortcut(words);
+  if (short) return plan(short, { words, ...home });
+  if (!answer || !(answer.action in actions.actions)) return plan(local(words, home.members, home.viewer), { words, ...home });
+  const { action, sure } = answer;
+  if (sure >= SURE.act) return plan(action, { words, ...home });
+  if (sure < SURE.ask) return plan('unclear', { words, ...home });
+  if (action === 'cannot' || action === 'unclear') return plan(action, { words, ...home });
+  const then = plan(action, { words, ...home });
+  // Something not built already answers with a choice of its own.
+  return then.offer ? then : { say: `Did you mean ${ASK[action]}?`, offer: { label: 'Yes', plan: then } };
+}

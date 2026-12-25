@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Icon from './Icon.jsx';
 
-const ROOMS = [['tv', 'tv', 'Family TV'], ['cook', 'pot', 'Cooking Help'], ['study', 'study', 'Career & Advice'], [null, 'home', 'Home'], ['chat', 'chat', 'Family chat'], ['radio', 'radio', 'Radio']];
+const ROOMS = [['tv', 'tv', 'Family TV'], ['everyone', 'phone', 'Call family'], ['chat', 'chat', 'Family chat'], ['radio', 'radio', 'Radio'], [null, 'home', 'Home']];
 const PROMPT = { listening: 'Listening. Say what you need.', thinking: 'One moment.', idle: 'Say or type what you need' };
 
 export default function Dock({ inRoom, dockRef, card, feedback, voiceState, heard, onSend, onMic, onOpen, inputRef }) {

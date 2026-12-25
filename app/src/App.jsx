@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createEngine } from './world/engine.js';
 import { PEOPLE_SPOTS, roomAt } from './world/map.js';
-import { route } from './core/intent.js';
+import { decide, shortcut } from './core/decide.js';
+import { askAction } from './voice/ask.js';
 import { mayAir } from './core/bulletin.js';
 import data from './data/raichand.json';
 import reactions from './data/reactions.json';
@@ -19,11 +20,20 @@ import { listenTo } from './core/needs.js';
 import { WAYS } from './ui/ways.js';
 import { CARDS } from './cards/index.js';
 
-const ROOM_OF = { tv: 'living', radio: 'living', see: 'living', paper: 'living', year: 'living', chat: 'living', gift: 'living', cook: 'kitchen', study: 'study', court: 'court' };
-const SPOT_OF_THING = { tv: 'tv', radio: 'radio', paper: 'paper', phone: 'chat', diya: 'court', carrom: 'court' };
+const ROOM_OF = { tv: 'living', radio: 'living', see: 'living', chat: 'living' };
+const SPOT_OF_THING = { tv: 'tv', radio: 'radio', phone: 'chat' };
+// Who knows which dish, and who to ask about what, from the family's own details.
+const listed = key => Object.entries(home.people).reduce((all, [id, p]) => { for (const x of p[key]) (all[x] ??= []).push(id); return all; }, {});
+const COOKS = listed('cook'), ADVISERS = listed('advice');
+const HEARING = {
+  silent: 'I didn’t hear anything. Tap Speak and try again.',
+  server: 'I couldn’t catch that just now. Could you type it?',
+  mic: 'I couldn’t hear the mic here. Could you type it?',
+};
 const ROOM_WORDS = { kitchen: 'in the kitchen', living: 'in the living room', study: 'in the study', court: 'in the courtyard' };
 // Cards that are used inside the living room.
 const IN_ROOM = ['tv', 'chat', 'radio'];
+const tidy = words => words.replace(/[.!?]+$/, '');
 const stillWanted = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export default function App() {
@@ -65,6 +75,8 @@ export default function App() {
   function open(name, params = {}) {
     const e = engine.current;
     if (!name) return goHome();
+    // A screen that isn't built is never opened.
+    if (name !== 'react' && !CARDS[name]) return;
     if (name !== 'tv') director.stop();
     // The offer has been taken up.
     setFeedback(f => (f.action ? { text: '' } : f));
@@ -82,33 +94,51 @@ export default function App() {
     say('We’re home. What would you like?');
   }
 
-  function act(words) {
-    // Short orders for whatever is open.
+  // Words from the mic or the text box: Sarvam Prism picks the action, core/decide.js says what it means here.
+  const asked = useRef(0);
+  async function act(words) {
+    const n = ++asked.current;
+    // Short orders for whatever is open need no help.
     const command = words.toLowerCase().match(/^(next|again|slower|pause|stop)[.!]?$/)?.[1];
     if (command && ['tv', 'radio', 'see'].includes(card?.name)) {
       if (card.name === 'tv') command === 'next' ? director.skip() : command === 'again' ? director.start() : director.stop();
       setCard(c => ({ ...c, command, stamp: Date.now() }));
       setVoiceState('success');
       engine.current.setMood(null);
-      return say(`Heard: “${words}”.`);
+      return say(`Heard: “${tidy(words)}”.`);
     }
-    const r = route(words, membersOf(get()), get().viewer);
-    if (r.card === 'needs') return adjust(words);
-    if (r.miss) { setVoiceState('error'); return say(r.say); }
-    clearTimeout(timer.current);
     setVoiceState('thinking');
     engine.current.setMood('thinking');
-    say(r.say);
-    timer.current = setTimeout(() => {
-      engine.current.setMood(null);
-      setVoiceState('success');
-      if (r.card === 'quiet') return set({ quiet: true });
-      open(r.card, r);
-    }, 500);
+    say(`Heard: “${tidy(words)}”. One moment.`);
+    const answer = shortcut(words) ? null : await askAction(words);
+    if (n !== asked.current) return;
+    const onAir = card?.name === 'tv' && ['story', 'replay'].includes(director.get().at);
+    carryOut(decide({ words, answer, members: membersOf(get()), viewer: get().viewer, cooks: COOKS, advisers: ADVISERS, onAir }), words);
+  }
+  function carryOut(out, words) {
+    engine.current.setMood(null);
+    setVoiceState(out.miss ? 'error' : 'success');
+    if (out.do === 'comfort') return adjust(words);
+    if (out.do === 'home') return goHome();
+    if (out.do === 'hush') set({ quiet: true });
+    if (out.do === 'react') open('react', { kind: out.kind });
+    let reply = out.say, offered = out.offer && { label: out.offer.label, run: () => carryOut(out.offer.plan, words) };
+    if (out.open) {
+      open(out.open, out.params);
+      // "Any news of Rohan?" goes straight to his story, or says there is none and offers a call.
+      const about = out.params?.about;
+      if (about) {
+        const item = tonight(get()).find(x => x.story.by === about || x.story.people.includes(about));
+        if (item) director.play(item.story);
+        else { reply = `Nothing new about ${nameOf(about)} tonight.`; offered = { label: `Call ${nameOf(about)}`, run: () => open('person', { person: about }) }; }
+      }
+    }
+    say(`Heard: “${tidy(words)}”. ${reply}`, offered);
   }
 
   function mic() {
-    if (voiceState === 'listening') { stopListening.current?.(); engine.current.setMood(null); return setVoiceState('idle'); }
+    // A second tap ends the recording and sends it.
+    if (voiceState === 'listening') { stopListening.current?.(); return; }
     voice.unlock();
     director.stop();
     setHeard('');
@@ -116,8 +146,8 @@ export default function App() {
     engine.current.setMood('listening');
     stopListening.current = listen({
       onInterim: setHeard,
-      onWords: words => { engine.current.setMood(null); act(words); },
-      onFail: () => { engine.current.setMood(null); setVoiceState('error'); say('I couldn’t hear the mic here. Could you type it?'); inputRef.current?.focus(); },
+      onWords: words => act(words),
+      onFail: why => { engine.current.setMood(null); setVoiceState('error'); say(HEARING[why] ?? HEARING.mic); inputRef.current?.focus(); },
       onLevel: v => engine.current?.setLoudness(v),
     });
   }
@@ -167,17 +197,14 @@ export default function App() {
     e.setStatus(Object.fromEntries(Object.entries(home.people).map(([id, p]) => [id, p.status])));
     e.setViewer(get().viewer);
     e.waitAtGate();
-    return () => { clearTimeout(timer.current); stopListening.current?.(); e.destroy(); };
+    return () => { clearTimeout(timer.current); stopListening.current?.cancel(); e.destroy(); };
   }, []);
 
   const handlers = useRef({});
   handlers.current.tap = tap => {
     if (!entered) return;
     if (tap.person) return tap.person === state.viewer ? open('who') : open('person', { person: tap.person });
-    if (tap.thing) return open(SPOT_OF_THING[tap.thing]);
-    if (tap.room === 'kitchen') return open('cook');
-    if (tap.room === 'study') return open('study');
-    if (tap.room === 'court') return open('court');
+    if (SPOT_OF_THING[tap.thing]) return open(SPOT_OF_THING[tap.thing]);
     if (tap.tile) engine.current.goTo({ ...tap.tile, dir: 'down' });
   };
 
@@ -203,6 +230,8 @@ export default function App() {
       const side = r && r.width < window.innerWidth - 40;
       const bottom = r && !side ? window.innerHeight - r.top : dock, right = side ? window.innerWidth - r.left : 0;
       engine.current.setViewInset({ top, bottom, right });
+      // Cards stop just above the bar, however tall the line over it has grown.
+      document.documentElement.style.setProperty('--dock', `${dock}px`);
       setFree({ x: 0, y: top, w: window.innerWidth - right, h: window.innerHeight - top - bottom });
     };
     measure();
@@ -312,12 +341,12 @@ export default function App() {
             </header>
           ) : <TopBar barRef={topRef} name={me.name} muted={state.muted} onSound={() => set({ muted: !state.muted })} onOpen={open} />}
           {shown && (
-            <Card key={card.name} folded={card.name === 'tv' && !more} title={shown.title} line={shown.line} wide={shown.wide} onHome={goHome} cardRef={setCardEl}>
+            <Card key={card.name + (card.person ?? '')} folded={card.name === 'tv' && !more} title={typeof shown.title === 'function' ? shown.title(card) : shown.title} line={shown.line} wide={shown.wide} onHome={goHome} cardRef={setCardEl}>
               {shown.Body && <shown.Body state={state} app={app} card={card} />}
             </Card>
           )}
           <Dock dockRef={dockRef} inRoom={wantsRoom} inputRef={inputRef} card={card?.name ?? null} feedback={feedback} voiceState={voiceState} heard={heard}
-            onSend={words => { voice.unlock(); engine.current.gust(); act(words); }} onMic={mic} onOpen={name => { open(name); say(name ? `Going to ${CARDS[name].title}.` : 'You are Home.'); }} />
+            onSend={words => { voice.unlock(); engine.current.gust(); act(words); }} onMic={mic} onOpen={name => { open(name); if (name) say(`Here’s ${CARDS[name].title}.`); }} />
         </>
       )}
     </>

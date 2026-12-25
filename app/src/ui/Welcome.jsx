@@ -20,12 +20,12 @@ export default function Welcome({ onDone, boxRef }) {
   useEffect(() => {
     const signal = hush();
     (async () => { await speak(welcome.ask, signal); if (!signal.aborted) await speak(welcome.private, signal); })();
-    return () => { talk.current.abort(); stopMic.current?.(); clearTimeout(timer.current); };
+    return () => { talk.current.abort(); stopMic.current?.cancel(); clearTimeout(timer.current); };
   }, []);
 
   function answer(words) {
     if (!words.trim()) return;
-    stopMic.current?.(); setHearing(false); clearTimeout(timer.current);
+    stopMic.current?.cancel(); setHearing(false); clearTimeout(timer.current);
     const out = listenTo(words, get().needs[get().viewer]);
     if (out.needs.length) applyNeeds(out.settings);
     setReply(out.reply);
@@ -36,7 +36,7 @@ export default function Welcome({ onDone, boxRef }) {
     if (out.reply !== 'unclear') timer.current = setTimeout(() => onDone(out.settings), 4500);
   }
   function mic() {
-    if (hearing) { stopMic.current?.(); return setHearing(false); }
+    if (hearing) return stopMic.current?.();
     hush();
     setHearing(true); setMicNote('');
     stopMic.current = listen({

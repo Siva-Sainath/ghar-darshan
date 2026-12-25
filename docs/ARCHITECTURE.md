@@ -5,7 +5,9 @@ React 19 and Vite, no 3D, no game engine. Rules are plain tested functions; scre
 ```mermaid
 flowchart LR
   subgraph In[What the family does]
-    V[Voice or typing] --> R[core/intent.js<br/>words to a room]
+    M[Mic] --> H[api/hear<br/>Saaras] --> Q[api/route<br/>Sarvam Prism]
+    T2[Typed words] --> Q
+    Q --> R[core/decide.js<br/>action to screen<br/>core/intent.js when offline]
     C[Family chat line] --> N[core/newsroom.js<br/>chat or news]
   end
   subgraph Core[Rules, pure and tested]
@@ -25,13 +27,21 @@ flowchart LR
 ## Folders in `app/src`
 | Folder | What it owns |
 |---|---|
-| `core/` | Product rules. No React, no browser. Run with `node --test` |
+| `core/` | Product rules. No React, no browser, no drawing. Run with `node --test` |
 | `data/` | The sample family, stories, reactions, help people and welcome lines |
 | `state/` | One store, saved in `localStorage` |
 | `voice/` | One call to say a line; small original sounds made with Web Audio |
 | `world/` | Room map, path finding, canvas engine, paint-in arrival |
 | `art/` | Palette and sprite drawing. All art is original and drawn in code |
 | `cards/`, `ui/` | The panels and the frame around the house |
+
+## From words to the screen
+`core/decide.js` takes the words and Prism's `{action, sure}` and returns what to do. It draws nothing, so any view can call it.
+- `sure` 0.7 or more: do it. 0.4 to 0.7: ask "Did you mean ...?" with one button. Below that, or `cannot`: say what the home can do.
+- Names and dishes are picked from the words themselves.
+- A request for something not built says so and offers something that is.
+- If the server can't be reached, `core/intent.js` matches the words on the device.
+- The mic records until a pause or a second tap, 15 seconds at most. If hearing fails, the next tap uses the browser's own recognition where it has one.
 
 ## How one message becomes a story
 ```mermaid
@@ -57,6 +67,9 @@ sequenceDiagram
 - `scripts/record.mjs` records only changed lines. `scripts/listen-back.mjs` sends each recording to Saaras and compares it with the script.
 - Playback order: recording, then the phone's own voice, then captions with reading time.
 
+## Server
+`app/api/hear.js` and `app/api/route.js` are the only places the Sarvam key is used. The Vite dev server runs them locally.
+
 ## Not built yet
-Server functions for live Sarvam calls (Saaras listening, 105B writing, Bulbul speaking new lines), a spending cap that keeps
-400 credits for judges, shared data across devices, and deployment. Today everything is saved on one device.
+Live writing and speaking of new lines, a stored spending cap (today's brake is per running server), the kitchen, archive and
+family rooms, gifts, two people at once, and deployment. Today everything is saved on one device.
