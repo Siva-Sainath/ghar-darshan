@@ -22,6 +22,11 @@ Every step can be skipped. A returning person goes straight in.
 Settings changes any of it later: who you are, home style, family, sound, comfort, each kind of notice, what's hard
 lately, and start again.
 
+## Notices
+Nothing is asked on first load. The phone's permission box appears only when you turn a kind on in Settings, or tap
+yes after the first news ends. A notice comes while the app is open in the background, at most two a day, never in
+quiet hours, and never with the words of a private note.
+
 ## The daily loop
 ```mermaid
 flowchart LR

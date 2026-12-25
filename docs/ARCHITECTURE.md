@@ -79,6 +79,10 @@ sequenceDiagram
 ## Server
 `app/api/hear.js` and `app/api/route.js` are the only places the Sarvam key is used. The Vite dev server runs them locally.
 
+## Notices
+`core/notify.js` decides what may be said (pure, tested); `state/notifying.js` shows it through `public/sw.js`.
+There is no push server: nothing arrives once the app is fully closed.
+
 ## Not built yet
-Live writing and speaking of new lines, a stored spending cap (today's brake is per running server), most things in the
+Push when the app is closed, live writing and speaking of new lines, a stored spending cap (today's brake is per running server), most things in the
 kitchen, chai, memory and pet rooms, gifts, two people at once, and deployment. Today everything is saved on one device.

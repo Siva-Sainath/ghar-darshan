@@ -18,6 +18,9 @@ import { lookId } from './ui/looks.js';
 import { WAYS } from './ui/ways.js';
 import { CARDS } from './cards/index.js';
 import { compose } from './core/together.js';
+import { announce, ask, permission, kindsOn } from './state/notifying.js';
+import { kindOfNote } from './core/notify.js';
+import { callWindow } from './core/callwindow.js';
 
 const HEARING = {
   silent: 'I didn’t hear anything. Tap Speak and try again.',
@@ -278,6 +281,42 @@ export default function App() {
       say(`On the TV: ${story.headline}`, { label: 'Watch', run: () => open('tv') });
     }
   }, [state.arrived, entered]);
+
+  // Things worth a notification while you are looking elsewhere.
+  const seenNotes = useRef(null), seenHere = useRef(Date.now());
+  useEffect(() => {
+    const fresh = state.notes.filter(n => n.to === state.viewer && seenNotes.current && !seenNotes.current.has(n.id));
+    seenNotes.current = new Set(state.notes.map(n => n.id));
+    for (const n of fresh) announce(kindOfNote(n), { name: nameOf(n.from) });
+  }, [state.notes, state.viewer]);
+  useEffect(() => {
+    if (!state.arrived.length) return;
+    const items = tonight(get()), about = items[0]?.story.people.find(id => id !== get().viewer);
+    if (about) announce('broadcast', { count: items.length, name: nameOf(about) });
+  }, [state.arrived]);
+  // Another tab on this device, as someone else, counts as them coming home.
+  useEffect(() => {
+    if (!entered) return;
+    set({ here: { ...get().here, [state.viewer]: Date.now() } });
+  }, [entered, state.viewer]);
+  useEffect(() => {
+    for (const [id, when] of Object.entries(state.here)) if (id !== state.viewer && when > seenHere.current) { seenHere.current = when; announce('together', { name: nameOf(id) }); }
+  }, [state.here]);
+  useEffect(() => {
+    if (!entered) return;
+    const t = setTimeout(() => {
+      const close = membersOf(get()).find(m => m.id === get().viewer)?.prefs.close ?? [];
+      const free = membersOf(get()).find(m => close.includes(m.id) && !callWindow(m, familyNow().clocks).asleep);
+      if (free) announce('goodtime', { name: free.name, time: callWindow(free, familyNow().clocks).time });
+    }, 60000);
+    return () => clearTimeout(t);
+  }, [entered, state.viewer]);
+  // Asked once, after the first show has ended, and only as an offer to tap.
+  useEffect(() => director.subscribe(() => {
+    if (director.get().at !== 'idle' || get().asked || permission() !== 'default' || !kindsOn(get()).broadcast) return;
+    set({ asked: true });
+    say('Shall I tell you when there’s news from home?', { label: 'Yes, tell me', run: async () => say(await ask() === 'granted' ? 'I will, while the home is open in a tab.' : 'That’s all right. I’ll tell you here.') });
+  }), []);
 
   // Someone has answered something you sent: they walk over and say it.
   useEffect(() => {

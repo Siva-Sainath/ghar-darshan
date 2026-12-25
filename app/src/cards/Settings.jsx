@@ -4,7 +4,7 @@ import { FAMILIES } from '../core/families.js';
 import { HARD, hardIn } from '../core/welcome.js';
 import { listenTo } from '../core/needs.js';
 import { HOMES } from '../iso/homes.js';
-import { kindsOn } from '../state/notifying.js';
+import { kindsOn, ask, permission } from '../state/notifying.js';
 import together from '../data/together.json';
 import OwnFamily from '../ui/OwnFamily.jsx';
 import TalkRow from '../ui/TalkRow.jsx';
@@ -24,6 +24,12 @@ export default function Settings({ state }) {
   const [sure, setSure] = useState(false);
   const slow = (state.prefs[state.viewer]?.pace ?? family.people.find(p => p.id === state.viewer)?.prefs.pace) === 'slow';
   const kinds = kindsOn(state);
+  const [allowed, setAllowed] = useState(permission);
+  // The browser is only asked when someone turns a kind on.
+  async function turn(id) {
+    set({ notify: { ...state.notify, [state.viewer]: { ...state.notify[state.viewer], [id]: !kinds[id] } } });
+    if (!kinds[id]) setAllowed(await ask());
+  }
 
   // Changing family keeps you inside: no welcome again.
   function move(id, entry) {
@@ -73,8 +79,12 @@ export default function Settings({ state }) {
 
       <h3>Tell me when</h3>
       <div className="choices">
-        {Object.entries(together.notify.kinds).map(([id, k]) => <Toggle key={id} on={kinds[id]} onClick={() => set({ notify: { ...state.notify, [state.viewer]: { ...state.notify[state.viewer], [id]: !kinds[id] } } })}>{k.label}</Toggle>)}
+        {Object.entries(together.notify.kinds).map(([id, k]) => <Toggle key={id} on={kinds[id]} onClick={() => turn(id)}>{k.label}</Toggle>)}
       </div>
+      {allowed === 'default' && <button type="button" className="btn primary" onClick={async () => setAllowed(await ask())}>Let this browser tell me</button>}
+      <p className="note">{allowed === 'denied' ? 'This browser has notifications blocked, so I’ll tell you here, inside the home.'
+        : allowed === 'unsupported' ? 'This browser can’t show notifications, so I’ll tell you here, inside the home.'
+          : 'At most two a day, never in your quiet hours, and never what was said. They only come while the home is open in a tab.'}</p>
 
       <h3>What’s hard lately</h3>
       <p className="note">Only you see this.</p>
