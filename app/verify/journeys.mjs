@@ -1,0 +1,130 @@
+// One entry per thing a person does. `products` are the Sarvam products that must be reached for it to pass.
+// Each has a file in .claude/skills/verify-ghar-darshan/features/.
+import { HEARD } from './fake-sarvam.mjs';
+
+export const JOURNEYS = [
+  {
+    id: 'first-visit', feature: 'Choose a family and come in', products: [],
+    async run(t) {
+      await t.arrive(); await t.shot('door');
+      await t.click('Choose a family'); await t.shot('families');
+      await t.page.locator('.btn.family').first().click(); await t.shot('who');
+      await t.click(/^I’m /); await t.click('This one'); await t.shot('colour');
+      await t.click('Looks good'); await t.shot('hard');
+      await t.click('Nothing, I’m fine'); await t.click('Come in');
+      await t.page.locator('#prompt').waitFor(); await t.shot('home');
+    },
+  },
+  {
+    id: 'watch-news', feature: 'Watch tonight’s news from the door', products: [],
+    async run(t) {
+      const audio = [];
+      t.page.on('response', r => r.url().includes('/audio/') && r.status() < 400 && audio.push(r.url()));
+      await t.arrive(); await t.click('Watch tonight’s news');
+      await t.page.locator('.tvwords').waitFor(); await t.shot('opening');
+      for (let i = 1; i <= 3; i++) { await t.click(/^Next/); await t.page.waitForTimeout(1500); await t.shot(`story ${i}`); }
+      t.check(audio.length >= 2, 'the recorded Bulbul lines were not played');
+      await t.click(/Back/); await t.shot('back in the room');
+    },
+  },
+  {
+    id: 'ask-home', feature: 'Type what you want (Prism picks the action)', products: ['Sarvam Prism'],
+    async run(t) {
+      await t.comeHome(); await t.shot('room');
+      await t.ask('who is free'); await t.reached('Sarvam Prism'); await t.sees('Call your family'); await t.shot('answered');
+    },
+  },
+  {
+    id: 'ask-home-voice', feature: 'Say what you want (Saaras, then Prism)', products: ['Saaras', 'Sarvam Prism'],
+    async run(t) {
+      await t.comeHome();
+      await t.click(/^Speak$/); await t.page.waitForTimeout(1800); await t.shot('listening'); await t.click(/^Stop$/);
+      await t.reached('Saaras'); await t.reached('Sarvam Prism'); await t.page.locator('#line').waitFor(); t.check(await t.page.locator('#line').inputValue() === HEARD, 'what Saaras heard did not reach the chat box'); await t.shot('heard');
+    },
+  },
+  {
+    id: 'tell-typed', feature: 'Write to the family and it becomes news (105B)', products: ['Sarvam Prism', 'Sarvam 105B'],
+    async run(t) {
+      await t.comeHome();
+      await t.ask(HEARD); await t.reached('Sarvam Prism'); await t.page.locator('#line').waitFor(); await t.shot('written in chat');
+      await t.page.locator('form.compose button[type=submit]').click();
+      await t.reached('Sarvam 105B'); await t.sees(/will play on your family/); await t.shot('became news');
+      await t.click(/^See it as/); await t.page.locator('.tvwords, .tvfull').getByText(/made mango pickle/i).first().waitFor({ timeout: 12000 }); await t.shot('on tv');
+    },
+  },
+  {
+    id: 'tell-voice', feature: 'Tell family by voice, in your own voice in their language', products: ['Dictate', 'Sarvam 105B', 'Voice cloning'],
+    async run(t) {
+      await t.comeHome();
+      await t.click('Tell family'); await t.page.getByRole('checkbox').check(); await t.shot('ready');
+      await t.click('Start talking'); await t.page.waitForTimeout(2200); await t.shot('recording'); await t.click(/^Stop \(/);
+      await t.reached('Dictate'); await t.reached('Sarvam 105B'); await t.sees('This is on tonight’s TV', 20000); await t.shot('on tonight');
+      await t.page.getByRole('combobox').selectOption('hi'); await t.reached('Voice cloning'); await t.sees(/“घर पर/);
+      t.check(t.calls('Voice cloning')[0]?.request.language_code === 'hi-IN', 'the voice was not asked for in Hindi'); await t.shot('in my voice in hindi');
+      await t.page.locator('summary', { hasText: 'How this became news' }).click(); await t.shot('how it became news');
+    },
+  },
+  {
+    id: 'hindi-tv', feature: 'Watch the news in your own language', products: ['Sarvam 105B', 'Bulbul'],
+    async run(t) {
+      await t.comeHome({ prefs: { rahul: { tongue: 'hi' } } });
+      await t.menu('Family news'); await t.page.locator('.tvwords').waitFor();
+      await t.reached('Sarvam 105B'); await t.shot('opening in hindi');
+      // Story voices are fetched as the show opens, so look for the story's line among all Bulbul calls, not only new ones.
+      await t.click(/^Next/); // The headline is painted on the TV's canvas, so it is read from the canvas's label.
+      await t.page.locator('[aria-label*="घर पर आम का अचार बना"]').first().waitFor({ timeout: 15000 }); await t.shot('story in hindi');
+      await t.page.waitForTimeout(1500);
+      t.check(t.calls('Bulbul').some(c => c.request.language_code === 'hi-IN' && c.request.text.includes('अचार')), 'Bulbul was not asked to read the story in Hindi');
+    },
+  },
+  {
+    id: 'before-call', feature: 'One line in their language before you call (Mayura, Bulbul)', products: ['Mayura', 'Bulbul'],
+    async run(t) {
+      await t.comeHome();
+      await t.menu('Call someone'); await t.shot('everyone');
+      await t.click(/Dadi/); await t.shot('dadi');
+      await t.click('Did you eat?'); await t.reached('Mayura'); await t.reached('Bulbul'); await t.sees('Hear it slowly'); await t.shot('line to say');
+      await t.click(/^Call /); await t.sees(/practice call/i); await t.shot('call'); await t.click(/Hang up/);
+    },
+  },
+  {
+    id: 'memory-read', feature: 'Photo of a letter read aloud (Document AI, 105B, Bulbul)', products: ['Document AI', 'Sarvam 105B', 'Bulbul'],
+    async run(t) {
+      await t.comeHome();
+      await t.menu('Memories'); await t.shot('memory room');
+      await t.click(/Yash and the sea/); await t.shot('a memory');
+      await t.click(/Hang a new memory/);
+      await t.page.locator('input[type=file]').first().setInputFiles(new URL('../public/share.jpg', import.meta.url).pathname);
+      await t.click('Yes, read it'); await t.reached('Document AI'); await t.reached('Sarvam 105B'); await t.sees('What the page says'); await t.shot('letter read');
+      const spoken = t.calls('Bulbul').length; await t.click('Read it to me'); await t.reached('Bulbul', 15000, spoken); await t.shot('read aloud');
+    },
+  },
+  {
+    id: 'cook', feature: 'Cook together and ask a question (105B)', products: ['Sarvam 105B'],
+    async run(t) {
+      await t.comeHome();
+      await t.ask('I am cooking dal'); await t.sees(/Step 1 of/); await t.shot('step one');
+      const box = t.page.locator('#talk-row');
+      if (!(await box.count())) t.failures.push('no way to type a cooking question');
+      else { const asked = t.calls('Sarvam 105B').length; await box.fill('it is too salty'); await box.press('Enter'); await t.reached('Sarvam 105B', 15000, asked); await t.sees(/From a computer/);
+        t.check(JSON.stringify(t.calls('Sarvam 105B').at(-1)?.request).includes('too salty'), 'the question was not sent to 105B'); await t.shot('answer'); }
+    },
+  },
+  {
+    id: 'radio', feature: 'Radio and quiet TV', products: [],
+    async run(t) {
+      await t.comeHome();
+      await t.menu('Radio'); await t.page.getByRole('heading', { name: 'Radio' }).waitFor(); await t.shot('radio');
+      await t.ask('quiet TV'); await t.page.getByRole('heading', { name: 'Family TV, no sound' }).waitFor({ timeout: 10000 }); await t.shot('quiet tv');
+    },
+  },
+  {
+    id: 'sarvam-down', feature: 'Sarvam fails and the home still works', products: [], fail: true,
+    async run(t) {
+      await t.comeHome();
+      await t.ask('who is free'); await t.sees('Call your family'); await t.shot('router down');
+      await t.click('Tell family'); await t.click('Start talking'); await t.page.waitForTimeout(1500); await t.click(/^Stop \(/);
+      await t.sees(/off TV/, 30000); await t.shot('could not write it down');
+    },
+  },
+];

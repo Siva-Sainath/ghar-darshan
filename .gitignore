@@ -9,3 +9,4 @@ __pycache__/
 !app/e2e/shots/*.png
 test-results/
 playwright-report/
+app/verify/evidence/

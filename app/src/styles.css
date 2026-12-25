@@ -111,6 +111,8 @@ div.person-row > img, div.person-row > .face { flex: none; }
 .family b { font: 400 22px var(--title); color: var(--maroon); margin-top: 8px; }
 .family span { font-size: 17px; font-weight: 500; line-height: 1.25; padding: 0 12px; }
 .family .picture, .family .picture span { padding: 0; }
+/* The evening sky stands in until a room has been drawn into its box. */
+.family .picture { background: linear-gradient(#2b2257, #6a466f); }
 .family small { font-size: 15px; font-weight: 400; line-height: 1.2; }
 .picture { display: block; width: 100%; height: 170px; overflow: hidden; position: relative; pointer-events: none; }
 .picture > span { position: absolute; left: 50%; top: 50%; width: 400px; height: 260px; overflow: hidden; transform: translate(-50%, -50%) scale(.78); }

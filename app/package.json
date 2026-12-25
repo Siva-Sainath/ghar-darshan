@@ -9,7 +9,10 @@
     "build": "vite build",
     "preview": "vite preview --port 5181 --strictPort",
     "e2e": "playwright test --trace off",
-    "e2e:update": "playwright test --trace off --update-snapshots"
+    "e2e:update": "playwright test --trace off --update-snapshots",
+    "verify": "node verify/run.mjs",
+    "perf": "node verify/perf.mjs",
+    "check": "npm test && npm run e2e && npm run verify -- --viewport=phone,small,desktop && npm run perf"
   },
   "keywords": [],
   "author": "",

@@ -49,6 +49,8 @@ const WARM = [1, .8, .56], COOL = [.78, .74, 1.08];
 // a thin dark line round each thing and a bright one along its top edge.
 export function shade(b, img, { lights, sky, ambient = .4 }) {
   const { W, H, n } = b, out = img.data, lit = b.lit = new Float32Array(n * 3), low = b.occ.filter(q => q[2] < .2 && q[5] - q[2] > .05);
+  // A shadow ray between a lamp and a point it reaches stays inside the lamp's reach, so only what is in reach can block it.
+  const inReach = lights.map(q => b.occ.filter(o => o[0] < q.x + q.r + 1 && o[3] > q.x - q.r - 1 && o[1] < q.y + q.r + 1 && o[4] > q.y - q.r - 1 && o[2] < q.z + q.r + 1 && o[5] > q.z - q.r - 1));
   for (let i = 0; i < n; i++) {
     const j = i * 3; if (!b.id[i]) continue; if (b.glow[i]) { lit[j] = lit[j + 1] = lit[j + 2] = 1; continue; }
     const x = b.pos[j], y = b.pos[j + 1], z = b.pos[j + 2], nx = b.nor[j], ny = b.nor[j + 1], nz = b.nor[j + 2], px = i % W, py = (i / W) | 0, k = BAYER[(py & 3) * 4 + (px & 3)], k2 = BAYER[(px & 3) * 4 + (py & 3)];
@@ -56,11 +58,12 @@ export function shade(b, img, { lights, sky, ambient = .4 }) {
     if (x >= 0 && y >= 0 && z >= 0) { a *= 1 - (nx > .5 ? 0 : .3 * Math.exp(-x * 4.5)) - (ny > .5 ? 0 : .3 * Math.exp(-y * 4.5)) - (nz > .5 ? 0 : .26 * Math.exp(-z * 5)); }
     if (z < .04 && nz > .5) { let near = .3; for (const q of low) { const dx = Math.max(q[0] - x, 0, x - q[3]), dy = Math.max(q[1] - y, 0, y - q[4]); if (dx < near && dy < near) near = Math.min(near, Math.hypot(dx, dy)); } a *= .58 + 1.4 * near; }
     let r = a * COOL[0], g = a * COOL[1], e = a * COOL[2];
-    for (const q of lights) {
+    for (let li = 0; li < lights.length; li++) {
+      const q = lights[li];
       const dx = q.x - x, dy = q.y - y, dz = q.z - z, d2 = dx * dx + dy * dy + dz * dz; if (d2 > q.r * q.r) continue;
       const d = Math.sqrt(d2) || .001, c = (dx * nx + dy * ny + dz * nz) / d; if (c <= 0) continue;
       let f = q.i * (.2 + .8 * c) * (1 - d / q.r) ** 1.5; if (f < .012) continue;
-      if (q.shadow !== false && blocked(b.occ, x + nx * .02, y + ny * .02, z + nz * .02, q.x + k * .5, q.y + k2 * .5, q.z)) f *= .16;
+      if (q.shadow !== false && blocked(inReach[li], x + nx * .02, y + ny * .02, z + nz * .02, q.x + k * .5, q.y + k2 * .5, q.z)) f *= .16;
       const t = q.c ?? WARM; r += f * t[0]; g += f * t[1]; e += f * t[2];
     }
     lit[j] = r; lit[j + 1] = g; lit[j + 2] = e;

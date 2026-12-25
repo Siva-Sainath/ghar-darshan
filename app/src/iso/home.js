@@ -31,7 +31,10 @@ export function createHome(canvas, { still = false, onSpots = () => {}, onRoom =
   function setPan(p) { const m = limit(); pan = Math.max(-m, Math.min(m, p)); if (!zoomed) canvas.style.transform = `translateX(${-m + pan}px)`; }
 
   let glints = [];
+  let builtFor = '';
+  const box = () => `${canvas.parentElement.clientWidth}x${canvas.parentElement.clientHeight}`;
   function build() {
+    builtFor = box();
     const { tall, h: h_ } = size(), h = HOMES[now.home] ?? HOMES.modern; swingArt.clear();
     b = buffer(W, H, Math.round(W / 2), Math.round(UP * Z + (tall ? Math.max(58, h_ * .1) : 10) / S)); K = ROOMS[now.room](b, h, SIDE, { memories: now.memories ?? [] });
     // On a phone, start between the sofa and you, so the family and the TV are both in view.
@@ -103,7 +106,8 @@ export function createHome(canvas, { still = false, onSpots = () => {}, onRoom =
   function frame(n) { if (dead) return; raf = requestAnimationFrame(frame); if (n - last < (slide ? 16 : 70) || document.hidden) return; last = n; const t = n / 1000; if (slide) { const k = Math.min(1, (n - slide.t0) / 520), e = 1 - (1 - k) ** 3, nw = slide.canvas ??= cv(W, H); const g = nw.getContext('2d', { willReadFrequently: true }); paint(g, t); ctx.drawImage(slide.old, Math.round(-W * e * slide.dir), 0); ctx.drawImage(nw, Math.round(W * (1 - e) * slide.dir), 0); if (k === 1) slide = null; return; } paint(ctx, t); }
 
   let down = null; const start = e => { down = { x: e.clientX, pan }; }, move = e => { if (down && !zoomed && H > view) { setPan(down.pan + e.clientX - down.x); tell(); } }, end = () => { down = null; }; const host = canvas.parentElement; host.addEventListener('pointerdown', start); addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
-  const ro = new ResizeObserver(() => { if (b) build(); }); ro.observe(host); raf = requestAnimationFrame(function first(n) { if (dead) return; if (!b) build(); frame(n); });
+  // An observer reports once as soon as it starts, so a room is only built again when its box really changed.
+  const ro = new ResizeObserver(() => { if (b && box() !== builtFor) build(); }); ro.observe(host); raf = requestAnimationFrame(function first(n) { if (dead) return; if (!b) build(); frame(n); });
   return {
     set(patch) { const next = { ...now, ...patch }, moved = b && next.room !== now.room, rebuilt = !b || moved || next.home !== now.home || next.memories !== now.memories || next.city !== now.city || next.photos !== now.photos || JSON.stringify(next.cast) !== JSON.stringify(now.cast); if (moved && !still) { const old = cv(W, H); old.getContext('2d').drawImage(canvas, 0, 0); slide = { old, t0: performance.now(), dir: [1, 2].includes((WALK.indexOf(next.room) - WALK.indexOf(now.room) + 5) % 5) ? 1 : -1 }; } now = next; if (moved) fresh = true; if (rebuilt) build(); if (still && rebuilt) paint(ctx, 0); if (moved) onRoom(now.room); },
     hover(id) { hot = id; if (still && base) paint(ctx, 0); },
