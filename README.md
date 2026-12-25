@@ -3,6 +3,8 @@
 **The news from your own home.** Ammamma says one sentence in Telugu. Sarvam understands it, writes it as news, checks that
 nothing was added, and tells each person in the family in their own language, with the word they call her. Then they hear her own voice.
 
+**[Watch the 35-second demo](docs/video/ghar-darshan-demo.mp4)**: the real app, live Sarvam calls, one sentence told to three people in three languages. (Ammamma's voice in it is made with Bulbul.)
+
 Built for the Sarvam Year-End Hackathon, track "Call Family More", for people who miss home and can't talk every day.
 
 ## What happens
@@ -22,13 +24,23 @@ Around it is a small shared house: a kitchen with jars and recipes, evening chai
 
 Without Sarvam the sample shows still play from recordings, but nobody's own news can be made. The [team of agents](docs/ARCHITECTURE.md#the-newsroom-a-small-team-of-agents) and what each does when it fails is in the architecture page.
 
+## Languages
+Tara tells the news in Hindi, Telugu, Tamil, Malayalam, Kannada, Marathi, Gujarati, Punjabi, Bengali and English. Choose yours in Settings.
+You can talk to the home in any language Saaras hears.
+
 ## Run it
-    cd app
+You need Node 22 or newer.
+
+    git clone https://github.com/Siva-Sainath/ghar-darshan
+    cd ghar-darshan/app
     npm install
     npm run dev        # http://localhost:5180
     npm test
 
-For live news, put `SARVAM_API_KEY=...` in `app/.env.local` (never committed). Without it the sample families still work.
+For live news, [make a Sarvam key](https://indus.sarvam.ai/key-management), put `SARVAM_API_KEY=...` in `app/.env.local` (never committed), and start again.
+Without it the sample families still work.
+
+To try the main thing: come in, tap **More**, then **Say something**. Talk, tap Stop, then **See it on TV**.
 
 ## Rules the product keeps
 - Nobody sees news about themselves.
