@@ -97,7 +97,7 @@
   {
    "id": "rahul",
    "name": "Rahul",
-   "city": "Delhi",
+   "city": "London",
    "find": [
     "rahul"
    ],
@@ -247,30 +247,30 @@
  ],
  "stories": [
   {
-   "id": "auto",
+   "id": "dal",
    "by": "rahul",
    "people": [
-    "rahul"
+    "rahul",
+    "nandini"
    ],
    "topics": [
-    "arrivals",
+    "food",
     "funny"
    ],
-   "show": "truck",
-   "source": "landed. no driver, no flowers. taking an auto",
-   "headline": "Rahul has landed, and is taking an auto",
-   "anchor": "Rahul has landed. No driver, no flowers. He is taking an auto.",
-   "sidekick": "No driver! No flowers! One auto, and the crowd goes wild!",
-   "ask": "Ask him how the auto ride is going.",
+   "show": "matchbox",
+   "source": "made Maa’s dal today. burnt the tadka. ate it anyway",
+   "headline": "Rahul burnt the tadka, and ate it anyway",
+   "anchor": "Rahul made Maa’s dal today. He burnt the tadka. And then he ate it anyway.",
+   "sidekick": "Burnt, but finished! That is how you know it’s home food!",
+   "ask": "Ask him if he wants help next time.",
    "live": true,
-   "photo": "arrival.jpg",
    "scene": {
-    "title": "Auto Wala",
-    "sub": "No driver. No flowers."
+    "title": "Maa’s dal",
+    "sub": "Slightly burnt"
    },
    "audio": {
-    "anchor": null,
-    "sidekick": null
+    "anchor": "dal-1-c79b10",
+    "sidekick": "dal-2-0fe57b"
    }
   },
   {
@@ -284,10 +284,10 @@
    ],
    "show": "topper",
    "source": "Hello? Is it on?",
-   "headline": "Yash sends a four-second voice note",
-   "anchor": "Yash has sent a voice note. It is four seconds long, and it says: “Hello? Is it on?”",
-   "sidekick": "Testing, testing! Sir, it is on! It is on!",
-   "ask": "Ask him to send the next one.",
+   "headline": "Yash sent a voice note",
+   "anchor": "Yash sent the family a voice note. It’s four seconds long. All he says is, “Hello? Is it on?”",
+   "sidekick": "Yes sir, it’s on! We can all hear you!",
+   "ask": "Ask him to send another one.",
    "voice": 4,
    "scene": {
     "title": "It was on!",
@@ -295,8 +295,8 @@
     "tag": "4 seconds"
    },
    "audio": {
-    "anchor": null,
-    "sidekick": null
+    "anchor": "voicenote-1-768e0a",
+    "sidekick": "voicenote-2-4e30f8"
    }
   },
   {
@@ -311,10 +311,10 @@
    ],
    "show": "cricket",
    "source": "changed 6 times for one lunch. at HOME. dal chawal.",
-   "headline": "Poo changes six times for one lunch",
-   "anchor": "Poo changed six times for one lunch. The lunch was at home. It was dal chawal.",
-   "sidekick": "And that is a SIX! Six outfits, one lunch! The cupboard is all out!",
-   "ask": "Ask her which one won.",
+   "headline": "Six outfits for one lunch",
+   "anchor": "Poo changed her outfit six times, just for lunch. And lunch was dal chawal, at home!",
+   "sidekick": "Six outfits for one lunch! That is a SIX, straight out of the cupboard!",
+   "ask": "Ask her which outfit won.",
    "scene": {
     "a": "Poo",
     "b": "Lunch",
@@ -336,8 +336,8 @@
     "tag": "Venue: home"
    },
    "audio": {
-    "anchor": null,
-    "sidekick": "en-outfits-2"
+    "anchor": "outfits-1-c32a3f",
+    "sidekick": "outfits-2-9fb7fc"
    }
   },
   {
@@ -353,9 +353,9 @@
    ],
    "show": "missing",
    "source": "Krish told his teacher the dog ate his homework. WHICH DOG",
-   "headline": "Homework eaten by a dog. Which dog?",
-   "anchor": "Krish told his teacher that the dog ate his homework. Anjali has one question. Which dog?",
-   "sidekick": "Wanted: one dog. Last seen near the homework!",
+   "headline": "The dog ate Krish’s homework. Which dog?",
+   "anchor": "Krish told his teacher that the dog ate his homework. Anjali just wants to know one thing. Which dog?",
+   "sidekick": "If you see this dog, please check it for homework!",
    "ask": "Ask him the dog’s name.",
    "scene": {
     "title": "Wanted",
@@ -367,8 +367,8 @@
     ]
    },
    "audio": {
-    "anchor": null,
-    "sidekick": null
+    "anchor": "homework-1-124856",
+    "sidekick": "homework-2-d2d718"
    }
   },
   {
@@ -382,9 +382,9 @@
    ],
    "show": "tender",
    "source": "Dada ki purani chitthiyan mil gayi. Ek padhi. Baaki kal.",
-   "headline": "Dadi finds Dada’s old letters",
-   "anchor": "Dadi has found Dada’s old letters. She read one. The rest are for tomorrow.",
-   "sidekick": "There is no joke in this story. If you have ten minutes, ask her to read you the next one.",
+   "headline": "Dadi found Dada’s old letters",
+   "anchor": "Dadi found Dada’s old letters. She has read just one. She’s keeping the rest for tomorrow.",
+   "sidekick": "If you’re free, give her a call. Maybe she’ll read one to you.",
    "ask": "Ask her to read you one.",
    "voice": 9,
    "scene": {
@@ -392,8 +392,8 @@
     "sub": "One today. The rest tomorrow."
    },
    "audio": {
-    "anchor": null,
-    "sidekick": "en-letters-2"
+    "anchor": "letters-1-749000",
+    "sidekick": "letters-2-372696"
    }
   },
   {
@@ -407,18 +407,18 @@
    ],
    "show": "topper",
    "source": "DID IT. 10K. First time ever 🏅",
-   "headline": "Anjali runs her first 10K",
-   "anchor": "Anjali has done it. Ten kilometres, for the first time ever.",
-   "sidekick": "Ten kilometres! One medal! Full marks to the legs!",
-   "ask": "Ask her how the legs are.",
+   "headline": "Anjali ran her first 10K",
+   "anchor": "Anjali just ran ten kilometres, for the first time ever! She did it!",
+   "sidekick": "Ten K! Somebody give her a medal! Oh wait, she’s already got one!",
+   "ask": "Ask her how her legs feel.",
    "scene": {
     "title": "Congratulations!",
     "sub": "First 10K",
     "tag": "First time ever"
    },
    "audio": {
-    "anchor": null,
-    "sidekick": "en-marathon-2"
+    "anchor": "marathon-1-a733c5",
+    "sidekick": "marathon-2-2a2a19"
    }
   },
   {
@@ -433,8 +433,8 @@
    "show": "board",
    "source": "Booked it. Home on Sunday. No fuss please.",
    "headline": "Rohan is coming home on Sunday",
-   "anchor": "Rohan has booked it. He is home on Sunday, and he asks for no fuss.",
-   "sidekick": "Your attention please. One son is arriving on Sunday. Fuss is strictly not permitted.",
+   "anchor": "Rohan is coming home this Sunday! His ticket is booked. And he says, please, no fuss.",
+   "sidekick": "Attention please. Rohan arrives on Sunday. Please do not make a fuss. We know you will.",
    "ask": "Ask him what he wants to eat first.",
    "scene": {
     "title": "Arrivals",
@@ -458,8 +458,8 @@
     ]
    },
    "audio": {
-    "anchor": null,
-    "sidekick": null
+    "anchor": "sunday-1-a3ce0d",
+    "sidekick": "sunday-2-b2a62d"
    }
   },
   {
@@ -473,9 +473,9 @@
    ],
    "show": "card",
    "source": "He asked. I said yes!! Tara, you can tell everyone 💍",
-   "headline": "Poo is engaged, and says we may tell",
-   "anchor": "The happiest news of the week. Poo is engaged, and she has said we may tell you.",
-   "sidekick": "With great joy, the family is invited to ring her, one at a time please.",
+   "headline": "Poo is engaged!",
+   "anchor": "Poo is engaged! He asked, and she said yes. And she wants all of us to know.",
+   "sidekick": "Attention please. The whole family may now call Poo. One at a time, please!",
    "ask": "Call and congratulate her.",
    "live": true,
    "sensitive": true,
@@ -487,8 +487,8 @@
     ]
    },
    "audio": {
-    "anchor": "en-engaged-1",
-    "sidekick": "en-engaged-2"
+    "anchor": "engaged-1-ec6078",
+    "sidekick": "engaged-2-6e20d4"
    }
   },
   {
@@ -504,9 +504,9 @@
    ],
    "show": "matchbox",
    "source": "Kheer is ready since morning. Rahul, wash your hands first.",
-   "headline": "Kheer ready since morning",
-   "anchor": "Nandini says the kheer has been ready since morning. Rahul is to wash his hands first.",
-   "sidekick": "First the hands, then the kheer! Rules of the house!",
+   "headline": "Nandini’s kheer is ready",
+   "anchor": "Nandini’s kheer has been ready since morning. She has just one rule. Rahul has to wash his hands first.",
+   "sidekick": "Wash your hands first, then eat! Every house has this rule!",
    "ask": "Ask her to save you a bowl.",
    "live": true,
    "scene": {
@@ -515,8 +515,8 @@
     "corner": "Wash hands"
    },
    "audio": {
-    "anchor": null,
-    "sidekick": null
+    "anchor": "kheer-1-ad71d8",
+    "sidekick": "kheer-2-ebd49d"
    }
   },
   {
@@ -531,10 +531,10 @@
    ],
    "show": "board",
    "source": "missed the train by 1 min. was buying a samosa. worth it",
-   "headline": "Rohan misses train by one minute, blames samosa",
-   "anchor": "Rohan missed his train by one minute. He was buying a samosa. He says it was worth it.",
-   "sidekick": "Your attention please. Passenger Rohan is running one minute late. The train was not. The samosa has arrived safely.",
-   "ask": "Ask him if it was worth it.",
+   "headline": "Rohan missed his train for a samosa",
+   "anchor": "Rohan missed his train by one minute, because he was buying a samosa. He says it was worth it.",
+   "sidekick": "Attention please. The train has left. Rohan has not. But he does have a samosa.",
+   "ask": "Ask him how the samosa was.",
    "live": true,
    "scene": {
     "title": "Departures",
@@ -558,8 +558,8 @@
     ]
    },
    "audio": {
-    "anchor": null,
-    "sidekick": "en-train-2"
+    "anchor": "train-1-50490d",
+    "sidekick": "train-2-2af38c"
    }
   },
   {
@@ -575,10 +575,10 @@
    ],
    "show": "truck",
    "source": "Bhaiya gave dhaniya FREE. plus 2 chillies. I only said leave it",
-   "headline": "Anjali gets the coriander free, plus two chillies",
-   "anchor": "Anjali got the coriander free, plus two chillies. She only said, “leave it”.",
-   "sidekick": "Leave it, she said. And the price left!",
-   "ask": "Ask her for the technique.",
+   "headline": "Free dhaniya, and two chillies too",
+   "anchor": "Anjali got her dhaniya for free, and two chillies with it. All she said was, “leave it.”",
+   "sidekick": "She said leave it, and the price left!",
+   "ask": "Ask her how she does it.",
    "live": true,
    "scene": {
     "title": "Dhaniya Free",
@@ -586,8 +586,8 @@
     "tag": "Just say “leave it”"
    },
    "audio": {
-    "anchor": null,
-    "sidekick": null
+    "anchor": "dhaniya-1-cc8a49",
+    "sidekick": "dhaniya-2-86c0f2"
    }
   }
  ],
@@ -606,11 +606,11 @@
    "year": "1999",
    "source": "Winter, 1999. Nandini began to dance at eight. The band went home at eleven. Nandini did not.",
    "headline": "Nandini outdances the wedding band",
-   "anchor": "Winter, 1999. Nandini began to dance at eight. The band went home at eleven. Nandini did not.",
+   "anchor": "Winter, 1999. Nandini started dancing at eight. At eleven, the band went home. Nandini kept dancing.",
    "sidekick": null,
    "ask": "Ask her which song it was.",
    "audio": {
-    "anchor": "en-t-wedding-1",
+    "anchor": "t-wedding-1-03a9cd",
     "sidekick": null
    }
   },
@@ -628,11 +628,11 @@
    "year": "2004",
    "source": "Two thousand four. Rohan drove the car for the first time. The flowerpot was never found.",
    "headline": "Rohan drives for the first time, flowerpot missing",
-   "anchor": "Two thousand four. Rohan drove the car for the first time. The flowerpot was never found.",
+   "anchor": "In 2004, Rohan drove the car for the first time. We never found the flowerpot.",
    "sidekick": null,
    "ask": "Ask him about the flowerpot.",
    "audio": {
-    "anchor": "en-t-car-1",
+    "anchor": "t-car-1-6e2a97",
     "sidekick": null
    }
   },
@@ -650,11 +650,11 @@
    "year": "2009",
    "source": "Two thousand nine. Yash searched for his glasses for two hours. They were on his head. Nobody told him.",
    "headline": "Yash searches two hours for glasses on his own head",
-   "anchor": "Two thousand nine. Yash searched for his glasses for two hours. They were on his head. Nobody told him.",
+   "anchor": "In 2009, Yash spent two hours looking for his glasses. They were on his head. And nobody told him.",
    "sidekick": null,
    "ask": "Ask him who knew.",
    "audio": {
-    "anchor": "en-t-glasses-1",
+    "anchor": "t-glasses-1-7684e2",
     "sidekick": null
    }
   },
@@ -672,11 +672,11 @@
    "year": "2013",
    "source": "Two thousand thirteen. Poo needed one passport photo. The studio took two hundred and twelve.",
    "headline": "Poo takes 212 shots for one passport photo",
-   "anchor": "Two thousand thirteen. Poo needed one passport photo. The studio took two hundred and twelve.",
+   "anchor": "In 2013, Poo needed one passport photo. The studio had to take two hundred and twelve.",
    "sidekick": null,
    "ask": "Ask her which one they used.",
    "audio": {
-    "anchor": "en-t-photo-1",
+    "anchor": "t-photo-1-711fff",
     "sidekick": null
    }
   },
@@ -694,11 +694,11 @@
    "year": "2020",
    "source": "Two thousand twenty. Dadi made her first video call. For forty minutes, the family spoke to her forehead.",
    "headline": "Family meets Dadi’s forehead on video call",
-   "anchor": "Two thousand twenty. Dadi made her first video call. For forty minutes, the family spoke to her forehead.",
+   "anchor": "In 2020, Dadi made her first video call. For forty minutes, we all talked to her forehead.",
    "sidekick": null,
    "ask": "Video call her today.",
    "audio": {
-    "anchor": "en-t-video-1",
+    "anchor": "t-video-1-221f1d",
     "sidekick": null
    }
   }
@@ -823,28 +823,27 @@
  "suggestions": {
   "rahul": [
    {
-    "story": "auto",
-    "text": "landed. no driver, no flowers. taking an auto",
-    "photo": "arrival.jpg"
+    "story": "dal",
+    "text": "made Maa’s dal today. burnt the tadka. ate it anyway"
    }
   ]
  },
  "desk": {
   "open": {
-   "text": "Good evening. This is Ghar Darshan, and I am Tara.",
-   "audio": null
+   "text": "Hi, I’m Tara, and this is Ghar Darshan. Here’s what’s been happening at home.",
+   "audio": "desk-open-46ee92"
   },
   "justin": {
-   "text": "Hold on. Something is just coming in.",
-   "audio": null
+   "text": "Wait, something just came in.",
+   "audio": "desk-justin-96def8"
   },
   "end": {
-   "text": "That is all from home for now. If someone made you smile, call them.",
-   "audio": "en-end"
+   "text": "That’s everything from home. If someone made you smile, give them a call.",
+   "audio": "desk-end-0e1dff"
   },
   "none": {
-   "text": "All quiet at home. That is also good news. Why not call someone?",
-   "audio": "en-none"
+   "text": "It’s quiet at home today. That makes it a good time to call someone.",
+   "audio": "desk-none-f21d50"
   }
  }
 }
