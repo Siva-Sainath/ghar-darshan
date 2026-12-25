@@ -9,7 +9,7 @@ export default function TopBar({ barRef, clocks, muted, onSound, onOpen }) {
       <h1 className="sign">Ghar Darshan</h1>
       <p className="clocks">{clocks.map(c => <span key={c.city}>{c.city} <b>{time(c)}</b></span>)}</p>
       <nav aria-label="The house">
-        <button type="button" className="btn" aria-pressed={!muted} onClick={onSound}><Icon name={muted ? 'soundOff' : 'soundOn'} size={24} />{muted ? 'Sound off' : 'Sound on'}</button>
+        <button type="button" className="btn sound" aria-pressed={!muted} onClick={onSound}><Icon name={muted ? 'soundOff' : 'soundOn'} size={24} />{muted ? 'Sound off' : 'Sound on'}</button>
         <button type="button" className="btn" onClick={() => onOpen('easy')}><Icon name="eye" size={24} />Settings</button>
       </nav>
     </header>

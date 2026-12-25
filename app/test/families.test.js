@@ -64,6 +64,13 @@ test('stories with no recording still play, as text', async () => {
   assert.ok(!spoken.some(l => /Kabir/.test(l.text)));
 });
 
+test('there is always company in the living room', () => {
+  for (const { id, you, home } of FAMILIES) {
+    const there = familyOf(id).cast(you).filter(c => c.room === 'living' && !c.you);
+    assert.ok(there.length >= (home === 'joint' ? 3 : 2), `${id} ${there.length}`);
+  }
+});
+
 test('a family you type in starts empty, and borrows a face for each person', () => {
   const own = customFamily({ name: 'The Raos', home: 'south', city: 'Kochi', you: 1, people: [{ name: 'Sita', role: 'mother' }, { name: 'Ravi', role: 'son', city: 'London' }, { name: ' ', role: 'son' }] });
   const f = familyOf('own', own);

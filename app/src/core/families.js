@@ -77,6 +77,17 @@ function storyFrom(s, people) {
   return { topics: topics.length ? topics : ['funny'], show: showFor(topics), audio: {}, scene: { title: people.find(p => p.id === s.by)?.name ?? '', sub: 'From the family chat' }, ...s };
 }
 
+// At least two people to sit with in the living room, three in a joint home or a big family.
+function filled(rooms, ids, want) {
+  const inRoom = room => ids.filter(id => rooms[id] === room);
+  while (inRoom('living').length < want) {
+    const from = ['chai', 'kitchen', 'pets'].sort((a, b) => inRoom(b).length - inRoom(a).length)[0];
+    const id = inRoom(from).at(-1);
+    if (!id) break;
+    rooms[id] = 'living';
+  }
+  return rooms;
+}
 function roomFor(x, n) {
   if (x.gen === 0) return 'chai';
   if (x.p.role === 'mother') return 'kitchen';
@@ -95,7 +106,8 @@ function plain(f) {
     }
     return { ...x.p, find: [x.p.name.toLowerCase()], kin, prefs: prefs(x.gen) };
   });
-  const rooms = Object.fromEntries(at.map((x, n) => [x.p.id, roomFor(x, n)]));
+  const others = at.map(x => x.p.id).filter(id => id !== f.you);
+  const rooms = filled(Object.fromEntries(at.map((x, n) => [x.p.id, roomFor(x, n)])), others, f.home === 'joint' || others.length > 4 ? 3 : 2);
   const stories = (f.stories ?? []).map(s => storyFrom(s, f.people));
   const cooks = at.filter(x => x.gen < 2 && x.sex === 'f' && x.p.id !== f.you).map(x => x.p.id);
   const elders = at.filter(x => x.gen < 2 && x.p.id !== f.you).map(x => x.p.id);

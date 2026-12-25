@@ -52,6 +52,15 @@ export default function App() {
   useEffect(() => { setMore(false); }, [card?.name]);
   useEffect(() => { if (!mark) return; const t = setTimeout(() => setMark(null), 2500); return () => clearTimeout(t); }, [mark]);
 
+  // A room's things are named the first time you are in it.
+  const [intro, setIntro] = useState(false);
+  useEffect(() => {
+    if (!entered) return;
+    const first = !get().visited.includes(at);
+    setIntro(first);
+    if (first) set({ visited: [...get().visited, at] });
+  }, [entered, at]);
+
   // Into the television: the living room first, then closer until the picture is the screen.
   const watching = entered && card?.name === 'tv';
   useEffect(() => {
@@ -282,7 +291,7 @@ export default function App() {
       return id === state.viewer ? `You, ${nameOf(id)}` : whoIs(state, id);
     }
     // The memory doors drawn in the room are the Raichands' own.
-    if (family.id !== 'raichand' && spot.id.startsWith('m-')) return 'A memory door';
+    if (family.id !== 'raichand' && spot.id.startsWith('m-')) return 'Add a memory';
     return spot.label;
   };
   // What a tap on something in the room does.
@@ -303,7 +312,7 @@ export default function App() {
 
   return (
     <>
-      <Home room={at} homeStyle={state.style ?? family.home} cast={cast} still={state.still || stillWanted()} label={labelOf} onPick={pick} homeRef={home} />
+      <Home room={at} homeStyle={state.style ?? family.home} cast={cast} still={state.still || stillWanted()} waiting={family.id !== 'raichand'} intro={intro} label={labelOf} onPick={pick} homeRef={home} />
       <ul className="sr-only" aria-label="Who is where">
         {members.map(m => <li key={m.id}>{m.id === state.viewer ? `${m.name} (you)` : m.name}: {family.doing[m.id]}.</li>)}
       </ul>
@@ -319,7 +328,7 @@ export default function App() {
             </Card>
           )}
           <Dock dockRef={dockRef} inputRef={inputRef} card={card?.name ?? null} feedback={feedback} voiceState={voiceState} heard={heard}
-            onSend={words => { voice.unlock(); act(words); }} onMic={mic} onRooms={() => open('rooms')} />
+            onSend={words => { voice.unlock(); act(words); }} onMic={mic} onRooms={() => open('rooms')} muted={state.muted} onSound={() => set({ muted: !state.muted })} />
         </>
       )}
     </>

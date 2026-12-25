@@ -3,7 +3,7 @@ import Icon from './Icon.jsx';
 
 const PROMPT = { listening: 'Listening. Say what you need.', thinking: 'One moment.', idle: 'Say or type what you need' };
 
-export default function Dock({ dockRef, card, feedback, voiceState, heard, onSend, onMic, onRooms, inputRef }) {
+export default function Dock({ dockRef, card, feedback, voiceState, heard, onSend, onMic, onRooms, inputRef, muted, onSound }) {
   const [text, setText] = useState('');
   const send = e => { e.preventDefault(); if (text.trim()) { onSend(text.trim()); setText(''); } };
   const listening = voiceState === 'listening';
@@ -13,6 +13,7 @@ export default function Dock({ dockRef, card, feedback, voiceState, heard, onSen
         <p>{listening ? heard || PROMPT.listening : feedback.text}</p>
         {!listening && feedback.action && <button type="button" className="btn primary" onClick={feedback.action.run}>{feedback.action.label}</button>}
       </div>
+      <button type="button" className="btn sound" aria-pressed={!muted} onClick={onSound}><Icon name={muted ? 'soundOff' : 'soundOn'} size={24} />{muted ? 'Sound off' : 'Sound on'}</button>
       <form className="bar" onSubmit={send}>
         <button type="button" className={`btn mic${listening ? ' on' : ''}`} aria-pressed={listening} onClick={onMic}><Icon name="mic" />{listening ? 'Stop' : 'Speak'}</button>
         <label className="sr-only" htmlFor="prompt">Say or type what you need</label>

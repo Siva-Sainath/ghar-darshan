@@ -4,8 +4,6 @@ import { listenTo } from '../core/needs.js';
 import { FAMILIES } from '../core/families.js';
 import { whoAmI, hardIn, colourIn, roomFor, HARD, COLOUR_NAMES } from '../core/welcome.js';
 import { HOMES } from '../iso/homes.js';
-import { person } from '../art/people.js';
-import { lookId } from './looks.js';
 import { get, set, applyNeeds, voice, chooseFamily, watchAs, familyNow, useStore } from '../state/store.js';
 import FamilyPicture from './FamilyPicture.jsx';
 import OwnFamily from './OwnFamily.jsx';
@@ -15,23 +13,14 @@ import Face from './Face.jsx';
 export const lineFor = reply => welcome.replies[reply] ?? welcome.kind[reply] ?? welcome[reply];
 export const speak = (line, signal) => voice.say({ text: line.text, audio: line.audio, role: 'tara' }, signal);
 
-// You, as you will stand in the home, big enough to see.
-function Mirror({ sprite, colour }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const art = person(lookId(sprite, colour)), c = ref.current;
-    c.width = art.width; c.height = art.height;
-    c.getContext('2d').drawImage(art, 0, 0);
-  }, [sprite, colour]);
-  return <canvas ref={ref} className="mirror" role="img" aria-label={colour ? `You, in ${colour}` : 'You'} />;
-}
-
 // Four short steps. Each has an answer already chosen, so tapping through takes a few seconds.
 export default function Welcome({ onDone, boxRef }) {
   const state = useStore();
   const family = familyNow(state);
   const [step, setStep] = useState('who');
   const [own, setOwn] = useState(false);
+  // Nobody is listed until a family has been picked.
+  const [picked, setPicked] = useState(false);
   const [note, setNote] = useState('');
   const [reply, setReply] = useState(null);
   const talk = useRef(null), timer = useRef(0);
@@ -50,15 +39,15 @@ export default function Welcome({ onDone, boxRef }) {
   function pickFamily(id, entry) {
     chooseFamily(id, entry);
     setOwn(false);
+    setPicked(true);
   }
   function who(words) {
     const found = whoAmI(words, get().family);
-    if (!found) return setNote('I didn’t find that name. Tap a family, then yourself.');
+    if (!found) return setNote('I didn’t find that name. Tap your family.');
     if (found.family !== get().family) chooseFamily(found.family);
     watchAs(found.person);
     setStep('home');
   }
-  const sprite = family.sprites[state.viewer];
   const colour = state.look[state.viewer] ?? null;
   const wear = c => set({ look: { ...get().look, [get().viewer]: c } });
   function look(words) {
@@ -102,22 +91,28 @@ export default function Welcome({ onDone, boxRef }) {
 
         {!reply && step === 'who' && (own ? <OwnFamily onDone={entry => { pickFamily('own', entry); setStep('look'); }} onBack={() => setOwn(false)} /> : (
           <>
-            <TalkRow label="Your name" onStart={hush} onWords={who} />
+            <TalkRow speakOnly label="Your name" onStart={hush} onWords={who} />
             {note && <p className="note" role="status">{note}</p>}
-            <div className="families">
-              <button type="button" className="btn family own-family" onClick={() => setOwn(true)}><b>Make your own</b><span>Your names, your home.</span></button>
-              {FAMILIES.map(f => (
-                <button type="button" key={f.id} className="btn family" aria-pressed={state.family === f.id} onClick={() => pickFamily(f.id)}>
-                  <FamilyPicture id={f.id} still={state.still} />
-                  <b>{f.name}</b><span>{f.line}</span><small>If you love {f.wink}</small>
-                </button>
-              ))}
-            </div>
-            <h3>You are</h3>
-            <div className="choices">
-              {family.people.map(p => <button type="button" key={p.id} className="btn chip" aria-pressed={p.id === state.viewer} onClick={() => watchAs(p.id)}><Face id={p.id} size={40} />{p.name}</button>)}
-            </div>
-            <button type="button" className="btn primary big next" onClick={() => setStep('home')}>I’m {me.name}</button>
+            {picked ? (
+              <>
+                <h3>{family.name}. Which one is you?</h3>
+                <div className="choices">
+                  {family.people.map(p => <button type="button" key={p.id} className="btn chip" aria-pressed={p.id === state.viewer} onClick={() => watchAs(p.id)}><Face id={p.id} size={40} />{p.name}</button>)}
+                </div>
+                <button type="button" className="btn primary big next" onClick={() => setStep('home')}>I’m {me.name}</button>
+                <button type="button" className="btn fine" onClick={() => setPicked(false)}>Other families</button>
+              </>
+            ) : (
+              <div className="families">
+                <button type="button" className="btn family" onClick={() => setOwn(true)}><FamilyPicture still={state.still} /><b>Make your own</b><span>Your names, your home.</span></button>
+                {FAMILIES.map(f => (
+                  <button type="button" key={f.id} className="btn family" onClick={() => pickFamily(f.id)}>
+                    <FamilyPicture id={f.id} still={state.still} />
+                    <b>{f.name}</b><span>{f.line}</span><small>If you love {f.wink}</small>
+                  </button>
+                ))}
+              </div>
+            )}
           </>
         ))}
 
@@ -130,12 +125,11 @@ export default function Welcome({ onDone, boxRef }) {
 
         {!reply && step === 'look' && (
           <>
-            <Mirror sprite={sprite} colour={colour} />
             <div className="choices">
               <button type="button" className="btn" aria-pressed={!colour} onClick={() => wear(null)}>As I am</button>
               {COLOUR_NAMES.map(c => <button type="button" key={c} className="btn" aria-pressed={colour === c} onClick={() => wear(c)}>{c[0].toUpperCase() + c.slice(1)}</button>)}
             </div>
-            <TalkRow label={'Or say “the blue one”'} onStart={hush} onWords={look} />
+            <TalkRow speakOnly label="A colour" onStart={hush} onWords={look} />
             {note && <p className="note" role="status">{note}</p>}
             <button type="button" className="btn primary big next" onClick={() => setStep('hard')}>Looks good</button>
           </>
@@ -145,14 +139,16 @@ export default function Welcome({ onDone, boxRef }) {
           <>
             <p className="note">{welcome.private.text}</p>
             <div className="choices">{Object.entries(HARD).map(([id, h]) => <button type="button" key={id} className="btn" onClick={() => hard(h.say, [id])}>{h.say}</button>)}</div>
-            <TalkRow label="Or say it your way" onStart={hush} onWords={words => hard(words)} />
             {note && <p className="note" role="status">{note}</p>}
-            <button type="button" className="btn fine" onClick={() => finish(null, [])}>Nothing, I’m fine</button>
+            <div className="hard-end">
+              <TalkRow speakOnly label="Say it your way" onStart={hush} onWords={words => hard(words)} />
+              <button type="button" className="btn fine" onClick={() => finish(null, [])}>Nothing, I’m fine</button>
+            </div>
           </>
         )}
 
         {reply && <button type="button" className="btn primary big next" onClick={() => done(get().needs[get().viewer]?.hard ?? [], get().needs[get().viewer] ?? {})}>Come in</button>}
-        {!reply && !own && step !== 'hard' && <button type="button" className="btn fine" onClick={() => setStep('hard')}>Skip to the last question</button>}
+        {!reply && !own && step !== 'hard' && <button type="button" className="skip" onClick={() => setStep('hard')}>Skip</button>}
       </div>
     </section>
   );

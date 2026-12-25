@@ -4,10 +4,11 @@ import { voice } from '../state/store.js';
 import Icon from './Icon.jsx';
 
 // Say it or type it. Used wherever a step can be answered in your own words.
-export default function TalkRow({ label, onWords, onStart }) {
+export default function TalkRow({ label, onWords, onStart, speakOnly }) {
   const [text, setText] = useState('');
   const [hearing, setHearing] = useState(false);
   const [note, setNote] = useState('');
+  const [failed, setFailed] = useState(false);
   const stop = useRef(null);
   useEffect(() => () => stop.current?.cancel(), []);
 
@@ -20,17 +21,21 @@ export default function TalkRow({ label, onWords, onStart }) {
     stop.current = listen({
       onInterim: setText,
       onWords: words => { setHearing(false); done(words); },
-      onFail: () => { setHearing(false); setNote('I couldn’t hear the mic here. You can type instead.'); },
+      onFail: () => { setHearing(false); setFailed(true); setNote('I couldn’t hear the mic here. You can type instead.'); },
       onLevel: () => {},
     });
   }
   return (
     <>
-      <form className="tell" onSubmit={e => { e.preventDefault(); done(text); }}>
+      <form className={`tell${speakOnly && !failed ? ' only' : ''}`} onSubmit={e => { e.preventDefault(); done(text); }}>
         <button type="button" className={`btn${hearing ? ' recording' : ''}`} aria-pressed={hearing} onClick={mic}><Icon name="mic" size={24} />{hearing ? 'Stop' : 'Speak'}</button>
-        <label className="sr-only" htmlFor="talk-row">{label}</label>
-        <input id="talk-row" value={text} onChange={e => setText(e.target.value)} placeholder={hearing ? 'I’m listening' : label} autoComplete="off" />
-        <button type="submit" className="btn">OK</button>
+        {(!speakOnly || failed) && (
+          <>
+            <label className="sr-only" htmlFor="talk-row">{label}</label>
+            <input id="talk-row" value={text} onChange={e => setText(e.target.value)} placeholder={hearing ? 'I’m listening' : label} autoComplete="off" />
+            <button type="submit" className="btn">OK</button>
+          </>
+        )}
       </form>
       {note && <p className="note" role="status">{note}</p>}
     </>

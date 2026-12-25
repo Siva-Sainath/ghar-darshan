@@ -4,8 +4,7 @@ import { drawScene, SCENE_W, SCENE_H } from '../art/scenes.js';
 import { canvas as surface } from '../art/draw.js';
 import { director, familyNow } from '../state/store.js';
 
-// Labels that stay on screen; the rest appear on hover or focus.
-const ALWAYS = s => s.kind !== 'thing' || s.id === 'tv';
+// People and doors are always labelled; things show theirs on hover or focus, and on a first visit.
 // A button at least 48px each way, round the same centre, with small things lying over big ones.
 const box = ({ x, y, w, h, kind }) => {
   const width = Math.max(48, w), height = Math.max(48, h);
@@ -13,7 +12,7 @@ const box = ({ x, y, w, h, kind }) => {
 };
 
 // The room that fills the screen, with a real button over everything in it that can be tapped.
-export default function Home({ room, homeStyle, cast, still, label, onPick, homeRef }) {
+export default function Home({ room, homeStyle, cast, still, waiting, intro, label, onPick, homeRef }) {
   const view = useRef(null), home = useRef(null), dragged = useRef(0);
   const [spots, setSpots] = useState([]);
 
@@ -23,7 +22,7 @@ export default function Home({ room, homeStyle, cast, still, label, onPick, home
     homeRef.current = h;
     return () => { homeRef.current = null; h.destroy(); };
   }, [still]);
-  useLayoutEffect(() => { home.current.set({ room, home: homeStyle, cast }); }, [room, homeStyle, JSON.stringify(cast), still]);
+  useLayoutEffect(() => { home.current.set({ room, home: homeStyle, cast, waiting }); }, [room, homeStyle, JSON.stringify(cast), still, waiting]);
 
   // What is on the news is on the set in the living room too.
   useEffect(() => {
@@ -53,7 +52,7 @@ export default function Home({ room, homeStyle, cast, still, label, onPick, home
     <main className="stage" onPointerDown={down} aria-label="The home">
       <canvas ref={view} aria-hidden="true" />
       {[...spots].sort((a, b) => a.x - b.x).map(s => (
-        <button type="button" key={`${s.kind}-${s.id}`} data-spot={s.id} className={`spot ${s.kind}${ALWAYS(s) ? ' named' : ''}`} style={box(s)}
+        <button type="button" key={`${s.kind}-${s.id}`} data-spot={s.id} className={`spot ${s.kind}${intro || s.kind !== 'thing' ? ' named' : ''}`} style={box(s)}
           onClick={e => { if (e.detail === 0 || dragged.current <= 6) onPick(s); }}>
           <span className="tag">{label(s)}</span>
         </button>
