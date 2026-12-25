@@ -8,6 +8,7 @@ export const TEAM = {
   checker: { name: 'Checker', runs: 'Sarvam 105B', job: 'Compares the news with the message and throws out anything added', fails: 'The plain meaning is read out instead' },
   interpreter: { name: 'Interpreter', runs: 'Sarvam 105B', job: 'Puts it in each person’s language, with the word they use for that relative, then translates it back to check', fails: 'That person hears it in English' },
   presenter: { name: 'Presenter', runs: 'Bulbul', job: 'Reads it out in that language', fails: 'The words stay on screen for as long as they take to read' },
+  archivist: { name: 'Archivist', runs: 'Document AI', job: 'Reads a photo of an old letter or recipe, handwriting too, for the memory room', fails: 'The photo is kept, and you can write a line yourself' },
   doorkeeper: { name: 'Doorkeeper', runs: 'Sarvam Prism', job: 'Turns what you say to the home into one action', fails: 'Word matching on the device takes over' },
   editor: { name: 'Editor', runs: 'House rules', job: 'Hides news from the people in it, waits for a yes on big news, and checks names and numbers', fails: 'It stays off TV' },
 };

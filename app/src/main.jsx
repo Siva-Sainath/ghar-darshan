@@ -9,6 +9,7 @@ import '@fontsource-variable/anek-kannada';
 import '@fontsource-variable/anek-gujarati';
 import '@fontsource-variable/anek-gurmukhi';
 import '@fontsource-variable/anek-bangla';
+import '@fontsource-variable/anek-odia';
 import './styles.css';
 import App from './App.jsx';
 import { cssVars } from './art/palette.js';

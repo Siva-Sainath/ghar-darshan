@@ -17,6 +17,7 @@ const WORDS = {
   gu: { M: 'મમ્મી', F: 'પપ્પા', MM: 'નાની', MF: 'નાના', FM: 'દાદી', FF: 'દાદા', MB: 'મામા', MZ: 'માસી', FZ: 'ફોઈ' },
   pa: { M: 'ਮੰਮੀ', F: 'ਪਾਪਾ', MM: 'ਨਾਨੀ', MF: 'ਨਾਨਾ', FM: 'ਦਾਦੀ', FF: 'ਦਾਦਾ', MB: 'ਮਾਮਾ', MZ: 'ਮਾਸੀ', FZ: 'ਭੂਆ' },
   bn: { M: 'মা', F: 'বাবা', MM: 'দিদা', MF: 'দাদু', FM: 'ঠাকুমা', FF: 'ঠাকুরদা', MB: 'মামা', MZ: 'মাসি', FZ: 'পিসি' },
+  od: { M: 'ମା', F: 'ବାପା', MM: 'ଆଈ', MF: 'ଅଜା', FM: 'ଜେଜେମା', FF: 'ଜେଜେବାପା', MB: 'ମାମୁ', MZ: 'ମାଉସୀ', FZ: 'ପିଉସୀ' },
 };
 // A name that is itself a family word says the side, even when nobody has filled in the tree.
 const NAMED = {

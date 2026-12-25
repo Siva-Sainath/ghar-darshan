@@ -10,6 +10,7 @@ export const TONGUES = {
   gu: { name: 'Gujarati', own: 'ગુજરાતી', code: 'gu-IN', voice: 'pooja_gu_conversational', script: 'Gujarati' },
   pa: { name: 'Punjabi', own: 'ਪੰਜਾਬੀ', code: 'pa-IN', voice: 'harpreet_pa_narration', script: 'Gurmukhi' },
   bn: { name: 'Bengali', own: 'বাংলা', code: 'bn-IN', voice: 'roopa_bn_conversational', script: 'Bengali' },
+  od: { name: 'Odia', own: 'ଓଡ଼ିଆ', code: 'od-IN', voice: 'rashmita_or_companion', script: 'Oriya' },
 };
 export const tongueOf = code => (code ?? 'en').split('-')[0];
 

@@ -12,20 +12,21 @@ Built for the Sarvam Year-End Hackathon, track "Call Family More", for people wh
 2. A few seconds later a family broadcast is ready. Tara reads it on a full-screen TV, then plays the person's own voice.
 3. One tap sends back love, a laddoo or a chappal. The sender is told, with a button to call.
 
-Around it is a small shared house: a kitchen with jars and recipes, evening chai, a memory room, the dog's courtyard, and pranks.
+Around it is a small shared house: a kitchen with jars and recipes, evening chai, a memory room where Ammamma's handwritten recipe can be read out in her own language, the dog's courtyard, and pranks.
 
 ## What Sarvam does here
 | Product | Its job |
 |---|---|
 | Saaras | Hears what was said, in the language it was said in |
-| Sarvam 105B | Understands, writes, checks, and puts the news into ten languages |
+| Sarvam 105B | Understands, writes, checks, and puts the news into eleven languages, ten of them Indian |
+| Document AI | Reads a photo of an old handwritten letter or recipe into the memory room |
 | Bulbul | Reads it aloud, with a voice for each language |
 | Sarvam Prism | Turns "what did I miss?" or "I miss evening chai" into one action |
 
 Without Sarvam the sample shows still play from recordings, but nobody's own news can be made. The [team of agents](docs/ARCHITECTURE.md#the-newsroom-a-small-team-of-agents) and what each does when it fails is in the architecture page.
 
 ## Languages
-Tara tells the news in Hindi, Telugu, Tamil, Malayalam, Kannada, Marathi, Gujarati, Punjabi, Bengali and English. Choose yours in Settings.
+Tara tells the news in Hindi, Telugu, Tamil, Malayalam, Kannada, Marathi, Gujarati, Punjabi, Bengali, Odia and English. Choose yours in Settings.
 You can talk to the home in any language Saaras hears.
 
 ## Run it

@@ -1,3 +1,11 @@
+// The words on a page someone photographed: { text, tongue, english }, or null. Kept larger, so small writing can be read.
+export async function readPage(file, tongue) {
+  try {
+    const res = await fetch('/api/read', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ photo: await shrink(file, 1800), tongue }), signal: AbortSignal.timeout(55_000) });
+    return res.ok ? await res.json() : null;
+  } catch { return null; }
+}
+
 // A photo from this phone, made small enough to keep on it.
 export async function shrink(file, most = 900) {
   const image = await createImageBitmap(file, { imageOrientation: 'from-image' }), k = Math.min(1, most / Math.max(image.width, image.height));

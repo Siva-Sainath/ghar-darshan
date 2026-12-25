@@ -235,14 +235,14 @@ export const thankFor = id => set(s => ({ gifts: s.gifts.map(g => (g.id === id &
 export const react = (storyId, kind) => state.reactions.some(r => r.storyId === storyId && r.kind === kind && r.from === state.viewer) || set(s => ({ reactions: [...s.reactions, { id: stamp(), storyId, kind, from: s.viewer }] }));
 export const addMemory = (itemId, words) => set(s => ({ memories: [...s.memories, { id: stamp(), itemId, from: s.viewer, words }] }));
 // A new door in the memory room: a photo or a few words about one old day. The words are checked like a picture's.
-export function addDoor({ year, title = '', words = '', photo, people = [] }) {
+export function addDoor({ year, title = '', words = '', photo, people = [], letter }) {
   const when = goodYear(year), told = words.trim(), named = title.trim() || titleFrom(told, when);
   if (!when) return { ok: false, why: `Which year was it? Anything from 1930 to ${new Date().getFullYear()}.` };
   if (!photo && !told) return { ok: false, why: 'Add a photo, or say what happened.' };
-  const check = checkPicture({ from: state.viewer, to: 'all', words: `${title} ${told}`.trim(), people: membersOf(state) });
+  const check = checkPicture({ from: state.viewer, to: 'all', words: `${title} ${told} ${letter?.text ?? ''}`.trim(), people: membersOf(state) });
   if (!check.ok) return check;
   const id = `m-u${stamp()}`;
-  const kept = set(s => ({ memories: [...s.memories, { id, door: true, from: s.viewer, year: when, title: named, tell: told ? [told] : [], photo, people }] }));
+  const kept = set(s => ({ memories: [...s.memories, { id, door: true, from: s.viewer, year: when, title: named, tell: told ? told.split(/\n+/) : [], photo, people, letter }] }));
   return { ok: true, id, kept };
 }
 // Only the one who hung it can take it down, with the lines people added under it.

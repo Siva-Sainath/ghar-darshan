@@ -83,6 +83,7 @@ flowchart LR
 | Checker | Sarvam 105B | the news and the message | same, or what was added | the plain meaning is read out |
 | Interpreter | Sarvam 105B | the finished news, the viewer's language and word for each relative | the news in that language, translated back and compared | that person hears it in English |
 | Presenter | Bulbul `bulbul:v4-flash` | a line and its language | a voice | the words stay on screen as captions |
+| Archivist | Document AI, then 105B | a photo of a letter or recipe | its words, its language, what it means in English | the photo is kept and you can write a line yourself |
 | Doorkeeper | Sarvam Prism | what you said to the home | one action and how sure it is | word matching on the device |
 | Editor | code in `core/` | the story, the family tree, who is watching | on air or not | off air |
 
@@ -102,7 +103,7 @@ love, a hug and pride. The person whose news it was is told once who answered, w
 - Every voice is Sarvam's or a family member's own recording. If a line can't be made, the captions stay up. The phone's robot voice is never used.
 
 ## Server
-`app/api/` holds five small functions: `hear` (Saaras), `route` (Prism), `write` and `cook` (105B), `speak` (Bulbul). They reach Sarvam
+`app/api/` holds six small functions: `hear` (Saaras), `route` (Prism), `write` and `cook` (105B), `speak` (Bulbul), `read` (Document AI, then 105B). They reach Sarvam
 through `api/_sarvam.js`, the only place the key is used; it retries when Sarvam is busy and has a limit per running server.
 Allergy, illness and food safety questions are refused by `core/cooking.js` before any call. The Vite dev server runs these functions locally.
 `scripts/tell-check.mjs` sends sample messages through the whole team, with planted mistakes the checks must catch.

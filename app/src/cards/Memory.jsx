@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { familyNow, membersOf, nameOf, addMemory, addNote, addDoor, removeDoor, set, get, voice } from '../state/store.js';
 import { allMemories, neighbours, withPerson, nearest, goodYear, FIRST_YEAR } from '../core/memories.js';
-import { shrink, photoSrc, shareFile } from '../ui/photo.js';
+import { shrink, photoSrc, shareFile, readPage } from '../ui/photo.js';
 import { postcard } from '../ui/postcard.js';
 import TalkRow from '../ui/TalkRow.jsx';
 import Face from '../ui/Face.jsx';
@@ -54,7 +54,9 @@ function Turn({ app, card, all, m }) {
   );
 }
 
-const read = text => { voice.unlock(); voice.say({ text, role: 'tara' }, new AbortController().signal); };
+const read = (text, tongue) => { voice.unlock(); voice.say({ text, role: 'tara', tongue }, new AbortController().signal); };
+// As much of a letter as can be read in one go, ending at the end of a line.
+const opening = text => (text.length <= 480 ? text : text.slice(0, 480).replace(/[^\n.।]*$/, '') || text.slice(0, 480));
 
 // One old day, as a page of the family album.
 function Page({ state, app, card, all, m }) {
@@ -112,6 +114,13 @@ function Page({ state, app, card, all, m }) {
         </ul>
       )}
       {told && <div className="telling">{m.tell.map(line => <p key={line}>{line}</p>)}</div>}
+      {m.letter?.text && (
+        <section className="letter">
+          <h3>What the page says</h3>
+          <p className="letter-words" lang={m.letter.tongue}>{m.letter.text}</p>
+          <button type="button" className="btn" onClick={() => read(opening(m.letter.text), m.letter.tongue)}><Icon name="soundOn" size={24} />Hear it as it was written</button>
+        </section>
+      )}
       {m.door && <p className="by">{m.from === state.viewer ? 'You hung this one.' : `${nameOf(m.from)} hung this one.`}</p>}
       <div className="choices">
         {told && <button type="button" className="btn primary" onClick={() => read(`${m.year}. ${told}`)}>Read it to me</button>}
@@ -156,16 +165,31 @@ function Hang({ state, app }) {
   const [words, setWords] = useState('');
   const [people, setPeople] = useState([]);
   const [note, setNote] = useState('');
+  // A photo of a letter or a recipe can be read: its words, and what they mean.
+  const page = useRef(null);
+  const [letter, setLetter] = useState(null), [reading, setReading] = useState(false);
+  async function readIt(tongue) {
+    setReading(true); setNote('');
+    const f = page.current, out = await readPage(f, tongue);
+    if (page.current !== f) return;
+    setReading(false);
+    if (!out) return setNote('I couldn’t read it just now. Please try once more, or write a line yourself.');
+    if (!out.text) return setNote('I couldn’t find any writing on it. A closer, brighter photo may help.');
+    setLetter(out);
+    if (out.english && out.english !== out.text) setWords(old => old.trim() || out.english.slice(0, 1500));
+    voice.cue('ping');
+  }
   async function choose(e) {
     const f = e.target.files[0];
     e.target.value = '';
     if (!f) return;
-    setNote('');
+    setNote(''); setLetter(null); setReading(false);
+    page.current = f;
     try { setPhoto(await shrink(f)); } catch { setNote('That photo didn’t open. Try another one.'); }
   }
   const step = by => setYear(y => String(Math.min(now, Math.max(FIRST_YEAR, (Number(goodYear(y)) || now) + by))));
   function hang() {
-    const out = addDoor({ year, words, photo, people });
+    const out = addDoor({ year, words, photo, people, letter: letter && { text: letter.text, tongue: letter.tongue } });
     if (!out.ok) return setNote(out.why === 'needs-yes' ? `That’s big news about ${out.about.map(nameOf).join(' and ')}. They should be the one to tell it.` : out.why);
     voice.cue('ping');
     app.open('memory', { id: out.id });
@@ -181,6 +205,25 @@ function Hang({ state, app }) {
           {!photo && <label className="btn file">Take one now<input type="file" accept="image/*" capture="environment" onChange={choose} /></label>}
         </div>
       </div>
+      {photo && !letter && (
+        <section className="letter ask">
+          <h3>Is it a letter or a recipe?</h3>
+          <p>Sarvam can read old handwriting, and tell you what it says. The photo is sent to Sarvam for that.</p>
+          {reading ? <p className="slip" role="status">Reading the page. This takes a few seconds.</p> : (
+            <div className="choices">
+              <button type="button" className="btn primary" onClick={() => readIt()}>Yes, read it</button>
+              <button type="button" className="btn" onClick={() => readIt('en')}>It’s in English</button>
+            </div>
+          )}
+        </section>
+      )}
+      {letter && (
+        <section className="letter">
+          <h3>What the page says</h3>
+          <p className="letter-words" lang={letter.tongue}>{letter.text}</p>
+          <button type="button" className="btn" onClick={() => read(opening(letter.text), letter.tongue)}><Icon name="soundOn" size={24} />Read it to me</button>
+        </section>
+      )}
 
       <section>
         <h3>Which year was it?</h3>
@@ -195,8 +238,8 @@ function Hang({ state, app }) {
       </section>
 
       <section>
-        <h3>What happened?</h3>
-        <textarea className="lined" aria-label="What happened" placeholder="A line or two is plenty." rows="3" maxLength={400} value={words} onChange={e => setWords(e.target.value)} />
+        <h3>{letter && letter.tongue !== 'en' ? 'What it says in English' : 'What happened?'}</h3>
+        <textarea className="lined" aria-label="What happened" placeholder="A line or two is plenty." rows={letter ? 7 : 3} maxLength={1500} value={words} onChange={e => setWords(e.target.value)} />
         <TalkRow speakOnly label="Say what happened" onWords={w => setWords(old => (old.trim() ? `${old.trim()} ${w}` : w))} />
       </section>
 

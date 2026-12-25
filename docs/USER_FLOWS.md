@@ -57,6 +57,7 @@ The lists are our own. The reasons are links seen in studies, mostly of couples;
 | Kitchen | Plate | Send "eat with me tonight" |
 | Chai balcony | Chair, cups, voice note | Who is there and their time, two cups, "I'm sitting here", thank you, a voice note |
 | Memories | A year | How the day is told, one hidden thing, add your line, ask someone who was there |
+| Memories | A new door, with a photo of a letter or recipe | Sarvam reads it; you see its words, hear them read, and get the meaning in English |
 | Memories | Paper | One question for an elder |
 | Courtyard | Moti, bowl, ball | Feed, throw, leave a treat, add his photo; the last walk is marked sample |
 

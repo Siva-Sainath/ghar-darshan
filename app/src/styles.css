@@ -1,5 +1,5 @@
 /* Ghar Darshan. Colours come from art/palette.js as CSS variables. */
-:root { --title: 'Shrikhand', 'Anek Latin Variable', serif; --read: 'Anek Latin Variable', 'Anek Telugu Variable', 'Anek Devanagari Variable', 'Anek Tamil Variable', 'Anek Malayalam Variable', 'Anek Kannada Variable', 'Anek Gujarati Variable', 'Anek Gurmukhi Variable', 'Anek Bangla Variable', system-ui, sans-serif;
+:root { --title: 'Shrikhand', 'Anek Latin Variable', serif; --read: 'Anek Latin Variable', 'Anek Telugu Variable', 'Anek Devanagari Variable', 'Anek Tamil Variable', 'Anek Malayalam Variable', 'Anek Kannada Variable', 'Anek Gujarati Variable', 'Anek Gurmukhi Variable', 'Anek Bangla Variable', 'Anek Odia Variable', system-ui, sans-serif;
   /* The look: cream paper and brass, on a warm night. */
   --night: rgb(29 20 48 / .78); --night-line: rgb(255 214 140 / .26); --paper: #fdf6e8; --paper2: #f6e8cf; --line: rgb(74 40 24 / .16); --gold: #f5b63f; --gold-lit: #ffd27a; --maroon: #7d1f2b; --soft: 0 10px 30px rgb(16 8 30 / .34), 0 2px 6px rgb(16 8 30 / .22); --r: 16px; }
 * { box-sizing: border-box; }

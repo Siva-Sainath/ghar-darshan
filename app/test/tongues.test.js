@@ -25,7 +25,7 @@ test('numbers are compared in any script', () => {
   assert.equal(needsReading('Aaj achaar banaya 🙂 “12”'), false);
   assert.equal(needsReading('ఆవకాయ పెట్టాను'), true);
 });
-test('every language has a voice made for it', () => { for (const [id, t] of Object.entries(TONGUES)) assert.match(t.voice, new RegExp(`_${id}_`)); });
+test('every language has a voice made for it', () => { for (const [id, t] of Object.entries(TONGUES)) assert.match(t.voice, new RegExp(`_${id === 'od' ? 'or' : id}_`)); });
 
 const MEANS = 'Nani made pickle today. 12 jars are full.';
 const item = { headline: 'Nani makes pickle', anchor: 'Nani made pickle today. She filled 12 jars.', ask: 'Call Nani and ask for one.' };
