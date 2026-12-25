@@ -1,0 +1,46 @@
+{
+  "note": "Our own made-up families. 'wink' names what a fan may be reminded of; no characters, lines, songs or faces are taken from it.",
+  "families": [
+    { "id": "raichand", "name": "The Raichands", "home": "north", "city": "Delhi", "wink": "Kabhi Khushi Kabhie Gham", "line": "Big feelings, bigger dining table. Nobody says sorry first.", "you": "rahul", "cast": ["dadi", "yash", "nandini", "rahul", "anjali", "rohan", "poo", "krish"], "data": "raichand" },
+    { "id": "saraf", "name": "The Sarafs", "home": "modern", "city": "Mumbai", "wink": "Sarabhai vs Sarabhai", "line": "A sea-facing flat, very good manners, and very polite insults.", "you": "kabir",
+      "people": [
+        { "id": "ila", "name": "Ila", "role": "mother", "city": "Mumbai", "is": "Believes there is a correct spoon for everything." },
+        { "id": "harish", "name": "Harish", "role": "father", "city": "Mumbai", "is": "Starts small fires at dinner, then asks for more rice." },
+        { "id": "kabir", "name": "Kabir", "role": "elder son", "city": "Toronto", "is": "The family's full-time peacemaker." },
+        { "id": "pinky", "name": "Pinky", "role": "Kabir's wife", "city": "Toronto", "is": "Has never paid full price for anything, and will tell you." },
+        { "id": "ronak", "name": "Ronak", "role": "younger son", "city": "Mumbai", "is": "Writes poems about furniture." }
+      ],
+      "stories": [
+        { "id": "sf-spoon", "by": "harish", "people": ["ila", "harish"], "source": "Ila hid the plastic dabba. I found it. I served the guests from it.", "headline": "The plastic dabba is back", "anchor": "Ila hid the plastic dabba. Harish found it. And then he served the guests from it.", "sidekick": "In front of guests! That man is brave!", "ask": "Ask Ila where the dabba is now." },
+        { "id": "sf-poem", "by": "ronak", "people": ["ronak"], "source": "Wrote a poem on our fridge. Fourteen verses. Nobody has said anything yet.", "headline": "Ronak writes fourteen verses for a fridge", "anchor": "Ronak wrote a poem about the fridge. It has fourteen verses. Nobody has said anything yet.", "sidekick": "Fourteen! The ice will melt before it ends!", "ask": "Ask him to read you one verse. Only one." },
+        { "id": "sf-sale", "by": "pinky", "people": ["pinky"], "source": "Got 2 lamps for the price of 1. We have no table for them.", "headline": "Pinky buys two lamps and no table", "anchor": "Pinky got two lamps for the price of one. There's no table to put them on.", "sidekick": "Now she needs a table. On sale!", "ask": "Ask her what she's looking at next." }
+      ] },
+    { "id": "menon", "name": "The Menons", "home": "south", "city": "Kochi", "wink": "#Home, the Malayalam film", "line": "A father, a new phone, and two sons who say 'one minute'.", "you": "arjun",
+      "people": [
+        { "id": "ammamma", "name": "Ammamma", "role": "grandmother", "city": "Kochi", "is": "Hears nothing you say, and everything you whisper." },
+        { "id": "raghavan", "name": "Raghavan", "role": "father", "city": "Kochi", "is": "Learning the smartphone. The smartphone is winning." },
+        { "id": "leela", "name": "Leela", "role": "mother", "city": "Kochi", "is": "A retired nurse. Asks how you are, and checks if it's true." },
+        { "id": "arjun", "name": "Arjun", "role": "elder son", "city": "Dubai", "is": "Always about to call." },
+        { "id": "unni", "name": "Unni", "role": "younger son", "city": "Kochi", "is": "The house's tech support. Not a patient one." }
+      ],
+      "stories": [
+        { "id": "mn-video", "by": "raghavan", "people": ["raghavan", "unni"], "source": "I made one video for you all. Unni says I was holding the phone backwards.", "headline": "Raghavan films himself by mistake", "anchor": "Raghavan made a video for everyone. Unni says the phone was the wrong way round.", "sidekick": "So the video is only his face? Best video of the year!", "ask": "Ask him to send it anyway." },
+        { "id": "mn-mango", "by": "leela", "people": ["leela", "ammamma"], "source": "First mangoes from our tree. Ammamma counted 41. Now 38. She is asking questions.", "headline": "Three mangoes are missing", "anchor": "The first mangoes are here. Ammamma counted forty-one. Now there are thirty-eight, and she's asking questions.", "sidekick": "Three mangoes gone! Nobody leave the house!", "ask": "Ask Ammamma who she suspects." },
+        { "id": "mn-garden", "by": "unni", "people": ["raghavan", "unni"], "source": "Achan's terrace garden has 9 tomatoes. He sent me 9 separate photos.", "headline": "Nine tomatoes, nine photos", "anchor": "There are nine tomatoes in Raghavan's terrace garden. He sent Unni nine photos. One for each.", "sidekick": "Every tomato is special! I respect that!", "ask": "Ask him which one is his favourite." }
+      ] },
+    { "id": "agarwal", "name": "The Agarwals", "home": "joint", "city": "Jaipur", "wink": "Hum Saath-Saath Hain", "line": "Eleven people, one bathroom, and nobody eats till everyone is home.", "you": "meenu",
+      "people": [
+        { "id": "babuji", "name": "Babuji", "role": "grandfather", "city": "Jaipur", "is": "One look, and the whole house stands straight." },
+        { "id": "maaji", "name": "Maaji", "role": "grandmother", "city": "Jaipur", "is": "Runs eleven people with one bunch of keys." },
+        { "id": "vinod", "name": "Vinod", "role": "eldest son", "city": "Jaipur", "is": "Gives up the last roti, and tells everyone he did." },
+        { "id": "sunita", "name": "Sunita", "role": "Vinod's wife", "city": "Jaipur", "is": "Knows eleven tea orders by heart." },
+        { "id": "meenu", "name": "Meenu", "role": "youngest daughter", "city": "Bengaluru", "is": "First one to leave home. Calls in the lift." },
+        { "id": "golu", "name": "Golu", "role": "grandson", "city": "Jaipur", "is": "Sells news between rooms for toffees." }
+      ],
+      "stories": [
+        { "id": "ag-queue", "by": "sunita", "people": ["babuji", "golu"], "source": "Golu is giving out bathroom tokens. Babuji got number 6. He waited.", "headline": "Babuji gets token number six", "anchor": "Golu is giving out tokens for the bathroom. Babuji got number six. And he waited his turn.", "sidekick": "Babuji waited? Golu will be a minister one day!", "ask": "Ask Golu how much a token costs." },
+        { "id": "ag-roti", "by": "vinod", "people": ["vinod"], "source": "Gave my last roti to Golu. Just mentioning.", "headline": "Vinod gives away the last roti", "anchor": "Vinod gave his last roti to Golu. He says he's just mentioning it.", "sidekick": "Just mentioning! Of course, Vinod!", "ask": "Tell him you heard about the roti." },
+        { "id": "ag-keys", "by": "maaji", "people": ["maaji"], "source": "Whole house searched for my keys. They were with me.", "headline": "Maaji's keys are found on Maaji", "anchor": "The whole house looked for Maaji's keys. Maaji had them all along.", "sidekick": "Eleven people searching, and nobody asked her!", "ask": "Ask Maaji who looked the hardest." }
+      ] }
+  ]
+}

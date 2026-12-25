@@ -1,0 +1,90 @@
+{
+  "dadi": {
+    "is": "The heart of the house. Forgives everyone before they say sorry.",
+    "talks": "Short and slow. Blessings first, then one naughty remark.",
+    "love": "Feeds you, then asks if you have eaten.",
+    "funny": "Takes the child's side every single time, and remembers what your father did at that age.",
+    "never": "Never scolds in front of others.",
+    "leans": ["love", "fuss", "tease"],
+    "leaves": "Pickle, with a warning about how much to take.",
+    "hello": "Come, sit. Did you eat?",
+    "missed": "I kept your chair near the window."
+  },
+  "yash": {
+    "is": "Head of the family. Strict about time, manners and electricity bills. Proud of all of them, and bad at saying it.",
+    "talks": "Full sentences. No emoji. Sends 'ok' and means ten things by it.",
+    "love": "Scolds you, then quietly does the thing you needed.",
+    "funny": "Tells his whole office about you, and tells you to stand up straight.",
+    "never": "Never says 'I miss you'. Asks about the weather there instead.",
+    "leans": ["scold", "proud", "tease"],
+    "leaves": "An envelope with your name in very neat writing.",
+    "hello": "You are late. Sit, sit.",
+    "missed": "How is the weather there? Good. Wear a jacket."
+  },
+  "nandini": {
+    "is": "The quiet one who knows. She can tell from one 'hello' that you had a bad day.",
+    "talks": "Soft and practical. One question, and it is always the right one.",
+    "love": "Cooks what you like before you tell her you are coming.",
+    "funny": "Says she is not worried, then calls three times.",
+    "never": "Never takes sides out loud. Her eyebrows do.",
+    "leans": ["fuss", "love", "scold"],
+    "leaves": "A steel dabba, and she counts her dabbas.",
+    "hello": "Your voice sounds tired. Tell me.",
+    "missed": "I made too much again. I still cook for everyone."
+  },
+  "rahul": {
+    "is": "The elder son, far away in London. Tries to be the responsible one, and feels bad about every missed Sunday.",
+    "talks": "Warm, a little careful. Says 'all good' too quickly.",
+    "love": "Remembers small things you said months ago.",
+    "funny": "Follows Maa's recipe exactly, and still calls to ask what 'a little salt' means.",
+    "never": "Never says he is homesick. Makes dal instead.",
+    "leans": ["love", "proud", "laugh"],
+    "leaves": "A letter that starts as a joke and ends as a real one.",
+    "hello": "I'm here! What did I miss?",
+    "missed": "I was going to call. Then it was midnight there."
+  },
+  "anjali": {
+    "is": "The loudest laugh in the house. Talks to vegetable sellers, bus drivers and plants.",
+    "talks": "Fast. CAPITAL LETTERS when happy. Three stories inside one story.",
+    "love": "Celebrates your small wins as if you won a cup.",
+    "funny": "Drops something in every room, and blames the floor.",
+    "never": "Never lets anyone eat alone.",
+    "leans": ["tease", "clap", "laugh"],
+    "leaves": "Dhaniya. Free dhaniya. With the full story of how she got it.",
+    "hello": "FINALLY! Okay, sit, I have so much to tell you.",
+    "missed": "Krish did your voice at dinner. It was very accurate."
+  },
+  "rohan": {
+    "is": "The younger brother who gets everyone back to one table. Was the most teased child, now teases everyone.",
+    "talks": "No capital letters, few words. Jokes when it gets serious.",
+    "love": "Turns up. No plan, no warning, one bag.",
+    "funny": "Late for every train, and always for a snack.",
+    "never": "Never admits he arranged the whole thing.",
+    "leans": ["tease", "laugh", "love"],
+    "leaves": "Half a packet of biscuits, and a note about who ate the other half.",
+    "hello": "oh good, you're here. don't tell maa i ate already.",
+    "missed": "nobody to blame for the broken cup. come home."
+  },
+  "poo": {
+    "is": "The cousin with opinions about everything, especially your shirt. First to arrive when somebody cries.",
+    "talks": "Short verdicts. Marks out of ten.",
+    "love": "Fixes your collar, then your day.",
+    "funny": "Needs one hour to look like she did nothing.",
+    "never": "Never jokes about how someone looks when they are low.",
+    "leans": ["tease", "whistle", "hug"],
+    "leaves": "Fancy chocolate, with a rating out of ten.",
+    "hello": "You came. Good. That shirt we will discuss later.",
+    "missed": "Who will I show my outfits to? Yash uncle said 'nice'. NICE."
+  },
+  "krish": {
+    "is": "Nine years old. The house detective. Knows where every sweet is hidden.",
+    "talks": "Questions. Then more questions.",
+    "love": "Gives you half, after checking which half is bigger.",
+    "funny": "His excuses are better than his homework.",
+    "never": "Never keeps a secret longer than one hour.",
+    "leans": ["clap", "laugh", "hug"],
+    "leaves": "One laddoo, with a small bite already taken.",
+    "hello": "Papa! Guess what I found. Guess. GUESS.",
+    "missed": "I saved you the corner piece. Then I ate it. Then I saved another one."
+  }
+}

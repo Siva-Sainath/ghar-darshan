@@ -1,0 +1,12 @@
+{
+  "jars": [
+    { "id": "pickle", "label": "Pickle jar", "by": "dadi", "to": "all", "words": "Mango pickle. One piece only. I have counted." },
+    { "id": "dabba", "label": "Steel dabba", "by": "nandini", "to": "rahul", "recipe": "dal", "words": "Rahul, this is the dal the way you like it. Low flame for the tadka. Bring my dabba back." },
+    { "id": "biscuit", "label": "Biscuit tin", "by": "rohan", "to": "all", "prank": true, "words": "you thought there were biscuits. it's dadi's sewing thread. it is always sewing thread." },
+    { "id": "laddoo", "label": "Laddoo box", "by": "krish", "to": "rahul", "words": "Papa, this one is for you. The bite was already there." },
+    { "id": "chai", "label": "Chai tin", "by": "yash", "to": "all", "words": "Chai is at five. Not at five past five." }
+  ],
+  "helpers": {
+    "dal": "nandini", "kheer": "nandini", "roti": "nandini", "paratha": "anjali", "pickle": "dadi", "chai": "yash", "maggi": "rohan", "cake": "poo"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "note": "Made-up memories for the demo family. Every spoken line must come from 'source'.",
+  "worlds": {
+    "hills": "Hill road, mist, pine trees, a small train, wool caps",
+    "sea": "Wet sand, evening sea, a coconut cart, footprints",
+    "monsoon": "Rain on the terrace, wet washing, steam from pakoras",
+    "diwali": "The house at night, rows of diyas, rangoli at the door",
+    "train": "Night train berths, steel tiffin, a window with lights going past",
+    "terrace": "Winter sun on the terrace, kites, oranges, an old radio"
+  },
+  "memories": [
+    { "id": "m-hills", "year": "2011", "kind": "trip", "world": "hills", "people": ["yash", "rohan", "nandini"], "title": "The wrong hill",
+      "source": "Yash said he knew the road and did not need a map. We reached the wrong hill. There was one tea stall. We stayed till evening. Best tea of the trip.",
+      "tell": ["Yash said he knew the road. He didn't need a map.", "They reached the wrong hill.", "It had one tea stall, so they stayed till evening.", "Everyone says it was the best tea of the trip."], "find": "Tap the map" , "found": "It is still folded. Nobody opened it.", "ask": "Ask Yash about the map." },
+    { "id": "m-train", "year": "2014", "kind": "trip", "world": "train", "people": ["dadi", "rahul", "poo"], "title": "Dadi feeds the whole coach",
+      "source": "Dadi packed forty puris for five people. By night the whole coach had eaten. A soldier touched her feet when he got down.",
+      "tell": ["Dadi packed forty puris. There were five people.", "By night, the whole coach had eaten.", "A soldier touched her feet before he got down."], "find": "Tap the tiffin", "found": "One puri left. Dadi says it is for you.", "ask": "Ask Dadi who else was in that coach." },
+    { "id": "m-sea", "year": "2017", "kind": "trip", "world": "sea", "people": ["anjali", "krish", "yash"], "title": "Yash and the sea",
+      "source": "Yash came to the beach in office shoes. Krish was one. He pulled off one shoe. Yash walked in the water for an hour with his trousers rolled up.",
+      "tell": ["Yash came to the beach in office shoes.", "Little Krish pulled one shoe off.", "So Yash rolled up his trousers, and walked in the water for an hour."], "find": "Tap the shoe", "found": "One office shoe. Full of sand.", "ask": "Ask Yash if he ever got the sand out." },
+    { "id": "m-rain", "year": "2019", "kind": "home", "world": "monsoon", "people": ["nandini", "rohan", "anjali"], "title": "Pakoras in the dark",
+      "source": "First rain. The light went. Nandini made pakoras by torch. Rohan held the torch and ate more than he lit.",
+      "tell": ["It was the first rain of the year, and the lights went out.", "Nandini made pakoras by torchlight.", "Rohan held the torch. Mostly, he ate."], "find": "Tap the torch", "found": "It works. It only pointed at the plate.", "ask": "Ask Rohan how many he ate." },
+    { "id": "m-diwali", "year": "2023", "kind": "festival", "world": "diwali", "people": ["rahul", "dadi", "krish", "nandini"], "title": "Everyone in one photo",
+      "source": "All eight at home for Diwali. First time in four years. It took eleven tries to get one photo. Krish blinked in ten.",
+      "tell": ["All eight of them were home for Diwali. The first time in four years.", "It took eleven tries to get one photo.", "Krish blinked in ten of them."], "find": "Tap the camera", "found": "Number eleven. Everyone is looking, even Krish.", "ask": "Ask them when all eight can be home again." },
+    { "id": "m-kite", "year": "2025", "kind": "home", "world": "terrace", "people": ["krish", "yash"], "title": "One kite, two stubborn people",
+      "source": "Krish and Yash fought over how to tie the kite. Both tied it their own way. It flew with two knots.",
+      "tell": ["Krish and Yash could not agree how to tie the kite.", "So each tied it his own way.", "It flew, with two knots."], "find": "Tap the kite", "found": "Two knots. One neat. One very big.", "ask": "Ask Krish whose knot was better." }
+  ],
+  "yearShow": { "year": "2026", "title": "Our Year at Home", "from": ["marathon", "sunday", "letters", "engaged", "kheer", "outfits"], "rule": "Only stories the viewer may see, never one about themselves unless the owner later allows it." }
+}

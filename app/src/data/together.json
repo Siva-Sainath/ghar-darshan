@@ -1,0 +1,64 @@
+{
+  "why": {
+    "voice": { "line": "Hearing a voice brings people closer than typing.", "strength": "experiments", "source": "Kumar & Epley, 2021", "url": "https://doi.org/10.1037/xge0000962" },
+    "reach": { "line": "People like being contacted more than you think they will.", "strength": "13 experiments", "source": "Liu, Rim, Min & Min, 2023", "url": "https://doi.org/10.1037/pspi0000402" },
+    "goodnews": { "line": "Being happy about someone's good news goes with a closer bond.", "strength": "linked, mostly couples", "source": "Gable & Reis, 2010", "url": "https://doi.org/10.1016/S0065-2601(10)42004-3" },
+    "thanks": { "line": "Saying what someone did for you brings you closer.", "strength": "studies, mostly couples", "source": "Algoe, Kurtz & Hilaire, 2016", "url": "https://journals.sagepub.com/doi/full/10.1177/1948550616651681" },
+    "laugh": { "line": "People who laugh at the same moment feel closer.", "strength": "linked, couples", "source": "Kurtz & Algoe, 2015", "url": "https://doi.org/10.1111/pere.12095" },
+    "stories": { "line": "Children who know their family's stories tend to feel surer of themselves.", "strength": "linked, small studies", "source": "Duke, Lazarus & Fivush, 2008", "url": "https://courses.firstthings.org/family-stories-that-make-us-strong/" },
+    "reply": { "line": "From far away, a warm quick reply counts for a lot.", "strength": "linked, long-distance couples", "source": "Holtzman et al., 2021", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8669216" }
+  },
+  "tell": [
+    { "id": "reached", "say": "I reached safely", "room": "living", "to": "all", "why": "reach" },
+    { "id": "ate", "say": "What I ate today", "room": "kitchen", "to": "parent", "why": "reply" },
+    { "id": "small-win", "say": "A small win", "room": "living", "to": "all", "why": "goodnews" },
+    { "id": "big-win", "say": "Results, a job, a raise", "room": "living", "to": "all", "why": "goodnews" },
+    { "id": "funny", "say": "Something silly happened", "room": "living", "to": "all", "why": "laugh" },
+    { "id": "bad-day", "say": "Today was hard", "room": "chai", "to": "one", "private": true, "why": "voice" },
+    { "id": "miss-you", "say": "I miss you", "room": "chai", "to": "one", "private": true, "why": "reach" },
+    { "id": "thank", "say": "Thank you for something", "room": "chai", "to": "one", "why": "thanks" },
+    { "id": "sorry", "say": "I'm sorry", "room": "chai", "to": "one", "private": true, "why": "voice" },
+    { "id": "proud", "say": "I'm proud of you", "room": "chai", "to": "one", "why": "goodnews" },
+    { "id": "need-advice", "say": "I need advice", "room": "chai", "to": "one", "private": true, "why": "voice" },
+    { "id": "coming", "say": "I'm coming home", "room": "living", "to": "all", "why": "goodnews" },
+    { "id": "busy", "say": "I'm busy this week, but thinking of you", "room": "living", "to": "all", "why": "reach" },
+    { "id": "unwell", "say": "I'm not feeling well", "room": "chai", "to": "one", "private": true, "why": "voice" },
+    { "id": "new-friend", "say": "I made a friend here", "room": "chai", "to": "parent", "why": "goodnews" },
+    { "id": "cooked", "say": "I cooked your recipe", "room": "kitchen", "to": "parent", "why": "thanks" },
+    { "id": "pet", "say": "Look what the dog did", "room": "pets", "to": "all", "why": "laugh" },
+    { "id": "remember", "say": "I just remembered something", "room": "archive", "to": "all", "why": "stories" },
+    { "id": "weather", "say": "It's raining here", "room": "chai", "to": "all", "why": "reply" },
+    { "id": "festival", "say": "How I kept the festival here", "room": "archive", "to": "all", "why": "stories" }
+  ],
+  "miss": [
+    { "id": "chai", "say": "Evening chai together", "room": "chai", "do": "Pour two cups. When both of you sit, both cups steam.", "why": "voice" },
+    { "id": "eating", "say": "Eating together", "room": "kitchen", "do": "Set a plate for them. Eat at the same time, on a call.", "why": "voice" },
+    { "id": "maa-food", "say": "Maa's food", "room": "kitchen", "do": "Cook her recipe step by step, and send her how it went.", "why": "thanks" },
+    { "id": "tv", "say": "Watching TV and talking over it", "room": "living", "do": "Watch the family news at the same time and react together.", "why": "laugh" },
+    { "id": "teasing", "say": "Being teased", "room": "living", "do": "Send a tease at a story. They get to answer.", "why": "laugh" },
+    { "id": "old-stories", "say": "Dadi's old stories", "room": "archive", "do": "Ask one question. She answers in her own voice, and the home keeps it.", "why": "stories" },
+    { "id": "photos", "say": "Looking through old photos", "room": "archive", "do": "Open a memory together. Each adds one thing the other forgot.", "why": "stories" },
+    { "id": "goodnight", "say": "Saying good night", "room": "chai", "do": "Leave a good night in your voice. They hear it at their bedtime.", "why": "voice" },
+    { "id": "sitting", "say": "Just sitting, not talking", "room": "chai", "do": "Sit on the balcony. They see you there. Nobody has to speak.", "why": "reach" },
+    { "id": "festivals", "say": "Festivals at home", "room": "living", "do": "Light a diya from there. It burns in everyone's home.", "why": "stories" },
+    { "id": "pet", "say": "Our dog", "room": "pets", "do": "Throw the ball, or leave a treat for someone to give him.", "why": "laugh" },
+    { "id": "sundays", "say": "Slow Sundays", "room": "chai", "do": "Pick one Sunday time that is daytime for both of you.", "why": "reply" },
+    { "id": "scolding", "say": "Even the scolding", "room": "living", "do": "Tell them you skipped lunch. Then wait.", "why": "laugh" },
+    { "id": "helping", "say": "Helping around the house", "room": "kitchen", "do": "Ask for one small thing you can do from there.", "why": "thanks" }
+  ],
+  "questions": [
+    "What did you want to be when you were ten?", "Who was your best friend at school?", "What did your mother cook when you were sad?", "What was your first salary, and what did you buy?",
+    "What rule at home did you break?", "How did you two meet?", "Which song did everyone at home know?", "What did your street smell like in the evening?",
+    "What were you scared to tell your parents?", "What do you hope we never stop doing?"
+  ],
+  "notify": {
+    "rules": "At most two a day. Never in someone's quiet hours. Never private things in the notification text. Every kind can be turned off by itself.",
+    "kinds": {
+      "broadcast": { "label": "The family news is ready", "on": true, "title": "Tonight's family news is ready", "body": "{count} from home. The first one is about {name}." },
+      "voice": { "label": "Someone left me a voice note", "on": true, "title": "{name} left you a voice note", "body": "It's waiting on the balcony." },
+      "gift": { "label": "Someone left me something", "on": true, "title": "{name} left something for you", "body": "Have a look around the home." },
+      "together": { "label": "Someone is home right now", "on": false, "title": "{name} is home", "body": "The chai is on, if you have a minute." },
+      "goodtime": { "label": "A good time to call", "on": false, "title": "A good time to call {name}", "body": "It's {time} there." }
+    }
+  }
+}

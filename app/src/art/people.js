@@ -6,7 +6,7 @@ import { C } from './palette.js';
 
 const W = 34, H = 50;
 
-const SKINS = ['#d99a72', '#e3a87c', '#efbd92', '#dd9e70', '#eab488', '#cd8f66', '#f1c29c', '#e2a578'];
+const SKINS = ['#d99a72', '#e3a87c', '#efbd92', '#dd9e70', '#eab488', '#cd8f66', '#f1c29c', '#e2a578', '#b97a52', '#c48a60'];
 const tones = colour => (SKINS.includes(colour) ? skinRamp(colour) : ramp(colour));
 
 export const LOOK = {
@@ -18,6 +18,25 @@ export const LOOK = {
   rohan: { skin: '#cd8f66', hair: '#33221f', style: 'messy', brow: '#2b1b18', wear: 'hoodie', main: '#cc3d34', trim: '#f4e8d0', pant: '#6f7d88', lips: '#9c5244' },
   poo: { skin: '#f1c29c', hair: '#6a3320', style: 'long', brow: '#5a2c1c', shades: true, wear: 'top', main: '#ee7aa6', trim: '#f8edd2', pant: '#6475bd', lips: '#d0506a' },
   krish: { skin: '#e2a578', hair: '#33221f', short: true, style: 'bowl', brow: '#2b1b18', wear: 'uniform', main: '#e9eef0', trim: '#cc3d34', pant: '#2c3566', lips: '#b4604e' },
+  // The Sarafs of Mumbai
+  ila: { skin: '#f1c29c', hair: '#6b5f66', style: 'bun', brow: '#4a3d44', bindi: true, wear: 'saree', main: '#8fb8b4', trim: '#e9e2d2', blouse: '#3f6f78', lips: '#b8465a' },
+  harish: { skin: '#e3a87c', hair: '#b9b3b6', style: 'thin', brow: '#7d767c', glasses: 'half', wear: 'sweater', main: '#8a3f3a', trim: '#e8c98f', pant: '#5a5560', lips: '#a85f4c' },
+  kabir: { skin: '#dd9e70', hair: '#2b1b18', style: 'crop', brow: '#2b1b18', glasses: 'square', wear: 'waistcoat', main: '#4a5568', trim: '#dfe8ee', pant: '#3a3f4e', lips: '#a85a4a' },
+  pinky: { skin: '#eab488', hair: '#3a2020', style: 'long', brow: '#35211f', bindi: true, wear: 'kurta', main: '#e8517a', trim: '#f0c25a', pant: '#7a3f8a', lips: '#d0506a' },
+  ronak: { skin: '#e2a578', hair: '#33221f', style: 'messy', brow: '#2b1b18', wear: 'top', main: '#6f5a9a', trim: '#f4e8d0', pant: '#3b3444', lips: '#a85a4a' },
+  // The Menons of Kochi
+  ammamma: { skin: '#b97a52', hair: '#e9e5e2', short: true, style: 'bun', brow: '#a59e9a', wear: 'saree', main: '#fbf4e2', trim: '#d9a02e', blouse: '#fbf4e2', lips: '#9a4a40' },
+  raghavan: { skin: '#b97a52', hair: '#8f8a90', style: 'thin', brow: '#5f5a60', moustache: '#8f8a90', glasses: 'square', wear: 'hoodie', main: '#5f8fb0', trim: '#f4e8d0', pant: '#fbf4e2', lips: '#8f4a3c' },
+  leela: { skin: '#c48a60', hair: '#2f1d1a', style: 'plait', brow: '#2b1b18', bindi: true, wear: 'saree', main: '#2e7a54', trim: '#e8b23a', blouse: '#a72f3c', lips: '#a8463c' },
+  arjun: { skin: '#b97a52', hair: '#241614', style: 'crop', brow: '#241614', beard: true, wear: 'waistcoat', main: '#2f6f78', trim: '#f4ead6', pant: '#4a4038', lips: '#8f4a3c' },
+  unni: { skin: '#b97a52', hair: '#241614', style: 'messy', brow: '#241614', wear: 'hoodie', main: '#f0a02e', trim: '#3b2418', pant: '#4a5a7a', lips: '#8f4a3c' },
+  // The Agarwals of Jaipur
+  babuji: { skin: '#dd9e70', hair: '#efeae6', style: 'thin', brow: '#cfc9c4', moustache: '#f4f0ec', wear: 'waistcoat', main: '#7a4a2c', trim: '#fbf4e2', pant: '#f0e6d0', lips: '#a85f4c' },
+  maaji: { skin: '#e3a87c', hair: '#d8d2d0', short: true, style: 'bun', brow: '#9a9390', bindi: true, glasses: 'half', wear: 'saree', main: '#e8743b', trim: '#ffd45a', blouse: '#a32c26', lips: '#b3584a' },
+  vinod: { skin: '#dd9e70', hair: '#2f1d1a', style: 'crop', brow: '#2b1b18', moustache: '#2f1d1a', wear: 'sweater', main: '#4f7d3a', trim: '#e8c98f', pant: '#6a4530', lips: '#a85a4a' },
+  sunita: { skin: '#efbd92', hair: '#34201f', style: 'plait', brow: '#3a2422', bindi: true, sindoor: true, wear: 'saree', main: '#3e62a8', trim: '#f0c25a', blouse: '#26407a', lips: '#c4475a' },
+  meenu: { skin: '#eab488', hair: '#2f1c22', style: 'pony', brow: '#35211f', wear: 'top', main: '#58b08a', trim: '#fdf6e4', pant: '#3f4a7a', lips: '#c4525a' },
+  golu: { skin: '#e3a87c', hair: '#2b1b18', short: true, style: 'bowl', brow: '#2b1b18', wear: 'hoodie', main: '#ffc22e', trim: '#c4382e', pant: '#3e62a8', lips: '#b4604e' },
 };
 
 // ---------------- masks ----------------
