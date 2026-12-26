@@ -132,7 +132,7 @@ newspaper.jpg: Pexels photo 6262967, licence Pexels (free to use)
   https://www.pexels.com/photo/6262967/
 laddoo-box.jpg: Pexels photo 19151506, licence Pexels (free to use)
   https://www.pexels.com/photo/19151506/
-laddoo-clue.jpg: Pexels photo 10183921, licence Pexels (free to use), the printed portrait blurred
+laddoo-clue.jpg: Pexels photo 10183921, licence Pexels (free to use), cropped
   https://www.pexels.com/photo/10183921/
 laddoo-last.jpg: Pexels photo 40000006, licence Pexels (free to use)
   https://www.pexels.com/photo/40000006/

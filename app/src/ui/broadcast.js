@@ -136,7 +136,7 @@ function cutaway(g, w, h, f, boxes, pin, u) {
 }
 const sampled = (g, f, pad, u) => {
   const size = Math.max(13, 2.6 * u);
-  if (f.sample) chip(g, 'Sample photo', pad, (f.head ?? 0) + size * 1.75 + u, size, u);
+  return f.sample ? chip(g, 'Sample photo', pad, (f.head ?? 0) + size * 1.75 + u, size, u) : undefined;
 };
 
 // Where their message goes on a wide screen: under the photo and just above the headline, or, with no photo,
@@ -227,6 +227,7 @@ function chip(g, text, x, y, size, u, right) {
   rounded(g, left, y - high, width, high, high / 2, 'rgba(26,22,56,.8)');
   g.fillStyle = CREAM; g.textBaseline = 'middle'; g.textAlign = 'left';
   g.fillText(text, left + 1.4 * u, y - high / 2);
+  return { x: left, y: y - high, w: width, h: high };
 }
 
 // The big tilted sticker that slams in at the joke.
@@ -304,7 +305,7 @@ function wide(g, w, h, f) {
     const tabH = 6.6 * u, tabW = tab(g, f.kicker, pad, strapY - tabH, tabH, u, when(f), w * .7, f.programme?.accent, f.programme?.ink);
     boxes.kicker = { x: pad, y: strapY - tabH, w: tabW, h: tabH };
     if (f.msg) bubble = wideBubble(g, w, f, stood, strapY, strapY - 6.6 * u, u);
-    if (cut) { sampled(g, f, pad, u); if (bubble && f.cut > .5) bubble.tail = null; }
+    if (cut) { boxes.sample = sampled(g, f, pad, u); if (bubble && f.cut > .5) bubble.tail = null; }
     if (f.person && !small) reporter(g, f.person, f.programme, pad, strapY - tabH - 2 * u, 25 * u, u, t, font);
     else if (f.by && !small && t > .4) chip(g, f.by, pad + tabW + 1.4 * u, strapY - .8 * u, 3 * u, u);
     if (f.sample && !small && !staged) chip(g, 'Sample photo', w - pad - (f.foot ? 100 : 0), strapY - .8 * u, Math.max(11, 2.4 * u), u, true);
@@ -347,7 +348,8 @@ function tall(g, w, h, f) {
   const { t } = f, u = w / 100, pad = 5 * u;
   const foot = f.foot ?? 0, tickerH = 8 * u, tickerY = h - foot - tickerH;
   const staged = f.stage?.who, pictured = Boolean(f.img || staged), boxes = {};
-  const ph = (h - foot) * (staged && !f.words ? .73 : h > w * 1.6 ? .6 : .62);
+  // Never so far down that two lines of headline run under the ticker, however much is being said below.
+  const ph = Math.min((h - foot) * (staged && !f.words ? .73 : h > w * 1.6 ? .6 : .62), staged ? tickerY - 25 * u : Infinity);
   const tabH = 8.4 * u;
   // Their message: under the person when there is a photo, or else in the photo's place, above the person.
   let bubble = null, lay = {};
@@ -379,7 +381,7 @@ function tall(g, w, h, f) {
       const from = ph - 34 * u, shade = g.createLinearGradient(0, from, 0, tickerY);
       shade.addColorStop(0, 'rgba(26,22,56,0)'); shade.addColorStop((ph - from) / (tickerY - from), 'rgba(26,22,56,.8)'); shade.addColorStop(1, 'rgba(26,22,56,.94)');
       g.save(); g.globalAlpha = f.cut; g.fillStyle = shade; g.fillRect(0, from, w, tickerY - from); g.restore();
-      sampled(g, f, pad, u);
+      boxes.sample = sampled(g, f, pad, u);
       if (bubble && f.cut > .5) bubble.tail = null;
     }
   } else if (f.room) { backdrop(g, f.room, w, h, t, .5); air(g, w, tickerY, u, t); } else studio(g, w, h, t);

@@ -123,7 +123,9 @@ async function clear(page, where) {
   const boxes = JSON.parse(await tv(page).getAttribute('data-boxes')), b = boxes.bubble, c = await tv(page).boundingBox();
   expect(b, `${where}: no bubble`).toBeTruthy();
   const at = { x: c.x + b.x, y: c.y + b.y, w: b.w, h: b.h };
-  const others = Object.entries(boxes).filter(([k]) => ['person', 'other', 'photo', 'headline', 'kicker'].includes(k)).map(([k, o]) => [k, { x: c.x + o.x, y: c.y + o.y, w: o.w, h: o.h }]);
+  // While their photograph fills the picture it is behind everything, so the message lies over it.
+  const full = boxes.photo && boxes.photo.w >= c.width - 1;
+  const others = Object.entries(boxes).filter(([k]) => ['person', 'other', 'photo', 'headline', 'kicker', 'sample'].includes(k) && !(full && k === 'photo')).map(([k, o]) => [k, { x: c.x + o.x, y: c.y + o.y, w: o.w, h: o.h }]);
   for (const el of await page.locator('.tvfull header .btn, .cheers, .tvwords .choices .btn').all()) {
     const r = await el.boundingBox();
     if (r) others.push([await el.getAttribute('class'), { x: r.x, y: r.y, w: r.width, h: r.height }]);
@@ -162,6 +164,22 @@ test('the message stays in the picture and covers nothing, at three sizes', asyn
       if (story < 2) await button(page, /^Next/).click();
     }
   }
+});
+
+test('their photograph fills the picture while Tara tells it, and still says it is a sample', async ({ page }) => {
+  await fromTheDoor(page);
+  await button(page, /^Next/).click();
+  const boxes = async () => JSON.parse(await tv(page).getAttribute('data-boxes') ?? '{}');
+  // Pinned up in the house for the headline, then the whole picture from its top corner to the ticker.
+  await expect.poll(async () => { const b = await boxes(), c = await tv(page).boundingBox(); return b.on === 'outfits' && b.photo?.x === 0 && b.photo.y === 0 && b.photo.w >= c.width - 1; }, { timeout: 8000 }).toBe(true);
+  const b = await boxes(), c = await tv(page).boundingBox();
+  expect(b.photo.h).toBeGreaterThan(c.height * .55);
+  expect(b.person, 'nobody is reported behind the photograph').toBeUndefined();
+  expect(b.sample, 'the sample label is drawn').toBeTruthy();
+  expect(b.sample.x >= 0 && b.sample.y >= 0 && b.sample.x + b.sample.w <= c.width && b.sample.y + b.sample.h <= c.height).toBe(true);
+  await expect(tv(page)).toHaveAttribute('aria-label', /Sample photo$/);
+  await page.waitForTimeout(700);
+  await clear(page, 'photo full');
 });
 
 // Your own words, seen by the others: filmed in the house, with the message where a photo would be.
