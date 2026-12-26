@@ -1,4 +1,4 @@
-import { callWindow } from '../core/callwindow.js';
+import { whereabouts } from '../core/now.js';
 import { familyNow, membersOf, nameOf, addNote, sitHere } from '../state/store.js';
 import { isShared } from '../state/sync.js';
 import Face from '../ui/Face.jsx';
@@ -11,7 +11,8 @@ const at = when => new Date(when).toLocaleTimeString('en-IN', { hour: 'numeric',
 export default function Chai({ state, app }) {
   const family = familyNow(state);
   const others = membersOf(state).filter(p => p.id !== state.viewer);
-  const here = others.filter(p => family.rooms[p.id] === 'chai');
+  const now = whereabouts(family, membersOf(state), state.viewer);
+  const here = others.filter(p => now[p.id].room === 'chai');
   const sat = Object.entries(state.sat).filter(([id]) => others.some(p => p.id === id));
   const [done, setDone] = useState('');
   return (
@@ -19,7 +20,7 @@ export default function Chai({ state, app }) {
       {here.length ? here.map(p => (
         <div key={p.id} className="person-row">
           <Face id={p.id} size={48} />
-          <p><b>{p.name}</b> is on the balcony.<br /><small>{p.city}, {callWindow(p, family.clocks).time} there</small></p>
+          <p><b>{p.name}</b> is on the balcony.<br /><small>{p.city}, {now[p.id].time} there</small></p>
         </div>
       )) : <p>Nobody else is on the balcony just now.</p>}
       <p className="note">This is a sample evening.</p>

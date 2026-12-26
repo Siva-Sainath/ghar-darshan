@@ -32,6 +32,8 @@ import { jarsFor } from './core/cooking.js';
 import { announce, ask, permission, kindsOn } from './state/notifying.js';
 import { kindOfNote } from './core/notify.js';
 import { callWindow } from './core/callwindow.js';
+import { whereabouts } from './core/now.js';
+import { ROOM_DOING } from './core/families.js';
 import { viaWords, capital } from './core/message.js';
 
 const HEARING = {
@@ -42,7 +44,7 @@ const HEARING = {
 // The things that open a screen, and the room each room's screens belong to.
 const OPENS = { tv: 'tv', radio: 'radio', phone: 'picture', photos: 'pictures', clock: 'everyone', stove: 'cook', cups: 'chai', chair: 'chai', voicenote: 'chai', moti: 'moti', bowl: 'moti', ball: 'moti', petphoto: 'moti' };
 const ROOM_OF = { cook: 'kitchen', jar: 'kitchen', chai: 'chai', memory: 'archive', moti: 'pets' };
-const HERE = { living: 'Living room. Tap the TV for the news.', chai: 'Evening chai. Sit with them, or pour a cup.', kitchen: 'Kitchen. Look in the jars, or cook something.', archive: 'Memories. Tap a year to go back.', pets: 'Moti’s courtyard. He’s been waiting.' };
+const HERE = { living: 'Living room. Tap the TV for the news.', chai: 'Evening chai. Sit a while, or pour a cup.', kitchen: 'Kitchen. Look in the jars, or cook something.', archive: 'Memories. Tap a year to go back.', pets: 'Moti’s courtyard. He’s been waiting.' };
 const tidy = words => words.replace(/[.!?]+$/, '');
 const stillWanted = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -497,7 +499,9 @@ export default function App() {
     if (at === 'archive') return open('memory', { id: spot.id });
   }
   // You are wherever you are looking; the others are where the family left them.
-  const cast = family.cast(state.viewer).map(({ id, member, room, you }) => ({ id: lookId(id, state.look[member]), member, room: you ? at : room, you, name: nameOf(member) }));
+  // Someone asleep has no room, so is not drawn.
+  const now = whereabouts(family, members, state.viewer);
+  const cast = family.cast(state.viewer).map(({ id, member, you }) => ({ id: lookId(id, state.look[member]), member, room: you ? at : now[member]?.room, you, name: nameOf(member) }));
 
   // A prank waits until you are in its room with nothing else open. It never cuts into the news.
   const [prank, setPrank] = useState(null);
@@ -529,7 +533,7 @@ export default function App() {
     <>
       <Home focus={focus} city={family.city} aside={entered && card && card.name !== 'tv' && (shown?.left ? 'left' : 'right')} room={at} homeStyle={state.style ?? family.home} cast={cast} still={state.still || stillWanted()} memories={memories} intro={intro} label={labelOf} onPick={spot => (prank && !prank.found ? found() : pick(spot))} homeRef={home} upside={prank?.kind === 'upside' && !prank.found} photos={wall} />
       <ul className="sr-only" aria-label="Who is where">
-        {members.map(m => <li key={m.id}>{m.id === state.viewer ? `${m.name} (you)` : m.name}: {family.doing[m.id]}.</li>)}
+        {members.map(m => <li key={m.id}>{m.id === state.viewer ? `${m.name} (you)` : m.name}: {now[m.id]?.doing ?? ROOM_DOING[at]}.</li>)}
       </ul>
       {stage === 'door' && <Arrival boardRef={setCardEl} name={state.greeted.includes(state.viewer) ? me.name : null} onEnter={enter} onNews={() => { voice.cue('ping'); voice.unlock(); welcomed({ room: 'living', then: 'tv', params: { cold: true } }); }} onTalk={() => { voice.cue('ping'); voice.unlock(); setStage('talkin'); }} invite={invite} onJoin={join} onStay={() => { history.replaceState(null, '', location.pathname); setInvite(null); }} />}
       {stage === 'talkin' && <TalkIn boxRef={setCardEl} known={state.greeted.includes(state.viewer)} onDone={welcomed} onTap={() => setStage('welcome')} />}

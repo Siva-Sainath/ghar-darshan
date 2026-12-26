@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { callWindow } from '../core/callwindow.js';
+import { whereabouts } from '../core/now.js';
 import { picturesFor } from '../core/share.js';
 import { membersOf, addNote, familyNow } from '../state/store.js';
 import { isShared } from '../state/sync.js';
@@ -19,7 +20,7 @@ export default function Person({ state, app, card }) {
   const [note, setNote] = useState('');
   if (!m) return null;
   const family = familyNow(state);
-  const now = callWindow(m, family.clocks);
+  const now = whereabouts(family, membersOf(state), state.viewer)[m.id] ?? callWindow(m, family.clocks);
   const relation = family.relation(state.viewer, m.id);
   const last = picturesFor(state.pictures, state.viewer).find(p => p.from === m.id && p.photo);
   const [calling, setCalling] = useState(false);
@@ -30,7 +31,7 @@ export default function Person({ state, app, card }) {
         <div>
           {relation && <p className="kin">{capital(relation.line)}</p>}
           {relation && relation.detail !== relation.line && <p className="by">{capital(relation.detail)}</p>}
-          {family.doing[m.id] && <p>{family.doing[m.id]}.</p>}
+          {!now.asleep && now.doing && <p>{now.doing}.</p>}
         </div>
       </div>
       <p className="slip"><span><b>{now.line}</b><br />It’s {now.time} in {now.city}.</span></p>
