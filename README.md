@@ -25,7 +25,7 @@ Before you ring someone, their card gives you a question you have probably never
 | Instant Voice Cloning | Says the sender's own message in your language, in their own voice, only if they tick yes, only for that message |
 | Mayura | Gives you one line to say in their language before you call, and the grand Hindi of the railway prank |
 | Saaras | Hears what you ask the home to do, in any language, and backs up Dictate |
-| Sarvam 105B | Is the brain behind anything you say or type: picks the action, the person and the room, answers aloud in your language; also Understands, writes, checks, and puts the news into eleven languages, ten of them Indian |
+| Sarvam 105B | Is the brain behind anything you say or type: picks the action, the person and the room, answers aloud in your language. It also writes the news, checks it, and puts the news into eleven languages, ten of them Indian |
 | Document AI | Reads a photo of an old handwritten letter or recipe into the memory room |
 | Bulbul | Reads it aloud, with a voice for each language |
 | Sarvam Prism | Stands in if 105B cannot answer, turning what you said into one action |
