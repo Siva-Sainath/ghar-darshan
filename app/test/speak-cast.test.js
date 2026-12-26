@@ -30,13 +30,13 @@ test('every language has a cast: men and women never share a voice, nor do elder
   for (const id of Object.keys(TONGUES).filter(id => id !== 'en')) {
     const v = cast.tongues[id];
     assert.equal(v.tara, TONGUES[id].voice, `${id}: Tara keeps the voice already in use`);
-    for (const slot of ['bua', 'older-f', 'older-m', 'younger-f', 'younger-m']) assert.ok(v[slot].includes(`_${id === 'od' ? 'or' : id}_`), `${id} ${slot}`);
-    for (const m of ['older-m', 'younger-m']) for (const f of ['tara', 'bua', 'older-f', 'younger-f']) assert.notEqual(v[m], v[f], `${id} ${m} ${f}`);
+    for (const slot of ['poo', 'older-f', 'older-m', 'younger-f', 'younger-m']) assert.ok(v[slot].includes(`_${id === 'od' ? 'or' : id}_`), `${id} ${slot}`);
+    for (const m of ['older-m', 'younger-m']) for (const f of ['tara', 'poo', 'older-f', 'younger-f']) assert.notEqual(v[m], v[f], `${id} ${m} ${f}`);
     // Sarvam lists too few Gujarati, Punjabi and Bengali voices for more than that.
-    if (!['gu', 'pa', 'bn'].includes(id)) assert.equal(new Set([v.tara, v.bua, v['older-m'], v['younger-m']]).size, 4, id);
+    if (!['gu', 'pa', 'bn'].includes(id)) assert.equal(new Set([v.tara, v.poo, v['older-m'], v['younger-m']]).size, 4, id);
   }
   const hi = id => voiceFor(id, 'hi');
-  assert.equal(new Set(['tara', 'bua', 'dadi', 'yash', 'anjali', 'rohan'].map(hi)).size, 6);
+  assert.equal(new Set(['tara', 'poo', 'dadi', 'yash', 'anjali', 'rohan'].map(hi)).size, 6);
   assert.equal(hi('nobody'), TONGUES.hi.voice);
 });
 
@@ -60,12 +60,12 @@ test('every member of every sample family gets a voice slot that fits them', () 
   for (const f of sample) {
     for (const p of f.people) {
       assert.ok(Object.hasOwn(cast.slots, p.id), `${f.id} ${p.id} has a slot`);
-      assert.match(cast.slots[p.id], /^(older|younger)-[fm]$/);
+      assert.match(cast.slots[p.id], /^((older|younger)-[fm]|poo)$/);
     }
     assert.ok(f.people.some(p => f.tree?.[p.id]?.sex === 'f'));
   }
   for (const f of sample) for (const p of f.people) {
     const slot = cast.slots[p.id], sex = f.tree?.[p.id]?.sex;
-    assert.equal(slot.endsWith(sex), true, `${f.id} ${p.id} ${slot} matches sex ${sex}`);
+    assert.equal(slot === 'poo' ? 'f' : slot.at(-1), sex, `${f.id} ${p.id} ${slot} matches sex ${sex}`);
   }
 });
