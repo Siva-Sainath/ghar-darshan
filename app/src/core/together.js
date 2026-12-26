@@ -37,6 +37,7 @@ export function choicesFor(to, people, viewer) {
 
 // Words ready to send, written as the person would say them.
 const TELL_LINES = {
+  'with-you': 'I’m with you.', treat: 'I wish I could bring you something sweet. This is from me.',
   reached: 'I reached safely.', ate: 'Today I ate ', 'small-win': 'A small win today: ', 'big-win': 'Big news from me: ',
   funny: 'Something silly happened today: ', 'bad-day': 'Today was hard.', 'miss-you': 'I miss you.', thank: 'Thank you for ',
   sorry: 'I’m sorry.', proud: 'I’m proud of you.', 'need-advice': 'I need your advice about ', coming: 'I’m coming home on ',

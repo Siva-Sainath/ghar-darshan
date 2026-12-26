@@ -1,6 +1,6 @@
 // Words, and what Sarvam Prism made of them, to one thing for the home to do. Pure: no screen, no network,
 // no drawing. Whatever draws the rooms calls this and carries out what comes back:
-//   { say, open?, params?, do?: 'home' | 'go' | 'hush' | 'comfort' | 'react', room?, kind?, offer?: { label, plan }, miss? }
+//   { say, open?, params?, do?: 'home' | 'go' | 'hush' | 'comfort' | 'react' | 'diya', room?, kind?, offer?: { label, plan }, miss? }
 // Nothing here ever points at a screen that does not exist.
 import { route, REACTIONS, DISHES } from './intent.js';
 import { peopleIn } from './feed.js';
@@ -20,6 +20,8 @@ const ASK = {
   react: 'to answer the story', gift: 'to leave a gift', support: 'to send some love', cooking: 'help with cooking', advice: 'some advice',
   call: 'to call someone', who: 'to see who is free', tell: 'to tell them something', picture: 'to share a picture', pictures: 'to see the family pictures', prank: 'to play a prank', miss: 'to tell me what you miss', activity: 'to do something together', decorate: 'to decorate', comfort: 'to make this easier', home: 'to go back',
 };
+// There is no printed family newspaper yet, so tonight's news to read stands in. Change this when there is one.
+const NEWSPAPER = { say: 'Here is tonight’s news, to read.', open: 'see' };
 const SHARE = /^\s*(?:please\s+)?(?:tell|message)\s+(?:everyone|everybody|the family|all)(?:\s+that)?\b[:,]?\s*/i;
 
 // Words that need no help to understand.
@@ -64,9 +66,11 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
   const t = words.toLowerCase();
   const anyone = list => [...(list ?? []), ...members.map(m => m.id)].find(id => id !== viewer);
   const line = (label, id) => ({ label, plan: { say: `Here’s ${name(id)}.`, open: 'person', params: { person: id } } });
-  const soon = (what, instead) => ({ say: `${what} isn’t ready yet. ${instead.say}`, offer: instead.offer });
   const news = { say: 'I can tell you tonight’s news.', offer: { label: 'Put on the TV', plan: { say: 'Putting on the TV.', open: 'tv' } } };
-  const free = { say: 'You could see who’s free and call.', offer: { label: 'Who is free', plan: { say: 'Here’s everyone.', open: 'everyone' } } };
+  // One line or picture, for one person, never the TV.
+  const privately = (id, say) => ({ say: named ? `${say} Only ${name(named)} will see it.` : `${say} Choose who. Only they will see it.`, open: 'compose', params: { type: 'tell', id, person: named } });
+  const lamp = { say: 'Your lamp is lit. Anyone using this home here will find it.', do: 'diya' };
+  const chai = { say: 'Sit with them over chai.', do: 'go', room: 'chai' };
 
   switch (action) {
     case 'walk': {
@@ -111,12 +115,8 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
     }
     case 'call': return named ? { say: `Here’s ${name(named)}.`, open: 'person', params: { person: named } } : { say: 'Who would you like? Here’s everyone.', open: 'everyone' };
     case 'who': return named ? { say: `Here’s ${name(named)}.`, open: 'person', params: { person: named } } : { say: 'Here’s everyone.', open: 'everyone' };
-    case 'gift':
-    case 'support': {
-      const what = action === 'gift' ? 'Leaving gifts' : 'Sending a hug from here';
-      const to = named ? `You can send ${name(named)} a few words in family updates.` : 'You can send a few words in family updates.';
-      return soon(what, { say: to, offer: { label: 'Open updates', plan: { say: 'Here are the family updates.', open: 'chat' } } });
-    }
+    case 'gift': return privately('treat', 'A present can’t travel from here, but your words can.');
+    case 'support': return privately('with-you', 'Send them a few words.');
     case 'cooking': {
       const dish = DISHES.find(d => new RegExp(`\\b${d}\\b`).test(t)) ?? null;
       const key = dish === 'tadka' ? 'dal' : dish;
@@ -129,16 +129,19 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
       const who = named ?? advisers[topic]?.find(id => id !== viewer) ?? anyone(advisers.any);
       return { say: `${name(who)} would be a good one to ask.`, offer: line(`See when to call ${name(who)}`, who) };
     }
-    case 'newspaper': return soon('The family newspaper', news);
-    case 'year': return soon('Our year', news);
-    case 'activity': return soon('Playing together', free);
-    case 'decorate': return soon('Decorating', free);
+    case 'newspaper': return NEWSPAPER;
+    case 'year': return { say: 'Tap a year to look back.', do: 'go', room: 'archive' };
+    case 'activity':
+      if (/\b(diya|lamp)\b/.test(t)) return lamp;
+      if (/\b(prank|trick)\b/.test(t)) return plan('prank', { words, members, viewer });
+      return /\bcook/.test(t) ? plan('cooking', { words, members, viewer, cooks, advisers }) : chai;
+    case 'decorate': return lamp;
     case 'comfort': return { say: 'Of course.', do: 'comfort' };
     case 'hush': return { say: 'I’ll stay quiet.', do: 'hush' };
     case 'home': return { say: 'Going home.', do: 'home' };
-    case 'cannot': return { say: actions.cannot.text, miss: true };
+    case 'cannot': return { say: actions.cannot.text, offer: news.offer, miss: true };
     default: {
-      if (!touches(words)) return { say: actions.unclear.text, miss: true };
+      if (!touches(words)) return { say: actions.unclear.text, offer: news.offer, miss: true };
       return { say: 'Thank you for telling me. You could tell one person.', offer: { label: 'Tell one person', plan: asking(words, 'one') } };
     }
   }

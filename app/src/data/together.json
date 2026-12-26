@@ -9,6 +9,8 @@
     "reply": { "line": "From far away, a warm quick reply counts for a lot.", "strength": "linked, long-distance couples", "source": "Holtzman et al., 2021", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8669216" }
   },
   "tell": [
+    { "id": "with-you", "say": "I'm with you", "room": "chai", "to": "one", "private": true, "why": "reach" },
+    { "id": "treat", "say": "A little treat for you", "room": "chai", "to": "one", "private": true, "why": "reach" },
     { "id": "reached", "say": "I reached safely", "room": "living", "to": "all", "why": "reach" },
     { "id": "ate", "say": "What I ate today", "room": "kitchen", "to": "parent", "why": "reply" },
     { "id": "small-win", "say": "A small win", "room": "living", "to": "all", "why": "goodnews" },

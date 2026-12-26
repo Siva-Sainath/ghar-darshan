@@ -216,6 +216,8 @@ export default function App() {
       return aloud(answer(HERE[out.room]));
     }
     if (out.do === 'hush') set({ quiet: true });
+    // The lamp stands in the living room, so that is where you see it lit.
+    if (out.do === 'diya') { lightDiya(get().viewer); voice.cue('ping'); go('living'); return say(`Heard: “${tidy(words)}”. ${out.say}`); }
     if (out.do === 'react') open('react', { kind: out.kind });
     let reply = answer(out.say), offered = out.offer && { label: out.offer.label, run: () => carryOut(out.offer.plan, words, how) };
     if (out.open) {

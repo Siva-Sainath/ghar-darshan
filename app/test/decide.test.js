@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import data from '../src/data/raichand.json' with { type: 'json' };
 import actions from '../src/data/actions.json' with { type: 'json' };
 import { decide, shortcut, SCREENS } from '../src/core/decide.js';
+import { compose } from '../src/core/together.js';
 
 const home = { members: data.people, viewer: 'rahul', cooks: { dal: ['dadi', 'nandini'] }, advisers: { Career: ['yash'], Money: ['rahul', 'yash'] } };
 const said = (words, action, sure = .9, extra = {}) => decide({ words, answer: action && { action, sure }, ...home, ...extra });
@@ -39,13 +40,32 @@ test('names and dishes come from the words', () => {
   assert.strictEqual(said('tell everyone I got the job', 'share').params.words, 'I got the job');
 });
 
-test('something not built is said plainly, with something real offered', () => {
-  for (const action of ['newspaper', 'year', 'gift', 'support', 'activity', 'decorate']) {
-    const plan = said('please', action);
-    assert.strictEqual(plan.open, undefined, action);
-    assert.match(plan.say, /isn’t ready yet/, action);
-    assert.ok(plan.offer.plan.open, action);
+// What a yes would do, however deep the offers go, ends somewhere real.
+const leads = plan => Boolean(plan.open && SCREENS.includes(plan.open)) || ['go', 'diya', 'home', 'hush', 'comfort', 'react'].includes(plan.do) || Boolean(plan.offer && leads(plan.offer.plan));
+
+test('every action leads to a screen that is built or something that happens, and none says it is not ready', () => {
+  for (const action of Object.keys(actions.actions)) for (const words of ['please', 'something for Dadi', 'play carrom', 'a diya for the house']) for (const onAir of [false, true]) {
+    const plan = said(words, action, .9, { onAir });
+    assert.ok(leads(plan), `${action} "${words}" ${JSON.stringify(plan)}`);
+    assert.doesNotMatch(JSON.stringify(plan), /ready yet/, action);
+    if (plan.open === 'compose') assert.ok(compose(plan.params.type, plan.params.id), `${action} ${plan.params.id}`);
   }
+});
+
+test('what has no screen of its own goes to the nearest thing that is built', () => {
+  const gift = said('leave something for Dadi', 'gift');
+  assert.deepStrictEqual([gift.open, gift.params.id, gift.params.person], ['compose', 'treat', 'dadi']);
+  assert.ok(compose('tell', 'treat').private);
+  const hug = said('tell Dadi I am with her', 'support');
+  assert.deepStrictEqual([hug.open, hug.params.id, hug.params.person], ['compose', 'with-you', 'dadi']);
+  assert.ok(compose('tell', 'with-you').private);
+  assert.deepStrictEqual([said('our year', 'year').do, said('our year', 'year').room], ['go', 'archive']);
+  assert.match(said('our year', 'year').say, /Tap a year/);
+  assert.strictEqual(said('play carrom', 'activity').room, 'chai');
+  assert.strictEqual(said('let us cook together', 'activity').open, 'cook');
+  assert.strictEqual(said('light a diya', 'activity').do, 'diya');
+  assert.strictEqual(said('decorate the house', 'decorate').do, 'diya');
+  assert.strictEqual(said('the newspaper', 'newspaper').open, 'see');
 });
 
 test('with no server the word matcher stands in', () => {
