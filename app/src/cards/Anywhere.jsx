@@ -127,7 +127,7 @@ export default function Anywhere({ state }) {
     <div className="anywhere" ref={top}>
       <p className="huge-text">Send one line from outside, and it comes on your family’s TV.</p>
       {!open && <p className="note">Choosing one opens a shared home. {SHARING}</p>}
-      <button type="button" className="btn row" disabled={busy} onClick={() => choose('phone')}><b>From this phone’s camera</b><small>Scan a code, then type or say a line.</small></button>
+      <button type="button" className="btn row" disabled={busy} onClick={() => choose('phone')}><b>From your phone’s camera</b><small>Scan a code, then type or say a line.</small></button>
       <button type="button" className="btn row" disabled={busy} onClick={() => choose('assistant')}><b>From your own assistant</b><small>Claude, Grok, ChatGPT and others.</small></button>
       {busy && <p role="status">One moment.</p>}
       {note && <p className="announce" role="alert">{note}</p>}

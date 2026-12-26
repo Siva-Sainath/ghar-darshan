@@ -75,7 +75,7 @@ test('a phone that scanned the code sends news, and private news waits for a yes
   await expect(card().getByText('Choosing one opens a shared home.', { exact: false })).toBeVisible();
   expect(rahul.ops).not.toContain('open');
   await shot(rahul, info, 'laptop-anywhere');
-  await rahul.click(/^From this phone’s camera/);
+  await rahul.click(/^From your phone’s camera/);
   await expect(card().getByRole('img', { name: 'A code that opens a page to send news as Rahul' })).toBeVisible();
   await shot(rahul, info, 'laptop-code');
   await accessible(rahul, '.anywhere');
@@ -261,7 +261,7 @@ test('a phone that scanned the code sends news, and private news waits for a yes
   await card().getByRole('button', { name: 'Send news from anywhere' }).scrollIntoViewIfNeeded();
   await shot(rahul, info, 'laptop-tell-link');
   await card().getByRole('button', { name: 'Send news from anywhere' }).click();
-  await rahul.click(/^From this phone’s camera/);
+  await rahul.click(/^From your phone’s camera/);
   await rahul.click(/^Stop this code/);
   await shot(rahul, info, 'laptop-stop');
   await rahul.click(/^Yes, stop it/);
