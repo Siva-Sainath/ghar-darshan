@@ -86,6 +86,18 @@ export function around(b, K, h, room, R) {
     chai: () => { window_('x', L + .3, 1.6); calendar('x', L + 2.2); diwan('x', L + 2.8, 2); shoerack('x', L + 1.1); window_('x', L + 5.4); },
     pets: () => { pots('x', L + .2); bicycle('x', L + 2.2); sacks('x', L + 4.4); pots('y', L + 3.4); },
   };
+  // The big house: marble columns along the walls, the family portrait, a staircase going up, and a red carpet.
+  const column = (wall, p) => { obj(); round(wall, p - .04, .02, 0, .42, .42, .26, { r: .05 }, () => '#8e2238'); obj(); round(wall, p + .03, .09, .26, .28, .28, HT - .5, { r: .14 }, (u, v, f, t, nx) => nx > .25 && nx < .7 ? '#fffaf0' : mod(Math.atan2(v, u), .7) < .18 ? '#d9ccb4' : '#f1e8d6'); obj(); round(wall, p - .05, 0, HT - .26, .44, .44, .26, { r: .06 }, (u, v, f, t) => t > .5 ? '#f0c25a' : '#c99a3c'); };
+  const portrait = (wall, p, w = 1.9) => { obj(); face(wall, p - .12, w + .24, .98, 1.56, (u, v) => u < .05 || u > w + .19 || v < .05 || v > 1.51 ? '#8a5a1c' : '#e7b84a', .035); K.pictures(wall, [[p, 1.1, w, 1.32]], 'photos'); lamp(wall, p + w / 2, .9, 2.3, 2.2, .7); };
+  const urn = (wall, p) => { obj(); slab(wall, p, .1, 0, .34, .34, .55, '#f1e8d6', { solid: false }); K.brass(...at(wall, p + .17, .27), .55, .18, .46); obj(); for (let i = 0; i < 9; i++) round(wall, p + .05 + noise(i, 2) * .2, .15 + noise(i, 3) * .2, .96 + noise(i, 4) * .22, .1, .1, .09, { r: .05 }, () => ['#c4334a', '#e8517a', '#f6e3b4'][i % 3]); };
+  const stairs = (wall, p, n = 8) => { for (let i = 0; i < n; i++) { const q = p + i * .3, hh = (i + 1) * .2; obj(); slab(wall, q, .04, 0, .3, 1.0, hh, (u, v, f) => { if (f === 't') { const d = wall === 'y' ? v : u; return d > .28 && d < .87 ? (d < .34 || d > .81 ? '#e9b948' : '#8e2238') : '#f1e6d2'; } return v > hh - .06 ? '#fffaf0' : f === wall ? (v > hh - .2 ? '#e7d5b2' : mod(u + v, .5) < .05 ? '#c99a3c' : '#8a4a3a') : '#6e2a32'; }, { solid: false }); if (i % 2 === 0) { obj(); slab(wall, q + .12, .97, hh, .05, .05, .55, '#e9b948', { solid: false }); } obj(); slab(wall, q, .95, hh + .53, .32, .09, .08, '#6e3b22', { solid: false }); } };
+  const runner = () => { obj(); top(R + .02, 3.0, 6.5, 1.5, .012, (u, v) => { const e = Math.min(v, 1.5 - v); return e < .07 ? '#e9b948' : e < .2 ? '#6f1830' : e < .24 ? '#e9b948' : mod(u, .8) < .05 ? '#8e2238' : '#a8283e'; }); };
+  if (h.grand && !open) {
+    set.living = () => { portrait('x', L + .35); urn('x', L + 2.55); diwan('x', L + 3.15, 2.1); window_('x', L + 5.7);
+      stairs('y', L + .25); urn('y', L + 3.0); portrait('y', L + 4.0, 1.5); };
+    for (const wall of ['x', 'y']) for (const p of [R + .05, R + 3.2, R + 6.3]) if (!(wall === 'y' && room === 'living' && p === R + 3.2)) column(wall, p);
+    runner();
+  }
   set[room]?.();
   if (!open) { garland('x', R + .4, 4); garland('y', R + .4, 4); }
   if (!yard) { K.photo(R + .5, -.02, 2.2); }
