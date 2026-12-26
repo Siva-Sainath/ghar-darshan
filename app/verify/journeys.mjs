@@ -172,6 +172,65 @@ export const JOURNEYS = [
     },
   },
   {
+    // Checks the sizes of card B7 itself, whatever screen the runner picked: nothing covers a control, and every card reaches its last one.
+    id: 'fit-every-size', feature: 'No control covered and every card reaches its last button at 360x640, 390x844 and 1366x768', products: [],
+    async run(t) {
+      const SIZES = [[360, 640], [390, 844], [1366, 768]];
+      // The room's own hotspots sit under the dock, the side chips or an open card by design, so they are not counted.
+      const covered = () => t.page.evaluate(() => {
+        const out = [];
+        const shown = el => { const s = getComputedStyle(el); return s.visibility !== 'hidden' && s.display !== 'none' && s.opacity !== '0' && !el.closest('.sr-only, [inert]'); };
+        const clipped = (el, pt) => { for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { if (/(auto|hidden|scroll)/.test(getComputedStyle(p).overflowY + getComputedStyle(p).overflowX)) { const r = p.getBoundingClientRect(); if (pt.x < r.left || pt.x > r.right || pt.y < r.top || pt.y > r.bottom) return true; } } return false; };
+        const name = el => (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+        for (const el of document.querySelectorAll('button, a[href], input:not([type=file]):not([type=checkbox]), select, textarea, summary')) {
+          if (el.closest('.spot') || !shown(el)) continue;
+          const r = el.getBoundingClientRect();
+          if (!r.width || !r.height) continue;
+          const pt = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+          if (pt.x < 0 || pt.y < 0 || pt.x > innerWidth || pt.y > innerHeight || clipped(el, pt)) continue;
+          const hit = document.elementFromPoint(pt.x, pt.y);
+          if (!hit || !(el === hit || el.contains(hit))) out.push(`"${name(el)}" is covered by "${(hit?.textContent || hit?.tagName || '').trim().slice(0, 30)}"`);
+        }
+        for (const card of document.querySelectorAll('.card')) {
+          const r = card.getBoundingClientRect();
+          if (r.top < 0 || r.bottom > innerHeight || r.right > innerWidth + 1) out.push(`a card sits outside the window (${Math.round(r.top)} to ${Math.round(r.bottom)})`);
+          const body = card.querySelector('.card-body');
+          const last = body && [...body.querySelectorAll('button, a[href], input, select, textarea, label.btn')].filter(shown).at(-1);
+          if (!body || !last) continue;
+          const before = body.scrollTop;
+          body.scrollTop = body.scrollHeight;
+          const lr = last.getBoundingClientRect(), pt = { x: lr.left + lr.width / 2, y: lr.top + lr.height / 2 };
+          const hit = document.elementFromPoint(pt.x, pt.y);
+          if (pt.y > innerHeight || pt.y < 0 || !(last === hit || last.contains(hit))) out.push(`the last button "${name(last)}" of a card cannot be reached by scrolling`);
+          body.scrollTop = before;
+        }
+        return [...new Set(out)];
+      });
+      const states = {
+        home: async () => {},
+        more: async () => t.click(/^More$/),
+        settings: async () => t.page.getByRole('button', { name: /^Settings$/ }).first().click(),
+        say: async () => t.page.getByRole('button', { name: /^Tell family$/ }).first().click(),
+        memories: async () => { await t.menu('Memories'); },
+        album: async () => { await t.menu('Memories'); await t.click(/Yash and the sea/); },
+        hang: async () => { await t.menu('Memories'); await t.click(/Yash and the sea/); await t.page.locator('article.album > button.btn', { hasText: 'Hang a new memory' }).click(); },
+      };
+      for (const [w, h] of SIZES) {
+        const size = `${w}x${h}`;
+        for (const [id, go] of Object.entries(states)) {
+          await t.page.setViewportSize({ width: w, height: h });
+          await t.comeHome();
+          await t.page.waitForTimeout(300);
+          try { await go(); } catch (e) { t.failures.push(`${size} ${id}: could not open (${e.message.split('\n')[0]})`); continue; }
+          await t.page.waitForTimeout(900);
+          const problems = await covered();
+          for (const p of problems) t.failures.push(`${size} ${id}: ${p}`);
+          if (w === 360 && id === 'album') await t.shot(`album ${size}`);
+        }
+      }
+    },
+  },
+  {
     id: 'sarvam-down', feature: 'Sarvam fails and the home still works', products: [], fail: true,
     async run(t) {
       await t.comeHome();

@@ -245,6 +245,10 @@ body { background: #120d26; }
 .stage { transform-origin: 0 0; transition: transform .75s cubic-bezier(.45, .05, .15, 1); }
 .stage.aside { transform: translateX(calc(var(--card-w) / -2)); }
 @media (max-width: 759px) { .stage.aside { transform: translateY(-22%); } .card.card-small { top: auto; max-height: 46vh; } }
+/* On a phone the album page starts under the top bar, so Sound and Settings stay tappable. */
+@media (max-width: 759px) { :root .card.card-small:has(.album) { top: 76px; bottom: calc(var(--dock, 82px) + 2px); } }
+/* The year row ends in "+ New": on a phone it wraps, so the last button is in sight. */
+@media (max-width: 759px) { :root .album-turn .years { flex-wrap: wrap; justify-content: center; overflow: visible; } :root .album-turn .years > :first-child, :root .album-turn .years > :last-child { margin: 0; } }
 .spot { position: absolute; padding: 0; background: none; border: 0; cursor: pointer; }
 .spot .tag { position: absolute; font-family: var(--read); font-weight: 650; left: 50%; top: 0; transform: translate(-50%, -100%); padding: 2px 12px 3px; font-size: 16px; line-height: 20px; white-space: nowrap; color: #fff3dc; background: rgb(29 20 48 / .84); border-radius: 999px; box-shadow: inset 0 0 0 1px var(--night-line), 0 4px 12px rgb(10 5 25 / .35); pointer-events: none; opacity: 0; transition: opacity .15s; }
 .spot.door .tag { top: 45%; }

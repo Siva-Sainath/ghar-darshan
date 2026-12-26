@@ -208,7 +208,7 @@ function Hang({ state, app }) {
       {photo && !letter && (
         <section className="letter ask">
           <h3>Is it a letter or a recipe?</h3>
-          <p>Sarvam can read old handwriting, and tell you what it says. The photo is sent to Sarvam for that.</p>
+          <p>This app can read old handwriting, and tell you what it says. The photo is sent to Sarvam, an Indian AI service, for that.</p>
           {reading ? <p className="slip" role="status">Reading the page. This takes a few seconds.</p> : (
             <div className="choices">
               <button type="button" className="btn primary" onClick={() => readIt()}>Yes, read it</button>
