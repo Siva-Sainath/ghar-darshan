@@ -24,6 +24,9 @@ export function mayAir(story, audience, members, state) {
 }
 export const airableFor = (audience, stories, members, state) => stories.filter(s => mayAir(s, audience, members, state));
 
+// Big news that waits for a yes, and quiet news, never leave the house, on any sheet, picture or video.
+export const mayLeave = story => Boolean(story) && !story.sensitive && story.show !== 'tender';
+
 function interest(story, member) {
   const topics = story.topics.filter(t => member.prefs.cares.includes(t));
   const close = story.people.filter(p => member.prefs.close.includes(p));

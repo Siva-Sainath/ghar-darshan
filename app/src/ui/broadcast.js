@@ -3,6 +3,7 @@
 import { cover, wrap, READ } from './postcard.js';
 import { photoSrc } from './photo.js';
 import { programmeFor } from '../core/programmes.js';
+import { mayLeave } from '../core/bulletin.js';
 import { motif, reporter, lineUp } from './channel.js';
 import { backdrop, air, confetti, actor, snapshot, cutTo } from './stage.js';
 import { sizeBubble, drawBubble } from './bubble.js';
@@ -32,8 +33,7 @@ export function fitText(measure, text, width, maxLines, size) {
   }
 }
 
-// Big news that waits for a yes, and quiet news, stay at home.
-export const mayLeave = story => Boolean(story) && !story.sensitive && story.show !== 'tender';
+export { mayLeave };
 // What tonight's video may hold: at most three, without the ones left out.
 export const toSend = (items, left = []) => items.map(x => x.story ?? x).filter(mayLeave).slice(0, 3).filter(s => !left.includes(s.id));
 
