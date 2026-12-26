@@ -3,7 +3,7 @@ import { decide, shortcut } from './core/decide.js';
 import { askAction } from './voice/ask.js';
 import { mayAir } from './core/bulletin.js';
 import { listen } from './voice/listen.js';
-import { useStore, get, set, membersOf, audienceOf, consentOf, storiesOf, messagesOf, storyFor, tonight, receive, nameOf, applyNeeds, needsOf, director, voice, familyNow, lightDiya, markPrank, chooseFamily, watchAs, canAir } from './state/store.js';
+import { useStore, get, set, membersOf, audienceOf, consentOf, storiesOf, messagesOf, storyFor, tonight, receive, nameOf, applyNeeds, needsOf, director, voice, familyNow, lightDiya, markPrank, chooseFamily, watchAs, returnSeat, canAir } from './state/store.js';
 import TopBar from './ui/TopBar.jsx';
 import Dock from './ui/Dock.jsx';
 import Card from './ui/Card.jsx';
@@ -137,6 +137,9 @@ export default function App() {
     setCard(null);
     say('');
   }
+
+  // Hearing the news as Dadi lasts as long as the news. Then you are yourself again.
+  useEffect(() => { if (card?.name !== 'tv') returnSeat(); }, [card?.name]);
 
   // Back from the news, the next cousin has a prank ready. The first is Poo’s: too many Motis.
   function leaveTv() {

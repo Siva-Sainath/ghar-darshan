@@ -83,7 +83,9 @@ export const JOURNEYS = [
       await t.comeHome();
       await t.click('Tell family'); await t.page.getByRole('checkbox').check(); await t.shot('ready');
       await t.click('Start talking'); await t.page.waitForTimeout(2200); await t.shot('recording'); await t.click(/^Stop \(/);
-      await t.reached('Dictate'); await t.reached('Sarvam 105B'); await t.sees('This is on tonight’s TV', 20000); await t.shot('on tonight');
+      await t.reached('Dictate'); await t.reached('Sarvam 105B'); await t.sees('Who should hear this?'); await t.button('Send to everyone').waitFor(); await t.shot('who hears it');
+      t.check(!(await t.page.getByText('This is on tonight’s TV').count()), 'something was sent before a choice');
+      await t.click('Send to everyone'); await t.sees('This is on tonight’s TV', 20000); await t.sees('Told in Hindi'); await t.sees(/Ready in Hindi/, 20000); await t.shot('on tonight');
       await t.page.getByRole('combobox').selectOption('hi'); await t.reached('Voice cloning'); await t.sees(/“घर पर/);
       t.check(t.calls('Voice cloning')[0]?.request.language_code === 'hi-IN', 'the voice was not asked for in Hindi'); await t.shot('in my voice in hindi');
       await t.page.locator('summary', { hasText: 'How this became news' }).click(); await t.shot('how it became news');
@@ -238,6 +240,8 @@ export const JOURNEYS = [
       await t.comeHome();
       await t.ask('who is free'); await t.sees('Call your family'); await t.shot('router down');
       await t.click('Tell family'); await t.click('Start talking'); await t.page.waitForTimeout(1500); await t.click(/^Stop \(/);
+      await t.sees('Who should hear this?', 30000); t.check(await t.button('Choose who hears it').isDisabled(), 'a choice was made for words nobody read'); await t.shot('choose without words');
+      await t.click(/^Everyone/); await t.click('Send to everyone');
       await t.sees(/off TV/, 30000); await t.shot('could not write it down');
     },
   },

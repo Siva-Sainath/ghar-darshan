@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { touches, suggest, named, outgoing, readyLines, tonguesFor } from '../src/core/audience.js';
+import { sharedThings } from '../src/core/submissions.js';
+import { check, visibleTo, homePeople } from '../src/core/homelog.js';
+
+const PRIVATE = {
+  English: ['Dadi has a fever since morning', 'I lost my job last week', 'He proposed and we are engaged', 'Rohan and I had a big fight'],
+  Hindi: ['पापा की तबीयत ठीक नहीं है', 'मुझे पैसे की दिक्कत है', 'घर में शादी की बात चल रही है', 'कल दोनों का झगड़ा हो गया', 'papa ko bukhar hai', 'bhai se jhagda ho gaya'],
+  Tamil: ['அம்மாவுக்கு காய்ச்சல்', 'எனக்கு கடன் இருக்கிறது', 'அவளுக்கு கல்யாணம்', 'இருவருக்கும் சண்டை', 'amma ku kaichal', 'kadan adhigam'],
+  Telugu: ['అమ్మకి జ్వరం', 'డబ్బు ఇబ్బంది ఉంది', 'అక్క పెళ్లి మాటలు', 'ఇద్దరికీ గొడవ', 'amma ki jwaram', 'pedda godava ayyindi'],
+};
+
+test('a private line is never pre-set to Everyone, in any of the four languages, with or without the reader', () => {
+  for (const [language, lines] of Object.entries(PRIVATE)) for (const words of lines) for (const reader of [null, { sensitive: false }]) {
+    assert.ok(touches(words), `${language}: ${words}`);
+    assert.equal(suggest({ words, reader }).to, 'one', `${language}: ${words}`);
+  }
+});
+
+test('everyday lines go to everyone, and the reader can still call one private', () => {
+  for (const words of ['I made mango pickle today', 'मैंने आज खीर बनाई', 'इंट్లో']) assert.equal(touches(words), null, words);
+  assert.equal(suggest({ words: 'I made mango pickle today' }).to, 'all');
+  assert.equal(suggest({ words: 'आज खीर बनाई', reader: { sensitive: false } }).to, 'all');
+  assert.equal(suggest({ words: 'Something quiet happened to me', reader: { sensitive: true } }).to, 'one');
+});
+
+test('when nobody can tell what the words say, nothing is pre-set', () => {
+  assert.equal(suggest({ words: '' }).to, null);
+  assert.equal(suggest({ words: 'आज खीर बनाई' }).to, null);
+  assert.equal(suggest({ words: 'whatever it was', reader: { refused: 'abuse' } }).to, null);
+});
+
+test('every ready line is one for everyone', () => {
+  for (const p of homePeople({ family: 'raichand' })) for (const words of readyLines('raichand', p.id)) {
+    assert.equal(suggest({ words }).to, 'all', words);
+  }
+  assert.ok(readyLines('own', 'p1').length);
+});
+
+test('the people a line names are found, in the words or in what they mean', () => {
+  const people = homePeople({ family: 'raichand' });
+  assert.deepEqual(named('I had a fight with Rohan', null, people, 'rahul'), ['rohan']);
+  assert.deepEqual(named('रोहन से झगड़ा', { means: 'Rahul fought with Rohan.' }, people, 'rahul'), ['rohan']);
+});
+
+test('to one person it is private: never news, never in the log for anyone else', () => {
+  const people = homePeople({ family: 'raichand' });
+  for (const photo of [undefined, 'data:image/jpeg;base64,AAAA']) {
+    const { path, thing } = outgoing({ mode: 'one', person: 'dadi', words: 'Rohan lost his job', photo });
+    assert.equal(path, photo ? 'picture' : 'note');
+    assert.deepEqual(sharedThings({ [`${path}s`]: [{ id: 'x1', from: 'rahul', ...thing }] }), []);
+    const checked = check({ id: 'x1', kind: path, by: 'rahul', to: thing.to, body: thing }, people);
+    assert.ok(checked.ok, checked.why);
+    assert.deepEqual(people.filter(p => visibleTo(checked.thing, p.id)).map(p => p.id).sort(), ['dadi', 'rahul']);
+  }
+});
+
+test('nothing goes anywhere without a choice, and a kept line has no one to go to', () => {
+  assert.equal(outgoing({ words: 'x' }), null);
+  assert.equal(outgoing({ mode: 'one', words: 'x' }), null);
+  const kept = outgoing({ mode: 'keep', words: ' mine ' });
+  assert.deepEqual([kept.path, kept.thing.words, kept.thing.to], ['keep', 'mine', undefined]);
+});
+
+test('three languages, the family’s own first', () => {
+  assert.deepEqual(tonguesFor(), ['hi']);
+  assert.deepEqual(tonguesFor({ dadi: { tongue: 'pa' }, yash: { tongue: 'en' } }), ['pa']);
+});

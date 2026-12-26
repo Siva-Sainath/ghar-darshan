@@ -21,7 +21,7 @@ const DEVICE_KEYS = ['family', 'own', 'muted', 'quiet', 'big', 'contrast', 'stil
 const KEY = 'ghar-darshan-v3';
 // The things in the house everyone shares; other tabs on this device see them change.
 const SHARED = 'ghar-shared-v1';
-const MINE = ['viewer', 'room', 'sent', 'arrived', 'results', 'yes', 'off', 'prefs', 'silent', 'way', 'heard', 'needs', 'greeted', 'look', 'notify', 'visited', 'noticed', 'asked', 'seenPics'];
+const MINE = ['viewer', 'seat', 'room', 'sent', 'arrived', 'results', 'yes', 'off', 'prefs', 'silent', 'way', 'heard', 'needs', 'greeted', 'look', 'notify', 'visited', 'noticed', 'asked', 'seenPics'];
 const OURS = ['decor', 'diyas', 'notes', 'gifts', 'reactions', 'memories', 'here', 'recipes', 'sat', 'moti', 'pictures', 'pranks', 'noPranks', 'read', 'eggs'];
 // The Raichands keep the names these were first saved under.
 const under = (key, family) => (family === 'raichand' ? key : `${key}:${family}`);
@@ -33,7 +33,7 @@ const device = () => ({ family: 'raichand', own: null, muted: false, quiet: fals
 function load(id, own) {
   const f = familyOf(id, own);
   const start = {
-    viewer: f.you, room: [], sent: [], arrived: [], results: {}, yes: f.yes, off: [], prefs: {}, silent: [], way: {}, heard: [], needs: {}, greeted: [], look: {}, notify: {}, visited: [], noticed: [], asked: false, seenPics: [],
+    viewer: f.you, seat: null, room: [], sent: [], arrived: [], results: {}, yes: f.yes, off: [], prefs: {}, silent: [], way: {}, heard: [], needs: {}, greeted: [], look: {}, notify: {}, visited: [], noticed: [], asked: false, seenPics: [],
     decor: f.decor, diyas: f.diyas, notes: [], gifts: [], reactions: [], memories: [], here: {}, recipes: [], sat: {}, moti: [], pictures: f.pictures ?? [], pranks: f.pranks ?? [], noPranks: [], read: {}, eggs: [],
   };
   const saved = { ...start, ...pick(read(under(KEY, f.key)), MINE), ...pick(read(under(SHARED, f.key)), OURS) };
@@ -127,11 +127,18 @@ export const storyFor = (s, message) => {
 export const canAir = (s, story) => mayAir(story, audienceOf(s), membersOf(s), consentOf(s));
 
 // Sarvam reads the message and writes the story. With no server, the newsroom quotes it instead.
-async function remoteWriter(message, sender) {
+// The "who should hear this" screen reads ahead with the same question, so each answer is kept and paid for once.
+const answers = new Map();
+export function remoteWriter(message, sender) {
   const sex = familyNow().tree?.[sender.id]?.sex;
   const body = JSON.stringify({ text: message.text, asked: message.asked, sender: sender.name, she: sex && sex === 'f', names: familyNow().people.map(p => p.name) });
-  const res = await fetch('/api/write', { method: 'POST', headers: { 'content-type': 'application/json' }, body, signal: AbortSignal.timeout(15_000) });
-  return res.ok ? res.json() : null;
+  if (!answers.has(body)) {
+    const answer = fetch('/api/write', { method: 'POST', headers: { 'content-type': 'application/json' }, body, signal: AbortSignal.timeout(15_000) })
+      .then(res => (res.ok ? res.json() : null)).catch(() => null);
+    answers.set(body, answer);
+    answer.then(out => out || answers.delete(body));
+  }
+  return answers.get(body);
 }
 export async function hearClip(clip) {
   try {
@@ -212,7 +219,10 @@ export function applyNeeds(settings) {
   }));
 }
 export const needsOf = s => s.needs[s.viewer] ?? {};
-export function watchAs(id) { set({ viewer: id, room: [] }); }
+export function watchAs(id) { set({ viewer: id, room: [], seat: null }); }
+// Seeing one thing as someone else sees it. `seat` is whose place you came from, and you get it back after.
+export function borrowSeat(id) { if (id !== state.viewer) set(s => ({ viewer: id, room: [], seat: s.seat ?? s.viewer })); }
+export const returnSeat = () => { if (state.seat) watchAs(state.seat); };
 // The person a story is about says yes. Nobody else can.
 export function sayYes(storyId, personId) {
   set(s => ({ yes: { ...s.yes, [storyId]: [...new Set([...(s.yes[storyId] ?? []), personId])] } }));

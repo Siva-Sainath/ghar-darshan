@@ -84,6 +84,23 @@
 .say .listened { flex-direction: column; align-items: center; text-align: center; font-size: calc(var(--fs) * 1.2); background: var(--marigold-light); }
 .their-faces { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
+/* Ready lines, typing, and who hears it. */
+.ready-lines { display: grid; gap: 8px; }
+.hears { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ready-lines .btn { text-align: left; min-height: 56px; }
+.hears .btn { display: grid; align-content: center; justify-items: center; gap: 4px; min-width: 0; min-height: 88px; padding: 8px 4px; text-align: center; line-height: 1.15; white-space: normal; border-radius: 16px; font-size: 17px; }
+.hears small { font-size: 14px; font-weight: 500; opacity: .85; }
+.say .hears .btn[aria-pressed='true'] { color: var(--ink); background: var(--marigold-light); box-shadow: inset 0 0 0 3px var(--terracotta-dark); }
+.say .btn:disabled { opacity: .5; cursor: default; }
+.say .quiet-link { min-height: 48px; }
+.type-it { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; }
+.type-it textarea { min-width: 0; padding: 10px 14px; font: inherit; color: var(--ink); background: var(--white); border: 0; border-radius: 12px; box-shadow: inset 0 0 0 1.5px rgb(125 60 40 / .35); resize: vertical; }
+
+/* The steps: lit only when done. */
+.steps { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.steps li { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 10px; font-size: max(16px, .85em); line-height: 1.2; color: var(--teak-dark); border: 1.5px dashed var(--lime3); border-radius: 10px; }
+.steps li.done { font-weight: 700; color: var(--ink); background: var(--marigold-light); border: 1.5px solid var(--terracotta-dark); }
+
 @media (max-width: 759px) {
   .card.card-small:has(.album) { top: 8px; max-height: none; width: auto; }
   .card:has(.person), .card:has(.say) { top: 28%; }

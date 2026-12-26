@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Picture, Caption, useShow } from './OnAir.jsx';
-import { director, voice, get, set, watchAs, storiesOf, membersOf, consentOf, familyNow, nameOf } from '../state/store.js';
+import { director, voice, get, set, borrowSeat, storiesOf, membersOf, consentOf, familyNow, nameOf } from '../state/store.js';
 import { hearAs } from '../core/episode.js';
 import Cheers from './Cheers.jsx';
 import Icon from './Icon.jsx';
@@ -22,7 +22,7 @@ export default function TvFull({ state, mark, onMark, more, onMore, onBack, onSo
   const call = aired && aired.by !== 'desk' && aired.by !== state.viewer ? aired.by : null;
   function retune() {
     voice.unlock();
-    watchAs(elder.id);
+    borrowSeat(elder.id);
     set({ prefs: { ...get().prefs, [elder.id]: { ...get().prefs[elder.id], tongue: elder.tongue } } });
     setTuned(n => n + 1);
     director.play(aired, { last: true });

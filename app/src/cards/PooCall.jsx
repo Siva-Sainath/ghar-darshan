@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
-import { voice, watchAs, sharePicture, tonight, membersOf, familyNow, nameOf } from '../state/store.js';
+import { voice, borrowSeat, sharePicture, tonight, membersOf, familyNow, nameOf } from '../state/store.js';
 import { step, told, RINGING, LINES } from '../core/poocall.js';
 import { listen } from '../voice/listen.js';
 import { liveSettings, liveCall } from '../voice/call.js';
@@ -55,7 +55,7 @@ export default function PooCall({ state, app }) {
 
   async function answer() {
     voice.unlock();
-    if (!dadi) watchAs('dadi');
+    if (!dadi) borrowSeat('dadi');
     const config = live.current;
     if (!config) return send({ type: 'answer' });
     send({ type: 'answer', live: true });

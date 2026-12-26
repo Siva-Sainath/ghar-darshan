@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { send, post, messagesOf, storyFor, membersOf, sayYes, keepOff, whoIs, watchAs, director, nameOf, withPhoto, familyNow, audienceOf } from '../state/store.js';
+import { send, post, messagesOf, storyFor, membersOf, sayYes, keepOff, whoIs, borrowSeat, director, nameOf, withPhoto, familyNow, audienceOf } from '../state/store.js';
 import { isShared } from '../state/sync.js';
 import { concerned, blocked, mayAir } from '../core/bulletin.js';
 import { consentOf } from '../state/store.js';
@@ -103,7 +103,7 @@ export default function Chat({ state, app, card }) {
 
   function seeAs() {
     const story = withPhoto(mineStory);
-    watchAs(other);
+    borrowSeat(other);
     app.open('tv');
     director.play(story, { justIn: true });
     app.say(`You are now ${nameOf(other)}.`);
