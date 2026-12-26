@@ -12,7 +12,7 @@ import { familyOf, customFamily } from '../src/core/families.js';
 import { feedFor } from '../src/core/feed.js';
 import { hasYes } from '../src/core/bulletin.js';
 import { partTonight } from '../src/core/episode.js';
-import { touches } from '../src/core/audience.js';
+import { touches, secretNumber } from '../src/core/audience.js';
 
 export const MOST_TEXT = 600, MOST_ID = 200, PER_HOUR = 30, PER_DAY = 100;
 export const STATUSES = ['on air', 'sent', 'waiting', 'refused'];
@@ -70,9 +70,10 @@ async function decide({ store, record, people, sender, home, text, via, to, name
   if (out.kind === 'chat') return refused(WHY.chat);
 
   const story = out.story;
-  // When the writer did not answer, the app's own word list for private things stands in for its judgement.
-  const personal = written?.sensitive || story?.sensitive || (!written && touches(text));
-  let why = !story ? 'unread' : written?.unsure || story.unsure.length ? 'unsure' : personal ? 'sensitive' : null;
+  // A word list cannot know that "his wife left him" is private. So when the writer did not answer, nobody has
+  // judged it, and it waits for the sender whatever it says. The list only helps to say why.
+  const personal = written?.sensitive || story?.sensitive || secretNumber(text) || (!written && touches(text));
+  let why = !story ? 'unread' : written?.unsure || story.unsure.length ? 'unsure' : personal ? 'sensitive' : !written ? 'unread' : null;
   if (!why) {
     const checked = check({ id: `in-${name}`, kind: 'story', by, at, body: { ...story, via } }, people);
     // The check reads past characters nobody can see, so it may find big news the newsroom missed.

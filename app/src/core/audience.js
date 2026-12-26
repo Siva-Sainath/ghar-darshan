@@ -13,8 +13,12 @@ const TOUCHY = {
   'a quarrel': /\b(fight\w*|fought|quarrel\w*|argu(e|ed|ing|ment|ments)|shout(ed|ing)? at|not talking|angry|broke up|jhagd\w*|jhagra|ladai|sandai|godava|gadava)\b|झगड़|लड़ाई|बहस|சண்டை|தகராறு|గొడవ|తగాదా/iu,
 };
 
-// What the words touch that may be private: 'health', 'money', 'marriage', 'a quarrel', or null.
+// An Aadhaar, card, account or phone number, or a code or password somebody wrote out.
+export const secretNumber = (words = '') => /(?<!\d)(?:\d[\s-]?){9,18}\d(?!\d)|\b[A-Z]{5}\d{4}[A-Z]\b|\b(otp|pin|password|passcode|cvv)\b\D{0,40}\d{3,}|\bpassword (is|:)/iu.test(words.normalize('NFKC'));
+
+// What the words touch that may be private: 'health', 'money', 'marriage', 'a quarrel', 'a private number', or null.
 export function touches(words = '') {
+  if (secretNumber(words)) return 'a private number';
   const topics = topicsOf(words), found = name => TOUCHY[name].test(words);
   if (topics.includes('health') || found('health')) return 'health';
   if (topics.includes('money') || found('money')) return 'money';

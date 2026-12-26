@@ -132,7 +132,7 @@ function InMyVoice({ p }) {
   );
 }
 
-const WHY = { health: 'This is about health.', money: 'This is about money.', marriage: 'This is about marriage.', 'a quarrel': 'This sounds like a quarrel.', 'something private': 'This sounds private.' };
+const WHY = { health: 'This is about health.', money: 'This is about money.', marriage: 'This is about marriage.', 'a quarrel': 'This sounds like a quarrel.', 'a private number': 'This has a private number or code in it.', 'something private': 'This sounds private.' };
 
 // Say it, choose who hears it, and see what was done with it.
 export default function Say({ state, app, card }) {

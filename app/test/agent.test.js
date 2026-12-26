@@ -129,7 +129,7 @@ test('2026-07-28: every request stands alone, and its headers must match it', as
 });
 
 test('the way in comes from the assistant\u2019s own name, else the address, else other', async () => {
-  const { post, log, agents } = await world();
+  const { post, log, agents } = await world({ chat: sarvam() });
   const cases = [
     [{ 'io.modelcontextprotocol/clientInfo': { name: 'claude-ai' } }, '?via=grok', 'claude'],
     [{ 'io.modelcontextprotocol/clientInfo': { name: 'openai-mcp' } }, '', 'chatgpt'],
@@ -143,7 +143,7 @@ test('the way in comes from the assistant\u2019s own name, else the address, els
 });
 
 test('a tool answers in words and in a shape, and says so when it is asked wrongly', async () => {
-  const { post } = await world();
+  const { post } = await world({ chat: sarvam() });
   const call = async params => (await post(rpc('tools/call', params))).body;
   const sent = (await call(tell('Yash burnt the toast this morning'))).result;
   assert.equal(sent.structuredContent.status, 'on air');
