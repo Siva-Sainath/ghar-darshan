@@ -1,6 +1,6 @@
 // News from outside the app: Rahul on a laptop, and the small page his own phone gets by scanning the code.
 // The real api/home.js, _news.js and agent.js run behind the pages' routes, with a Redis kept in memory.
-// No Sarvam, no network: the writer is off, so lines are quoted as they were typed.
+// No Sarvam, no network: a stand-in writer reads each line as typed, and calls the ones about a doctor private.
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { homeApi } from '../api/home.js';
@@ -8,6 +8,7 @@ import { newsApi } from '../api/_news.js';
 import { agentApi } from '../api/agent.js';
 import { inviteLink } from '../src/core/invite.js';
 import { fakeRedis } from '../test/fake-redis.js';
+import { sarvam } from '../test/raichand-server.js';
 
 const ENV = { KV_REST_API_URL: 'https://redis.example', KV_REST_API_TOKEN: 't', HOME_SECRET: 'x'.repeat(43) };
 const LAPTOP = { viewport: { width: 1366, height: 768 }, hasTouch: false, isMobile: false };
@@ -16,7 +17,9 @@ const PRIVATE = 'I have a doctor’s appointment, the blood report came';
 const DAL = 'I made my own dal for dinner and ate it all.';
 
 function server() {
-  const redis = fakeRedis(() => Date.now()), tools = { env: ENV, send: redis.fetch, chat: async () => null };
+  const open = sarvam(), private_ = sarvam({ private: true });
+  const chat = (system, user) => (/doctor|blood/i.test(user) ? private_ : open)(system, user);
+  const redis = fakeRedis(() => Date.now()), tools = { env: ENV, send: redis.fetch, chat };
   return { redis, home: homeApi({ env: ENV, send: redis.fetch }), news: newsApi(tools), agent: agentApi(tools) };
 }
 
