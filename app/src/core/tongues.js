@@ -25,11 +25,13 @@ export const digitsIn = text => [...new Set((plainDigits(text).match(/\d+/g) ?? 
 // Letters that are not Latin: our own word checks cannot read these, so such a message waits until it is understood.
 export const needsReading = text => /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u.test(text);
 
-// Is it written in this language's letters? English letters may be mixed in, another language's may not.
+// Is it written in this language's letters? English words may be mixed in, another language's may not, and no word may
+// trail off into English letters: Sarvam once wrote the Malayalam for avakaya as "അവക്കാaya", which no voice can say.
 export function wellWritten(text, tongue) {
   const { script } = TONGUES[tongue];
   if (!script) return !needsReading(text);
   const own = new RegExp(`\\p{Script_Extensions=${script}}`, 'u');
+  if (new RegExp(`\\p{Script=${script}}[a-z]`, 'u').test(text)) return false;
   const letters = [...text].filter(c => /[\p{L}\p{M}]/u.test(c) && !/[\p{Script=Latin}\p{Script=Inherited}\p{Script=Common}]/u.test(c));
   return letters.length > 0 && letters.every(c => own.test(c));
 }

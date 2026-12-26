@@ -62,3 +62,9 @@ test('a question to the listener is not read out as news', () => {
   assert.strictEqual(withoutQuestions('Dadi made 2.5 kilos of achaar today. When will you come?'), 'Dadi made 2.5 kilos of achaar today.');
   assert.strictEqual(withoutQuestions('Dadi asked how Rohan is.'), 'Dadi asked how Rohan is.');
 });
+
+test('a word that trails off into English letters is not said', () => {
+  assert.equal(wellWritten('നന്ദിനി ഇന്ന് അവക്കാaya ഉണ്ടാക്കി.', 'ml'), false);
+  assert.equal(wellWritten('നന്ദിനി TVയിൽ വന്നു, 10ാം തവണ.', 'ml'), true);
+  assert.equal(wellWritten('ఇంట్లో WiFi వచ్చింది.', 'te'), true);
+});

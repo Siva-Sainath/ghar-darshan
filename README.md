@@ -21,8 +21,8 @@ Before you ring someone, their card gives you a question you have probably never
 ## What Sarvam does here
 | Product | Its job |
 |---|---|
-| Dictate | Writes down what the person meant: no ums, "Nandini, no sorry, Anjali" becomes Anjali, and family names spelled right |
-| Content Studio (voice cloning) | Says the sender's own message in your language, in their own voice, only if they tick yes, only for that message |
+| Dictate | Writes down what the person meant: no ums, "Nandini, no sorry, Anjali" becomes Anjali, and family names given to it as vocabulary |
+| Instant Voice Cloning | Says the sender's own message in your language, in their own voice, only if they tick yes, only for that message |
 | Mayura | Gives you one line to say in their language before you call, and the grand Hindi of the railway prank |
 | Saaras | Hears what you ask the home to do, in any language, and backs up Dictate |
 | Sarvam 105B | Understands, writes, checks, and puts the news into eleven languages, ten of them Indian |
