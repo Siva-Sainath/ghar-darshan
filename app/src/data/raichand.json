@@ -815,7 +815,10 @@
     "title": "Case file",
     "sub": "Laddoos: 11, then 9"
    },
-   "audio": {},
+   "audio": {
+    "anchor": "laddoo-1-1-91250a",
+    "sidekick": "laddoo-1-2-1811bf"
+   },
    "gag": "CASE OPEN",
    "series": {
     "title": "The Missing Laddoos",
@@ -845,7 +848,10 @@
     "title": "Case file",
     "sub": "One clue"
    },
-   "audio": {},
+   "audio": {
+    "anchor": "laddoo-2-1-467701",
+    "sidekick": "laddoo-2-2-0f2aa4"
+   },
    "gag": "A CLUE!",
    "series": {
     "title": "The Missing Laddoos",
@@ -876,7 +882,10 @@
     "title": "Case file",
     "sub": "Solved"
    },
-   "audio": {},
+   "audio": {
+    "anchor": "laddoo-3-1-b7a7b7",
+    "sidekick": "laddoo-3-2-96e326"
+   },
    "gag": "CASE CLOSED",
    "series": {
     "title": "The Missing Laddoos",
@@ -906,7 +915,10 @@
     "title": "Scorecard",
     "sub": "14 lehengas"
    },
-   "audio": {},
+   "audio": {
+    "anchor": "lehenga-1-fd0c98",
+    "sidekick": "lehenga-2-d7c37a"
+   },
    "gag": "7 OUT OF 10",
    "photo": "lehenga.jpg",
    "sample": true
@@ -930,7 +942,10 @@
     "title": "Achaar watch",
     "sub": "In the sun"
    },
-   "audio": {},
+   "audio": {
+    "anchor": "achaar-1-bd4e03",
+    "sidekick": "achaar-2-735348"
+   },
    "gag": "HANDS OFF",
    "photo": "pickle.jpg",
    "sample": true
@@ -955,7 +970,10 @@
     "title": "Missing",
     "sub": "4 steel dabbas"
    },
-   "audio": {},
+   "audio": {
+    "anchor": "dabba-1-f811d8",
+    "sidekick": "dabba-2-a3439c"
+   },
    "gag": "DABBA KAHAN?",
    "photo": "dabba.jpg",
    "sample": true
@@ -980,7 +998,10 @@
     "title": "Topper times",
     "sub": "Every page"
    },
-   "audio": {},
+   "audio": {
+    "anchor": "newspaper-1-919d2a",
+    "sidekick": "newspaper-2-5c045a"
+   },
    "gag": "ASK ANYTHING",
    "photo": "newspaper.jpg",
    "sample": true
@@ -1004,7 +1025,10 @@
     "title": "Tech Guruji",
     "sub": "One fan"
    },
-   "audio": {},
+   "audio": {
+    "anchor": "fan-1-dc987f",
+    "sidekick": "fan-2-c6913d"
+   },
    "gag": "FIXED. SORT OF.",
    "photo": "fan.jpg",
    "sample": true
@@ -1029,7 +1053,10 @@
     "title": "From London",
     "sub": "Rain and chai"
    },
-   "audio": {},
+   "audio": {
+    "anchor": "londonchai-1-ab8890",
+    "sidekick": "londonchai-2-e23592"
+   },
    "gag": "NOT THE SAME",
    "photo": "london-rain.jpg",
    "sample": true
@@ -1054,7 +1081,10 @@
     "title": "Griha pravesh",
     "sub": "One kite"
    },
-   "audio": {},
+   "audio": {
+    "anchor": "kite-1-bc42ae",
+    "sidekick": "kite-2-3ba652"
+   },
    "gag": "NEW ADDRESS",
    "photo": "kite-stuck.jpg",
    "sample": true
