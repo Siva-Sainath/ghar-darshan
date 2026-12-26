@@ -39,6 +39,8 @@ export async function POST(request) {
   form.set('text', said);
   form.set('language_code', TONGUES[to].code);
   form.set('output_audio_codec', 'mp3');
+  // A phone in a kitchen is noisy.
+  form.set('remove_background_noise', 'true');
   const { data, error } = await sarvam('/voices/clone', { method: 'POST', body: form }, said.length * .002 + .01);
   if (error) return error;
   return json({ text: said, audio: data.audio_b64 ?? data.audio });

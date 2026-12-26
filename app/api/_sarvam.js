@@ -11,12 +11,13 @@ const rest = ms => new Promise(go => setTimeout(go, ms));
 export async function sarvam(path, init, cost = .1, tries = 3) {
   const key = process.env.SARVAM_API_KEY;
   if (!key) return { error: json({ error: 'no key' }, 503) };
-  if (++used > Number(process.env.SARVAM_LIMIT ?? 300)) return { error: json({ error: 'resting' }, 429) };
+  // Asking after a job already paid for (cost 0) is not a new call.
+  if (cost && tries === 3 && ++used > Number(process.env.SARVAM_LIMIT ?? 300)) return { error: json({ error: 'resting' }, 429) };
   if (process.env.VERCEL && tries === 3 && !await purse(cost)) return { error: json({ error: 'resting' }, 429) };
   try {
     const res = await fetch(`https://api.sarvam.ai${path}`, { ...init, signal: AbortSignal.timeout(12_000), headers: { ...init.headers, 'api-subscription-key': key } });
     // Too many questions at once: wait a moment and ask again.
-    if (res.status === 429 && tries > 1) { await rest(900 * (4 - tries) + Math.random() * 600); return sarvam(path, init, cost, tries - 1); }
+    if ((res.status === 429 || res.status === 503) && tries > 1) { await rest(900 * (4 - tries) + Math.random() * 600); return sarvam(path, init, cost, tries - 1); }
     return res.ok ? { data: await res.json() } : { error: json({ error: `sarvam ${res.status}` }, 502) };
   } catch { return { error: json({ error: 'sarvam is slow or down' }, 504) }; }
 }

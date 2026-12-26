@@ -118,7 +118,7 @@ export default function Say({ state, app, card }) {
       <label className="btn file"><Icon name="photo" size={24} />{photo ? 'Another picture' : 'Add a picture'}<input type="file" accept="image/*" onChange={choose} /></label>
       <label className="check"><input type="checkbox" checked={own} onChange={e => setOwn(e.target.checked)} /><span>Say it in my voice to those who speak another language<small>Sarvam makes it from this recording. It’s used for this message only.</small></span></label>
       {note && <p className="note" role="alert">{note}</p>}
-      <p className="by">Talk for up to 30 seconds. Sarvam listens once, to write down your words. The recording is kept only on this device.</p>
+      <p className="by">Talk for up to 30 seconds. The recording goes to Sarvam to be written down, and to be said in other languages if you ticked that. We keep it only on this device.</p>
       {mineNow && (
         <section>
           <h3>Last time you said</h3>

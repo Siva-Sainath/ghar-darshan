@@ -36,7 +36,7 @@ Without Sarvam the sample shows still play from recordings, but nobody's own new
 
 ## Languages
 Tara tells the news in Hindi, Telugu, Tamil, Malayalam, Kannada, Marathi, Gujarati, Punjabi, Bengali, Odia and English. Choose yours in Settings.
-You can talk to the home in any language Saaras hears.
+You can talk to the home in the 23 languages Saaras hears.
 
 ## Run it
 You need Node 22 or newer.

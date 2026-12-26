@@ -26,6 +26,8 @@ export async function POST(request) {
     form.set('model', 'saaras:v4');
     form.set('language_code', 'unknown');
     form.set('mode', mode);
+    // The family's names, so Saaras listens out for them too.
+    if (names?.length) form.set('keyterms', JSON.stringify(names.slice(0, 50)));
     return sarvam('/speech-to-text', { method: 'POST', body: form }, .3);
   };
   const { data, error } = await listen('transcribe');
