@@ -673,7 +673,7 @@
     "sidekick": "engaged-2-6e20d4"
    },
    "gag": "SHE SAID YES!",
-   "photo": "poo-ring.jpg",
+   "photo": "sweet-hands.jpg",
    "sample": true
   },
   {
@@ -808,7 +808,9 @@
     "title": "The Missing Laddoos",
     "part": 1,
     "of": 3
-   }
+   },
+   "photo": "laddoos.jpg",
+   "sample": true
   },
   {
    "id": "laddoo-2",
@@ -836,7 +838,9 @@
     "title": "The Missing Laddoos",
     "part": 2,
     "of": 3
-   }
+   },
+   "photo": "laddoos.jpg",
+   "sample": true
   },
   {
    "id": "laddoo-3",
@@ -865,7 +869,9 @@
     "title": "The Missing Laddoos",
     "part": 3,
     "of": 3
-   }
+   },
+   "photo": "laddoos.jpg",
+   "sample": true
   },
   {
    "id": "lehenga",
@@ -888,7 +894,9 @@
     "sub": "14 lehengas"
    },
    "audio": {},
-   "gag": "7 OUT OF 10"
+   "gag": "7 OUT OF 10",
+   "photo": "mehndi.jpg",
+   "sample": true
   },
   {
    "id": "achaar",
@@ -910,7 +918,9 @@
     "sub": "In the sun"
    },
    "audio": {},
-   "gag": "HANDS OFF"
+   "gag": "HANDS OFF",
+   "photo": "pickle.jpg",
+   "sample": true
   },
   {
    "id": "dabba",
@@ -933,7 +943,9 @@
     "sub": "4 steel dabbas"
    },
    "audio": {},
-   "gag": "DABBA KAHAN?"
+   "gag": "DABBA KAHAN?",
+   "photo": "tiffin.jpg",
+   "sample": true
   },
   {
    "id": "newspaper",
@@ -978,7 +990,9 @@
     "sub": "One fan"
    },
    "audio": {},
-   "gag": "FIXED. SORT OF."
+   "gag": "FIXED. SORT OF.",
+   "photo": "ceiling-fan.jpg",
+   "sample": true
   },
   {
    "id": "londonchai",
@@ -1001,7 +1015,9 @@
     "sub": "Rain and chai"
    },
    "audio": {},
-   "gag": "NOT THE SAME"
+   "gag": "NOT THE SAME",
+   "photo": "london-rain.jpg",
+   "sample": true
   },
   {
    "id": "kite",
@@ -1024,7 +1040,9 @@
     "sub": "One kite"
    },
    "audio": {},
-   "gag": "NEW ADDRESS"
+   "gag": "NEW ADDRESS",
+   "photo": "kites.jpg",
+   "sample": true
   }
  ],
  "tapes": [
@@ -1072,7 +1090,9 @@
    "audio": {
     "anchor": "t-car-1-6e2a97",
     "sidekick": null
-   }
+   },
+   "photo": "ambassador.jpg",
+   "sample": true
   },
   {
    "id": "t-glasses",

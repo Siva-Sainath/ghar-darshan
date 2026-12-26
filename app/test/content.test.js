@@ -52,7 +52,7 @@ test('every memory has real people, says only what was remembered, and asks some
 test('pictures and pranks go between real people and keep surprises', () => {
   for (const f of all) {
     const ids = f.people.map(p => p.id);
-    assert.ok(f.pictures.length >= 4 && f.pictures.length <= 6, f.id);
+    assert.ok(f.pictures.length >= 4 && f.pictures.length <= 10, f.id);
     assert.strictEqual(f.pictures.filter(p => p.about === 'moti').length, 2, f.id);
     assert.strictEqual(f.pictures.filter(p => p.to === f.you).length, 1, f.id);
     for (const p of f.pictures) {

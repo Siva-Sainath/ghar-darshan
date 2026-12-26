@@ -20,7 +20,9 @@ function withSeries(audience, stories, members, state, now) {
   const part = airableFor(audience, stories, members, state).find(s => s.series && s.series.part === partTonight(s.series, now));
   if (!part) return usual;
   const { items } = usual, max = members.find(m => m.id === audience[0]).prefs.length;
-  return { ...usual, items: [...items.slice(0, 1), { story: part, why: `Part ${part.series.part} of ${part.series.title}` }, ...items.slice(1)].slice(0, Math.max(2, max)) };
+  // Second place, unless the part has no recording and the stories around it do: then it waits for three of those.
+  const place = !part.audio?.anchor && items[0]?.story.audio?.anchor ? 3 : 1;
+  return { ...usual, items: [...items.slice(0, place), { story: part, why: `Part ${part.series.part} of ${part.series.title}` }, ...items.slice(place)].slice(0, Math.max(2, max)) };
 }
 
 export function episodeFor(audience, stories, members, state = {}, now = Date.now()) {

@@ -74,8 +74,6 @@ buffalo.jpg: "Jafarabadi buffalo in village" by संतोष गोरे, li
   https://commons.wikimedia.org/wiki/File:Jafarabadi_buffalo_in_village.jpg
 jalebi.jpg: "Jalebi PK013" by PallaviKhale, licence BY-SA 4.0
   https://commons.wikimedia.org/wiki/File:Jalebi_PK013.jpg
-poo-ring.jpg: Pexels photo 14072958, licence Pexels (free to use)
-  https://www.pexels.com/photo/14072958/
 dancing.jpg: Pexels photo 28141934, licence Pexels (free to use)
   https://www.pexels.com/photo/28141934/
 diwali-all.jpg: Pexels photo 7685732, licence Pexels (free to use)
@@ -124,3 +122,7 @@ sweet-hands.jpg: Pexels photo 31965607, licence Pexels (free to use)
   https://www.pexels.com/photo/31965607/
 harpreet-wedding.jpg: Pexels photo 41400664, licence Pexels (free to use)
   https://www.pexels.com/photo/41400664/
+ambassador.jpg: "White Ambassador Car in Varanasi" by Dainis Matisons, licence CC BY 4.0
+  https://commons.wikimedia.org/wiki/File:Dainis_Matisons,_White_Ambassador_Car_in_Varanasi.jpg
+london-rain.jpg: "London street in the rain (Unsplash)" by Anjana Menon, licence CC0
+  https://commons.wikimedia.org/wiki/File:London_street_in_the_rain_(Unsplash).jpg

@@ -6,6 +6,9 @@
       { "id": "p-rc-lamp", "from": "nandini", "to": "rahul", "photo": "table-lamp.jpg", "words": "Your lamp is still on your table. Call me.", "minsAgo": 55, "sample": true, "said": [], "heardBy": [], "hide": [] },
       { "id": "p-rc-rangoli", "from": "anjali", "to": "all", "photo": "diwali-puja.jpg", "words": "Diwali at home. Please don’t sit on the diyas.", "minsAgo": 210, "sample": true, "said": [{"from": "nandini", "kind": "proud"}], "heardBy": [], "hide": [] },
       { "id": "p-rc-sparklers", "from": "anjali", "to": "all", "photo": "diwali-sparklers.jpg", "words": "Sparklers at Diwali. Nobody would go in.", "minsAgo": 320, "sample": true, "said": [{"from": "dadi", "kind": "love"}], "heardBy": [], "hide": [] },
+      { "id": "p-rc-laddoos", "from": "krish", "to": "all", "photo": "laddoos.jpg", "words": "Evidence photo. Count them before anybody comes.", "minsAgo": 75, "sample": true, "said": [{"from": "dadi", "kind": "laugh"}], "heardBy": [], "hide": [] },
+      { "id": "p-rc-rain", "from": "rohan", "to": "all", "photo": "london-rain.jpg", "words": "London again. Somebody send pakoras.", "minsAgo": 95, "sample": true, "said": [{"from": "nandini", "kind": "love"}], "heardBy": [], "hide": [] },
+      { "id": "p-rc-car", "from": "yash", "to": "all", "photo": "ambassador.jpg", "words": "Found an old car like ours. It was cleaner.", "minsAgo": 260, "sample": true, "said": [{"from": "anjali", "kind": "laugh"}], "heardBy": [], "hide": [] },
       { "id": "p-rc-marine", "from": "poo", "to": "all", "photo": "marine-drive.jpg", "words": "Old photo of the sea. Missing it today.", "minsAgo": 600, "sample": true, "said": [{"from": "anjali", "kind": "more"}], "heardBy": [], "hide": [] }
     ],
     "pranks": [
