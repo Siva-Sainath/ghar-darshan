@@ -60,15 +60,21 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
     return kept.c;
   }
   const box = () => `${canvas.parentElement.clientWidth}x${canvas.parentElement.clientHeight}`;
-  function build() {
+  // Lighting a whole screen of house is a lot of work, so the first one is done in three turns, and the page can answer
+  // a tap in between. Any later change builds it in one go, which also drops an unfinished first one.
+  let pending = null;
+  const build = () => { pending = null; for (const _ of steps()); };
+  function* steps() {
     builtFor = box(); unpainted = true; screen = null;
     const room_ = size(), { tall, h: h_ } = room_, h = HOMES[now.home] ?? HOMES.modern; swingArt.clear(); if (framed) crop(ctx, room_);
     const oy = Math.round(UP * Z + (tall ? Math.max(58, h_ * .1) : 10) / S), key = [W, H, oy, now.room, now.home].join(), again = made?.key === key && made.memories === now.memories;
     if (!again) { b = buffer(W, H, Math.round(W / 2), oy); if (!framed) b.around = SIDE; K = ROOMS[now.room](b, h, SIDE, { memories: now.memories ?? [] }); if (!framed) around(b, K, h, now.room, SIDE); }
+    yield;
     // On a phone, start between the sofa and you, so the family and the TV are both in view.
     if (fresh) { fresh = false; setPan(!tall ? 0 : (W / 2 - b.at(K.you.x, K.you.y, 0)[0]) * S * (now.room === 'living' ? .4 : 1)); }
     const dusk = now.room === 'chai' || now.room === 'pets';
     if (!again) { const lit = ctx.createImageData(W, H); shade(b, lit, { lights: K.lamps, ambient: { living: .44, archive: .36, kitchen: .5, chai: .56, pets: .66 }[now.room] }); made = { key, memories: now.memories, img: lit }; }
+    yield;
     const img = new ImageData(new Uint8ClampedArray(made.img.data), W, H);
     // Real family photos, in the frames on the wall.
     [...(K.doors ?? []), ...K.frames, ...K.prints.map(p => ({ id: p.id, wall: 't', at: p.x, z: p.y, w: p.w, h: p.d }))].forEach((f, i) => { const pic = f.photo ? now.pics?.get(f.photo) : now.photos?.[(i - (K.doors?.length ?? 0) + 60) % (now.photos.length || 1)]; if (!pic) return; const src = pic.getContext('2d').getImageData(0, 0, pic.width, pic.height), ar = f.w / f.h, cw = Math.min(pic.width, pic.height * ar), ch = cw / ar; for (let k = 0; k < b.n; k++) { if (b.id[k] !== f.id) continue; const j = k * 3, u = (b.pos[j + (f.wall === 'x' ? 1 : 0)] - f.at), v = f.wall === 't' ? f.z + f.h - b.pos[j + 1] : (b.pos[j + 2] - f.z); if (u < .06 || v < .06 || u > f.w - .06 || v > f.h - .06) continue; if (f.photo) { const q = Math.abs(u / f.w * 2 - 1); if (v > f.h - .62 + .5 * Math.sqrt(Math.max(0, 1 - q * q))) continue; } const a = f.wall === 'x' ? 1 - u / f.w : u / f.w, q = (Math.floor((pic.height - ch) / 2 + (1 - v / f.h) * ch) * pic.width + Math.floor((pic.width - cw) / 2 + a * cw)) * 4, m = c => (b.glow[k] ? 1 : Math.min(1.1, b.lit[j + c] * .8 + .3)); img.data[k * 4] = src.data[q] * m(0); img.data[k * 4 + 1] = src.data[q + 1] * m(1); img.data[k * 4 + 2] = src.data[q + 2] * m(2); } });
@@ -140,7 +146,8 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
   let timer = 0;
   const wake = () => { clearTimeout(timer); timer = 0; if (!dead && !raf) raf = requestAnimationFrame(frame); };
   function frame(n) {
-    raf = 0; if (dead) return; if (!b) build();
+    raf = 0; if (dead) return;
+    if (!base || pending) { if (still) build(); else { pending ??= steps(); if (!pending.next().done) { timer = setTimeout(wake, 0); return; } pending = null; } }
     if ((still || resting) && !unpainted && !slide) return;
     unpainted = false; const t = n / 1000; if (slide) { const k = Math.min(1, (n - slide.t0) / 520), e = 1 - (1 - k) ** 3, nw = slide.canvas ??= cv(W, H); const g = nw.getContext('2d', { willReadFrequently: true }); paint(g, t); ctx.drawImage(slide.old, Math.round(-W * e * slide.dir), 0); ctx.drawImage(nw, Math.round(W * (1 - e) * slide.dir), 0); if (k === 1) slide = null; } else paint(ctx, t);
     if (slide) wake(); else if (!still && !resting) timer = setTimeout(wake, 90);
@@ -150,7 +157,10 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
   // An observer reports once as soon as it starts, so a room is only built again when its box really changed.
   const ro = new ResizeObserver(() => { if (b && box() !== builtFor) { build(); wake(); } }); ro.observe(host); wake();
   return {
-    set(patch) { const next = { ...now, ...patch }, moved = b && next.room !== now.room, redraw = !b || moved || next.home !== now.home || next.memories !== now.memories || next.city !== now.city || next.photos !== now.photos, recast = !redraw && JSON.stringify(next.cast) !== JSON.stringify(now.cast), rebuilt = redraw || recast; if (moved && !still) { const old = cv(W, H); old.getContext('2d').drawImage(canvas, 0, 0); slide = { old, t0: performance.now(), dir: [1, 2].includes((WALK.indexOf(next.room) - WALK.indexOf(now.room) + 5) % 5) ? 1 : -1 }; } now = next; unpainted = true; if (moved) fresh = true; if (redraw) build(); else if (recast) { seat(); tell(); } if (still && rebuilt) { paint(ctx, 0); unpainted = false; } else wake(); if (moved) onRoom(now.room); },
+    set(patch) { const next = { ...now, ...patch }, moved = b && next.room !== now.room, redraw = !b || moved || next.home !== now.home || next.memories !== now.memories || next.city !== now.city || next.photos !== now.photos, recast = !redraw && JSON.stringify(next.cast) !== JSON.stringify(now.cast), rebuilt = redraw || recast;
+      // Until the first picture is up there is nothing to repaint: note what is wanted, and start over if the house changed.
+      if (!base && !still) { now = next; if (moved) fresh = true; if (redraw) pending = null; wake(); if (moved) onRoom(now.room); return; }
+      if (moved && !still) { const old = cv(W, H); old.getContext('2d').drawImage(canvas, 0, 0); slide = { old, t0: performance.now(), dir: [1, 2].includes((WALK.indexOf(next.room) - WALK.indexOf(now.room) + 5) % 5) ? 1 : -1 }; } now = next; unpainted = true; if (moved) fresh = true; if (redraw) build(); else if (recast) { seat(); tell(); } if (still && rebuilt) { paint(ctx, 0); unpainted = false; } else wake(); if (moved) onRoom(now.room); },
     rest(on) { resting = on; if (!on) { unpainted = true; wake(); } },
     hover(id) { hot = id; if (still && base) paint(ctx, 0); },
     // Into the television, until it is all there is; the page then shows the picture itself.

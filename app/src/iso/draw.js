@@ -75,12 +75,14 @@ export function shade(b, img, { lights, sky, ambient = .4 }) {
     if (x >= 0 && y >= 0 && z >= 0) { a *= 1 - (nx > .5 ? 0 : .3 * Math.exp(-x * 4.5)) - (ny > .5 ? 0 : .3 * Math.exp(-y * 4.5)) - (nz > .5 ? 0 : .26 * Math.exp(-z * 5)); }
     if (z < .04 && nz > .5) { let near = .3; for (const q of low) { const dx = Math.max(q[0] - x, 0, x - q[3]), dy = Math.max(q[1] - y, 0, y - q[4]); if (dx < near && dy < near) near = Math.min(near, Math.hypot(dx, dy)); } a *= .58 + 1.4 * near; }
     let r = a * COOL[0], g = a * COOL[1], e = a * COOL[2];
+    // Out past the room nothing casts a shadow: it is dim there, and looking for one doubles the time to light a house.
+    const past = b.around && (x > b.around || y > b.around || x < -.4 || y < -.4);
     for (let li = 0; li < lights.length; li++) {
       const q = lights[li];
       const dx = q.x - x, dy = q.y - y, dz = q.z - z, d2 = dx * dx + dy * dy + dz * dz; if (d2 > q.r * q.r) continue;
       const d = Math.sqrt(d2) || .001, c = (dx * nx + dy * ny + dz * nz) / d; if (c <= 0) continue;
       const reach = 1 - d / q.r; let f = q.i * (.2 + .8 * c) * reach * Math.sqrt(reach); if (f < .012) continue;
-      if (q.shadow !== false && blocked(inReach[li], last, li, x + nx * .02, y + ny * .02, z + nz * .02, q.x + k * .5, q.y + k2 * .5, q.z)) f *= .16;
+      if (q.shadow !== false && !past && blocked(inReach[li], last, li, x + nx * .02, y + ny * .02, z + nz * .02, q.x + k * .5, q.y + k2 * .5, q.z)) f *= .16;
       const t = q.c ?? WARM; r += f * t[0]; g += f * t[1]; e += f * t[2];
     }
     lit[j] = r; lit[j + 1] = g; lit[j + 2] = e;
