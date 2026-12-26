@@ -116,6 +116,9 @@ export const JOURNEYS = [
       await t.page.locator('[aria-label*="घर पर आम का अचार बना"]').first().waitFor({ timeout: 20000 }); await t.shot('as dadi');
       await t.button(/Now you say something/).waitFor({ timeout: 45000 });
       t.check(!(await t.button('Hear it as Dadi').count()), 'it still offers Dadi after she heard it'); await t.shot('ending as dadi');
+      // Hearing it as Dadi ends with the news: what is said next is Rahul's own.
+      await t.click(/Now you say something/); await t.button('Start talking').waitFor();
+      t.check(await t.page.evaluate(() => JSON.parse(localStorage.getItem('ghar-darshan-v3')).viewer) === 'rahul', 'the visitor was left in Dadi’s seat');
     },
   },
   {
