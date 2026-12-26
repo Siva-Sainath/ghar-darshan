@@ -1,1 +1,1 @@
-{ "doorButtonMs": 10000, "loadKB": 1900, "loadLongestTaskMs": 4500, "familiesTapMs": 1000, "newsTapMs": 2500, "backTapMs": 500, "tvSlowFrameMs": 34, "roomSlowFrameMs": 34, "heapMB": 60 }
+{ "doorButtonMs": 4500, "loadKB": 1900, "loadLongestTaskMs": 2500, "familiesTapMs": 1000, "familiesLongestTaskMs": 3000, "newsTapMs": 2500, "backTapMs": 500, "tvSlowFrameMs": 34, "roomSlowFrameMs": 34, "heapMB": 60 }

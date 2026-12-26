@@ -12,10 +12,25 @@ const box = ({ x, y, w, h, kind }) => {
   return { left: x - (width - w) / 2, top: y - (height - h) / 2, width, height, zIndex: (kind === 'person' ? 2000 : 1000) - Math.min(999, Math.round(width * height / 400)) };
 };
 
+// Whether something that fills the screen is lying over the house.
+const COVERS = '.tvfull, .welcome-wrap.step-who, .talkin';
+function useCovered() {
+  const [covered, setCovered] = useState(false);
+  useEffect(() => {
+    const look = () => setCovered(Boolean(document.querySelector(COVERS)));
+    const seen = new MutationObserver(look);
+    seen.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    look();
+    return () => seen.disconnect();
+  }, []);
+  return covered;
+}
+
 // The room that fills the screen, with a real button over everything in it that can be tapped.
 export default function Home({ aside, room, homeStyle, cast, still, memories, intro, label, onPick, homeRef, upside, photos = [], city, focus }) {
   const view = useRef(null), home = useRef(null), dragged = useRef(0);
   const [spots, setSpots] = useState([]);
+  const covered = useCovered();
 
   useLayoutEffect(() => {
     const h = createHome(view.current, { still, onSpots: setSpots });
@@ -34,8 +49,8 @@ export default function Home({ aside, room, homeStyle, cast, still, memories, in
     return () => { live = false; };
   }, [wall, doors.join('|'), still]);
 
-  // What is on the news is on the set in the living room too.
-  useEffect(() => livingRoomSet(home, still), [still]);
+  // What is on the news is on the set in the living room too. Under a full screen neither is drawn.
+  useEffect(() => { home.current.rest(covered); return covered ? undefined : livingRoomSet(home, still); }, [still, covered]);
 
   // A drag moves the view on a phone; letting go over a button must not count as a tap.
   const down = e => {

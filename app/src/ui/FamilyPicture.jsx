@@ -15,7 +15,7 @@ export default function FamilyPicture({ id }) {
     inTurn(() => {
       if (gone) return;
       // Drawn once and left: six rooms moving at once is more than a phone can do.
-      home = createHome(ref.current, { still: true });
+      home = createHome(ref.current, { still: true, framed: true });
       const family = id && familyOf(id);
       const cast = family ? family.cast(family.you).slice(0, 8).map(c => ({ id: c.id, room: 'living', you: c.you })) : [];
       home.set({ room: 'living', home: family?.home ?? 'modern', cast });

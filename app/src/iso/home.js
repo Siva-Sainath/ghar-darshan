@@ -23,8 +23,19 @@ function cat(f) { const key = 'cat' + f; if (pet.has(key)) return pet.get(key); 
 
 function ident(u, v, t) { const x = u * 60, y = v * 34, k = Math.floor(t / 5) % 2; if (v < .17) return v > .15 ? '#ffd56a' : (mod(Math.floor(x + t * 9), 7) < 4 && v > .05 && v < .11) ? '#fff2cf' : '#a5263a'; if (k) { const cx = x - 30, cy = y - 18; return Math.hypot(cx, cy) < 7 ? '#ffcf5a' : mod(Math.atan2(cy, cx) + t * .25, .52) < .26 ? '#e8743b' : '#c8455a'; } const fy = y - 12 - Math.round(Math.sin(t * 5)) * .4, fx = x - 30; if (y < 11) return '#6a4a35'; if (Math.abs(fx) < 5 && fy > 0 && fy < 9) return '#cc3d34'; if (Math.hypot(fx, fy - 12) < 4.2) return fy > 13.5 ? '#33221f' : '#cd8f66'; if (Math.abs(fx - 8) < 2.4 && fy > -1 && fy < 5) return '#d9a02e'; return y > 25 && mod(x, 12) < 5 ? '#ffe2a0' : '#3f7d86'; }
 
-export function createHome(canvas, { still = false, onSpots = () => {}, onRoom = () => {} } = {}) {
-  const ctx = canvas.getContext('2d'); let view = 0, now = { room: 'living', home: 'modern', cast: [], tv: null }, W, H, S, b, K, base, cast = [], tvPix = [], slide = null, pan = 0, raf = 0, last = 0, dead = false, zoomed = false, fresh = true, swingArt = new Map(), seen = new Map(), tvBox = null;
+// Which pixels of the half-size sky can never show: the room is solid for two sky pixels all round them, which is
+// further than smoothing the sky up to full size reaches.
+function behind(b, w, h) {
+  const solid = new Uint8Array(w * h).fill(1), row = new Uint8Array(w * h), out = new Uint8Array(w * h);
+  for (let y = 0, i = 0; y < b.H; y++) for (let x = 0; x < b.W; x++, i++) if (!b.id[i]) solid[(y >> 1) * w + (x >> 1)] = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let q = 1; for (let k = Math.max(0, x - 2); q && k <= Math.min(w - 1, x + 2); k++) q = solid[y * w + k]; row[y * w + x] = q; }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let q = 1; for (let k = Math.max(0, y - 2); q && k <= Math.min(h - 1, y + 2); k++) q = row[k * w + x]; out[y * w + x] = q; }
+  return out;
+}
+
+// `framed` is for a small still picture whose box never moves: nothing outside the box is ever seen.
+export function createHome(canvas, { still = false, framed = false, onSpots = () => {}, onRoom = () => {} } = {}) {
+  const ctx = canvas.getContext('2d'); let view = 0, now = { room: 'living', home: 'modern', cast: [], tv: null }, W, H, S, b, K, base, cast = [], tvPix = [], slide = null, pan = 0, raf = 0, last = 0, dead = false, zoomed = false, fresh = true, resting = false, unpainted = true, screen = null, swingArt = new Map(), seen = new Map(), tvBox = null;
   // On a laptop the whole room is in view; on a phone it is wider than the screen and slides.
   const size = () => { const w = canvas.parentElement.clientWidth || innerWidth, h = canvas.parentElement.clientHeight || innerHeight, tall = h > w; S = (tall ? Math.max(w / 6.3, h / 14.6) : Math.min(w / (2 * SIDE + .6), (h - 16) / (SIDE + UP * Z / A + .75))) / A; W = tall ? Math.ceil((2 * SIDE + 1.6) * A) : Math.ceil(w / S) + 2 * Math.ceil(320 / S); view = Math.ceil(h / S); H = view + (tall ? Math.ceil(view * .24) : 0); canvas.width = W; canvas.height = H; Object.assign(canvas.style, { width: `${W * S}px`, height: `${H * S}px`, touchAction: 'pan-y', transformOrigin: '0 0' }); ctx.imageSmoothingEnabled = false; setPan(pan); return { tall, w, h }; };
   const limit = () => Math.max(0, (W * S - (canvas.parentElement.clientWidth || innerWidth)) / 2);
@@ -32,21 +43,38 @@ export function createHome(canvas, { still = false, onSpots = () => {}, onRoom =
 
   let glints = [];
   let builtFor = '';
+  // The room and its light, kept while the size, room, home and memories stay the same: new photos only repaint frames.
+  let made = null;
+  // The sky is the costliest thing to draw, so it is kept, and only the pixels still missing are worked out next time.
+  const skies = new Map();
+  function sky(place, city, sunset, view_) {
+    const w = Math.ceil(W / 2), h = Math.ceil(H / 2), ground = b.oy / 2 + 34, key = [W, H, ground, place, city, sunset].join();
+    let kept = skies.get(key);
+    if (!kept) { if (skies.size > 3) skies.clear(); const c = cv(w, h); skies.set(key, kept = { c, image: c.getContext('2d').createImageData(w, h), done: new Uint8Array(w * h), out: skyOver({ mid: W / 4, ground, place, city, sunset }) }); }
+    const hidden = behind(b, w, h), data = kept.image.data;
+    let x0 = 0, x1 = w, y1 = h;
+    if (framed) { const m = limit(); x0 = Math.max(0, Math.floor(m / S / 2) - 4); x1 = Math.min(w, Math.ceil((m + view_.w) / S / 2) + 4); y1 = Math.min(h, Math.ceil(view_.h / S / 2) + 4); }
+    for (let y = 0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = y * w + x; if (kept.done[i] || hidden[i]) continue; const c = kept.out(x, y), k = i * 4; data[k] = c[0]; data[k + 1] = c[1]; data[k + 2] = c[2]; data[k + 3] = 255; kept.done[i] = 1; }
+    kept.c.getContext('2d').putImageData(kept.image, 0, 0);
+    return kept.c;
+  }
   const box = () => `${canvas.parentElement.clientWidth}x${canvas.parentElement.clientHeight}`;
   function build() {
-    builtFor = box();
-    const { tall, h: h_ } = size(), h = HOMES[now.home] ?? HOMES.modern; swingArt.clear();
-    b = buffer(W, H, Math.round(W / 2), Math.round(UP * Z + (tall ? Math.max(58, h_ * .1) : 10) / S)); K = ROOMS[now.room](b, h, SIDE, { memories: now.memories ?? [] });
+    builtFor = box(); unpainted = true; screen = null;
+    const room_ = size(), { tall, h: h_ } = room_, h = HOMES[now.home] ?? HOMES.modern; swingArt.clear(); if (framed) crop(ctx, room_);
+    const oy = Math.round(UP * Z + (tall ? Math.max(58, h_ * .1) : 10) / S), key = [W, H, oy, now.room, now.home].join(), again = made?.key === key && made.memories === now.memories;
+    if (!again) { b = buffer(W, H, Math.round(W / 2), oy); K = ROOMS[now.room](b, h, SIDE, { memories: now.memories ?? [] }); }
     // On a phone, start between the sofa and you, so the family and the TV are both in view.
     if (fresh) { fresh = false; setPan(!tall ? 0 : (W / 2 - b.at(K.you.x, K.you.y, 0)[0]) * S * (now.room === 'living' ? .4 : 1)); }
-    const dusk = now.room === 'chai' || now.room === 'pets', out = skyOver({ mid: W / 4, ground: b.oy / 2 + 34, place: h.outside, city: now.city, sunset: dusk });
-    const img = ctx.createImageData(W, H); shade(b, img, { lights: K.lamps, ambient: { living: .44, archive: .36, kitchen: .5, chai: .56, pets: .66 }[now.room] });
+    const dusk = now.room === 'chai' || now.room === 'pets';
+    if (!again) { const lit = ctx.createImageData(W, H); shade(b, lit, { lights: K.lamps, ambient: { living: .44, archive: .36, kitchen: .5, chai: .56, pets: .66 }[now.room] }); made = { key, memories: now.memories, img: lit }; }
+    const img = new ImageData(new Uint8ClampedArray(made.img.data), W, H);
     // Real family photos, in the frames on the wall.
     [...(K.doors ?? []), ...K.frames, ...K.prints.map(p => ({ id: p.id, wall: 't', at: p.x, z: p.y, w: p.w, h: p.d }))].forEach((f, i) => { const pic = f.photo ? now.pics?.get(f.photo) : now.photos?.[(i - (K.doors?.length ?? 0) + 60) % (now.photos.length || 1)]; if (!pic) return; const src = pic.getContext('2d').getImageData(0, 0, pic.width, pic.height), ar = f.w / f.h, cw = Math.min(pic.width, pic.height * ar), ch = cw / ar; for (let k = 0; k < b.n; k++) { if (b.id[k] !== f.id) continue; const j = k * 3, u = (b.pos[j + (f.wall === 'x' ? 1 : 0)] - f.at), v = f.wall === 't' ? f.z + f.h - b.pos[j + 1] : (b.pos[j + 2] - f.z); if (u < .06 || v < .06 || u > f.w - .06 || v > f.h - .06) continue; if (f.photo) { const q = Math.abs(u / f.w * 2 - 1); if (v > f.h - .62 + .5 * Math.sqrt(Math.max(0, 1 - q * q))) continue; } const a = f.wall === 'x' ? 1 - u / f.w : u / f.w, q = (Math.floor((pic.height - ch) / 2 + (1 - v / f.h) * ch) * pic.width + Math.floor((pic.width - cw) / 2 + a * cw)) * 4, m = c => (b.glow[k] ? 1 : Math.min(1.1, b.lit[j + c] * .8 + .3)); img.data[k * 4] = src.data[q] * m(0); img.data[k * 4 + 1] = src.data[q + 1] * m(1); img.data[k * 4 + 2] = src.data[q + 2] * m(2); } });
     // The world outside is drawn at half the detail and softened, the way distance looks behind a small model.
-    const far = cv(Math.ceil(W / 2), Math.ceil(H / 2)), fg = far.getContext('2d'), fi = fg.createImageData(far.width, far.height); for (let y = 0, k = 0; y < far.height; y++) for (let x = 0; x < far.width; x++, k += 4) { const c = out(x, y); fi.data[k] = c[0]; fi.data[k + 1] = c[1]; fi.data[k + 2] = c[2]; fi.data[k + 3] = 255; } fg.putImageData(fi, 0, 0);
+    const far = sky(h.outside, now.city, dusk, room_);
     const near = cv(W, H); near.getContext('2d').putImageData(img, 0, 0);
-    base = cv(W, H); const bg = base.getContext('2d'); bg.imageSmoothingEnabled = true; bg.imageSmoothingQuality = 'high'; bg.drawImage(far, 0, 0, far.width * 2, far.height * 2);
+    base = cv(W, H); const bg = base.getContext('2d'); if (framed) crop(bg, room_); bg.imageSmoothingEnabled = true; bg.imageSmoothingQuality = 'high'; bg.drawImage(far, 0, 0, far.width * 2, far.height * 2);
     // Lamplight spilling out under the house.
     { const [x, y] = b.at(SIDE / 2, SIDE / 2, -.8), r = bg.createRadialGradient(0, 0, 0, 0, 0, 470); r.addColorStop(0, 'rgba(255,170,96,.26)'); r.addColorStop(.6, 'rgba(230,110,110,.12)'); r.addColorStop(1, 'rgba(120,60,140,0)'); bg.save(); bg.translate(x, y); bg.scale(1, .56); bg.fillStyle = r; bg.fillRect(-470, -470, 940, 940); bg.restore(); }
     bg.drawImage(near, 0, 0); glow = null;
@@ -56,10 +84,14 @@ export function createHome(canvas, { still = false, onSpots = () => {}, onRoom =
     for (const l of K.live) if (l.flame) { const [x, y] = b.at(...l.flame), r = bg.createRadialGradient(x, y, 0, x, y, 34); r.addColorStop(0, 'rgba(255,170,70,.42)'); r.addColorStop(1, 'rgba(255,140,40,0)'); bg.globalAlpha = 1; bg.fillStyle = r; bg.fillRect(x - 34, y - 34, 68, 68); }
     seen.clear();
     tvPix = []; if (K.tv) for (let i = 0; i < b.n; i++) if (b.id[i] === K.tv.id) tvPix.push([i % W, (i / W) | 0, (b.pos[i * 3] - K.tv.x) / K.tv.w, (b.pos[i * 3 + 2] - K.tv.z) / K.tv.h]); if (tvPix.length) { const xs = tvPix.map(p => p[0]), ys = tvPix.map(p => p[1]), x = Math.min(...xs), y = Math.min(...ys); tvBox = [x, y, Math.max(...xs) - x + 1, Math.max(...ys) - y + 1]; }
-    const seats = [...K.seats]; cast = now.cast.filter(p => p.room === now.room).map(p => p.you ? { ...p, ...K.you } : seats.length ? { ...p, ...seats.shift() } : null).filter(Boolean); tell();
+    seat(); tell();
   }
+  // Who sits where. It changes nothing in the picture underneath.
+  const seat = () => { const seats = [...K.seats]; cast = now.cast.filter(p => p.room === now.room).map(p => p.you ? { ...p, ...K.you } : seats.length ? { ...p, ...seats.shift() } : null).filter(Boolean); };
+  // Only the part inside the box is ever painted on a framed picture.
+  const crop = (g, { w, h }) => { g.beginPath(); g.rect(Math.floor(limit() / S) - 2, 0, Math.ceil(w / S) + 4, Math.ceil(h / S) + 2); g.clip(); };
   const toCss = (x, y, w, h) => ({ x: x * S - limit() + pan, y: y * S, w: w * S, h: h * S });
-  function tell() { if (!b || zoomed) return onSpots([]); const found = Object.entries(boxes(b)).filter(([, q]) => q[2] - q[0] > 2), list = (glints = found.filter(([id]) => !id.startsWith('door-')).map(([, q]) => [Math.round(q[0] * .3 + q[2] * .7), Math.round(q[1] * .75 + q[3] * .25)]), found).map(([id, [x0, y0, x1, y1]]) => { const door = id.startsWith('door-'), m = now.memories?.find(q => q.id === id); return { id, kind: door ? 'door' : 'thing', label: door ? `Go to ${ROOM_NAMES[id.slice(5)]}` : m ? `${m.title}, ${m.year}` : LABELS[id] ?? (id.startsWith('m-new') ? 'Add a memory' : id), ...toCss(x0, y0, x1 - x0 + 1, y1 - y0 + 1) }; });
+  function tell() { if (!b || zoomed || framed) return onSpots([]); const found = Object.entries(boxes(b)).filter(([, q]) => q[2] - q[0] > 2), list = (glints = found.filter(([id]) => !id.startsWith('door-')).map(([, q]) => [Math.round(q[0] * .3 + q[2] * .7), Math.round(q[1] * .75 + q[3] * .25)]), found).map(([id, [x0, y0, x1, y1]]) => { const door = id.startsWith('door-'), m = now.memories?.find(q => q.id === id); return { id, kind: door ? 'door' : 'thing', label: door ? `Go to ${ROOM_NAMES[id.slice(5)]}` : m ? `${m.title}, ${m.year}` : LABELS[id] ?? (id.startsWith('m-new') ? 'Add a memory' : id), ...toCss(x0, y0, x1 - x0 + 1, y1 - y0 + 1) }; });
     for (const p of cast) { const [x, y] = b.at(p.x, p.y, p.z ?? 0); const tall = tallness(p.id, p.pose) * 2; list.push({ id: p.member ?? p.id, you: p.you, kind: 'person', label: p.label ?? p.name ?? p.id, ...toCss(x - 24, y - tall, 48, tall + 2) }); } if (K.dog && (K.dog.big || now.room === 'living')) { const [x, y] = b.at(K.dog.x, K.dog.y, 0); list.push({ id: 'moti', kind: 'thing', label: LABELS.moti, ...toCss(x - 30, y - (K.dog.big ? 72 : 44), 60, K.dog.big ? 76 : 48) }); } onSpots(list); }
 
   // A person in the room: hidden behind what stands in front, and lit by the same lamps.
@@ -86,7 +118,7 @@ export function createHome(canvas, { still = false, onSpots = () => {}, onRoom =
   }
   function paint(g, t) {
     g.drawImage(base, 0, 0);
-    if (tvPix.length) { const src = now.tv && now.tv.width ? now.tv.getContext('2d').getImageData(0, 0, now.tv.width, now.tv.height) : null, im = g.getImageData(...tvBox), o = im.data; for (const [x, y, u, v] of tvPix) { const k = ((y - tvBox[1]) * tvBox[2] + x - tvBox[0]) * 4; if (src) { const q = (Math.min(src.height - 1, Math.floor((1 - v) * src.height)) * src.width + Math.min(src.width - 1, Math.floor(u * src.width))) * 4; o[k] = src.data[q]; o[k + 1] = src.data[q + 1]; o[k + 2] = src.data[q + 2]; } else { const c = rgb(ident(u, v, still ? 6 : t)); o[k] = c[0]; o[k + 1] = c[1]; o[k + 2] = c[2]; } } g.putImageData(im, tvBox[0], tvBox[1]); }
+    if (tvPix.length) { const src = now.tv && now.tv.width ? now.tv.getContext('2d').getImageData(0, 0, now.tv.width, now.tv.height) : null, im = (screen ??= base.getContext('2d').getImageData(...tvBox)), o = im.data; for (const [x, y, u, v] of tvPix) { const k = ((y - tvBox[1]) * tvBox[2] + x - tvBox[0]) * 4; if (src) { const q = (Math.min(src.height - 1, Math.floor((1 - v) * src.height)) * src.width + Math.min(src.width - 1, Math.floor(u * src.width))) * 4; o[k] = src.data[q]; o[k + 1] = src.data[q + 1]; o[k + 2] = src.data[q + 2]; } else { const c = rgb(ident(u, v, still ? 6 : t)); o[k] = c[0]; o[k + 1] = c[1]; o[k + 2] = c[2]; } } g.putImageData(im, tvBox[0], tvBox[1]); }
     const sw = K.live.find(l => l.swing)?.swing, list = [];
     for (const p of cast) { if (p.swing) continue; const c = person(p.id, p.dir ?? 'down', !still && Math.sin(t * .9 + p.x * 9) > .965 ? 2 : 0, p.pose ?? 'stand'); list.push({ k: b.near(p.x, p.y, p.z ?? 0), f: () => { if (!p.z) shadow(g, p.x, p.y); blit(g, c, p.x, p.y, p.z ?? 0, p.z ? .5 : .1); } }); }
     if (sw) { const p = cast.find(q => q.swing); list.push({ k: b.near(sw.X, sw.Y + 1, 0), f: () => { const dx = swing(g, sw, t); if (p) blit(g, person(p.id, 'down', 0, 'sit'), p.x + dx, p.y, p.z, 1.1); } }); }
@@ -103,16 +135,27 @@ export function createHome(canvas, { still = false, onSpots = () => {}, onRoom =
     if (!still) for (let i = 0; i < 16; i++) { const o = K.outside, u = mod(t * (o ? .03 : .016) + noise(i, 2), 1), [x, y] = b.at(.6 + noise(i, 3) * 6.4, .6 + noise(i, 4) * 6.4, .4 + u * 2.1), a = Math.sin(u * Math.PI) * (o ? .5 + .5 * Math.sin(t * 3 + i * 2) : .4); g.fillStyle = `rgba(255,${o ? 232 : 214},${o ? 120 : 160},${Math.max(0, a).toFixed(2)})`; g.fillRect(Math.round(x + Math.sin(t * .6 + i) * 9), Math.round(y), 2, 2); }
     const me = cast.find(p => p.you); if (me) { const [x, y] = b.at(me.x, me.y, me.z ?? 0).map(Math.round), by = y - tallness(me.id, me.pose) * 2 - 18 + (still ? 0 : Math.round(Math.sin(t * 3) * 2)); g.fillStyle = '#3b2418'; for (let i = 0; i < 11; i++) g.fillRect(x - 10 + i, by - 2 + i, 21 - 2 * i, 1); g.fillStyle = '#ffc648'; for (let i = 0; i < 8; i++) g.fillRect(x - 7 + i, by + i, 15 - 2 * i, 1); }
   }
-  function frame(n) { if (dead) return; raf = requestAnimationFrame(frame); if (n - last < (slide ? 16 : 70) || document.hidden) return; last = n; const t = n / 1000; if (slide) { const k = Math.min(1, (n - slide.t0) / 520), e = 1 - (1 - k) ** 3, nw = slide.canvas ??= cv(W, H); const g = nw.getContext('2d', { willReadFrequently: true }); paint(g, t); ctx.drawImage(slide.old, Math.round(-W * e * slide.dir), 0); ctx.drawImage(nw, Math.round(W * (1 - e) * slide.dir), 0); if (k === 1) slide = null; return; } paint(ctx, t); }
+  // Ten frames a second is enough for steam and lamps. The loop stops altogether while there is nothing to draw: a still
+  // house with nothing changed, or a house with something covering it. A browser asked for every frame stays busy even
+  // if nothing is painted.
+  let timer = 0;
+  const wake = () => { clearTimeout(timer); timer = 0; if (!dead && !raf) raf = requestAnimationFrame(frame); };
+  function frame(n) {
+    raf = 0; if (dead) return; if (!b) build();
+    if ((still || resting) && !unpainted && !slide) return;
+    unpainted = false; const t = n / 1000; if (slide) { const k = Math.min(1, (n - slide.t0) / 520), e = 1 - (1 - k) ** 3, nw = slide.canvas ??= cv(W, H); const g = nw.getContext('2d', { willReadFrequently: true }); paint(g, t); ctx.drawImage(slide.old, Math.round(-W * e * slide.dir), 0); ctx.drawImage(nw, Math.round(W * (1 - e) * slide.dir), 0); if (k === 1) slide = null; } else paint(ctx, t);
+    if (slide) wake(); else if (!still && !resting) timer = setTimeout(wake, 90);
+  }
 
   let down = null; const start = e => { down = { x: e.clientX, pan }; }, move = e => { if (down && !zoomed && H > view) { setPan(down.pan + e.clientX - down.x); tell(); } }, end = () => { down = null; }; const host = canvas.parentElement; host.addEventListener('pointerdown', start); addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
   // An observer reports once as soon as it starts, so a room is only built again when its box really changed.
-  const ro = new ResizeObserver(() => { if (b && box() !== builtFor) build(); }); ro.observe(host); raf = requestAnimationFrame(function first(n) { if (dead) return; if (!b) build(); frame(n); });
+  const ro = new ResizeObserver(() => { if (b && box() !== builtFor) { build(); wake(); } }); ro.observe(host); wake();
   return {
-    set(patch) { const next = { ...now, ...patch }, moved = b && next.room !== now.room, rebuilt = !b || moved || next.home !== now.home || next.memories !== now.memories || next.city !== now.city || next.photos !== now.photos || JSON.stringify(next.cast) !== JSON.stringify(now.cast); if (moved && !still) { const old = cv(W, H); old.getContext('2d').drawImage(canvas, 0, 0); slide = { old, t0: performance.now(), dir: [1, 2].includes((WALK.indexOf(next.room) - WALK.indexOf(now.room) + 5) % 5) ? 1 : -1 }; } now = next; if (moved) fresh = true; if (rebuilt) build(); if (still && rebuilt) paint(ctx, 0); if (moved) onRoom(now.room); },
+    set(patch) { const next = { ...now, ...patch }, moved = b && next.room !== now.room, redraw = !b || moved || next.home !== now.home || next.memories !== now.memories || next.city !== now.city || next.photos !== now.photos, recast = !redraw && JSON.stringify(next.cast) !== JSON.stringify(now.cast), rebuilt = redraw || recast; if (moved && !still) { const old = cv(W, H); old.getContext('2d').drawImage(canvas, 0, 0); slide = { old, t0: performance.now(), dir: [1, 2].includes((WALK.indexOf(next.room) - WALK.indexOf(now.room) + 5) % 5) ? 1 : -1 }; } now = next; unpainted = true; if (moved) fresh = true; if (redraw) build(); else if (recast) { seat(); tell(); } if (still && rebuilt) { paint(ctx, 0); unpainted = false; } else wake(); if (moved) onRoom(now.room); },
+    rest(on) { resting = on; if (!on) { unpainted = true; wake(); } },
     hover(id) { hot = id; if (still && base) paint(ctx, 0); },
     // Into the television, until it is all there is; the page then shows the picture itself.
     zoom(on) { if (on && !tvPix.length) return Promise.resolve(); zoomed = on; const m = limit(); if (on) { const xs = tvPix.map(p => p[0]), ys = tvPix.map(p => p[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2 * S, cy = (Math.min(...ys) + Math.max(...ys)) / 2 * S, w = host.clientWidth, h = host.clientHeight, k = Math.min(9, w / (tvBox[2] * S) * 1.1); canvas.style.transition = still ? 'none' : 'transform .8s cubic-bezier(.6,0,.3,1)'; canvas.style.transform = `translate(${w / 2 - cx * k}px, ${h / 2 - cy * k}px) scale(${k})`; } else canvas.style.transform = `translateX(${-m + pan}px)`; tell(); return new Promise(r => setTimeout(() => { if (!on) canvas.style.transition = 'none'; r(); }, still ? 0 : 820)); },
-    destroy() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); host.removeEventListener('pointerdown', start); removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); },
+    destroy() { dead = true; clearTimeout(timer); cancelAnimationFrame(raf); ro.disconnect(); host.removeEventListener('pointerdown', start); removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); },
   };
 }
