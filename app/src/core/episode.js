@@ -36,8 +36,11 @@ function shortEvening(audience, stories, members, state, now) {
   const me = members.find(m => m.id === audience[0]), max = Math.min(SHORT, me.prefs.length);
   const whole = members.map(m => (m === me ? { ...m, prefs: { ...m.prefs, length: Infinity } } : m));
   const ranked = bulletinFor(audience, stories.filter(s => !s.series), whole, state);
-  const wanted = ranked.items, pool = [...wanted, ...ranked.skipped.map(x => ({ story: x.story, why: 'Something from home' }))];
-  const series = airableFor(audience, stories, members, state).find(s => s.series && s.series.part === partTonight(s.series, now));
+  // Recorded stories come first while there are enough of them, so the voices start at once and spend nothing.
+  const all = [...ranked.items, ...ranked.skipped.map(x => ({ story: x.story, why: 'Something from home' }))], taped = x => Boolean(x.story.audio?.anchor);
+  const recorded = all.filter(taped).length >= max, first = list => (recorded ? [...list.filter(taped), ...list.filter(x => !taped(x))] : list);
+  const wanted = recorded ? ranked.items.filter(taped) : ranked.items, pool = first(all);
+  const series = airableFor(audience, stories, members, state).find(s => s.series && s.series.part === partTonight(s.series, now) && (!recorded || s.audio?.anchor));
   const part = series && { story: series, why: `Part ${series.series.part} of ${series.series.title}` };
   const fits = (x, chosen) => chosen.every(c => c.story.by !== x.story.by && c.story.show !== x.story.show);
 
