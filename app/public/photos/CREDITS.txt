@@ -1,17 +1,17 @@
 Sample photos in Ghar Darshan. Cropped and resized.
 
-outfits.jpg: "Sarees" by mynameisharsha, licence BY-SA 2.0
-  https://www.flickr.com/photos/27526538@N07/2896900603
-homework.jpg: "Homework" by Hades2k, licence BY-SA 2.0
-  https://www.flickr.com/photos/24449221@N05/9069174814
-letters.jpg: "Old Letters" by 'Playingwithbrushes', licence BY 2.0
-  https://www.flickr.com/photos/82518118@N00/4251401530
+outfits.jpg: Pexels photo 10589517, licence Pexels (free to use), cropped to the hanging clothes
+  https://www.pexels.com/photo/10589517/
+homework.jpg: Pexels photo 5732457, licence Pexels (free to use)
+  https://www.pexels.com/photo/5732457/
+letters.jpg: Pexels photo 5207627, licence Pexels (free to use)
+  https://www.pexels.com/photo/5207627/
 marathon.jpg: "Finisher - 42/52" by Phil Roeder, licence BY 2.0
   https://www.flickr.com/photos/88876166@N00/6273026244
-sunday.jpg: "Window Seat" by K. M. Gong, licence BY 2.0
-  https://www.flickr.com/photos/8802742@N02/5275798472
-kheer.jpg: "Kheer" by Rishu83, licence BY-SA 2.0
-  https://www.flickr.com/photos/9126603@N05/5157570074
+sunday.jpg: Pexels photo 39188006, licence Pexels (free to use)
+  https://www.pexels.com/photo/39188006/
+kheer.jpg: Pexels photo 33430555, licence Pexels (free to use)
+  https://www.pexels.com/photo/33430555/
 auto.jpg: "tuk tuk | new delhi." by alyssaBLACK., licence BY-SA 2.0
   https://www.flickr.com/photos/91997239@N08/12849226644
 dal.jpg: "Dal Tadka-Delhi" by AugustineKajur, licence BY-SA 4.0
@@ -126,3 +126,21 @@ ambassador.jpg: "White Ambassador Car in Varanasi" by Dainis Matisons, licence C
   https://commons.wikimedia.org/wiki/File:Dainis_Matisons,_White_Ambassador_Car_in_Varanasi.jpg
 london-rain.jpg: "London street in the rain (Unsplash)" by Anjana Menon, licence CC0
   https://commons.wikimedia.org/wiki/File:London_street_in_the_rain_(Unsplash).jpg
+voice-mic.jpg: Pexels photo 3369978, licence Pexels (free to use)
+  https://www.pexels.com/photo/3369978/
+newspaper.jpg: Pexels photo 6262967, licence Pexels (free to use)
+  https://www.pexels.com/photo/6262967/
+laddoo-box.jpg: Pexels photo 19151506, licence Pexels (free to use)
+  https://www.pexels.com/photo/19151506/
+laddoo-clue.jpg: Pexels photo 10183921, licence Pexels (free to use), the printed portrait blurred
+  https://www.pexels.com/photo/10183921/
+laddoo-last.jpg: Pexels photo 40000006, licence Pexels (free to use)
+  https://www.pexels.com/photo/40000006/
+lehenga.jpg: Pexels photo 33101418, licence Pexels (free to use)
+  https://www.pexels.com/photo/33101418/
+station.jpg: Pexels photo 20402113, licence Pexels (free to use)
+  https://www.pexels.com/photo/20402113/
+fan.jpg: Pexels photo 39496419, licence Pexels (free to use)
+  https://www.pexels.com/photo/39496419/
+kite-stuck.jpg: "דולפינים" by zeevveez, licence BY 2.0
+  https://www.flickr.com/photos/zeevveez/6525927711

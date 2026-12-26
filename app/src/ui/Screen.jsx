@@ -12,6 +12,8 @@ export function NewsCanvas({ id, frame, gag = false, label, className = 'news' }
     const canvas = ref.current, g = canvas.getContext('2d'), prev = document.createElement('canvas');
     let raf = 0, last = 0, on = null, since = 0, swiped = -1e9, gagAt = 0, drawn = '', fonts = false, held = null, told = '';
     document.fonts.ready.then(() => { fonts = true; });
+    // How far the news has cut to the photograph: 0 pinned up in the house, 1 filling the picture.
+    let cut = 0, cutFrom = 0, cutTo = 0, cutAt = 0, cutSince = 0;
     const tick = now => {
       raf = requestAnimationFrame(tick);
       if (now - last < 30 || !canvas.clientWidth || !canvas.clientHeight) return;
@@ -26,12 +28,17 @@ export function NewsCanvas({ id, frame, gag = false, label, className = 'news' }
       if (changed) {
         // The cold open covers the set, so there is nothing to swipe away from.
         if (on !== null && on !== 'cold' && !quiet && canvas.width) { prev.width = canvas.width; prev.height = canvas.height; prev.getContext('2d').drawImage(canvas, 0, 0); swiped = now; }
-        on = next.id; since = now; gagAt = 0;
+        on = next.id; since = now; gagAt = 0; cut = cutTo = 0;
       }
+      const to = next.frame.full ? 1 : 0;
+      if (to !== cutTo) { cutFrom = cut; cutTo = to; cutAt = now; if (to) cutSince = now; }
+      // A quiet story cross-fades slowly; the others grow quickly and ease to a stop.
+      const gone = Math.min(1, (now - cutAt) / (next.frame.gentle ? 1400 : 450));
+      cut = quiet ? cutTo : cutFrom + (cutTo - cutFrom) * (next.frame.gentle ? gone * gone * (3 - 2 * gone) : 1 - (1 - gone) ** 3);
       if (!next.gag) gagAt = 0; else if (!gagAt) gagAt = now;
       const resized = canvas.width !== w || canvas.height !== h;
       if (resized) { canvas.width = w; canvas.height = h; drawn = ''; }
-      const frame = { ...next.frame, foot: (next.frame.foot ?? 0) * k, side: (next.frame.side ?? 0) * k, head: (next.frame.head ?? 0) * k, img: next.img, t: quiet ? 14 : (now - since) / 1000, gagOn: !gagAt ? 0 : quiet ? 1 : Math.min(1, (now - gagAt) / 520) };
+      const frame = { ...next.frame, foot: (next.frame.foot ?? 0) * k, side: (next.frame.side ?? 0) * k, head: (next.frame.head ?? 0) * k, img: next.img, cut, drift: quiet ? 0 : (now - cutSince) / 1000, t: quiet ? 14 : (now - since) / 1000, gagOn: !gagAt ? 0 : quiet ? 1 : Math.min(1, (now - gagAt) / 520) };
       if (quiet) {
         const key = JSON.stringify([next.id, next.frame, Boolean(next.img), Boolean(next.frame.stage && cachedImage(next.frame.stage.room)), frame.gagOn, w, h, fonts]);
         if (key === drawn) return;

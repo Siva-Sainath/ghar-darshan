@@ -82,9 +82,6 @@ export const audienceOf = s => [s.viewer, ...s.room.filter(id => id !== s.viewer
 export const consentOf = s => ({ yes: s.yes, off: s.off });
 // The same, for choosing tonight's order: the first evening on a device leads with its best story.
 export const showState = s => ({ ...consentOf(s), first: !s.watched });
-// Sample photos from the internet, freely licensed; they sit on the story of the same name.
-const PHOTOS = ['outfits', 'homework', 'letters', 'marathon', 'sunday', 'kheer'];
-export const withPhoto = x => (PHOTOS.includes(x.id) && !x.photo ? { ...x, photo: `${x.id}.jpg`, sample: true } : x);
 // Every story the family has so far: this morning's, plus what messages have brought in.
 export function storiesOf(s) {
   const shared = new Map(sharedThings(s).map(t => [`m-${t.id}`, t]));
@@ -97,7 +94,7 @@ export function storiesOf(s) {
   // A sample line you sent yourself is one of tonight's things too.
   const curated = familyNow(s).stories.filter(x => !x.live || s.arrived.includes(x.id)).map(x => {
     const m = s.sent.find(y => y.storyId === x.id && (!y.received || y.remote));
-    return withPhoto(m ? { ...x, sent: true, at: m.sentAt } : x);
+    return m ? { ...x, sent: true, at: m.sentAt } : x;
   });
   return [...fromShared, ...fromMessages, ...curated];
 }
@@ -137,7 +134,7 @@ const clock = () => new Date().toLocaleTimeString('en-IN', { hour: 'numeric', mi
 export const storyFor = (s, message) => {
   const known = s.results[message.id] ?? s.read[message.id], id = known?.storyId ?? message.storyId;
   const found = known?.story ?? familyNow(s).stories.find(x => x.id === id);
-  return found ? withPhoto(voiced(s, found)) : null;
+  return found ? voiced(s, found) : null;
 };
 export const canAir = (s, story) => mayAir(story, audienceOf(s), membersOf(s), consentOf(s));
 
@@ -211,7 +208,7 @@ export async function post({ id, by, at = clock(), text, photo, photos, video, v
   voice.cue('ping');
   const result = await readOnce(message.id, () => readMessage(message, sample));
   if (sample) set(s => ({ arrived: [...new Set([...s.arrived, sample.id])], results: { ...s.results, [message.id]: { kind: sample.sensitive && !s.yes[sample.id] ? 'waiting' : 'story', trace: result.trace, storyId: sample.id } } }));
-  return { message, result, story: sample ? withPhoto(sample) : result.story };
+  return { message, result, story: sample ?? result.story };
 }
 export const send = (text, extra = {}) => post({ by: state.viewer, text, ...extra });
 

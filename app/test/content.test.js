@@ -108,3 +108,27 @@ test('a series airs in order, with every part and one title', () => {
     }
   }
 });
+
+// A JPEG says how big it is in its first frame header.
+const sizeOf = file => {
+  const b = readFileSync(new URL(file, photos));
+  for (let i = 2; i + 9 < b.length; i += 2 + b.readUInt16BE(i + 2)) if (b[i + 1] >= 0xc0 && b[i + 1] <= 0xc3) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
+  throw new Error(`${file}: not a JPEG`);
+};
+// Photos that fill the screen should be large. These are not, and this is why.
+const SMALL = {
+  'marathon.jpg': 'Flickr offers the original to signed-in people only',
+  'kite-stuck.jpg': 'Flickr offers 1024 pixels without signing in',
+  'pickle.jpg': 'Wikimedia Commons refused a larger download (too many requests)',
+  'london-rain.jpg': 'Wikimedia Commons refused a larger download (too many requests)',
+};
+
+test('every Raichand story has a large enough photo of its own, credited', () => {
+  for (const s of all.find(f => f.id === 'raichand').stories) {
+    assert.ok(s.photo, `${s.id} has no photo`);
+    assert.ok(s.sample, `${s.id}: the photo is not marked as a sample`);
+    assert.ok(existsSync(new URL(s.photo, photos)), s.photo);
+    assert.match(credits, new RegExp(`^${s.photo.replace('.', '\\.')}: .+licence .+\\n\\s+https://`, 'm'), s.photo);
+    if (!SMALL[s.photo]) assert.ok(Math.max(...sizeOf(s.photo)) >= 1200, `${s.photo} is ${sizeOf(s.photo).join('x')}`);
+  }
+});

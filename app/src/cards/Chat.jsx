@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { send, post, updatesOf, storyFor, membersOf, sayYes, keepOff, whoIs, borrowSeat, director, nameOf, withPhoto, familyNow, audienceOf } from '../state/store.js';
+import { send, post, updatesOf, storyFor, membersOf, sayYes, keepOff, whoIs, borrowSeat, director, nameOf, familyNow, audienceOf } from '../state/store.js';
 import { isShared } from '../state/sync.js';
 import { concerned, blocked, mayAir } from '../core/bulletin.js';
 import { consentOf } from '../state/store.js';
@@ -110,7 +110,7 @@ export default function Chat({ state, app }) {
   const suggestion = familyNow(state).suggestions[state.viewer]?.find(x => !messages.some(m => m.by === state.viewer && m.text === x.text));
 
   function seeAs() {
-    const story = withPhoto(mineStory);
+    const story = mineStory;
     borrowSeat(other);
     app.open('tv');
     director.play(story, { justIn: true });

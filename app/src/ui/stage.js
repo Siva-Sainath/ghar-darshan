@@ -71,12 +71,15 @@ function filled(art) {
 
 // The whole person, feet on `floor`, `high` pixels for a grown-up. They step up into view, breathe and blink.
 // Answers the box they stand in once they have settled, or null.
-export function actor(g, who, x, floor, high, u, t) {
+export function actor(g, who, x, floor, high, u, t, hidden) {
   if (!who || !LOOK[who.sprite]) return;
   const moving = who.pose !== 'stand', blink = !moving && (t + who.sprite.length * .7) % 3.4 < .14;
   const art = closeUp(who.sprite, moving ? Math.floor(t * 4) % 2 : 0, blink ? 'blink' : who.pose);
   const scale = high / 108, wide = art.width * scale, tall = art.height * scale;
   const up = (1 - settle((t - .1) / .55)) * high * .25, breath = Math.sin(t * 2.1) * high * .004;
+  const has = filled(art), box = { x: x - wide / 2 + has.l * scale, y: floor - 118 * scale + has.t * scale, w: (has.r - has.l) * scale, h: (has.b - has.t) * scale };
+  // Behind a full photograph nobody is drawn, but where they stand still places the message.
+  if (hidden) return box;
   g.save();
   g.globalAlpha = clamp((t - .05) / .25);
   const lamp = g.createRadialGradient(x, floor - high * .55, 0, x, floor - high * .55, high * .7);
@@ -86,29 +89,76 @@ export function actor(g, who, x, floor, high, u, t) {
   g.shadowColor = 'rgba(14,6,30,.55)'; g.shadowBlur = 2.5 * u; g.shadowOffsetX = 1.2 * u;
   g.drawImage(art, x - wide / 2, floor - 118 * scale + up + breath, wide, tall);
   g.restore();
-  const has = filled(art);
-  return { x: x - wide / 2 + has.l * scale, y: floor - 118 * scale + has.t * scale, w: (has.r - has.l) * scale, h: (has.b - has.t) * scale };
+  return box;
 }
 
-// The photo, as something pinned up beside them. `font` sets the type. Answers its box.
-export function snapshot(g, img, x, y, wide, label, u, t, font) {
-  const k = settle((t - .55) / .45);
-  const border = wide * .04, high = wide * .68, foot = wide * .13;
+// The print pinned beside them: its paper, and where the photograph itself sits on it, tilt and all.
+function print(x, y, wide, t) {
+  const side = wide * .04, high = wide * .68, foot = wide * .13, turn = .045 + Math.sin(t * 1.1) * .008;
+  const off = (side - foot) / 2;
+  return { x: x - Math.sin(turn) * off, y: y + Math.cos(turn) * off, w: wide - 2 * side, h: high - side, turn, side, foot, high };
+}
+
+// The photo, as something pinned up beside them. `font` sets the type. Answers its box, and where the photograph
+// is on it. `hidden` when the photograph has been cut to and only the measure is wanted.
+export function snapshot(g, img, x, y, wide, label, u, t, font, hidden) {
+  const k = settle((t - .55) / .45), pin = print(x, y, wide, t);
+  const { side: border, high, foot } = pin;
   const box = { x: x - wide / 2, y: y - (high + foot) / 2, w: wide, h: high + foot };
-  if (t < .55) return box;
+  if (t < .55 || hidden) return { box, pin };
   g.save();
-  g.translate(x, y); g.rotate(.045 + Math.sin(t * 1.1) * .008); g.scale(.6 + .4 * k, .6 + .4 * k);
+  g.translate(x, y); g.rotate(pin.turn); g.scale(.6 + .4 * k, .6 + .4 * k);
   g.globalAlpha = clamp((t - .55) / .2);
   g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 3 * u; g.shadowOffsetY = 1.4 * u;
   g.fillStyle = '#fbf1da'; g.fillRect(-wide / 2, -(high + foot) / 2, wide, high + foot);
   g.shadowColor = 'transparent';
-  const inner = wide - 2 * border, room = high - border, ratio = Math.max(inner / img.width, room / img.height);
-  const sw = inner / ratio, sh = room / ratio;
+  const ratio = Math.max(pin.w / img.width, pin.h / img.height);
+  const sw = pin.w / ratio, sh = pin.h / ratio;
   g.imageSmoothingEnabled = true;
-  g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, -wide / 2 + border, -(high + foot) / 2 + border, inner, room);
+  g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, -wide / 2 + border, -(high + foot) / 2 + border, pin.w, pin.h);
   if (label) { font(g, foot * .48, 700); g.fillStyle = '#4a1420'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, 0, (high + foot) / 2 - foot / 2); }
   // A strip of tape holding it up.
   g.fillStyle = 'rgba(255,214,130,.75)'; g.fillRect(-wide * .12, -(high + foot) / 2 - wide * .025, wide * .24, wide * .06);
   g.restore();
-  return box;
+  return { box, pin };
+}
+
+// The photograph at no more than the size the screen needs, made once for each story, so a big picture
+// is not resampled from scratch on every frame.
+const DRIFT = 1.07;
+let copy = null;
+function screenCopy(img, w, h) {
+  const k = Math.min(1, Math.max(w / img.width, h / img.height) * DRIFT);
+  if (copy?.img !== img || copy.k !== k) {
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    const to = c.getContext('2d');
+    to.imageSmoothingQuality = 'high';
+    to.drawImage(img, 0, 0, c.width, c.height);
+    copy = { img, k, canvas: c };
+  }
+  return copy.canvas;
+}
+
+// The cut to their photograph: `by` goes from 0, pinned up, to 1, filling a picture `w` by `h`, and then it
+// drifts slowly for as long as `drift` counts. A quiet story does not grow: it comes through slowly instead.
+// Answers the box the photograph is in.
+export function cutTo(g, img, pin, w, h, by, drift, gentle) {
+  const e = gentle ? 1 : by, mix = (a, b) => a + (b - a) * e;
+  const at = { x: mix(pin.x, w / 2), y: mix(pin.y, h / 2), w: mix(pin.w, w), h: mix(pin.h, h) };
+  const source = screenCopy(img, w, h), slow = clamp(drift / 16) * e;
+  const ratio = Math.max(at.w / source.width, at.h / source.height) * (1 + (DRIFT - 1) * slow);
+  const sw = at.w / ratio, sh = at.h / ratio;
+  const along = Math.min((source.width - sw) / 2, source.width * .015) * slow;
+  g.save();
+  if (gentle) g.globalAlpha = by;
+  g.translate(at.x, at.y); g.rotate(pin.turn * (1 - e));
+  if (e < 1) {
+    const side = pin.side * (1 - e), foot = pin.foot * (1 - e);
+    g.fillStyle = '#fbf1da'; g.fillRect(-at.w / 2 - side, -at.h / 2 - side, at.w + 2 * side, at.h + side + foot);
+  }
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'low';
+  g.drawImage(source, (source.width - sw) / 2 + along, (source.height - sh) / 2, sw, sh, -at.w / 2, -at.h / 2, at.w, at.h);
+  g.restore();
+  return { x: at.x - at.w / 2, y: at.y - at.h / 2, w: at.w, h: at.h };
 }

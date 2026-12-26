@@ -473,7 +473,7 @@
     "sidekick": "voicenote-2-4e30f8"
    },
    "gag": "IT WAS ON!",
-   "photo": "phone-table.jpg",
+   "photo": "voice-mic.jpg",
    "sample": true
   },
   {
@@ -517,7 +517,9 @@
     "anchor": "outfits-1-c32a3f",
     "sidekick": "outfits-2-9fb7fc"
    },
-   "gag": "6 OUTFITS, 1 LUNCH"
+   "gag": "6 OUTFITS, 1 LUNCH",
+   "photo": "outfits.jpg",
+   "sample": true
   },
   {
    "id": "homework",
@@ -549,7 +551,9 @@
     "anchor": "homework-1-124856",
     "sidekick": "homework-2-d2d718"
    },
-   "gag": "WHICH DOG?!"
+   "gag": "WHICH DOG?!",
+   "photo": "homework.jpg",
+   "sample": true
   },
   {
    "id": "letters",
@@ -575,7 +579,9 @@
     "anchor": "letters-1-749000",
     "sidekick": "letters-2-372696"
    },
-   "gag": "TO BE CONTINUED"
+   "gag": "TO BE CONTINUED",
+   "photo": "letters.jpg",
+   "sample": true
   },
   {
    "id": "marathon",
@@ -601,7 +607,9 @@
     "anchor": "marathon-1-a733c5",
     "sidekick": "marathon-2-2a2a19"
    },
-   "gag": "10K: DONE!"
+   "gag": "10K: DONE!",
+   "photo": "marathon.jpg",
+   "sample": true
   },
   {
    "id": "sunday",
@@ -643,7 +651,9 @@
     "anchor": "sunday-1-a3ce0d",
     "sidekick": "sunday-2-b2a62d"
    },
-   "gag": "NO FUSS. SURE."
+   "gag": "NO FUSS. SURE.",
+   "photo": "sunday.jpg",
+   "sample": true
   },
   {
    "id": "engaged",
@@ -704,7 +714,9 @@
     "anchor": "kheer-1-ad71d8",
     "sidekick": "kheer-2-ebd49d"
    },
-   "gag": "HANDS FIRST!"
+   "gag": "HANDS FIRST!",
+   "photo": "kheer.jpg",
+   "sample": true
   },
   {
    "id": "train",
@@ -749,7 +761,7 @@
     "sidekick": "train-2-2af38c"
    },
    "gag": "SAMOSA: 1, TRAIN: 0",
-   "photo": "platform.jpg",
+   "photo": "station.jpg",
    "sample": true
   },
   {
@@ -810,7 +822,7 @@
     "part": 1,
     "of": 3
    },
-   "photo": "laddoos.jpg",
+   "photo": "laddoo-box.jpg",
    "sample": true
   },
   {
@@ -840,7 +852,7 @@
     "part": 2,
     "of": 3
    },
-   "photo": "laddoos.jpg",
+   "photo": "laddoo-clue.jpg",
    "sample": true
   },
   {
@@ -871,7 +883,7 @@
     "part": 3,
     "of": 3
    },
-   "photo": "laddoos.jpg",
+   "photo": "laddoo-last.jpg",
    "sample": true
   },
   {
@@ -896,7 +908,7 @@
    },
    "audio": {},
    "gag": "7 OUT OF 10",
-   "photo": "mehndi.jpg",
+   "photo": "lehenga.jpg",
    "sample": true
   },
   {
@@ -969,7 +981,9 @@
     "sub": "Every page"
    },
    "audio": {},
-   "gag": "ASK ANYTHING"
+   "gag": "ASK ANYTHING",
+   "photo": "newspaper.jpg",
+   "sample": true
   },
   {
    "id": "fan",
@@ -992,7 +1006,7 @@
    },
    "audio": {},
    "gag": "FIXED. SORT OF.",
-   "photo": "ceiling-fan.jpg",
+   "photo": "fan.jpg",
    "sample": true
   },
   {
@@ -1042,7 +1056,7 @@
    },
    "audio": {},
    "gag": "NEW ADDRESS",
-   "photo": "kites.jpg",
+   "photo": "kite-stuck.jpg",
    "sample": true
   }
  ],

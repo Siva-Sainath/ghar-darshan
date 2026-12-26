@@ -90,8 +90,12 @@ export function Picture({ state, mark, style, foot = 0, side = 0, head = 0 }) {
   const onAir = ['story', 'replay'].includes(show.at) && story;
   // Between two stories the last picture stays up, and the next one swipes over it.
   const held = useRef(null);
-  const [joke, setJoke] = useState(null);
-  useEffect(() => { if (show.beat === 'sidekick') setJoke(story?.id); else if (show.beat === 'headline') setJoke(null); }, [show.beat, story?.id]);
+  const [joke, setJoke] = useState(null), [answered, setAnswered] = useState(null);
+  useEffect(() => {
+    if (show.beat === 'sidekick') setJoke(story?.id);
+    else if (show.beat === 'react') setAnswered(story?.id);
+    else if (show.beat === 'headline') { setJoke(null); setAnswered(null); }
+  }, [show.beat, story?.id]);
   // Tonight's photos are fetched before they are needed.
   useEffect(() => { for (const x of tonight(state)) if (x.story.photo) cachedImage(photoSrc(x.story.photo)); }, [state]);
   // The story that flew in from the cold open lets its headline wait for the message to land.
@@ -110,7 +114,11 @@ export function Picture({ state, mark, style, foot = 0, side = 0, head = 0 }) {
   let next;
   if (onAir) {
     const frame = newsOf(story, { tape: old, justIn: show.justIn, by: story.by === 'desk' ? '' : `From ${whoIs(state, story.by)}` });
-    next = { id: (old ?? story).id, frame: { ...frame, msg: old ? null : bubbleFor(story, state), landing: flown.current === story.id, ticker: tickerFor(state, story.id), time: clock() }, gag: !old && joke === story.id };
+    // While Tara tells it, the picture is the photograph. After the family has answered it stays in the house,
+    // rather than cutting away again for the last moment.
+    const full = !old && (show.beat === 'anchor' || (show.beat === 'ask' && answered !== story.id));
+    const gentle = story.show === 'tender' || Boolean(story.sensitive);
+    next = { id: (old ?? story).id, frame: { ...frame, full, gentle, msg: old ? null : bubbleFor(story, state), landing: flown.current === story.id, ticker: tickerFor(state, story.id), time: clock() }, gag: !old && joke === story.id };
   } else if (show.at === 'between' && held.current) next = held.current;
   else {
     const quiet = show.at === 'idle' || show.at === 'off';
