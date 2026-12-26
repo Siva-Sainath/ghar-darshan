@@ -54,3 +54,15 @@ test('somebody’s own story is the whole show, also after Next', async () => {
   assert.strictEqual(said.filter(x => x === f.desk.end.text).length, 1);
   assert.ok(!said.some(x => f.stories.some(s => s.anchor === x)), said.join(' | '));
 });
+
+test('the big button joins as Rahul: three stories from three people, none about him, on any date', () => {
+  const f = familyOf('raichand');
+  assert.strictEqual(f.you, 'rahul');
+  // What is on his TV before any sample line has arrived.
+  const already = { ...f, stories: f.stories.filter(s => !s.live) };
+  for (let day = 0; day < 30; day++) {
+    const stories = evening(already, 'rahul', day).map(x => x.story);
+    assert.strictEqual(new Set(stories.map(s => s.by)).size, 3, `day ${day}`);
+    assert.ok(stories.every(s => s.by !== 'rahul' && !s.people.includes('rahul')), `day ${day}`);
+  }
+});
