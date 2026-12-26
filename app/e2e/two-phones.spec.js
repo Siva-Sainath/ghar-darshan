@@ -48,10 +48,9 @@ async function phone(browser, info, handle, screen) {
     if (it.offline) return route.abort('internetdisconnected');
     const request = route.request(), body = request.postData();
     it.asked.push({ url: request.url(), body: JSON.parse(body) });
-    // Once, the server says no for good, as it would for news that is somebody else's to tell.
-    if (it.refuse && JSON.parse(body).op === 'add') {
-      const error = it.refuse;
-      it.refuse = null;
+    // The server says no for good to news that is somebody else's to tell: here, to everything with these words in it.
+    if (it.refuse && JSON.parse(body).op === 'add' && body.includes(it.refuse.words)) {
+      const { error } = it.refuse;
       return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ error }) });
     }
     const res = await handle(new Request(request.url(), { method: 'POST', headers: await request.allHeaders(), body }));
@@ -68,9 +67,15 @@ async function phone(browser, info, handle, screen) {
   it.kept = () => it.page.evaluate(() => ({ homes: JSON.parse(localStorage.getItem('ghar-home-v1')), shared: JSON.parse(localStorage.getItem('ghar-shared-v1')), mine: JSON.parse(localStorage.getItem('ghar-darshan-v3')) }));
   return it;
 }
-const say = async (p, words) => {
+// Typed into family updates, then asked who should hear it. Nothing leaves before that choice.
+const say = async (p, words, store) => {
+  // After a line has gone, the screen is what became of it, so family updates is opened again.
+  if (!(await p.page.locator('#line').isVisible())) { await p.click(/^Close/); await p.settings(/^Updates/); }
   await p.page.locator('#line').fill(words);
   await p.click(/^Send$/);
+  await expect(p.page.getByRole('heading', { name: 'Who should hear this?' })).toBeVisible();
+  if (store) expect(JSON.stringify(store.things()), 'nothing goes before a choice').not.toContain(words);
+  await p.click(/^Send to everyone/);
 };
 const shot = (p, info, name) => p.page.screenshot({ path: info.outputPath(`${name}.png`) }).then(() => info.attach(name, { path: info.outputPath(`${name}.png`), contentType: 'image/png' }));
 
@@ -122,7 +127,7 @@ test('two phones, one home, and a third that must not hear about itself', async 
   await a.click(/Watch tonight/);
   await a.click(/^Back/);
   await a.settings(/^Updates/);
-  await say(a, 'Maa made mango halwa today.');
+  await say(a, 'Maa made mango halwa today.', store);
   // The set says JUST IN first, then the line itself.
   await expect(b.page.getByRole('img', { name: /JUST IN\. From Rahul|mango halwa/ })).toBeVisible({ timeout: 6500 });
   await expect(b.page.getByText(/mango halwa/).or(b.page.getByRole('img', { name: /mango halwa/ })).filter({ visible: true }).first()).toBeVisible({ timeout: 12_000 });
@@ -167,12 +172,12 @@ test('two phones, one home, and a third that must not hear about itself', async 
   await expect.poll(async () => (await b.kept()).shared.pranks.filter(p => p.from === 'rahul' && p.kind === 'lizard' && p.to === 'dadi').length, { timeout: 12_000 }).toBe(1);
 
   // A refusal is said kindly, leaves the list, and does not hold up what follows.
-  a.refuse = 'sensitive';
+  a.refuse = { error: 'sensitive', words: 'painted the old gate' };
   await a.click(/^Close/);
   await a.settings(/^Updates/);
-  await say(a, 'Rahul painted the old gate today.');
+  await say(a, 'Rahul painted the old gate today.', store);
   await expect(a.page.getByText('This is theirs to tell. Send it to one person?')).toBeVisible({ timeout: 8000 });
-  await say(a, 'Rahul watered every plant today.');
+  await say(a, 'Rahul watered every plant today.', store);
   await expect.poll(() => store.things().filter(t => t.body.source === 'Rahul watered every plant today.').length, { timeout: 12_000 }).toBe(1);
   expect(store.things().filter(t => t.body.source === 'Rahul painted the old gate today.')).toHaveLength(0);
   await expect.poll(async () => (await a.kept()).homes.raichand.out.length, { timeout: 5_000 }).toBe(0);
@@ -181,16 +186,17 @@ test('two phones, one home, and a third that must not hear about itself', async 
   a.offline = true;
   await a.click(/^Close/);
   await a.settings(/^Updates/);
-  await say(a, 'Rahul finished the marathon today.');
-  await expect.poll(async () => (await a.kept()).homes.raichand.out.length).toBe(1);
+  await say(a, 'Rahul finished the marathon today.', store);
+  // What waits is the words and the story made of them.
+  await expect.poll(async () => (await a.kept()).homes.raichand.out.length).toBe(2);
   await a.page.reload();
-  expect((await a.kept()).homes.raichand.out.length).toBe(1);
+  expect((await a.kept()).homes.raichand.out.length).toBe(2);
   a.offline = false;
   await a.page.evaluate(() => dispatchEvent(new Event('online')));
   const marathons = () => store.things().filter(t => t.body.source === 'Rahul finished the marathon today.');
   await expect.poll(() => marathons().length, { timeout: 15_000 }).toBe(1);
   await expect.poll(async () => (await a.kept()).homes.raichand.out.length).toBe(0);
-  const heard = async () => Object.values((await b.kept()).mine.results).filter(r => r.story?.source === 'Rahul finished the marathon today.').length;
+  const heard = async () => { const kept = await b.kept(); return [...Object.values(kept.mine.results), ...Object.values(kept.shared.read)].filter(r => r.story?.source === 'Rahul finished the marathon today.').length; };
   await expect.poll(heard, { timeout: 12_000 }).toBe(1);
   await b.page.reload();
   await b.page.waitForTimeout(6000);
@@ -274,7 +280,7 @@ test('a laptop as Rahul and a phone as Dadi, both ways', async ({ browser }, inf
   await rahul.click(/Watch tonight/);
   await rahul.click(/^Back/);
   await rahul.settings(/^Updates/);
-  await say(rahul, 'I finished my first marathon today.');
+  await say(rahul, 'I finished my first marathon today.', store);
   await expect(onSet(dadi, /JUST IN\. From Rahul|first marathon/)).toBeVisible({ timeout: 6500 });
   await expect(onSet(dadi, /first marathon/)).toBeVisible({ timeout: 12_000 });
   await shot(dadi, info, 'phone-hears-rahul');
@@ -286,8 +292,8 @@ test('a laptop as Rahul and a phone as Dadi, both ways', async ({ browser }, inf
   await watch(rahul);
   await dadi.click(/^Back/);
   await dadi.settings(/^Updates/);
-  await say(dadi, 'Rahul sounded tired on the phone.');
-  await say(dadi, 'I made besan laddoos this morning.');
+  await say(dadi, 'Rahul sounded tired on the phone.', store);
+  await say(dadi, 'I made besan laddoos this morning.', store);
   await expect(onSet(rahul, /besan laddoos/)).toBeVisible({ timeout: 45_000 });
   await shot(rahul, info, 'laptop-hears-dadi');
   await rahul.click(/^Laddoo/);
@@ -341,7 +347,7 @@ test('a new story breaks in within ten seconds, and waits politely when the news
   await dadi.menu(/^News$/);
   await expect(dadi.page.getByRole('group', { name: 'Answer this story' })).toBeVisible({ timeout: 45_000 });
   let from = Date.now();
-  await say(rahul, 'I finished my first marathon today.');
+  await say(rahul, 'I finished my first marathon today.', store);
   await expect.poll(label, { timeout: 10_000, intervals: [100] }).toMatch(/^JUST IN\. From Rahul\. Rahul wrote: I finished my first marathon today\./);
   console.log(`${info.project.name}: send to on air, watching: ${((Date.now() - from) / 1000).toFixed(1)} s`);
   await shot(dadi, info, 'breaks-in');
@@ -350,8 +356,8 @@ test('a new story breaks in within ten seconds, and waits politely when the news
   // Dadi is in the room. The set shows it and asks; the screen is hers.
   await dadi.click(/^Back/);
   from = Date.now();
-  await say(rahul, 'I made my own dal for dinner today.');
-  await say(rahul, 'I watered every plant on the balcony.');
+  await say(rahul, 'I made my own dal for dinner today.', store);
+  await say(rahul, 'I watered every plant on the balcony.', store);
   const pill = dadi.page.locator('.justin');
   await expect(pill).toBeVisible({ timeout: 10_000 });
   console.log(`${info.project.name}: send to "Watch it", in the room: ${((Date.now() - from) / 1000).toFixed(1)} s`);
