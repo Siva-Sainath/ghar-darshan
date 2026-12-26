@@ -1,6 +1,8 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
-import { voice, borrowSeat, sharePicture, tonight, membersOf, familyNow, nameOf } from '../state/store.js';
+import { voice, borrowSeat, sharePicture, addNote, tonight, membersOf, familyNow, nameOf } from '../state/store.js';
 import { step, told, RINGING, LINES } from '../core/poocall.js';
+import { suggest, outgoing } from '../core/audience.js';
+import { checkPicture } from '../core/share.js';
 import { listen } from '../voice/listen.js';
 import { liveSettings, liveCall } from '../voice/call.js';
 import Face from '../ui/Face.jsx';
@@ -74,6 +76,15 @@ export default function PooCall({ state, app }) {
     send({ type: 'hangup' });
   }
 
+  // Into the same place the Say screen keeps what was not sent.
+  function keep(thing) {
+    const key = `ghar-kept-v1:${familyNow(state).key}:${state.viewer}`;
+    try {
+      const items = JSON.parse(localStorage.getItem(key)) ?? [];
+      localStorage.setItem(key, JSON.stringify([{ id: Date.now().toString(36), at: Date.now(), ...thing }, ...items].slice(0, 10)));
+    } catch { /* private mode: it is simply not sent */ }
+  }
+
   function type(e) {
     e.preventDefault();
     if (!typed.trim()) return;
@@ -81,21 +92,27 @@ export default function PooCall({ state, app }) {
     setTyped('');
   }
 
-  function choose(to) {
-    if (to !== 'keep') {
-      const sent = sharePicture({ to, words: told(s) });
-      if (!sent.ok) return setNote(sent.about ? `That’s big news about ${sent.about.map(nameOf).join(' and ')}. They should be the one to tell it.` : sent.why);
-    }
-    setNote(to === 'keep' ? 'I’ve kept it to myself. It went nowhere.' : '');
+  // The same three roads as on the Say screen. It is sent here, while Dadi still has the seat.
+  function choose(mode, person) {
+    const way = outgoing({ mode, person, words: told(s) });
+    let sent = { ok: true };
+    if (way.path === 'note') {
+      const check = checkPicture({ from: state.viewer, to: person, words: way.thing.text, people: membersOf(state) });
+      sent = check.ok ? (addNote(way.thing), check) : check;
+    } else if (way.path === 'picture') sent = sharePicture(way.thing);
+    else keep(way.thing);
+    if (!sent.ok) return setNote(sent.about ? `That’s big news about ${sent.about.map(nameOf).join(' and ')}. They should be the one to tell it. You can still send it to one person.` : sent.why);
+    setNote(mode === 'keep' ? 'Kept. It is only on this phone.' : mode === 'one' ? `Left for ${nameOf(person)}. Only ${nameOf(person)} gets it.` : '');
     // One piece of news back. `tonight` never holds news about Dadi.
     const item = tonight(state).map(x => x.story).find(x => x.by !== 'dadi');
     setNews(item?.anchor ?? '');
-    send({ type: 'choose', to });
+    send({ type: 'choose', to: person ?? mode });
   }
 
   if (familyNow(state).id !== 'raichand') return <p className="huge-text">Poo only rings the Raichands.</p>;
   const hearing = s.at === 'listening' || s.at === 'listening2';
   const others = membersOf(state).filter(m => m.id !== 'dadi');
+  const hint = suggest({ words: told(s) });
   return (
     <div className="say">
       <Face id="poo" size={120} />
@@ -113,11 +130,14 @@ export default function PooCall({ state, app }) {
         <form className="tell" onSubmit={type}><input aria-label="Or type what Dadi says" placeholder="I made mango pickle today" maxLength={300} value={typed} onChange={e => setTyped(e.target.value)} /><button type="submit" className="btn">Send</button></form>
       </>}
       {s.words.length > 0 && <p className="slip">You said: “{told(s)}”</p>}
-      {s.at === 'choosing' && <div className="choices">
-        <button type="button" className="btn primary" onClick={() => choose('all')}>Everyone</button>
-        {others.map(m => <button type="button" key={m.id} className="btn small" onClick={() => choose(m.id)}>Only {m.name}</button>)}
-        <button type="button" className="btn small" onClick={() => choose('keep')}>Keep it with me</button>
-      </div>}
+      {s.at === 'choosing' && <>
+        {hint.to === 'one' && <p className="slip found" role="status">This sounds private. One person may be better.</p>}
+        <div className="choices">
+          <button type="button" className={`btn${hint.to === 'all' ? ' primary' : ''}`} onClick={() => choose('all')}>Everyone</button>
+          {others.map(m => <button type="button" key={m.id} className="btn small" onClick={() => choose('one', m.id)}>Only {m.name}</button>)}
+          <button type="button" className="btn small" onClick={() => choose('keep')}>Keep it with me</button>
+        </div>
+      </>}
       {s.at !== 'listening' && s.at !== 'listening2' && note && <p className="note" role="alert">{note}</p>}
       {s.at === 'done' && <>
         {news && <p className="slip">{news}</p>}
