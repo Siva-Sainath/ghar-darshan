@@ -2,7 +2,7 @@
 // and the photo as a snapshot beside them. Pure.
 export const UP_PX = 3.42 * 58; // how far the roof stands above the back corner of a room, in drawing pixels
 export const ROOM_FOR = { matchbox: 'kitchen', card: 'living', tender: 'archive', board: 'chai', pets: 'pets', farm: 'pets', house: 'chai', music: 'chai' };
-export const POSE_FOR = { board: 'wave', topper: 'proud', cricket: 'proud', style: 'proud', card: 'clap', matchbox: 'speak', missing: 'think', truck: 'speak', tender: 'love' };
+export const POSE_FOR = { board: 'wave', topper: 'proud', cricket: 'proud', style: 'proud', hello: 'speak', card: 'clap', matchbox: 'speak', missing: 'think', truck: 'speak', tender: 'love' };
 
 export function stageFor(story, { home = 'north', sprites = {} } = {}) {
   const id = story.by && story.by !== 'desk' ? story.by : story.people?.find(p => p !== 'desk');
