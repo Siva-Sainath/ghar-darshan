@@ -3,6 +3,7 @@ import { canvas as surface } from '../art/draw.js';
 import { director, needsOf, nameOf, tonight, get, canAir } from '../state/store.js';
 import { PRESENTERS } from '../voice/presenters.js';
 import reactions from '../data/reactions.json';
+import endcard from '../data/endcard.json';
 import { familyNow } from '../state/store.js';
 import { NewsCanvas } from './Screen.jsx';
 import { drawNews, newsOf, cachedImage } from './broadcast.js';
@@ -11,7 +12,7 @@ import { stageOf } from './stage.js';
 import { roomSrc } from '../core/stage.js';
 import { lookId } from './looks.js';
 import { photoSrc } from './photo.js';
-import { toldAlready } from '../state/telling.js';
+import { toldAlready, tongueNow } from '../state/telling.js';
 import { messageOf, viaWords, capital } from '../core/message.js';
 import { needsReading, TONGUES } from '../core/tongues.js';
 import Bars from './Bars.jsx';
@@ -44,6 +45,12 @@ export const bubbleFor = (story, state) => {
 
 const unlabelled = msg => msg && { ...msg, from: msg.name };
 
+// What the set rests on between stories, in the language being listened in.
+const restingCard = (state, over) => {
+  const card = endcard[tongueNow(state)];
+  return { kicker: card.kicker, headline: over ? card.done : card.headline };
+};
+
 // The small set in the living room: what is on air, or else tonight's photos, one after another.
 export function livingRoomSet(home, still) {
   // Drawn large, then smoothed down to about the size of the set, so faces stay clear in the room.
@@ -59,7 +66,7 @@ export function livingRoomSet(home, still) {
     const photos = items.filter(x => x.story.photo), list = photos.length ? photos : items;
     const story = live ?? (came || list[Math.floor(clockNow / 6000) % list.length]?.story);
     const tape = live && ['tape', 'turn'].includes(now.beat) ? now.tape : null;
-    const frame = story ? newsOf(story, { tape, justIn: came ? true : live && now.justIn }) : { kicker: 'TONIGHT AT HOME', headline: 'News from home' };
+    const frame = story ? newsOf(story, { tape, justIn: came ? true : live && now.justIn }) : restingCard(get());
     const img = cachedImage(frame.src);
     if (img === null) return;
     const key = (tape ?? story)?.id;
@@ -113,7 +120,7 @@ export function Picture({ state, mark, style, foot = 0, side = 0, head = 0 }) {
       frame: show.at === 'justin'
         // The headline says how it came, so the bubble only needs to say who.
         ? { kicker: 'JUST IN', headline: capital(viaWords(story, nameOf(story.by))), msg: unlabelled(bubbleFor(story, state)), ticker: tickerFor(state, story.id), time: clock() }
-        : { kicker: 'TONIGHT AT HOME', headline: quiet ? 'That’s all for now.' : 'News from home', ticker: tickerFor(state), time: clock() },
+        : { ...restingCard(state, quiet), ticker: tickerFor(state), time: clock() },
     };
   }
   held.current = next;

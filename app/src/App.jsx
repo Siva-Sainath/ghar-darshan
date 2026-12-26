@@ -436,12 +436,15 @@ export default function App() {
     }, 60000);
     return () => clearTimeout(t);
   }, [entered, state.viewer]);
-  // Asked once, after the first show has ended, and only as an offer to tap.
-  useEffect(() => director.subscribe(() => {
-    if (director.get().at !== 'idle' || get().asked || permission() !== 'default' || !kindsOn(get()).broadcast) return;
+  // Asked once, after the first show has ended, and only as an offer to tap. It waits until you are back in the
+  // room: over the ending it would hide the picture.
+  const [ended, setEnded] = useState(false);
+  useEffect(() => director.subscribe(() => { if (director.get().at === 'idle') setEnded(true); }), []);
+  useEffect(() => {
+    if (!ended || !entered || card || get().asked || permission() !== 'default' || !kindsOn(get()).broadcast) return;
     set({ asked: true });
     say('Shall I tell you when there’s news from home?', { label: 'Yes, tell me', run: async () => say(await ask() === 'granted' ? 'I will, while the home is open in a tab.' : 'That’s all right. I’ll tell you here.') });
-  }), []);
+  }, [ended, entered, card]);
 
   // Someone has answered something you sent: they walk over and say it.
   useEffect(() => {
