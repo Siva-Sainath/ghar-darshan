@@ -285,3 +285,9 @@ test('receive works straight, and a home that is gone is an error, not an answer
   wait(15 * 24 * HOUR);
   await assert.rejects(receive({ redis, who, text: 'Still here today' }, tools));
 });
+
+test('unkind words are not carried to one person either', async () => {
+  const { say, log } = await raichands();
+  assert.equal((await say('rahul', 'Rohan is a stupid idiot', { to: 'Dadi' })).status, 'refused');
+  assert.equal((await log('dadi')).length, 0);
+});

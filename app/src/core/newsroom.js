@@ -12,7 +12,7 @@ export function quoteScript(text, sender) {
   const words = text.trim().replace(/\s+/g, ' ').replace(/[\p{Extended_Pictographic}\ufe0f]/gu, '').trim();
   return {
     headline: clip(`${sender.name}: “${words}”`, 70),
-    anchor: `A message from ${sender.name}, in their own words: “${clip(words, 220)}”.`,
+    anchor: `A message from ${sender.name}, in their own words: “${clip(words, 220).replace(/\.$/, '')}”.`,
     sidekick: null,
     ask: `Call ${sender.name} and ask.`,
   };

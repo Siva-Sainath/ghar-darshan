@@ -7,7 +7,7 @@ import { newsOf } from './_write.js';
 import { homes, KEEP_SECONDS } from './_store.js';
 import { check, homePeople, visibleTo, VIAS } from '../src/core/homelog.js';
 import { newsFrom } from '../src/core/submissions.js';
-import { REFUSAL } from '../src/core/safety.js';
+import { REFUSAL, refusalFor } from '../src/core/safety.js';
 import { familyOf, customFamily } from '../src/core/families.js';
 import { feedFor } from '../src/core/feed.js';
 import { hasYes } from '../src/core/bulletin.js';
@@ -51,7 +51,9 @@ async function add(store, home, thing, people) {
 async function decide({ store, record, people, sender, home, text, via, to, name, at }, ask, now) {
   const by = sender.id;
   // For one person it is a private note, in their own words: nothing to write, so Sarvam never sees it.
+  // Unkind words are stopped here too, as they are in the app.
   if (to) {
+    if (refusalFor(text) === 'abuse') return refused(WHY.abuse);
     const made = await add(store, home, { id: `in-${name}`, kind: 'note', by, to: to.id, at, body: { text, private: true, room: 'chai' } }, people);
     return made.ok ? { status: 'sent', headline: `A note for ${to.name}`, why: `Only ${to.name} can see it. It is not on the TV.` } : refused(WHY.other);
   }
