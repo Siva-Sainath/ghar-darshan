@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { familyOf } from '../core/families.js';
 import { newsFrom, sharedThings, namedIn } from '../core/submissions.js';
 import { createDirector } from '../core/director.js';
-import { mayAir } from '../core/bulletin.js';
+import { mayAir, concerned } from '../core/bulletin.js';
 import { episodeFor } from '../core/episode.js';
 import { open as openGift } from '../core/gifts.js';
 import { answersTo } from '../core/family.js';
@@ -60,7 +60,7 @@ export function set(patch) {
   return kept;
 }
 globalThis.addEventListener?.('storage', e => { const key = under(SHARED, familyNow().key); if (e.key === key) { state = { ...state, ...pick(read(key), OURS) }; tell(); } });
-const subscribe = f => (listeners.add(f), () => listeners.delete(f));
+export const subscribe = f => (listeners.add(f), () => listeners.delete(f));
 export const useStore = () => useSyncExternalStore(subscribe, get);
 
 export const familyNow = (s = state) => familyOf(s.family, s.own);
@@ -92,7 +92,7 @@ export function storiesOf(s) {
   const fromMessages = Object.values(s.results).map(r => r.story).filter(Boolean).map(story => voiced(s, story));
   // A sample line you sent yourself is one of tonight's things too.
   const curated = familyNow(s).stories.filter(x => !x.live || s.arrived.includes(x.id)).map(x => {
-    const m = s.sent.find(y => y.storyId === x.id && !y.received);
+    const m = s.sent.find(y => y.storyId === x.id && (!y.received || y.remote));
     return withPhoto(m ? { ...x, sent: true, at: m.sentAt } : x);
   });
   return [...fromShared, ...fromMessages, ...curated];
@@ -228,6 +228,79 @@ export function whoIs(messageId, personId) {
 }
 
 const stamp = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+
+// ---- What another phone in the same home sent. It is stored like anything made here, marked `received`, and
+// kept once however often it comes. Nothing here asks Sarvam: the sender's phone has already had it read.
+const PICTURE_ANSWERS = ['love', 'laugh', 'proud', 'more'];
+const byId = (list, id) => list.findIndex(x => x.id === id);
+// Adds a new one, or fills in what a second part brings (a voice that travelled on its own).
+const put = (list, item) => {
+  const i = byId(list, item.id);
+  if (i < 0) return [...list, item];
+  const filled = Object.fromEntries(Object.entries(item).filter(([k, v]) => v !== undefined && (list[i][k] === undefined || list[i][k] === '')));
+  return list.map((x, n) => (n === i ? { ...x, ...filled } : x));
+};
+
+// Answers the ids of the stories that are new on this phone.
+export function arrive(things, me) {
+  const family = familyNow(), fresh = [];
+  const name = id => family.people.find(p => p.id === id)?.name ?? 'Family';
+  const mark = { received: true, remote: true };
+  set(s => {
+    let { pictures, sent, results, read, notes, reactions: answers, pranks, yes, arrived } = s;
+    // Pictures first, so a story in the same page finds the picture it was made from.
+    for (const t of [...things].sort((a, b) => (b.kind === 'picture') - (a.kind === 'picture'))) {
+      const b = t.body, by = t.by, own = String(b.id ?? t.id).replace(/^m-/, '');
+      // My own thing coming back to the phone that made it changes nothing.
+      if (by === me && ['picture', 'story', 'note'].includes(t.kind) && [...pictures, ...notes, ...sent].some(x => (x.id === own || x.storyId === b.id) && !x.remote)) continue;
+      if (t.kind === 'picture') {
+        const i = byId(pictures, b.id);
+        pictures = put(pictures, { id: b.id, from: by, to: t.to ?? 'all', photo: b.photo, words: b.words ?? '', at: t.at, about: b.about, clip: b.clip, seconds: b.seconds, own: b.own, asked: b.asked, wrote: b.wrote, hide: t.about ?? [], said: [], heardBy: [], ...mark });
+        // Unless the story comes too, it stays off this phone's TV: that was the sender's to decide.
+        if (i < 0 && !t.to && !read[b.id]) read = { ...read, [b.id]: { kind: 'chat' } };
+      } else if (t.kind === 'story' && t.to) {
+        // Something for one person never goes near the TV.
+        notes = put(notes, { id: t.id, at: t.at, from: by, to: t.to, text: b.anchor, clip: b.clip, seconds: b.seconds, room: 'chai', private: true, ...mark });
+      } else if (t.kind === 'story') {
+        const key = b.id.replace(/^m-/, ''), sample = family.stories.find(x => x.id === b.id);
+        const story = { source: '', ask: `Call ${name(by)} and ask.`, topics: ['funny'], show: 'matchbox', audio: {}, sidekick: null, scene: { title: name(by), sub: 'From the family', rows: [] }, ...b, by, at: t.at, unsure: [], live: true, sent: true, people: b.people ?? [by, ...t.about], remote: true };
+        if (story.sensitive) yes = { ...yes, [story.id]: [...new Set([...(yes[story.id] ?? []), ...concerned(story)])] };
+        const message = { id: sample ? t.id : key, by, at: clock(), sentAt: t.at, text: sample?.source ?? story.source, photo: story.photo, clip: story.clip, voice: story.seconds, storyId: sample?.id, ...mark };
+        if (sample) {
+          if (!arrived.includes(sample.id)) { arrived = [...arrived, sample.id]; fresh.push(sample.id); }
+          sent = put(sent, message);
+          continue;
+        }
+        const had = results[key]?.story ?? (read[key]?.story);
+        if (!had) fresh.push(story.id);
+        if (byId(pictures, key) >= 0) read = { ...read, [key]: { kind: 'story', story: { ...had, ...story, clip: undefined } } };
+        else {
+          results = { ...results, [key]: { kind: 'story', trace: [], story: { ...story, clip: undefined } } };
+          sent = put(sent, message);
+          // A new object, so the house notices that something came in.
+          read = { ...read };
+        }
+      } else if (t.kind === 'note') {
+        notes = put(notes, { id: b.id ?? t.id, at: t.at, from: by, to: t.to ?? 'all', text: b.text ?? '', clip: b.clip, seconds: b.seconds, room: b.room, private: b.private, thanked: false, about: b.about, ask: b.ask, ...mark });
+      } else if (t.kind === 'react') {
+        const picture = pictures.find(p => p.id === b.storyId || `m-${p.id}` === b.storyId);
+        if (picture && (b.kind === 'heard' || PICTURE_ANSWERS.includes(b.kind))) {
+          pictures = pictures.map(p => (p !== picture ? p : b.kind === 'heard' ? { ...p, heardBy: [...new Set([...(p.heardBy ?? []), by])] } : { ...p, said: [...(p.said ?? []).filter(x => x.from !== by), { from: by, kind: b.kind }] }));
+        } else if (Object.hasOwn(reactions.kinds, b.kind) && !answers.some(r => r.storyId === b.storyId && r.kind === b.kind && r.from === by)) {
+          answers = [...answers, { id: t.id, storyId: b.storyId, kind: b.kind, from: by, ...mark }];
+        }
+      } else if (t.kind === 'prank') {
+        const id = b.id ?? t.id, had = pranks.find(p => p.id === id);
+        // Only the one it was played on can say it was found.
+        if (had) { if (by === had.to && b.found) pranks = pranks.map(p => (p.id === id ? { ...p, found: p.found ?? b.found, laughed: p.laughed || Boolean(b.laughed) } : p)); }
+        else if (t.to === me && by !== me) pranks = [...pranks, { id, from: by, to: t.to, kind: b.kind, words: b.words ?? '', hindi: b.hindi, at: t.at, found: null, laughed: false, told: false, ...mark }].slice(-40);
+      }
+    }
+    pictures = [...pictures].sort((a, b) => b.at - a.at).slice(0, KEEP_PICTURES);
+    return { pictures, sent, results, read, notes, reactions: answers, pranks, yes, arrived };
+  });
+  return fresh;
+}
 export const addNote = note => set(s => ({ notes: [...s.notes, { id: stamp(), at: Date.now(), from: s.viewer, ...note }] }));
 export const lightDiya = id => set(s => ({ diyas: [...new Set([...s.diyas, id])] }));
 // A thank you goes back the same way, to the one person.

@@ -13,8 +13,9 @@ import '@fontsource-variable/anek-odia';
 import './styles.css';
 import './design.css';
 import App from './App.jsx';
+import HomeNote from './ui/HomeNote.jsx';
 import { cssVars } from './art/palette.js';
 import { frameUrl } from './art/frame.js';
 
 document.head.append(Object.assign(document.createElement('style'), { textContent: `:root{${cssVars()}--frame:url(${frameUrl()})}` }));
-createRoot(document.getElementById('root')).render(<App />);
+createRoot(document.getElementById('root')).render(<><App /><HomeNote /></>);

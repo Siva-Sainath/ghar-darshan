@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ownFor, familyNow, membersOf, nameOf, sharePicture, answerPicture, removePicture, heardPicture, seePictures, voice } from '../state/store.js';
+import { isShared } from '../state/sync.js';
 import { picturesFor } from '../core/share.js';
 import { shrink, photoSrc, shareFile } from '../ui/photo.js';
 import { postcard } from '../ui/postcard.js';
@@ -110,7 +111,7 @@ export function NewPicture({ state, app, card }) {
         </>
       )}
       {note && <p className="announce" role="alert">{note}</p>}
-      <p className="note">Kept on this device for now. It doesn’t reach other phones yet.</p>
+      <p className="note">{isShared() ? 'This home is shared. It reaches the other phones.' : 'Kept on this device for now. It doesn’t reach other phones yet.'}</p>
     </div>
   );
 }

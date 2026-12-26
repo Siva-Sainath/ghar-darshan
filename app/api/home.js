@@ -11,7 +11,7 @@ import { check, homePeople, visibleTo } from '../src/core/homelog.js';
 
 const BIGGEST = 250_000;
 // Per visitor and hour. A phone asks `since` every five seconds, and a family may share one address.
-const OFTEN = { open: 5, add: 300, since: 3000 };
+const OFTEN = { open: 5, add: 300, since: 3000, ready: 600 };
 
 // The family is cleaned by the same rules as an invitation link, because it is made into one and read back.
 function familyFrom({ family, own }) {
@@ -91,6 +91,8 @@ export const homeApi = ({ env = process.env, send } = {}) => async function (req
   const stop = guard(request, `home-${op}`, OFTEN[op] ?? 60);
   if (stop) return stop;
   const redis = redisFrom(env, send), secret = secretFrom(env);
+  // Asked before anything about sharing is shown, so it is not an error when the answer is no.
+  if (op === 'ready') return json({ ready: Boolean(redis && secret) });
   if (!redis || !secret) return json({ error: 'not set up' }, 503);
   if (!op) return json({ error: 'say what to do' }, 400);
   try {

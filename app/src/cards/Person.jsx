@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { callWindow } from '../core/callwindow.js';
 import { picturesFor } from '../core/share.js';
 import { membersOf, addNote, familyNow } from '../state/store.js';
+import { isShared } from '../state/sync.js';
 import CallScreen from '../ui/CallScreen.jsx';
 import { photoSrc } from '../ui/photo.js';
 import Face from '../ui/Face.jsx';
@@ -39,7 +40,7 @@ export default function Person({ state, app, card }) {
       <BeforeYouCall state={state} m={m} relation={relation} />
       <div className="choices">
         <button type="button" className="btn" onClick={() => app.open('picture', { to: m.id })}><Icon name="photo" size={24} />Send a picture</button>
-        <Recorder label="Voice note" onDone={({ clip, seconds }) => { addNote({ to: m.id, text: '', clip, seconds, room: 'chai', private: true }); setNote(`Only ${m.name} will hear it. Kept on this device.`); }} />
+        <Recorder label="Voice note" onDone={({ clip, seconds }) => { addNote({ to: m.id, text: '', clip, seconds, room: 'chai', private: true }); setNote(`Only ${m.name} will hear it. ${isShared() ? 'It’s on its way.' : 'Kept on this device.'}`); }} />
         {!state.noPranks.includes(m.id) && <button type="button" className="btn" onClick={() => app.open('prank', { to: m.id })}><Icon name="prank" size={24} />Play a prank</button>}
       </div>
       {last && (

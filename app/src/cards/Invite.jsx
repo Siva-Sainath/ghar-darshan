@@ -1,10 +1,118 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { familyNow } from '../state/store.js';
+import { askReady, useHome, openHome, linkFor } from '../state/sync.js';
 import { inviteLink } from '../core/invite.js';
 import Face from '../ui/Face.jsx';
+import './home.css';
 
 const local = /^(localhost|127\.|\[::1\])/.test(location.hostname);
-export default function Invite({ state }) {
+
+// The link as a square to point another phone's camera at. Drawn here: the link never leaves the page.
+function Code({ link, name }) {
+  const [shape, setShape] = useState(null);
+  const box = useRef(null);
+  useEffect(() => {
+    let live = true;
+    import('qrcode-generator').then(({ default: qrcode }) => {
+      const make = level => { const q = qrcode(0, level); q.addData(link); q.make(); return q; };
+      let q;
+      try { q = make('M'); } catch { q = make('L'); }
+      const n = q.getModuleCount();
+      let d = '';
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + 4} ${y + 4}h1v1h-1z`;
+      if (live) setShape({ d, side: n + 8 });
+    }).catch(() => { if (live) setShape({ failed: true }); });
+    return () => { live = false; };
+  }, [link]);
+  useEffect(() => { if (shape) box.current?.scrollIntoView({ block: 'nearest' }); }, [shape?.d]);
+  if (shape?.failed) return <p className="note">The square didn’t draw. Send the link instead.</p>;
+  if (!shape) return <p className="note">One moment.</p>;
+  return (
+    <svg ref={box} className="qr" viewBox={`0 0 ${shape.side} ${shape.side}`} role="img" aria-label={`A code that opens the home as ${name}`} shapeRendering="crispEdges">
+      <rect width={shape.side} height={shape.side} fill="#fff" /><path d={shape.d} fill="#000" />
+    </svg>
+  );
+}
+
+// The shared home: open it, then give each person their own door.
+export function HomeShare({ state }) {
+  const { home } = useHome();
+  const family = familyNow(state);
+  const open = home && !home.gone ? home : null;
+  const me = open?.as ?? state.viewer;
+  // Only the phone that started the home holds everyone's key.
+  const mayAdd = !open || Boolean(open.keys);
+  const others = family.people.filter(p => p.id !== me);
+  const elder = id => family.elders.includes(id);
+  const [who, setWho] = useState(null);
+  const [talk, setTalk] = useState({});
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const shown = open && family.people.find(p => p.id === who);
+  const talks = shown && shown.id !== me && (talk[shown.id] ?? elder(shown.id));
+  const link = shown && linkFor(shown.id, talks);
+  const my = family.people.find(p => p.id === me);
+
+  async function show(id) {
+    setNote('');
+    if (!open) {
+      setBusy(true);
+      const out = await openHome();
+      setBusy(false);
+      if (!out.ok) return setNote(out.why);
+    }
+    setWho(id);
+  }
+  const another = () => show(mayAdd ? (others.find(p => elder(p.id)) ?? others[0])?.id ?? me : me);
+  const words = () => (shown.id === me ? `${my.name}’s own door.` : talks ? `${shown.name}, open this and just talk. Tara will help you. ${my.name}` : `${shown.name}, come home. Everyone’s here. ${my.name}`);
+  async function copy() {
+    try { await navigator.clipboard.writeText(`${words()}\n${link}`); setNote(`Copied. Paste it to ${shown.name}.`); }
+    catch { setNote(link); }
+  }
+  // The link is handed to the share sheet or copied, never put in a web address.
+  async function whatsapp() {
+    if (navigator.share) {
+      try { await navigator.share({ text: words(), url: link }); return setNote(`Sent to ${shown.name}.`); } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    window.open('https://wa.me/', '_blank', 'noopener');
+    copy();
+  }
+
+  return (
+    <div className="home-share">
+      {home?.gone && <p className="announce" role="status">The last shared home has ended. It lasts 14 days. Start a new one below.</p>}
+      <button type="button" className="btn primary big" disabled={busy} onClick={another}>{busy ? 'One moment' : 'Open this on another phone'}</button>
+      {link && (
+        <div className="door">
+          <p><b>{shown.id === me ? 'Your own phone: point its camera here.' : `${shown.name}’s phone: point its camera here.`}</b></p>
+          <Code link={link} name={shown.name} />
+          <p>Anyone with {shown.name}’s link can open the home as {shown.name}.</p>
+          <div className="choices">
+            <button type="button" className="btn" onClick={whatsapp}>Send on WhatsApp</button>
+            <button type="button" className="btn" onClick={copy}>Copy the link</button>
+          </div>
+          {shown.id !== me && <label className="check"><input type="checkbox" checked={Boolean(talks)} onChange={e => setTalk({ ...talk, [shown.id]: e.target.checked })} /><span>Tara talks them in</span></label>}
+        </div>
+      )}
+      {note && <p className="announce wrap" role="status">{note}</p>}
+      {mayAdd ? others.map(p => (
+        <div key={p.id} className="invitee">
+          <Face id={p.id} size={48} /><p><b>{p.name}</b><br /><small>{family.relation(me, p.id)?.detail ?? 'like family'}</small></p>
+          <button type="button" className="btn small" aria-pressed={who === p.id && Boolean(open)} disabled={busy} onClick={() => show(p.id)}>Add {p.name}</button>
+        </div>
+      )) : <p>You’re in this shared home as {my.name}. To bring someone else in, ask whoever started it.</p>}
+      <p className="note">
+        {open ? 'This home is shared. ' : 'Nothing leaves this phone until you open the home. '}
+        After that, what you say, show and send here travels to the others, and is kept on our server for 14 days. Nobody gets news about themselves, and what is for one person goes only to them.
+        {mayAdd && ' Whoever opens the home holds everyone’s link, and a link can’t be cancelled before the home ends.'}
+        {local ? ' For now it opens only on this computer, until the home goes online.' : ''}
+      </p>
+    </div>
+  );
+}
+
+// Without a shared home on the server: a link that opens the same family, and nothing travels.
+function Links({ state }) {
   const family = familyNow(state), others = family.people.filter(p => p.id !== state.viewer), me = family.people.find(p => p.id === state.viewer);
   const [elders, setElders] = useState(() => others.filter(p => family.elders.includes(p.id)).map(p => p.id));
   const [note, setNote] = useState('');
@@ -28,4 +136,11 @@ export default function Invite({ state }) {
       <p className="note">The link holds your family’s names and cities, so send it only to them. {local ? 'For now it opens only on this computer, until the home goes online.' : ''} Pictures and pranks don’t travel between phones yet.</p>
     </>
   );
+}
+
+export default function Invite({ state }) {
+  const { ready } = useHome();
+  useEffect(() => { askReady(); }, []);
+  if (ready === null) return <p>One moment.</p>;
+  return ready ? <HomeShare state={state} /> : <Links state={state} />;
 }

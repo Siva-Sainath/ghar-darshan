@@ -13,7 +13,8 @@ export default function Recorder({ onDone, label = 'Voice note', main }) {
     setFailed(false);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const r = new MediaRecorder(stream), parts = [];
+      // Small enough that half a minute can also travel to another phone.
+      const r = new MediaRecorder(stream, { audioBitsPerSecond: 32_000 }), parts = [];
       let n = 0;
       r.ondataavailable = e => parts.push(e.data);
       r.onstop = () => {

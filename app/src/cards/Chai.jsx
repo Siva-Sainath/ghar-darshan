@@ -1,5 +1,6 @@
 import { callWindow } from '../core/callwindow.js';
 import { familyNow, membersOf, nameOf, addNote, sitHere } from '../state/store.js';
+import { isShared } from '../state/sync.js';
 import Face from '../ui/Face.jsx';
 import Leave from './Leave.jsx';
 import { useState } from 'react';
@@ -31,7 +32,7 @@ export default function Chai({ state, app }) {
       </div>
       {state.sat[state.viewer] && <p className="note" role="status">You’re sitting here. Nobody has to speak. Others on this device can see you sat.</p>}
       <h3>Leave a voice note</h3>
-      <Leave people={others} label="Or type a few words" button="Leave it" onLeave={({ to, text, clip, seconds }) => { addNote({ to, text, clip, seconds, room: 'chai', private: true }); setDone(`Kept for ${nameOf(to)} on this device.`); }} />
+      <Leave people={others} label="Or type a few words" button="Leave it" onLeave={({ to, text, clip, seconds }) => { addNote({ to, text, clip, seconds, room: 'chai', private: true }); setDone(`Kept for ${nameOf(to)}${isShared() ? '' : ' on this device'}.`); }} />
       {done && <p className="announce" role="status">{done}</p>}
     </>
   );

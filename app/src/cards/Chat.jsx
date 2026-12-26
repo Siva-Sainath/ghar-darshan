@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { send, post, messagesOf, storyFor, membersOf, sayYes, keepOff, whoIs, watchAs, director, nameOf, withPhoto, familyNow, audienceOf } from '../state/store.js';
+import { isShared } from '../state/sync.js';
 import { concerned, blocked, mayAir } from '../core/bulletin.js';
 import { consentOf } from '../state/store.js';
 import { parseExport, memberFor } from '../core/whatsapp.js';
@@ -184,7 +185,7 @@ export default function Chat({ state, app, card }) {
         <Recorder onDone={({ clip, seconds }) => post({ by: state.viewer, text: '', voice: seconds, clip })} />
       </div>
       {(files.photos.length > 0 || files.video) && <p className="note">{files.video ? 'Video added. ' : ''}{files.photos.length ? `${files.photos.length} photo${files.photos.length > 1 ? 's' : ''} added. ` : ''}Press Send.</p>}
-      <p className="note">This is a demo. Messages stay on this device.</p>
+      <p className="note">{isShared() ? 'This home is shared. News you add here reaches the other phones.' : 'This is a demo. Messages stay on this device.'}</p>
 
       <label className="btn file small">Bring in a WhatsApp chat<input type="file" accept=".txt,text/plain" onChange={readExport} /></label>
       <p className="note">Choose an exported .txt file. It is read on this device and nothing is uploaded. It is a one-time copy, not a live link.</p>
