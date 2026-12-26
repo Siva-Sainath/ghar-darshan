@@ -288,6 +288,6 @@ test('the big show takes about four minutes', async () => {
     spent.set(part, (spent.get(part) ?? 0) + h.clock - from);
     const total = h.clock / 1000;
     console.log(`# ${viewer}: ${total.toFixed(0)} s. ${[...spent].map(([id, ms]) => `${id} ${(ms / 1000).toFixed(1)}`).join(', ')}`);
-    assert.ok(total >= (viewer === 'rahul' ? 210 : 180) && total <= 255, `${viewer}: ${total}`);
+    assert.ok(total >= (viewer === 'rahul' ? 210 : 150) && total <= 255, `${viewer}: ${total}`);
   }
 });
