@@ -5,6 +5,7 @@ import { concerned, blocked, mayAir } from '../core/bulletin.js';
 import { consentOf } from '../state/store.js';
 import { parseExport, memberFor } from '../core/whatsapp.js';
 import { isNews } from '../core/feed.js';
+import { touches } from '../core/audience.js';
 import Recorder from '../ui/Recorder.jsx';
 import Waiting from '../ui/Waiting.jsx';
 import { viaWords, capital } from '../core/message.js';
@@ -35,10 +36,10 @@ const short = file => new Promise(done => {
 });
 const src = photo => (photo.startsWith('data:') || photo.startsWith('blob:') ? photo : `/photos/${photo}`);
 
-export default function Chat({ state, app, card }) {
+export default function Chat({ state, app }) {
   const messages = messagesOf(state);
   const members = membersOf(state);
-  const [text, setText] = useState(card.words ?? '');
+  const [text, setText] = useState('');
   const [files, setFiles] = useState({ photos: [], video: null });
   const [why, setWhy] = useState(null);
   const [note, setNote] = useState('');
@@ -79,6 +80,11 @@ export default function Chat({ state, app, card }) {
     const words = text.trim();
     if (!words && !files.photos.length && !files.video) return;
     const sample = familyNow(state).suggestions[state.viewer]?.find(x => x.text === words);
+    const many = files.photos.length > 1 || Boolean(files.video);
+    // Who hears it is asked first. Only the sample line, which says it goes to everyone, is sent from here.
+    if (!many && (!sample || files.photos.length)) return app.open('say', { words, how: 'Typed', photo: files.photos[0] });
+    // Several pictures can't go through that question, so words that may be private don't go with them.
+    if (many && touches(words)) return setNote('These words may be private. Send them with one picture or none, so you can choose who hears them.');
     setText(''); setFiles({ photos: [], video: null });
     const out = await send(words, { story: sample?.story, photos: files.photos.length ? files.photos : undefined, video: files.video ?? undefined });
     setNote(out.result.kind === 'refused' ? out.result.why : out.result.kind === 'chat' ? 'Added to updates. It is ordinary talk, so it stays here.' : '');
@@ -178,17 +184,18 @@ export default function Chat({ state, app, card }) {
       )}
       {note && <p className="announce" role="status">{note}</p>}
 
-      {suggestion && <button type="button" className="btn suggestion" onClick={() => setText(suggestion.text)}>Use this line: {suggestion.text}</button>}
+      {suggestion && <button type="button" className="btn suggestion" onClick={() => setText(suggestion.text)}>Use this line, for everyone: {suggestion.text}</button>}
       <form className="compose" onSubmit={submit}>
         <label className="sr-only" htmlFor="line">Add your update</label>
         <textarea id="line" rows="2" value={text} onChange={e => setText(e.target.value)} placeholder="Add your update" />
         <button type="submit" className="btn primary"><Icon name="send" size={24} />Send</button>
       </form>
+      {familyNow(state).suggestions[state.viewer]?.some(x => x.text === text.trim()) && !files.photos.length && !files.video && <p className="note">This sample line goes to everyone when you press Send.</p>}
       <div className="choices">
         <label className="btn file"><Icon name="photo" size={24} />Photos or video<input type="file" accept="image/*,video/*" multiple onChange={attach} /></label>
-        <Recorder onDone={({ clip, seconds }) => post({ by: state.viewer, text: '', voice: seconds, clip })} />
+        <Recorder onDone={({ clip, seconds }) => app.open('say', { how: 'Heard', clip, seconds })} />
       </div>
-      {(files.photos.length > 0 || files.video) && <p className="note">{files.video ? 'Video added. ' : ''}{files.photos.length ? `${files.photos.length} photo${files.photos.length > 1 ? 's' : ''} added. ` : ''}Press Send.</p>}
+      {(files.photos.length > 0 || files.video) && <p className="note">{files.video ? 'Video added. ' : ''}{files.photos.length ? `${files.photos.length} photo${files.photos.length > 1 ? 's' : ''} added. ` : ''}Press Send.{files.video || files.photos.length > 1 ? ' These go to everyone.' : ''}</p>}
       <p className="note">{isShared() ? 'This home is shared. News you add here reaches the other phones.' : 'This is a demo. Messages stay on this device.'}</p>
 
       <label className="btn file small">Bring in a WhatsApp chat<input type="file" accept=".txt,text/plain" onChange={readExport} /></label>

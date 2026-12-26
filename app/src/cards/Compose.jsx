@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { compose, choicesFor, sundayTimes, QUESTIONS } from '../core/together.js';
 import { clockWords } from '../core/callwindow.js';
+import { touches } from '../core/audience.js';
 import { familyNow, membersOf, nameOf, send, addNote, lightDiya } from '../state/store.js';
 import { isShared } from '../state/sync.js';
 import Recorder from '../ui/Recorder.jsx';
@@ -40,6 +41,8 @@ export default function Compose({ state, card, app }) {
   async function submit() {
     const words = text.trim();
     if (!words && !clip) return;
+    // A ready line changed into something private is asked about, like anything typed.
+    if (c.to === 'all' && words !== (c.line ?? '').trim() && touches(words)) return app.open('say', { words, how: 'Typed', clip: clip?.clip, seconds: clip?.seconds });
     if (c.to === 'all') {
       const out = await send(words, clip ? { voice: clip.seconds, clip: clip.clip } : {});
       setDone(out.result.kind === 'refused' ? out.result.why : out.result.kind === 'chat' || out.result.kind === undefined ? `It’s in family updates${isShared() ? '' : ' on this device'}.` : `It’s in family updates${isShared() ? '' : ' on this device'}, and can be on their TV.`);

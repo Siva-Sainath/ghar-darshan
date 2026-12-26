@@ -165,12 +165,18 @@ export default function Say({ state, app, card }) {
     if (!f) return;
     try { setPhoto(await shrink(f)); setNote(''); } catch { setNote('That one didn’t open. Try another picture.'); }
   }
-  // Opened with the words already there, as at the end of a call: go straight to who should hear them.
+  // Opened with something already in hand, as at the end of a call: go straight to who should hear it.
+  // Each opening is a new card, so the same words asked again are asked again.
   useEffect(() => {
-    const words = card?.words?.trim();
+    const words = card?.words?.trim() ?? '';
     waiting.current = card?.held ?? null;
-    if (words) decide({ words, how: card.how ?? 'Heard', clip: card.clip, seconds: card.seconds, pick: card.pick });
-  }, [card?.words]);
+    if (!words && !card?.clip && !card?.photo) return;
+    asking.current++;
+    setPhoto(card.photo ?? null); setTyped(''); setOut(null); setOwn(false);
+    // A recording with no words is written down first, as one made here is.
+    if (!words && card.clip) heard({ clip: card.clip, seconds: card.seconds });
+    else decide({ words, how: card.how ?? 'Heard', clip: card.clip, seconds: card.seconds, pick: card.pick });
+  }, [card]);
   // The words are here. Nothing goes to the family until a choice is made.
   function decide(line) {
     const words = line.words.trim(), turn = ++asking.current;
@@ -183,8 +189,9 @@ export default function Say({ state, app, card }) {
   }
   async function heard({ clip, seconds }) {
     setStep('writing');
+    const turn = ++asking.current;
     const { words, by } = await hearClip(clip);
-    decide({ words, how: 'Heard', clip, seconds, wrote: by });
+    if (turn === asking.current) decide({ words, how: 'Heard', clip, seconds, wrote: by });
   }
   function write(e) {
     e.preventDefault();

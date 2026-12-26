@@ -178,7 +178,10 @@ test('a story you type is filmed in the house, for Rahul and for Dadi, at three 
     await button(page, /^Updates/).click();
     await page.locator('#line').fill('I finished my first marathon today, and now my legs will not take me up the stairs at all.');
     await button(page, /^Send$/).click();
-    await button(page, /^See it as/).click();
+    await expect(page.getByRole('heading', { name: 'Who should hear this?' })).toBeVisible();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ghar-shared-v1') ?? '{}').pictures?.filter(p => !p.sample).length ?? 0), 'nothing goes before a choice').toBe(0);
+    await button(page, /^Send to everyone/).click();
+    await button(page, /^See it on TV/).click();
     const name = who === 'rahul' ? 'Rahul' : 'Dadi';
     // It breaks in: how it came, their own message, then the story.
     await expect(tv(page)).toHaveAttribute('aria-label', new RegExp(`^JUST IN\\. From ${name}\\. ${name} wrote: I finished`), { timeout: 10_000 });

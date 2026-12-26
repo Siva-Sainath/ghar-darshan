@@ -308,7 +308,9 @@ export function arrive(things, me) {
         const picture = pictures.find(p => p.id === b.storyId || `m-${p.id}` === b.storyId);
         if (picture && (b.kind === 'heard' || PICTURE_ANSWERS.includes(b.kind))) {
           pictures = pictures.map(p => (p !== picture ? p : b.kind === 'heard' ? { ...p, heardBy: [...new Set([...(p.heardBy ?? []), by])] } : { ...p, said: [...(p.said ?? []).filter(x => x.from !== by), { from: by, kind: b.kind }] }));
-        } else if (Object.hasOwn(reactions.kinds, b.kind) && !answers.some(r => r.storyId === b.storyId && r.kind === b.kind && r.from === by)) {
+        }
+        // An answer given on the TV is news to its sender, even when the story was made from a picture.
+        if ((!picture || b.storyId === `m-${picture.id}`) && Object.hasOwn(reactions.kinds, b.kind) && !answers.some(r => r.storyId === b.storyId && r.kind === b.kind && r.from === by)) {
           answers = [...answers, { id: t.id, storyId: b.storyId, kind: b.kind, from: by, ...mark }];
         }
       } else if (t.kind === 'prank') {

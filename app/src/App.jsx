@@ -215,9 +215,9 @@ export default function App() {
     }
     if (out.do === 'hush') set({ quiet: true });
     if (out.do === 'react') open('react', { kind: out.kind });
-    let reply = answer(out.say), offered = out.offer && { label: out.offer.label, run: () => carryOut(out.offer.plan, words) };
+    let reply = answer(out.say), offered = out.offer && { label: out.offer.label, run: () => carryOut(out.offer.plan, words, how) };
     if (out.open) {
-      open(out.open, out.params);
+      open(out.open, out.open === 'say' ? { ...out.params, how: how.spoken ? 'Heard' : 'Typed' } : out.params);
       // "Any news of Rohan?" goes straight to his story, or says there is none and offers a call.
       const about = out.params?.about;
       if (about) {

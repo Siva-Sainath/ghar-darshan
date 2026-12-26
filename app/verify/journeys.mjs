@@ -7,6 +7,15 @@ const seedPrank = (t, from, kind) => t.page.addInitScript(p => { if (!sessionSto
 // The memory room is two rooms to the right. It is not in the menu.
 const toMemories = async t => { for (let i = 0; i < 2; i++) await t.page.locator('.way.right').click(); await t.page.waitForTimeout(800); };
 
+// The question is up, with these words, and nothing has gone to the family yet.
+const asksWho = async (t, words) => {
+  await t.sees('Who should hear this?');
+  t.check((await t.page.locator('.say .huge-text').first().textContent()).includes(words), 'the words did not reach the screen that asks who hears them');
+  const sent = await t.page.evaluate(() => [...(JSON.parse(localStorage.getItem('ghar-darshan-v3') ?? '{}').sent ?? []).filter(m => !m.received), ...(JSON.parse(localStorage.getItem('ghar-shared-v1') ?? '{}').pictures ?? []).filter(p => !p.sample && p.from === 'rahul')].length);
+  t.check(sent === 0, 'something was sent before a choice');
+  t.check(!(await t.page.getByText('This is on tonight’s TV').count()), 'it was on TV before a choice');
+};
+
 export const JOURNEYS = [
   {
     id: 'first-visit', feature: 'Choose a family and come in', products: [],
@@ -44,7 +53,7 @@ export const JOURNEYS = [
     async run(t) {
       await t.comeHome();
       await t.click(/^Speak$/); await t.page.waitForTimeout(1800); await t.shot('listening'); await t.click(/^Stop$/);
-      await t.reached('Saaras'); await t.reached('Sarvam 105B'); await t.page.locator('#line').waitFor(); t.check(await t.page.locator('#line').inputValue() === HEARD, 'what Saaras heard did not reach the chat box'); await t.shot('heard');
+      await t.reached('Saaras'); await t.reached('Sarvam 105B'); await asksWho(t, HEARD); await t.shot('heard');
     },
   },
   {
@@ -82,10 +91,10 @@ export const JOURNEYS = [
     id: 'tell-typed', feature: 'Write to the family and it becomes news (105B)', products: ['Sarvam 105B'],
     async run(t) {
       await t.comeHome();
-      await t.ask(HEARD); await t.reached('Sarvam 105B'); await t.page.locator('#line').waitFor(); await t.shot('written in chat');
-      await t.page.locator('form.compose button[type=submit]').click();
-      await t.reached('Sarvam 105B', 15000, 1); await t.sees(/will play on your family/); await t.shot('became news');
-      await t.click(/^See it as/); await t.page.locator('.tvwords, .tvfull').getByText(/made mango pickle/i).first().waitFor({ timeout: 12000 }); await t.shot('on tv');
+      await t.ask(HEARD); await t.reached('Sarvam 105B'); await asksWho(t, HEARD); await t.shot('asked who hears it');
+      await t.click('Send to everyone');
+      await t.reached('Sarvam 105B', 15000, 1); await t.sees('This is on tonight’s TV', 20000); await t.shot('became news');
+      await t.click('See it on TV'); await t.page.locator('.tvwords, .tvfull').getByText(/made mango pickle/i).first().waitFor({ timeout: 12000 }); await t.shot('on tv');
     },
   },
   {
@@ -117,9 +126,9 @@ export const JOURNEYS = [
     id: 'hear-as-dadi', feature: 'Your own news, then heard as Dadi in her language', products: ['Sarvam 105B', 'Bulbul'],
     async run(t) {
       await t.comeHome();
-      await t.ask(HEARD); await t.page.locator('#line').waitFor();
-      await t.page.locator('form.compose button[type=submit]').click(); await t.sees(/will play on your family/);
-      await t.click(/^See it as/);
+      await t.ask(HEARD); await asksWho(t, HEARD);
+      await t.click('Send to everyone'); await t.sees('This is on tonight’s TV', 20000);
+      await t.click('See it on TV');
       // The ending follows their own story: one main button.
       await t.button('Hear it as Dadi').waitFor({ timeout: 45000 }); await t.shot('ending');
       const spoken = t.calls('Bulbul').length;

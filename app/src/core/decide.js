@@ -6,12 +6,13 @@ import { route, REACTIONS, DISHES } from './intent.js';
 import { peopleIn } from './feed.js';
 import { findTell, findMiss, isPrivate, compose } from './together.js';
 import { placeIn, roomNamed } from './places.js';
+import { touches } from './audience.js';
 import { secretsFor } from './eggs.js';
 import actions from '../data/actions.json' with { type: 'json' };
 
 export const SURE = { act: .7, ask: .4 };
 // The screens that are built.
-export const SCREENS = ['rooms', 'poo', 'tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who', 'tell', 'miss', 'compose', 'notes', 'cook', 'picture', 'pictures', 'prank'];
+export const SCREENS = ['rooms', 'poo', 'tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who', 'tell', 'miss', 'compose', 'notes', 'cook', 'picture', 'pictures', 'prank', 'say'];
 
 const BY_CARD = { tv: 'news', radio: 'radio', see: 'quiet', paper: 'newspaper', year: 'year', react: 'react', cook: 'cooking', study: 'advice', person: 'call', everyone: 'who', court: 'activity', decorate: 'decorate', needs: 'comfort', quiet: 'hush' };
 const ASK = {
@@ -52,6 +53,8 @@ function local(words, members, viewer) {
   if (r.card === null) return 'home';
   return BY_CARD[r.card] ?? 'unclear';
 }
+
+const asking = (words, pick) => ({ say: 'Who should hear this?', open: 'say', params: { words, pick } });
 
 // What an action means for this house, today.
 function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir = false, room = 'living', family, found = [], pick = {} }) {
@@ -100,7 +103,8 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
     case 'prank': return { say: named ? `Poor ${name(named)}. Which one?` : 'Who’s it for?', open: 'prank', params: { to: named } };
     case 'settings': return { say: 'Here are your settings.', open: 'easy' };
     case 'chat': return { say: 'Here are the family updates.', open: 'chat' };
-    case 'share': return { say: 'It’s written in family updates. Press Send when you’re ready.', open: 'chat', params: { words: words.replace(SHARE, '').trim() } };
+    // Nothing is told from here. The next screen asks who should hear it.
+    case 'share': return asking(words.replace(SHARE, '').trim() || undefined);
     case 'react': {
       if (!onAir) return { say: 'Nothing is playing just now. Put on the TV and answer then.', offer: news.offer };
       return { say: 'Sending that to the TV.', do: 'react', kind: pick.reaction ?? Object.keys(REACTIONS).find(k => REACTIONS[k].test(t)) ?? 'love' };
@@ -133,7 +137,10 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
     case 'hush': return { say: 'I’ll stay quiet.', do: 'hush' };
     case 'home': return { say: 'Going home.', do: 'home' };
     case 'cannot': return { say: actions.cannot.text, miss: true };
-    default: return { say: actions.unclear.text, miss: true };
+    default: {
+      if (!touches(words)) return { say: actions.unclear.text, miss: true };
+      return { say: 'Thank you for telling me. You could tell one person.', offer: { label: 'Tell one person', plan: asking(words, 'one') } };
+    }
   }
 }
 
