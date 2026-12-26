@@ -94,7 +94,7 @@ export function around(b, K, h, room, R) {
   const runner = () => { obj(); top(R + .02, 3.0, 6.5, 1.5, .012, (u, v) => { const e = Math.min(v, 1.5 - v); return e < .07 ? '#e9b948' : e < .2 ? '#6f1830' : e < .24 ? '#e9b948' : mod(u, .8) < .05 ? '#8e2238' : '#a8283e'; }); };
   if (h.grand && !open) {
     set.living = () => { portrait('x', L + .35); urn('x', L + 2.55); diwan('x', L + 3.15, 2.1); window_('x', L + 5.7);
-      stairs('y', L + .25); urn('y', L + 3.0); portrait('y', L + 4.0, 1.5); };
+      mandir('y', L + .15); stairs('y', L + 1.35); portrait('y', L + 4.1, 1.5); };
     for (const wall of ['x', 'y']) for (const p of [R + .05, R + 3.2, R + 6.3]) if (!(wall === 'y' && room === 'living' && p === R + 3.2)) column(wall, p);
     runner();
   }
