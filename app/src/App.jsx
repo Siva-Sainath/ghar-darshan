@@ -3,7 +3,7 @@ import { decide, shortcut } from './core/decide.js';
 import { askAction } from './voice/ask.js';
 import { mayAir } from './core/bulletin.js';
 import { listen } from './voice/listen.js';
-import { useStore, get, set, membersOf, audienceOf, consentOf, storiesOf, messagesOf, storyFor, tonight, receive, nameOf, applyNeeds, needsOf, director, voice, familyNow, lightDiya, markPrank, chooseFamily, watchAs } from './state/store.js';
+import { useStore, get, set, membersOf, audienceOf, consentOf, storiesOf, messagesOf, storyFor, tonight, receive, nameOf, applyNeeds, needsOf, director, voice, familyNow, lightDiya, markPrank, chooseFamily, watchAs, canAir } from './state/store.js';
 import TopBar from './ui/TopBar.jsx';
 import Dock from './ui/Dock.jsx';
 import Card from './ui/Card.jsx';
@@ -195,8 +195,9 @@ export default function App() {
       // "Any news of Rohan?" goes straight to his story, or says there is none and offers a call.
       const about = out.params?.about;
       if (about) {
-        const item = tonight(get()).find(x => x.story.by === about || x.story.people.includes(about));
-        if (item) director.play(item.story);
+        // Tonight's first, then anything else of theirs: a short evening doesn't mean they had nothing to say.
+        const story = [...tonight(get()).map(x => x.story), ...storiesOf(get()).filter(x => canAir(get(), x))].find(x => x.by === about || x.people.includes(about));
+        if (story) director.play(story);
         else { reply = `Nothing new about ${nameOf(about)} tonight.`; offered = { label: `Call ${nameOf(about)}`, run: () => open('person', { person: about }) }; }
       }
     }
@@ -323,7 +324,8 @@ export default function App() {
   useEffect(() => {
     if (!entered) return;
     let t = 0;
-    const next = wait => { t = setTimeout(() => { if (!director.get().speaker) deliver(); next(40000); }, wait); };
+    // Never in the middle of the news.
+    const next = wait => { t = setTimeout(() => { if (['off', 'idle'].includes(director.get().at)) deliver(); next(40000); }, wait); };
     next(20000);
     return () => clearTimeout(t);
   }, [entered]);
@@ -488,7 +490,7 @@ export default function App() {
       {stage === 'welcome' && <Welcome boxRef={setCardEl} onDone={welcomed} />}
       {entered && (
         <>
-          {full ? <TvFull state={state} mark={mark} more={more} onMore={() => setMore(m => !m)} onMark={throwIt} onBack={leaveTv} onTell={() => open('say')} onSound={() => set({ muted: !state.muted })}
+          {full ? <TvFull state={state} mark={mark} more={more} onMore={() => setMore(m => !m)} onMark={throwIt} onBack={leaveTv} onTell={() => open('say')} onCall={person => open('person', { person })} onSound={() => set({ muted: !state.muted })}
             onMic={mic} voiceState={voiceState} heard={heard} feedback={feedback} />
             : <TopBar barRef={topRef} family={family} muted={state.muted} onSound={() => set({ muted: !state.muted })} onOpen={open} onSecret={() => { const egg = tapSecret('sign', family.id, state.viewer); if (egg) reveal(egg); }} />}
           {shown && (card.name !== 'tv' || full) && (

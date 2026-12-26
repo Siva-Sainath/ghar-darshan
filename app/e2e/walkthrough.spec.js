@@ -41,8 +41,8 @@ test('door, news, the ending and the first prank', async ({ page }) => {
   await accessible(page, 'news');
 
   await toTheEnd(page);
-  await expect(button(page, /Now tell them something/)).toBeVisible();
-  const tell = await button(page, /Now tell them something/).boundingBox();
+  await expect(button(page, /Now you say something/)).toBeVisible();
+  const tell = await button(page, /Now you say something/).boundingBox();
   expect(tell.height, 'the main button stays on one or two lines').toBeLessThan(64);
   await accessible(page, 'ending');
 
@@ -54,13 +54,31 @@ test('calling a made-up family member is never a dead end', async ({ page }) => 
   await button(page, /Watch tonight/).click();
   await button(page, /^Back/).click();
   await button(page, /^More/).click();
-  await expect(button(page, /^Updates/)).toBeVisible();
+  await expect(page.locator('.card .tile')).toHaveText(['News', 'Tell family', 'Call', /^Pictures/, 'Radio', 'Prank']);
   await accessible(page, 'more');
-  await button(page, /^Call someone/).click();
+  await button(page, /^Call$/).click();
   await button(page, /^Dadi/).click();
   await button(page, /^Call Dadi/).click();
   await expect(page.getByText('A practice call')).toBeVisible({ timeout: 10_000 });
   await accessible(page, 'call');
   await button(page, /Hang up/).click();
   await expect(page.getByText('A practice call')).toBeHidden();
+});
+
+test('one tap plays three stories to the end, and everything else is still in Settings', async ({ page }) => {
+  test.setTimeout(180_000);
+  await button(page, /Watch tonight/).click();
+  const label = page.locator('.tvfull canvas.news'), headlines = new Set();
+  await expect(async () => {
+    const said = await label.getAttribute('aria-label');
+    if (!/^TONIGHT AT HOME|^undefined/.test(said)) headlines.add(said);
+    await expect(button(page, /Now you say something/)).toBeVisible({ timeout: 100 });
+  }).toPass({ timeout: 150_000, intervals: [500] });
+  expect(headlines.size, [...headlines].join(' | ')).toBe(3);
+  await expect(page.locator('.ending .btn.primary')).toHaveCount(1);
+  await button(page, /Now you say something/).click();
+  await expect(button(page, /Start talking/)).toBeVisible();
+  await button(page, /^Close/).click();
+  await button(page, /^Settings/).click();
+  for (const name of ['Updates', 'Share a picture', 'Left for you', 'Tell one person something', 'What do you miss?', 'Memories', 'Bring your family in']) await expect(button(page, name)).toBeVisible();
 });

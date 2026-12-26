@@ -7,7 +7,7 @@ const OFF = { at: 'off', story: null, beat: null, line: '', speaker: null, justI
 
 export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
   // context() returns { audience, members, stories, tapes, state, desk, onAired } fresh every time.
-  let now = OFF, abort = null, seen = new Set(), queue = [], usedTapes = [], aired = [];
+  let now = OFF, abort = null, seen = new Set(), queue = [], usedTapes = [], aired = [], only = false;
   const listeners = new Set();
   const set = patch => { now = { ...now, ...patch }; listeners.forEach(f => f()); };
   const allowed = story => { const c = context(); return mayAir(story, c.audience, c.members, c.state); };
@@ -21,7 +21,7 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
   }
   const pause = async (ms, signal) => { await wait(ms, signal); signal.throwIfAborted(); };
 
-  async function tell(story, why, justIn, signal) {
+  async function tell(story, why, justIn, signal, short) {
     const c = context();
     if (justIn && story.show !== 'tender') {
       set({ at: 'justin', story, beat: null, justIn, why });
@@ -64,9 +64,9 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
       await line(story.sidekick, role, story.audio?.sidekick, signal);
     }
     set({ beat: 'ask' });
-    await pause(story.picture ? 700 : 1800, signal);
-    // Then the family answers back, each in their own voice.
-    for (const r of context().answers?.(story) ?? []) {
+    await pause(story.picture || short ? 700 : 1800, signal);
+    // Then the family answers back, each in their own voice. The minute-long evening has room for one.
+    for (const r of (context().answers?.(story) ?? []).slice(0, short ? 1 : 3)) {
       set({ beat: 'react', reaction: r });
       cue(r.kind);
       await line(r.text, r.by, r.audio, signal);
@@ -101,7 +101,7 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
 
   async function run(opening, signal) {
     try {
-      let c = context();
+      let c = context(), short = false;
       if (opening) {
         set({ ...OFF, at: 'open' });
         cue('open');
@@ -115,13 +115,15 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
         const urgent = queue.shift();
         const item = urgent
           ? { story: urgent.story, why: urgent.justIn ? 'Just in from the family chat' : list.find(x => x.story.id === urgent.story.id)?.why ?? 'You asked for it' }
-          : list.find(x => !seen.has(x.story.id));
+          : only ? null : list.find(x => !seen.has(x.story.id));
         if (!item) break;
+        short = list.some(x => x.short);
         seen.add(item.story.id);
         if (!allowed(item.story)) continue;
-        await tell(item.story, item.why, Boolean(urgent?.justIn), signal);
+        await tell(item.story, item.why, Boolean(urgent?.justIn), signal, short);
       }
-      await replay(signal);
+      // The old tape waits for a longer evening.
+      if (!only && !short) await replay(signal);
       c = context();
       const desk = seen.size ? c.desk.end : c.desk.none;
       set({ ...OFF, at: 'signoff' });
@@ -135,15 +137,17 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
   return {
     subscribe: f => (listeners.add(f), () => listeners.delete(f)),
     get: () => now,
-    start() { seen = new Set(); queue = []; usedTapes = []; aired = []; return begin(true); },
+    start() { seen = new Set(); queue = []; usedTapes = []; aired = []; only = false; return begin(true); },
     // A story that just arrived. It interrupts, and is refused if this audience may not see it.
     breaking(story) {
       if (!allowed(story)) return false;
       queue.push({ story, justIn: true });
+      only = false;
       if (now.at === 'idle' || now.at === 'signoff' || now.at === 'story' || now.at === 'replay') begin(false);
       return true;
     },
-    play(story, { justIn = false } = {}) { if (!allowed(story)) return false; queue = [{ story, justIn }]; begin(false); return true; },
+    // Somebody's own story, just sent, is the whole show: the ending follows it (`last`).
+    play(story, { justIn = false, last = justIn } = {}) { if (!allowed(story)) return false; queue = [{ story, justIn }]; only = last; begin(false); return true; },
     // Next during the sign-off ends the news. Starting it over would only say the sign-off again.
     skip() { if (now.at === 'signoff') { abort?.abort(); set({ at: 'idle' }); } else if (now.at !== 'off' && now.at !== 'idle') begin(false); },
     stop() { abort?.abort(); queue = []; set(OFF); },

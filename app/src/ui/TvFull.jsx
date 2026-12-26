@@ -1,12 +1,33 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Picture, Caption } from './OnAir.jsx';
+import { Picture, Caption, useShow } from './OnAir.jsx';
+import { director, voice, get, set, watchAs, storiesOf, membersOf, consentOf, familyNow, nameOf } from '../state/store.js';
+import { hearAs } from '../core/episode.js';
 import Cheers from './Cheers.jsx';
 import Icon from './Icon.jsx';
 import TuneIn from './TuneIn.jsx';
 import '../tv.css';
+import '../cards/cards.css';
 
 // The view has gone into the television: the news fills the whole screen, and the words are said along the bottom.
-export default function TvFull({ state, mark, onMark, more, onMore, onBack, onSound, onTell, onMic, voiceState, heard, feedback }) {
+export default function TvFull({ state, mark, onMark, more, onMore, onBack, onSound, onTell, onCall, onMic, voiceState, heard, feedback }) {
+  const show = useShow();
+  // The news is over once Tara signs off, or somebody stops it. Before it has begun is not "over".
+  const begun = useRef(false), last = useRef(null), [tuned, setTuned] = useState(0);
+  if (show.at !== 'off') begun.current = true;
+  if (show.at === 'story') last.current = show.story.id;
+  const over = show.at === 'signoff' || show.at === 'idle' || (show.at === 'off' && begun.current);
+  const aired = over ? storiesOf(state).find(s => s.id === last.current) : null;
+  // The visitor's own story can be heard again as an elder at home hears it.
+  const elder = aired?.sent && !aired.prank ? hearAs(aired, { family: familyNow(state), members: membersOf(state), viewer: state.viewer, prefs: state.prefs, consent: consentOf(state) }) : null;
+  const call = aired && aired.by !== 'desk' && aired.by !== state.viewer ? aired.by : null;
+  function retune() {
+    voice.unlock();
+    watchAs(elder.id);
+    set({ prefs: { ...get().prefs, [elder.id]: { ...get().prefs[elder.id], tongue: elder.tongue } } });
+    setTuned(n => n + 1);
+    director.play(aired, { last: true });
+  }
+  const say = <button type="button" className={elder ? 'btn small' : 'btn primary main'} onClick={onTell}><Icon name="mic" size={24} />Now you say something</button>;
   const words = useRef(null), [foot, setFoot] = useState(0);
   useLayoutEffect(() => {
     const watch = new ResizeObserver(() => setFoot(words.current?.offsetHeight ?? 0));
@@ -38,9 +59,22 @@ export default function TvFull({ state, mark, onMark, more, onMore, onBack, onSo
         {shown && <p>{shown}{!listening && feedback?.action && <button type="button" className="btn primary" onClick={feedback.action.run}>{feedback.action.label}</button>}</p>}
       </div>
       <Picture state={state} mark={mark} foot={foot} />
-      <TuneIn />
+      <TuneIn key={tuned} />
       <Cheers state={state} mark={mark} onMark={onMark} />
-      <div className="tvwords" ref={words}><Caption state={state} more={more} onMore={onMore} onTell={onTell} /></div>
+      <div className="tvwords" ref={words}>
+        {over ? (
+          <div className="ending">
+            <p role="status">{show.at === 'signoff' ? show.line : 'That’s the news from home.'}</p>
+            {elder ? <button type="button" className="btn primary main" onClick={retune}>Hear it as {elder.name}</button> : say}
+            <div className="ending-more">
+              {elder && say}
+              <button type="button" className="btn small" onClick={() => director.start()}><Icon name="play" size={24} />Watch again</button>
+              {call && <button type="button" className="btn small" onClick={() => onCall(call)}><Icon name="phone" size={24} />Call {nameOf(call)}</button>}
+              <button type="button" className="btn small more" aria-expanded={more} onClick={onMore}>{more ? 'Close' : 'Send it on'}</button>
+            </div>
+          </div>
+        ) : show.at !== 'off' && <Caption state={state} more={more} onMore={onMore} />}
+      </div>
     </section>
   );
 }

@@ -99,14 +99,33 @@ export const JOURNEYS = [
     },
   },
   {
+    id: 'hear-as-dadi', feature: 'Your own news, then heard as Dadi in her language', products: ['Sarvam 105B', 'Bulbul'],
+    async run(t) {
+      await t.comeHome();
+      await t.ask(HEARD); await t.page.locator('#line').waitFor();
+      await t.page.locator('form.compose button[type=submit]').click(); await t.sees(/will play on your family/);
+      await t.click(/^See it as/);
+      // The ending follows their own story: one main button.
+      await t.button('Hear it as Dadi').waitFor({ timeout: 45000 }); await t.shot('ending');
+      const spoken = t.calls('Bulbul').length;
+      await t.click('Hear it as Dadi'); await t.reached('Bulbul', 20000, spoken);
+      await t.page.locator('[aria-label*="घर पर आम का अचार बना"]').first().waitFor({ timeout: 20000 }); await t.shot('as dadi');
+      await t.button(/Now you say something/).waitFor({ timeout: 45000 });
+      t.check(!(await t.button('Hear it as Dadi').count()), 'it still offers Dadi after she heard it'); await t.shot('ending as dadi');
+    },
+  },
+  {
     id: 'hindi-tv', feature: 'Watch the news in your own language', products: ['Sarvam 105B', 'Bulbul'],
     async run(t) {
       await t.comeHome({ prefs: { rahul: { tongue: 'hi' } } });
-      await t.menu('Family news'); await t.page.locator('.tvwords').waitFor();
+      await t.menu(/^News$/); await t.page.locator('.tvwords').waitFor();
       await t.reached('Sarvam 105B'); await t.shot('opening in hindi');
       // Story voices are fetched as the show opens, so look for the story's line among all Bulbul calls, not only new ones.
       await t.click(/^Next/); // The headline is painted on the TV's canvas, so it is read from the canvas's label.
-      await t.page.locator('[aria-label*="घर पर आम का अचार बना"]').first().waitFor({ timeout: 15000 }); await t.shot('story in hindi');
+      // A story with a number in it stays in English with the stand-in, which writes no numbers, so go on to one without.
+      const hindi = t.page.locator('[aria-label*="घर पर आम का अचार बना"]').first();
+      for (let i = 0; i < 2 && !(await hindi.waitFor({ timeout: 6000 }).then(() => true, () => false)); i++) await t.click(/^Next/);
+      await hindi.waitFor({ timeout: 15000 }); await t.shot('story in hindi');
       await t.page.waitForTimeout(1500);
       t.check(t.calls('Bulbul').some(c => c.request.language_code === 'hi-IN' && c.request.text.includes('अचार')), 'Bulbul was not asked to read the story in Hindi');
     },
@@ -115,7 +134,7 @@ export const JOURNEYS = [
     id: 'before-call', feature: 'One line in their language before you call (Mayura, Bulbul)', products: ['Mayura', 'Bulbul'],
     async run(t) {
       await t.comeHome();
-      await t.menu('Call someone'); await t.shot('everyone');
+      await t.menu(/^Call$/); await t.shot('everyone');
       await t.click(/Dadi/); await t.shot('dadi');
       await t.click('Did you eat?'); await t.reached('Mayura'); await t.reached('Bulbul'); await t.sees('Hear it slowly'); await t.shot('line to say');
       await t.click(/^Call /); await t.sees(/practice call/i); await t.shot('call'); await t.click(/Hang up/);
@@ -125,7 +144,7 @@ export const JOURNEYS = [
     id: 'memory-read', feature: 'Photo of a letter read aloud (Document AI, 105B, Bulbul)', products: ['Document AI', 'Sarvam 105B', 'Bulbul'],
     async run(t) {
       await t.comeHome();
-      await t.menu('Memories'); await t.shot('memory room');
+      await t.page.locator('.way.right').click(); await t.page.locator('.way.right').click(); await t.page.waitForTimeout(800); await t.shot('memory room');
       await t.click(/Yash and the sea/); await t.shot('a memory');
       await t.click(/Hang a new memory/);
       await t.page.locator('input[type=file]').first().setInputFiles(new URL('../public/share.jpg', import.meta.url).pathname);

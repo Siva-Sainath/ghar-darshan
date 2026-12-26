@@ -60,7 +60,8 @@ test('stories with no recording still play, as text', async () => {
   const f = familyOf('saraf'), spoken = [];
   const director = createDirector({ say: async l => spoken.push(l), wait: async () => {}, context: () => ({ audience: ['kabir'], members: f.people, stories: f.stories, tapes: f.tapes, state: {}, desk: f.desk }) });
   await director.start();
-  assert.ok(spoken.some(l => /dabba/.test(l.text)));
+  // A short evening: three of their stories, read out in full.
+  assert.strictEqual(f.stories.filter(s => spoken.some(l => l.text === s.anchor)).length, 3);
   assert.ok(!spoken.some(l => /Kabir/.test(l.text)));
 });
 

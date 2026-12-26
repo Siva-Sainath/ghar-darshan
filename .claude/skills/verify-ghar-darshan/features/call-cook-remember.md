@@ -6,7 +6,7 @@
 - Read a photographed letter (Document AI, 105B, Bulbul)
 
 ## How to get to it (user POV)
-More > Call someone; say "I am cooking dal"; More > Memories.
+More > Call; say "I am cooking dal"; walk to Memories with the side arrows.
 
 ## Driving it with Playwright
 `npm run verify -- before-call cook memory-read` (from `app/`). Works when: The line is shown with "Hear it slowly"; the answer appears under the step; "What the page says" shows the words.

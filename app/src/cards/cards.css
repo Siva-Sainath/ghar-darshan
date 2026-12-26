@@ -114,3 +114,13 @@
 .mine .field { width: 100%; }
 .translated { display: grid; gap: 6px; padding: 10px 14px; }
 .translated audio { width: 100%; }
+
+/* The door: one big button. The other ways in are small links under it. */
+.arrival .board .btn:not(.big) { min-height: 44px; padding: 0 8px; border: 0; background: none; box-shadow: none; color: var(--maroon); font-size: 17px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* The end of the news: one thing to do, and the rest kept small. */
+.ending { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); text-align: center; color: #fbf1da; font: 500 calc(var(--fs) * 1.1)/1.35 var(--read); background: rgb(26 22 56 / .86); }
+.ending p { margin: 0; max-width: 46ch; text-wrap: balance; }
+.ending .btn.main { width: min(460px, 100%); min-height: 58px; font-size: 22px; }
+.ending-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.ending-more .btn { min-height: 46px; padding: 2px 14px; font-size: 16px; }

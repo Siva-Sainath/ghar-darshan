@@ -4,6 +4,7 @@ import { FAMILIES } from '../core/families.js';
 import { HARD, hardIn } from '../core/welcome.js';
 import { listenTo } from '../core/needs.js';
 import { HOMES } from '../iso/homes.js';
+import { WALK, ROOM_NAMES } from '../iso/rooms.js';
 import { kindsOn, ask, permission } from '../state/notifying.js';
 import together from '../data/together.json';
 import OwnFamily from '../ui/OwnFamily.jsx';
@@ -20,6 +21,7 @@ const Toggle = ({ on, onClick, children }) => <button type="button" className="b
 
 export default function Settings({ state, app }) {
   const family = familyNow(state);
+  const left = state.notes.filter(n => n.to === state.viewer && !n.thanked).length;
   const needs = needsOf(state);
   const hard = needs.hard ?? [];
   const [own, setOwn] = useState(false);
@@ -54,6 +56,16 @@ export default function Settings({ state, app }) {
     <>
       <h3>Who I am</h3>
       <div className="choices">{family.people.map(p => <button type="button" key={p.id} className="btn chip" aria-pressed={p.id === state.viewer} onClick={() => watchAs(p.id)}><Face id={p.id} size={32} />{p.name}</button>)}</div>
+
+      <h3>Around the house</h3>
+      <div className="choices">
+        <button type="button" className="btn" onClick={() => app.open('chat')}>Updates</button>
+        <button type="button" className="btn" onClick={() => app.open('picture')}>Share a picture</button>
+        <button type="button" className="btn" onClick={() => app.open('notes')}>Left for you{left > 0 ? `, ${left} new` : ''}</button>
+        <button type="button" className="btn" onClick={() => app.open('tell')}>Tell one person something</button>
+        <button type="button" className="btn" onClick={() => app.open('miss')}>What do you miss?</button>
+      </div>
+      <div className="choices">{WALK.map(id => <button type="button" key={id} className="btn small" aria-current={app.room === id ? 'page' : undefined} onClick={() => app.go(id)}>{ROOM_NAMES[id]}</button>)}</div>
 
       <h3>Tara tells me the news in</h3>
       <div className="choices tongues">{Object.entries(TONGUES).map(([id, t]) => <button type="button" key={id} className="btn" lang={id} aria-label={t.name} aria-pressed={(state.prefs[state.viewer]?.tongue ?? 'en') === id} onClick={() => set({ prefs: { ...state.prefs, [state.viewer]: { ...state.prefs[state.viewer], tongue: id } } })}>{t.own}</button>)}</div>

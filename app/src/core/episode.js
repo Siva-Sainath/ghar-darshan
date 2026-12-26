@@ -1,7 +1,9 @@
 // Tonight's running order, made from what the family sent in. Samples only fill a thin evening.
-import { airableFor, bulletinFor } from './bulletin.js';
+import { airableFor, bulletinFor, mayAir } from './bulletin.js';
 
-const MOST = 7, PICTURES = 4, FRESH = 36 * 3600_000;
+const MOST = 7, PICTURES = 4, FRESH = 36 * 3600_000, SHORT = 3;
+// The language each sample family's eldest hears the news in, unless they have chosen one.
+const ELDER_TONGUE = { raichand: 'hi', saraf: 'hi', menon: 'ml', agarwal: 'hi', sandhu: 'pa' };
 
 // The same person does not speak twice in a row, as long as somebody else is waiting.
 function apart(list, before) {
@@ -25,10 +27,45 @@ function withSeries(audience, stories, members, state, now) {
   return { ...usual, items: [...items.slice(0, place), { story: part, why: `Part ${part.series.part} of ${part.series.title}` }, ...items.slice(place)].slice(0, Math.max(2, max)) };
 }
 
+// The day on this device's own calendar, as a number. It decides whose turn it is to lead.
+const dayOf = now => { const d = new Date(now); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400_000); };
+
+// An evening with nothing new sent in is about a minute long: three stories, three programmes, three people.
+// The senders take turns to lead, a day each. A story in parts keeps its second place.
+function shortEvening(audience, stories, members, state, now) {
+  const me = members.find(m => m.id === audience[0]), max = Math.min(SHORT, me.prefs.length);
+  const whole = members.map(m => (m === me ? { ...m, prefs: { ...m.prefs, length: Infinity } } : m));
+  const ranked = bulletinFor(audience, stories.filter(s => !s.series), whole, state);
+  const wanted = ranked.items, pool = [...wanted, ...ranked.skipped.map(x => ({ story: x.story, why: 'Something from home' }))];
+  const series = airableFor(audience, stories, members, state).find(s => s.series && s.series.part === partTonight(s.series, now));
+  const part = series && { story: series, why: `Part ${series.series.part} of ${series.series.title}` };
+  const fits = (x, chosen) => chosen.every(c => c.story.by !== x.story.by && c.story.show !== x.story.show);
+
+  const chosen = part ? [part] : [];
+  const could = wanted.filter(x => x.story.show !== 'tender' && x.story.by !== 'desk' && fits(x, chosen));
+  const senders = members.map(m => m.id).filter(id => could.some(x => x.story.by === id));
+  if (senders.length) {
+    const day = dayOf(now), theirs = could.filter(x => x.story.by === senders[day % senders.length]);
+    chosen.unshift(theirs[Math.floor(day / senders.length) % theirs.length]);
+  }
+  for (const x of pool) if (chosen.length < max && fits(x, chosen)) chosen.push(x);
+
+  const items = chosen.slice(0, max).map(x => ({ ...x, short: true })), on = new Set(items.map(x => x.story));
+  return { items, skipped: pool.filter(x => !on.has(x.story)).map(({ story }) => ({ story, why: 'Saved for another evening' })) };
+}
+
+// Who can hear the visitor's own story again in their own language: the eldest who is allowed to.
+export function hearAs(story, { family, members, viewer, prefs, consent }) {
+  const elder = members.find(m => family.elders.includes(m.id) && mayAir(story, [m.id], members, consent));
+  const tongue = elder && (prefs[elder.id]?.tongue ?? ELDER_TONGUE[family.id]);
+  if (!tongue || tongue === 'en' || (viewer === elder.id && prefs[viewer]?.tongue === tongue)) return null;
+  return { id: elder.id, name: elder.name, tongue };
+}
+
 export function episodeFor(audience, stories, members, state = {}, now = Date.now()) {
-  const usual = withSeries(audience, stories, members, state, now);
   const all = airableFor(audience, stories, members, state).filter(s => s.sent);
-  if (!all.length) return usual;
+  if (!all.length) return shortEvening(audience, stories, members, state, now);
+  const usual = withSeries(audience, stories, members, state, now);
   const newest = Math.max(...all.map(s => s.at ?? 0));
   const sent = all.filter(s => newest - (s.at ?? 0) < FRESH);
   const me = members.find(m => m.id === audience[0]), name = id => members.find(m => m.id === id)?.name ?? id;
