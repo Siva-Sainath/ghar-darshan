@@ -22,11 +22,17 @@ import Say from './Say.jsx';
 import Invite from './Invite.jsx';
 import PooCall from './PooCall.jsx';
 import Anywhere from './Anywhere.jsx';
+import { createElement, lazy, Suspense } from 'react';
 import { compose } from '../core/together.js';
 import { jarsFor } from '../core/cooking.js';
 import { nameOf, familyNow } from '../state/store.js';
 
+// The paper is fetched when it is first asked for, so the home opens no slower for it.
+const Paper = lazy(() => import('./Paper.jsx'));
+const Newspaper = props => createElement(Suspense, { fallback: createElement('p', null, 'Setting the type.') }, createElement(Paper, props));
+
 export const CARDS = {
+  paper: { title: 'Family newspaper', wide: true, Body: Newspaper },
   tv: { title: 'Family TV', Body: Tv },
   chat: { title: 'Family updates', Body: Chat },
   radio: { title: 'Radio', Body: Radio },

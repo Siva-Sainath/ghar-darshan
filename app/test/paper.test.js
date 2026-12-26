@@ -51,6 +51,14 @@ test('twelve stories fill one page: a lead with a picture, three more, the outfi
   assert.strictEqual(new Set(printed(page)).size, printed(page).length);
 });
 
+test('a call goes to whoever the question is about', () => {
+  const tree = { anjali: { sex: 'f' }, krish: { sex: 'm' } };
+  const homework = story('homework', 'anjali', { people: ['anjali', 'krish'], ask: 'Ask him the dog’s name.' });
+  assert.deepStrictEqual(paperFor('rahul', [homework], members, {}, { tree }).calls.map(c => c.who), ['krish']);
+  // When nobody in it fits, no call is better than a call to the wrong person.
+  assert.deepStrictEqual(paperFor('rahul', [{ ...homework, people: ['anjali'] }], members, {}, { tree }).calls, []);
+});
+
 test('the question before sending names who the news is about, and only by name', () => {
   assert.strictEqual(beforeSending(['Dadi']), 'There is news about Dadi in here. Send it to anyone but Dadi?');
   assert.strictEqual(beforeSending(['Dadi', 'Poo', 'Yash']), 'There is news about Dadi, Poo and Yash in here. Send it to anyone but them?');

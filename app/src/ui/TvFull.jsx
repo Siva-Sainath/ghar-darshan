@@ -12,7 +12,7 @@ import '../tv.css';
 import '../cards/cards.css';
 
 // The view has gone into the television: the news fills the whole screen, and the words are said along the bottom.
-export default function TvFull({ state, cold, mark, onMark, more, onMore, onBack, onSound, onTell, onAnywhere, onCall, onMic, voiceState, heard, feedback }) {
+export default function TvFull({ state, cold, mark, onMark, more, onMore, onBack, onSound, onTell, onAnywhere, onPaper, onCall, onMic, voiceState, heard, feedback }) {
   const show = useShow();
   const { ready } = useHome();
   useEffect(() => { askReady(); }, []);
@@ -79,6 +79,7 @@ export default function TvFull({ state, cold, mark, onMark, more, onMore, onBack
             <div className="ending-more">
               {elder && say}
               <button type="button" className="btn small" onClick={watchAgain}><Icon name="play" size={24} />Watch again</button>
+              <button type="button" className="btn small" onClick={onPaper}>Read the paper</button>
               {call && <button type="button" className="btn small" onClick={() => onCall(call)}><Icon name="phone" size={24} />Call {nameOf(call)}</button>}
               {ready && <button type="button" className="btn small from-phone" onClick={onAnywhere}>Send from your phone</button>}
               <button type="button" className="btn small more" aria-expanded={more} onClick={onMore}>{more ? 'Close' : 'Send it on'}</button>

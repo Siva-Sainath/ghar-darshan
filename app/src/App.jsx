@@ -498,7 +498,7 @@ export default function App() {
     if (OPENS[spot.id]) return open(OPENS[spot.id]);
     if (spot.id.startsWith('jar-')) return open('jar', { id: spot.id.slice(4) });
     if (spot.id === 'plate') return open('compose', { type: 'miss', id: 'eating' });
-    if (spot.id === 'paper') return open('compose', { type: 'miss', id: 'old-stories' });
+    if (spot.id === 'paper') return open('paper');
     if (spot.id === 'diya' || spot.id === 'tulsi') { lightDiya(state.viewer); voice.cue('ping'); return say('Your lamp is lit. Anyone using this home here will find it.'); }
     // Whatever else is drawn in the memory room holds a memory.
     if (at === 'archive') return open('memory', { id: spot.id });
@@ -545,7 +545,7 @@ export default function App() {
       {stage === 'welcome' && <Welcome boxRef={setCardEl} onDone={welcomed} />}
       {entered && (
         <>
-          {full ? <TvFull state={state} cold={card?.cold} mark={mark} more={more} onMore={() => setMore(m => !m)} onMark={throwIt} onBack={leaveTv} onTell={() => open('say')} onAnywhere={() => open('anywhere')} onCall={person => open('person', { person })} onSound={() => set({ muted: !state.muted })}
+          {full ? <TvFull state={state} cold={card?.cold} mark={mark} more={more} onMore={() => setMore(m => !m)} onMark={throwIt} onBack={leaveTv} onTell={() => open('say')} onAnywhere={() => open('anywhere')} onPaper={() => open('paper')} onCall={person => open('person', { person })} onSound={() => set({ muted: !state.muted })}
             onMic={mic} voiceState={voiceState} heard={heard} feedback={feedback} />
             : <TopBar barRef={topRef} family={family} muted={state.muted} onSound={() => set({ muted: !state.muted })} onOpen={open} onSecret={() => { const egg = tapSecret('sign', family.id, state.viewer); if (egg) reveal(egg); }} />}
           {came.length > 0 && (

@@ -63,6 +63,7 @@ export default function Settings({ state, app }) {
       <h3>Around the house</h3>
       <div className="choices">
         <button type="button" className="btn" onClick={() => app.open('chat')}>Updates</button>
+        <button type="button" className="btn" onClick={() => app.open('paper')}>Family newspaper</button>
         <button type="button" className="btn" onClick={() => app.open('picture')}>Share a picture</button>
         <button type="button" className="btn" onClick={() => app.open('notes')}>Left for you{left > 0 ? `, ${left} new` : ''}</button>
         <button type="button" className="btn" onClick={() => app.open('tell')}>Tell one person something</button>
