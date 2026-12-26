@@ -38,6 +38,9 @@ export function bulletinFor(audience, stories, members, state = {}) {
   const scored = airableFor(audience, stories, members, state).map((story, order) => ({ story, order, ...interest(story, me) }));
   const wanted = scored.filter(x => x.score > 0)
     .sort((a, b) => (a.story.show === 'tender') - (b.story.show === 'tender') || b.score - a.score || a.order - b.order);
+  // The evening opens on a story that was recorded ahead, so the first voice never waits on the server.
+  const first = wanted.findIndex(x => x.story.audio?.anchor);
+  if (first > 0) wanted.unshift(...wanted.splice(first, 1));
   const items = wanted.slice(0, me.prefs.length).map(x => ({
     story: x.story,
     why: x.close.length ? `Because it is ${x.close.map(name).join(' and ')}` : `Because you care about ${x.topics.map(t => TOPICS[t].toLowerCase()).join(' and ')}`,

@@ -99,7 +99,7 @@ test('everyone in a sample family has a drawing', () => {
 test('a series airs in order, with every part and one title', () => {
   const bySeries = new Map();
   for (const f of all) for (const s of f.stories) if (s.series) bySeries.set(`${f.id}:${s.series.title}`, [...(bySeries.get(`${f.id}:${s.series.title}`) ?? []), s]);
-  assert.strictEqual(bySeries.size, 2);
+  assert.strictEqual(bySeries.size, 3);
   for (const [name, parts] of bySeries) {
     assert.deepStrictEqual(parts.map(s => s.series.part), parts.map((_, i) => i + 1), name);
     for (const s of parts) {

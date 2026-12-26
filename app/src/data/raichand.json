@@ -781,6 +781,250 @@
    "gag": "DHANIYA: FREE!",
    "photo": "dhaniya.jpg",
    "sample": true
+  },
+  {
+   "id": "laddoo-1",
+   "by": "krish",
+   "people": [
+    "krish"
+   ],
+   "topics": [
+    "funny",
+    "food"
+   ],
+   "show": "missing",
+   "source": "11 laddoos last night. 9 this morning. I am opening a case.",
+   "headline": "Laddoos are missing, and Krish is on it",
+   "anchor": "Last night there were 11 laddoos. This morning there are 9. Krish has opened a case.",
+   "sidekick": "Nobody leaves the house! Except for school.",
+   "ask": "Ask him who he suspects.",
+   "scene": {
+    "title": "Case file",
+    "sub": "Laddoos: 11, then 9"
+   },
+   "audio": {},
+   "gag": "CASE OPEN",
+   "series": {
+    "title": "The Missing Laddoos",
+    "part": 1,
+    "of": 3
+   }
+  },
+  {
+   "id": "laddoo-2",
+   "by": "krish",
+   "people": [
+    "krish"
+   ],
+   "topics": [
+    "funny",
+    "food"
+   ],
+   "show": "missing",
+   "source": "Clue: crumbs on the newspaper. And on somebody's glasses.",
+   "headline": "Krish finds crumbs on the newspaper",
+   "anchor": "Krish has a clue. There are crumbs on the newspaper. And on somebody’s glasses.",
+   "sidekick": "Somebody in this house wears glasses. I am only saying!",
+   "ask": "Ask him who wears glasses.",
+   "scene": {
+    "title": "Case file",
+    "sub": "One clue"
+   },
+   "audio": {},
+   "gag": "A CLUE!",
+   "series": {
+    "title": "The Missing Laddoos",
+    "part": 2,
+    "of": 3
+   }
+  },
+  {
+   "id": "laddoo-3",
+   "by": "krish",
+   "people": [
+    "krish",
+    "yash"
+   ],
+   "topics": [
+    "funny",
+    "food"
+   ],
+   "show": "missing",
+   "source": "Case closed. It was Yash. He says he was only checking them.",
+   "headline": "Yash was only checking the laddoos",
+   "anchor": "Case closed! It was Yash. He says he was only checking the laddoos.",
+   "sidekick": "Very careful checking. He checked them all the way down!",
+   "ask": "Ask Krish what his next case is.",
+   "scene": {
+    "title": "Case file",
+    "sub": "Solved"
+   },
+   "audio": {},
+   "gag": "CASE CLOSED",
+   "series": {
+    "title": "The Missing Laddoos",
+    "part": 3,
+    "of": 3
+   }
+  },
+  {
+   "id": "lehenga",
+   "by": "poo",
+   "people": [
+    "poo"
+   ],
+   "topics": [
+    "funny",
+    "celebrations"
+   ],
+   "show": "card",
+   "source": "tried 14 lehengas. best one got 7 out of 10.",
+   "headline": "Poo gives her best lehenga 7 out of 10",
+   "anchor": "Poo tried 14 lehengas today. The best one got 7 out of 10.",
+   "sidekick": "Fourteen tries and not one century!",
+   "ask": "Ask her what a 10 looks like.",
+   "scene": {
+    "title": "Scorecard",
+    "sub": "14 lehengas"
+   },
+   "audio": {},
+   "gag": "7 OUT OF 10"
+  },
+  {
+   "id": "achaar",
+   "by": "dadi",
+   "people": [
+    "dadi"
+   ],
+   "topics": [
+    "food"
+   ],
+   "show": "matchbox",
+   "source": "Achaar dhoop mein rakh diya. Koi haath mat lagana.",
+   "headline": "Dadi’s pickle is out in the sun",
+   "anchor": "Dadi has put her pickle out in the sun. Please, nobody touch it!",
+   "sidekick": "Not even to check if it is ready!",
+   "ask": "Ask her to save you a jar.",
+   "scene": {
+    "title": "Achaar watch",
+    "sub": "In the sun"
+   },
+   "audio": {},
+   "gag": "HANDS OFF"
+  },
+  {
+   "id": "dabba",
+   "by": "nandini",
+   "people": [
+    "nandini"
+   ],
+   "topics": [
+    "food",
+    "funny"
+   ],
+   "show": "matchbox",
+   "source": "Sent 4 steel dabbas next door with halwa. Not one came back.",
+   "headline": "Nandini’s steel dabbas have not come home",
+   "anchor": "Nandini sent 4 steel dabbas next door, with halwa. Not one has come back.",
+   "sidekick": "The halwa was good. The dabbas liked it there!",
+   "ask": "Ask her which dabba she misses most.",
+   "scene": {
+    "title": "Missing",
+    "sub": "4 steel dabbas"
+   },
+   "audio": {},
+   "gag": "DABBA KAHAN?"
+  },
+  {
+   "id": "newspaper",
+   "by": "yash",
+   "people": [
+    "yash"
+   ],
+   "topics": [
+    "wins",
+    "funny"
+   ],
+   "show": "topper",
+   "source": "Read the whole newspaper. Even the tender notices. Ask me anything.",
+   "headline": "Yash read the whole newspaper",
+   "anchor": "Yash has read the whole newspaper, even the tender notices. He says ask him anything.",
+   "sidekick": "Sir, where are your glasses?",
+   "ask": "Ask him one hard question.",
+   "scene": {
+    "title": "Topper times",
+    "sub": "Every page"
+   },
+   "audio": {},
+   "gag": "ASK ANYTHING"
+  },
+  {
+   "id": "fan",
+   "by": "rohan",
+   "people": [
+    "rohan"
+   ],
+   "topics": [
+    "funny"
+   ],
+   "show": "tech",
+   "source": "Fixed the ceiling fan. It now spins backwards.",
+   "headline": "Rohan fixed the fan, and now it spins backwards",
+   "anchor": "Rohan fixed the ceiling fan. Now it spins backwards.",
+   "sidekick": "A new feature! Nobody asked, and you still got it.",
+   "ask": "Ask him what he will fix next.",
+   "scene": {
+    "title": "Tech Guruji",
+    "sub": "One fan"
+   },
+   "audio": {},
+   "gag": "FIXED. SORT OF."
+  },
+  {
+   "id": "londonchai",
+   "by": "rahul",
+   "people": [
+    "rahul"
+   ],
+   "topics": [
+    "food",
+    "memories"
+   ],
+   "show": "tender",
+   "source": "Raining again. Made chai with London milk. It is not the same.",
+   "headline": "Rahul says London chai is not the same",
+   "anchor": "London is rainy again. Rahul made chai, and he says it is not the same.",
+   "sidekick": "Call him while the chai is still hot.",
+   "ask": "Ask him what is missing from the cup.",
+   "scene": {
+    "title": "From London",
+    "sub": "Rain and chai"
+   },
+   "audio": {},
+   "gag": "NOT THE SAME"
+  },
+  {
+   "id": "kite",
+   "by": "anjali",
+   "people": [
+    "anjali",
+    "krish"
+   ],
+   "topics": [
+    "funny"
+   ],
+   "show": "house",
+   "source": "Krish’s kite is stuck on the neighbour’s water tank. He says it lives there now.",
+   "headline": "Krish’s kite has moved next door",
+   "anchor": "Krish’s kite is stuck on the neighbour’s water tank. He says it lives there now.",
+   "sidekick": "New address, same kite!",
+   "ask": "Ask him if the kite pays rent.",
+   "scene": {
+    "title": "Griha pravesh",
+    "sub": "One kite"
+   },
+   "audio": {},
+   "gag": "NEW ADDRESS"
   }
  ],
  "tapes": [
@@ -978,6 +1222,34 @@
    "voice": 9,
    "story": "letters",
    "text": "Dada ki purani chitthiyan mil gayi. Ek padhi. Baaki kal."
+  },
+  {
+   "id": "c9",
+   "by": "poo",
+   "at": "5:25 pm",
+   "story": "lehenga",
+   "text": "tried 14 lehengas. best one got 7 out of 10."
+  },
+  {
+   "id": "c10",
+   "by": "dadi",
+   "at": "5:28 pm",
+   "story": "achaar",
+   "text": "Achaar dhoop mein rakh diya. Koi haath mat lagana."
+  },
+  {
+   "id": "c11",
+   "by": "nandini",
+   "at": "6:31 pm",
+   "story": "dabba",
+   "text": "Sent 4 steel dabbas next door with halwa. Not one came back."
+  },
+  {
+   "id": "c12",
+   "by": "rohan",
+   "at": "6:34 pm",
+   "story": "fan",
+   "text": "Fixed the ceiling fan. It now spins backwards."
   }
  ],
  "incoming": [
