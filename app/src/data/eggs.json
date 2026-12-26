@@ -1,0 +1,22 @@
+{
+  "words": [
+    { "id": "laddoo", "say": ["laddoo", "ladoo", "laddu"], "about": ["dadi"], "cue": "proud", "rain": "laddoo", "line": "Laddoos! Dadi counted eleven last night. There are nine now." },
+    { "id": "chappal", "say": ["chappal", "chappals"], "about": ["nandini"], "cue": "scold", "rain": "chappal", "line": "Nandini’s chappal has never missed. Duck!" },
+    { "id": "diwali", "say": ["diwali", "happy diwali"], "about": [], "cue": "card", "rain": "diya", "line": "Diwali at the Raichands’. Please do not sit on the diyas." },
+    { "id": "kheer", "say": ["kheer"], "about": ["nandini"], "cue": "love", "line": "Nandini’s kheer alert. Wash your hands first. Yes, even you." },
+    { "id": "bijli", "say": ["light gayi", "bijli", "bijli gayi", "power cut"], "about": ["dadi"], "cue": "thump", "dark": true, "line": "Bijli gayi! Dadi has already found the candle. She never lost it." },
+    { "id": "antakshari", "say": ["antakshari"], "about": ["dadi", "rohan", "yash"], "cue": "laugh", "line": "Antakshari! Dadi starts, Rohan cheats, and Yash says only old songs count." },
+    { "id": "chai", "say": ["chai"], "about": ["krish"], "cue": "ping", "line": "Chai for the whole house. Krish gets milk and pretends." },
+    { "id": "home", "say": ["i am home", "i’m home", "im home", "main aa gaya", "main aa gayi"], "about": ["nandini"], "cue": "love", "line": "The door is open. Nandini knew you were coming before the bell." },
+    { "id": "mogambo", "say": ["mogambo"], "about": ["yash"], "cue": "laugh", "line": "Mogambo is happy. Yash is not. Somebody has moved his glasses." }
+  ],
+  "taps": [
+    { "id": "carrom", "spot": "q-carrom", "about": ["yash"], "line": "The carrom queen went missing in 2009. Yash has looked everywhere except his own pocket." },
+    { "id": "remote", "spot": "q-remote", "about": ["yash"], "line": "The remote is still in its plastic. Yash says it is new. It is nine years old." },
+    { "id": "onechappal", "spot": "q-chappal", "about": [], "line": "One chappal. Moti has the other one, and he is not talking." },
+    { "id": "crow", "spot": "q-crow", "about": ["dadi", "rohan"], "line": "A crow on the railing. Dadi says somebody is coming home. Act surprised." },
+    { "id": "cooker", "spot": "q-cooker", "about": ["nandini", "rohan"], "line": "Three whistles. Nandini says four. This argument is older than Rohan." },
+    { "id": "lizard", "spot": "q-lizard", "about": ["poo"], "line": "The lizard. Poo has refused to enter this room since Tuesday." },
+    { "id": "antenna", "spot": "sign", "about": ["dadi"], "cue": "tune", "testcard": true, "line": "Rukawat ke liye khed hai. Dadi is adjusting the antenna." }
+  ]
+}

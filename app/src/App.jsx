@@ -11,6 +11,8 @@ import Home from './ui/Home.jsx';
 import TvFull from './ui/TvFull.jsx';
 import Ways from './ui/Ways.jsx';
 import PrankShow from './ui/PrankShow.jsx';
+import Secret from './ui/Secret.jsx';
+import { wordSecret, tapSecret, secretsFor, foundCount, nextPrank } from './core/eggs.js';
 import TalkIn from './ui/TalkIn.jsx';
 import { ROOM_NAMES, beside, QUIRKS } from './iso/rooms.js';
 import { picturesFor, waitingPrank, prankNews, newFor, makePrank, PRANKS } from './core/share.js';
@@ -136,13 +138,26 @@ export default function App() {
     say('');
   }
 
-  // Back from the news for the first time, a cousin has let too many Motis loose. It shows what a prank is.
+  // Back from the news, the next cousin has a prank ready. The first is Poo’s: too many Motis.
   function leaveTv() {
     close();
-    const s = get(), from = 'poo';
-    if (familyNow().id !== 'raichand' || s.viewer === from || s.noPranks.includes(s.viewer) || s.pranks.some(p => p.id === `hello-${s.viewer}`) || waitingPrank(s.pranks, s.viewer, at, s.noPranks)) return;
-    const prank = makePrank({ id: `hello-${s.viewer}`, from, to: s.viewer, kind: 'motis', words: 'Gotcha! Now you play one.', at: Date.now() });
+    const s = get();
+    if (familyNow().id !== 'raichand' || needsOf(s).easy || s.noPranks.includes(s.viewer) || waitingPrank(s.pranks, s.viewer, at, s.noPranks)) return;
+    const next = nextPrank(s.viewer, s.pranks);
+    const prank = next && makePrank({ ...next, at: Date.now() });
     if (prank) set({ pranks: [...s.pranks, prank] });
+  }
+
+  // A secret of the house: say what it has to say, once counted.
+  const [secret, setSecret] = useState(null);
+  function reveal(egg) {
+    const s = get(), id = familyNow().id;
+    const found = s.eggs.includes(egg.id) ? s.eggs : [...s.eggs, egg.id];
+    if (found !== s.eggs) set({ eggs: found });
+    voice.unlock();
+    voice.cue(egg.cue ?? 'ping');
+    if (egg.rain || egg.dark || egg.testcard) setSecret({ ...egg, at: Date.now() });
+    say(`${egg.line} Secret ${foundCount(found, id, s.viewer)} of ${secretsFor(id, s.viewer).length}.`);
   }
 
   // Words from the mic or the text box: Sarvam Prism picks the action, core/decide.js says what it means here.
@@ -157,6 +172,8 @@ export default function App() {
       setVoiceState('success');
       return say(`Heard: “${tidy(words)}”.`);
     }
+    const egg = wordSecret(words, familyNow().id, get().viewer);
+    if (egg) { setVoiceState('success'); return reveal(egg); }
     setVoiceState('thinking');
     say(`Heard: “${tidy(words)}”. One moment.`);
     const answer = shortcut(words) ? null : await askAction(words);
@@ -417,6 +434,8 @@ export default function App() {
     if (spot.kind === 'person') {
       return spot.id === state.viewer ? open('who') : open('person', { person: spot.id });
     }
+    const egg = tapSecret(spot.id, family.id, state.viewer);
+    if (egg) return reveal(egg);
     if (QUIRKS[spot.id]) { voice.cue('ping'); return say(QUIRKS[spot.id]); }
     if (OPENS[spot.id]) return open(OPENS[spot.id]);
     if (spot.id.startsWith('jar-')) return open('jar', { id: spot.id.slice(4) });
@@ -434,6 +453,8 @@ export default function App() {
   const waiting = entered && !card && !prank && !state.quiet ? waitingPrank(state.pranks, state.viewer, at, state.noPranks) : null;
   useEffect(() => { if (!waiting) return; const t = setTimeout(() => { voice.cue('ping'); setPrank(waiting); }, 2600); return () => clearTimeout(t); }, [waiting?.id]);
   useEffect(() => { setPrank(null); }, [state.viewer]);
+  // The cousins' own pranks own up after a while, so nobody is left with nine dogs over the house.
+  useEffect(() => { if (!prank || prank.found || !prank.id.startsWith('hello-')) return; const t = setTimeout(found, 9000); return () => clearTimeout(t); }, [prank?.id, prank?.found]);
   function found() { markPrank(prank.id, { found: Date.now() }); setPrank({ ...prank, found: Date.now() }); voice.cue('laugh'); }
   function afterPrank(what) { const p = prank; if (what === 'laugh') { markPrank(p.id, { laughed: true }); voice.cue('laugh'); } setPrank(null); if (what === 'call') open('person', { person: p.from }); else if (what === 'back') open('prank', { to: p.from }); else say(what === 'laugh' ? `${nameOf(p.from)} will hear that you laughed.` : ''); }
   // The one who set it up hears that it worked, and new pictures are mentioned once.
@@ -465,13 +486,14 @@ export default function App() {
       {entered && (
         <>
           {full ? <TvFull state={state} mark={mark} more={more} onMore={() => setMore(m => !m)} onMark={throwIt} onBack={leaveTv} onTell={() => open('say')} onSound={() => set({ muted: !state.muted })} />
-            : <TopBar barRef={topRef} family={family} muted={state.muted} onSound={() => set({ muted: !state.muted })} onOpen={open} />}
+            : <TopBar barRef={topRef} family={family} muted={state.muted} onSound={() => set({ muted: !state.muted })} onOpen={open} onSecret={() => { const egg = tapSecret('sign', family.id, state.viewer); if (egg) reveal(egg); }} />}
           {shown && (card.name !== 'tv' || full) && (
             <Card key={card.name + (card.person ?? '') + (card.id ?? '')} folded={card.name === 'tv' && !more} title={typeof shown.title === 'function' ? shown.title(card) : shown.title} line={shown.line} wide={shown.wide} small={shown.small} left={shown.left} onHome={close} cardRef={setCardEl}>
               {shown.Body && <shown.Body state={state} app={app} card={card} />}
             </Card>
           )}
           {!full && !prank && !(card && matchMedia('(max-width: 759px)').matches) && <Ways left={beside(at, -1)} right={beside(at, 1)} onGo={go} />}
+          {secret && <Secret key={secret.at} secret={secret} still={state.still || stillWanted()} onDone={() => setSecret(null)} />}
           {prank && <PrankShow prank={prank} relation={family.relation(state.viewer, prank.from)} still={state.still || stillWanted()} onFound={found} onDone={afterPrank} />}
           <Dock easy={needs.easy && !card} fresh={fresh.length} onOpen={open} dockRef={dockRef} inputRef={inputRef} card={card?.name ?? null} feedback={feedback} voiceState={voiceState} heard={heard}
             onSend={words => { voice.unlock(); act(words); }} onMic={mic} onRooms={() => open('rooms')} muted={state.muted} onSound={() => set({ muted: !state.muted })} />

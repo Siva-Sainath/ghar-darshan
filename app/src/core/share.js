@@ -25,6 +25,10 @@ export const PRANKS = {
   calls: { name: '42 missed calls', does: 'Their phone will not stop ringing.', reveal: 'It was only to ask if you have eaten.' },
   breaking: { name: 'Breaking news', does: 'The last laddoo is gone. Everyone is a suspect.', reveal: 'The laddoo is safe. Your secret too.', news: ['The last laddoo is missing', 'Everybody in this house is a suspect. Moti has already been questioned. He licked the officer.'] },
   motis: { name: 'Too many Motis', does: 'Nine of him run through the room.', reveal: 'There is only one Moti. Thankfully.' },
+  powercut: { name: 'Light gayi', does: 'A power cut. Only a candle will save them.', reveal: 'The bill is paid. Somebody was only at the switch.' },
+  monkey: { name: 'Monkey business', does: 'A monkey runs off with their glasses.', reveal: 'He only wanted a banana. Your glasses are on your head.' },
+  chappal: { name: 'Flying chappal', does: 'It comes straight at them. It never misses.', reveal: 'Thrown with love. It always is.' },
+  rishta: { name: 'Rishta aunty', does: 'The doorbell. Sharma aunty has brought a proposal.', reveal: 'Relax. Aunty only wanted a bowl of sugar.' },
 };
 export function makePrank({ id, from, to, kind, words = '', hindi, at, noPranks = [] }) {
   if (!PRANKS[kind] || !from || !to || from === to || noPranks.includes(to) || refusalFor(words)) return null;

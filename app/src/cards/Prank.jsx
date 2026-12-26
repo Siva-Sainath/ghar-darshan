@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { familyNow, membersOf, nameOf, playPrank, watchAs, set, get } from '../state/store.js';
 import { PRANKS } from '../core/share.js';
+import { secretsFor } from '../core/eggs.js';
 import { phraseIn } from '../voice/phrase.js';
 import { ROOM_NAMES } from '../iso/rooms.js';
 import Face from '../ui/Face.jsx';
@@ -12,6 +13,7 @@ export default function Prank({ state, app, card }) {
   const [words, setWords] = useState('');
   const [done, setDone] = useState(null);
   const [note, setNote] = useState('');
+  const secrets = secretsFor(familyNow(state).id, state.viewer), got = secrets.filter(e => state.eggs.includes(e.id));
   const mine = state.pranks.filter(p => p.from === state.viewer).slice(-4).reverse();
   const [busy, setBusy] = useState(false);
   async function play() {
@@ -49,6 +51,13 @@ export default function Prank({ state, app, card }) {
       )}
       {note && <p className="announce" role="alert">{note}</p>}
       {mine.length > 0 && <><h3>Your pranks</h3>{mine.map(p => <p key={p.id}>{PRANKS[p.kind].name}: {p.laughed ? `${nameOf(p.to)} laughed.` : p.found ? `${nameOf(p.to)} fell for it.` : `${nameOf(p.to)} hasn’t found it yet.`}</p>)}</>}
+      {secrets.length > 0 && (
+        <>
+          <h3>Secrets of the house: {got.length} of {secrets.length}</h3>
+          {got.length > 0 && <ul className="secrets">{got.map(e => <li key={e.id}>{e.line}</li>)}</ul>}
+          <p className="note">Tap the odd things in the rooms. Some words work too: try “{secrets.find(e => e.say && !state.eggs.includes(e.id))?.say[0] ?? 'chai'}”. The name board likes a good thump.</p>
+        </>
+      )}
       <label className="check"><input type="checkbox" checked={state.noPranks.includes(state.viewer)} onChange={e => set({ noPranks: e.target.checked ? [...get().noPranks, state.viewer] : get().noPranks.filter(x => x !== state.viewer) })} /><span>No pranks on me, please</span></label>
     </div>
   );

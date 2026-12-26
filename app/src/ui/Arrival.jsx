@@ -23,7 +23,7 @@ export default function Arrival({ name, onEnter, onNews, onTalk, boardRef, invit
             )}
           </>
         )}
-        <p className="note">{own ? 'What you choose is kept on this device.' : 'A pretend family with sample stories. What you choose is kept on this device.'}</p>
+        <p className="note">{own ? 'What you choose is kept on this device.' : 'Meet the Raichands, a pretend family with sample stories. Their house is full of secrets. What you choose is kept on this device.'}</p>
         {!own && <p className="fineprint">The Raichand names are a fan tribute to Kabhi Khushi Kabhie Gham. Not connected with the film or its makers.</p>}
       </div>
     </section>
