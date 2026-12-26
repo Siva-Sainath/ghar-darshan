@@ -8,7 +8,7 @@ const localApi = () => ({
   configureServer(server) {
     Object.assign(process.env, { SARVAM_LIMIT: '5000' }, loadEnv(server.config.mode, process.cwd(), 'SARVAM_'));
     server.middlewares.use('/api', async (req, res, next) => {
-      const name = req.url.split('?')[0].slice(1);
+      const asked = req.url.split('?')[0].slice(1), name = asked === 'news' ? 'agent' : asked; // as vercel.json does
       if (!['GET', 'POST'].includes(req.method) || !/^[a-z]+$/.test(name)) return next();
       const chunks = [];
       for await (const c of req) chunks.push(c);

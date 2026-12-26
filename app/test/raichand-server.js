@@ -1,6 +1,6 @@
 // The Raichands on a server made of fakes, for the tests of the ways in from outside.
 import { homeApi } from '../api/home.js';
-import { newsApi } from '../api/news.js';
+import { newsApi } from '../api/_news.js';
 import { fakeRedis } from './fake-redis.js';
 
 export const ENV = { KV_REST_API_URL: 'https://redis.example', KV_REST_API_TOKEN: 't', HOME_SECRET: 'x'.repeat(43) };

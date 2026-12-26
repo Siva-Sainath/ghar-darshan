@@ -6,7 +6,7 @@ import { Client as OldClient } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport as OldTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { agentApi, MODERN, LEGACY } from '../api/agent.js';
-import { newsApi, SENDS } from '../api/news.js';
+import { newsApi, SENDS } from '../api/_news.js';
 import { STATUSES, MOST_TEXT, MOST_ID } from '../api/_inbox.js';
 import { VIAS } from '../src/core/homelog.js';
 import { raichands, sarvam } from './raichand-server.js';

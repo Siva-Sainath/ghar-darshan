@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newsApi } from '../api/news.js';
+import { newsApi } from '../api/_news.js';
 import { agentApi } from '../api/agent.js';
 import { receive, familyNews } from '../api/_inbox.js';
 import { redisFrom } from '../api/_store.js';

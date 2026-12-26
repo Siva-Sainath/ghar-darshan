@@ -3,6 +3,7 @@
 // that open with `initialize`.
 import { json } from './_sarvam.js';
 import { callerOf, bodyOf } from './_door.js';
+import { newsApi } from './_news.js';
 import { receive, familyNews, STATUSES, MOST_TEXT, MOST_ID } from './_inbox.js';
 import { VIAS } from '../src/core/homelog.js';
 
@@ -157,5 +158,9 @@ export const agentApi = ({ env = process.env, send, ...tools } = {}) => async fu
     return reply(status, out);
   } catch { return reply(503, { error: 'resting' }); }
 };
-export const POST = agentApi();
+// The plain API at /api/news shares this function, because the free plan allows twelve. vercel.json sends it here,
+// marked, since which address a rewritten request carries is the host's choice.
+export const isNews = url => { const u = new URL(url); return u.pathname === '/api/news' || u.searchParams.get('as') === 'news'; };
+const agent = agentApi(), news = newsApi();
+export const POST = request => (isNews(request.url) ? news : agent)(request);
 export const GET = POST, DELETE = POST, OPTIONS = POST;

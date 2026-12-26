@@ -1,5 +1,5 @@
 // The same way in as the assistants have, as a plain API for shortcuts and scripts: POST sends, GET reads.
-// The key goes in the Authorization header only. public/openapi.json describes it.
+// It is served by api/agent.js. The key goes in the Authorization header only. public/openapi.json describes it.
 import { json } from './_sarvam.js';
 import { callerOf, bodyOf } from './_door.js';
 import { receive, familyNews } from './_inbox.js';
@@ -22,4 +22,3 @@ export const newsApi = ({ env = process.env, send, ...tools } = {}) => async fun
     return json(answer, code);
   } catch { return json({ error: 'resting' }, 503); }
 };
-export const GET = newsApi(), POST = GET;
