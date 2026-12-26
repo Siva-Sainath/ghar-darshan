@@ -9,7 +9,7 @@ import { remaster } from '../art/remaster.js';
 
 const mod = (v, m) => ((v % m) + m) % m, SIDE = 7.9, UP = 3.42; // the room's side and height with its roof edge, in metres
 // People and animals are drawn small, then brought to the room's detail with their edges smoothed.
-const fineOf = new WeakMap(), fine = c => { let f = fineOf.get(c); if (!f) fineOf.set(c, f = remaster(c, false)); return f; };
+const fineOf = new WeakMap(), fine = c => { if (c.fine) return c; let f = fineOf.get(c); if (!f) fineOf.set(c, f = remaster(c, false)); return f; };
 const cv = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 
 // ---- Moti and the cat, drawn with rounded blobs and one dark edge.
