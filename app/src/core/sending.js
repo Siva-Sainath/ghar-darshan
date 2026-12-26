@@ -1,5 +1,6 @@
 // What the small sending page says about the server's answer. Pure.
 export const STOPPED = { title: 'This code has stopped', why: 'Nothing was sent. Open “Send news from anywhere” in Ghar Darshan and scan the new code.' };
+export const BROKEN = { title: 'This code is not complete', why: 'Part of the link is missing, so nothing can be sent. Open “Send news from anywhere” in Ghar Darshan and scan the code again.' };
 
 export function answerWords({ status, headline, why }) {
   if (status === 'on air') return { tone: 'yes', title: 'On air', // A headline that only quotes them back adds nothing under their own words.

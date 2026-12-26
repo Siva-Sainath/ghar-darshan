@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { send, post, messagesOf, storyFor, membersOf, sayYes, keepOff, whoIs, borrowSeat, director, nameOf, withPhoto, familyNow, audienceOf } from '../state/store.js';
+import { send, post, updatesOf, storyFor, membersOf, sayYes, keepOff, whoIs, borrowSeat, director, nameOf, withPhoto, familyNow, audienceOf } from '../state/store.js';
 import { isShared } from '../state/sync.js';
 import { concerned, blocked, mayAir } from '../core/bulletin.js';
 import { consentOf } from '../state/store.js';
@@ -37,7 +37,7 @@ const short = file => new Promise(done => {
 const src = photo => (photo.startsWith('data:') || photo.startsWith('blob:') ? photo : `/photos/${photo}`);
 
 export default function Chat({ state, app }) {
-  const messages = messagesOf(state);
+  const messages = updatesOf(state);
   const members = membersOf(state);
   const [text, setText] = useState('');
   const [files, setFiles] = useState({ photos: [], video: null });
@@ -116,7 +116,7 @@ export default function Chat({ state, app }) {
     director.play(story, { justIn: true });
     app.say(`You are now ${nameOf(other)}.`);
   }
-  const reasons = m => state.results[m.id]?.trace?.map(t => t.result)
+  const reasons = m => (state.results[m.id] ?? state.read[m.id])?.trace?.map(t => t.result)
     ?? ['It looked like news.', `It is about ${storyFor(state, m).people.map(nameOf).join(' and ')}. They will not see it.`, 'Sample line with a script that was checked beforehand.'];
 
   return (

@@ -6,26 +6,28 @@ import '@fontsource-variable/anek-latin';
 import '@fontsource/shrikhand/latin-400.css';
 import './send.css';
 import Recorder from '../ui/Recorder.jsx';
-import { STOPPED, answerWords, failureWords } from '../core/sending.js';
+import { STOPPED, BROKEN, answerWords, failureWords } from '../core/sending.js';
 
 const EXAMPLE = 'I reached home and ate Maa’s dal.';
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
 function SendPage({ sent }) {
   const { key, name } = sent ?? {};
-  const [text, setText] = useState('');
+  const [text, setText] = useState(sent?.text ?? '');
   const [busy, setBusy] = useState(''), [note, setNote] = useState('');
   const [result, setResult] = useState(null);
   const [stopped, setStopped] = useState(!key);
   // The same words sent again after a failure are one message.
-  const id = useRef(newId());
+  const id = useRef(sent?.id ?? newId());
   const box = useRef(null), heading = useRef(null);
   const news = options => fetch('/api/news', { ...options, headers: { authorization: `Bearer ${key}`, ...options?.headers }, signal: AbortSignal.timeout(50_000) });
   // A stopped code is said at once, before anything is typed.
   useEffect(() => { if (key) news().then(res => res.status === 401 && setStopped(true), () => {}); }, []);
   useEffect(() => { heading.current?.focus(); }, [result, stopped]);
 
-  function change(words) { setText(words); setNote(''); id.current = newId(); }
+  function change(words) { setText(words); setNote(''); id.current = newId(); keep(words); }
+  // Words not sent yet survive a reload, in this tab only, and go with the code they were typed under.
+  function keep(words) { try { sessionStorage.setItem('ghar-send', JSON.stringify({ key, name, ...(words && { text: words, id: id.current }) })); } catch { /* private mode */ } }
   async function send(e) {
     e.preventDefault();
     if (!text.trim()) return setNote('Type or say something first.');
@@ -34,7 +36,7 @@ function SendPage({ sent }) {
       const res = await news({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: text.trim(), id: id.current, via: 'other' }) });
       const out = await res.json().catch(() => ({}));
       if (res.status === 401) setStopped(true);
-      else if (out.status) setResult({ ...answerWords(out), words: text.trim() });
+      else if (out.status) { setResult({ ...answerWords(out), words: text.trim() }); keep(''); }
       else setNote(failureWords(res.status));
     } catch { setNote(failureWords(0)); }
     setBusy('');
@@ -58,8 +60,8 @@ function SendPage({ sent }) {
       <p className="brand">Ghar Darshan</p>
       {stopped ? (
         <section className="sheet">
-          <h1 tabIndex={-1} ref={heading}>{STOPPED.title}</h1>
-          <p>{STOPPED.why}</p>
+          <h1 tabIndex={-1} ref={heading}>{(key ? STOPPED : BROKEN).title}</h1>
+          <p>{(key ? STOPPED : BROKEN).why}</p>
         </section>
       ) : result ? (
         <section className={`sheet result ${result.tone}`}>

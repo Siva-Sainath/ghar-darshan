@@ -141,6 +141,10 @@ test('a phone that scanned the code sends news, and private news waits for a yes
 
   // A typed line breaks in on the laptop. It is Rahul's own news, so it is seen from Dadi's seat.
   await phone.page.getByRole('textbox').fill(DAL);
+  // What was typed is still there after a reload, and nowhere but this tab.
+  await phone.page.reload();
+  await expect(phone.page.getByRole('textbox')).toHaveValue(DAL);
+  expect(await phone.stored()).not.toContain(DAL);
   const from = Date.now();
   await phone.click(/^Send$/);
   await expect.poll(() => rahul.page.locator('.tvfull canvas.news').getAttribute('aria-label'), { timeout: 10_000, intervals: [100] }).toMatch(/^JUST IN\. From Rahul’s phone\. Rahul wrote: I made my own dal/);
@@ -284,5 +288,15 @@ test('a phone that scanned the code sends news, and private news waits for a yes
     expect(await d.stored()).not.toContain(key);
     expect(d.errors).toEqual([]);
     await d.context.close();
+  }
+});
+
+test('a send link that lost its end says so, and never opens the house', async ({ page }) => {
+  for (const end of ['#send=!!', '#send=', '#send', '#send=a.b!!&n=Rahul']) {
+    await page.goto('about:blank');
+    await page.goto(`/${end}`);
+    await expect(page.getByRole('heading', { name: 'This code is not complete' }), end).toBeVisible();
+    await expect(page.getByRole('textbox')).toHaveCount(0);
+    await expect(page.locator('canvas')).toHaveCount(0);
   }
 });

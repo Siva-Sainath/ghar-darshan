@@ -79,6 +79,27 @@ test('a line or a picture from family updates asks first; several pictures with 
   expect(await sent(page)).toEqual([]);
 });
 
+test('a line told to everyone is in family updates, once, and not for the person it is about', async ({ page }) => {
+  const LINE = 'Rohan burnt the dal again and ate it anyway';
+  await comeHome(page);
+  await updates(page);
+  await page.locator('#line').fill(LINE);
+  await button(page, /^Send$/).click();
+  await asks(page, LINE);
+  await button(page, /^Everyone/).click();
+  await page.locator('.say').getByRole('button', { name: /^(Send|Tell)/ }).last().click();
+  await expect.poll(() => sent(page)).toEqual([LINE]);
+  await button(page, /^Close/).click();
+  await updates(page);
+  await expect(page.locator('.updates li.mine', { hasText: LINE })).toHaveCount(1);
+  await button(page, /^Close/).click();
+  await button(page, /^Settings/).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Rohan', exact: true }).click();
+  await button(page, /^Updates/).click();
+  await expect(page.locator('.updates li').first()).toBeVisible();
+  await expect(page.locator('.updates li', { hasText: LINE })).toHaveCount(0);
+});
+
 test('a voice note from family updates asks first, with the words written down', async ({ page, context }) => {
   await context.grantPermissions(['microphone']);
   await page.route('**/api/hear', r => r.fulfill({ json: { text: 'I had a fever all night', by: 'Dictate' } }));

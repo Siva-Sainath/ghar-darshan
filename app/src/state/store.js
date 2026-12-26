@@ -8,6 +8,7 @@ import { episodeFor } from '../core/episode.js';
 import { open as openGift } from '../core/gifts.js';
 import { answersTo } from '../core/family.js';
 import { checkPicture, makePrank, KEEP_PICTURES } from '../core/share.js';
+import { sharedUpdates } from '../core/updates.js';
 import { goodYear, titleFrom } from '../core/memories.js';
 import reactions from '../data/reactions.json';
 import { keepWaiting, chosen } from '../core/anywhere.js';
@@ -107,6 +108,11 @@ const voiced = (s, story) => {
 export const tonight = s => episodeFor(audienceOf(s), storiesOf(s), membersOf(s), showState(s)).items;
 export const nameOf = id => familyNow().people.find(p => p.id === id)?.name ?? (id === 'desk' ? 'The family album' : id);
 export const messagesOf = s => [...familyNow(s).chat.map(m => ({ ...m, storyId: m.story })), ...s.sent];
+// The Family updates list: the chat, and everything told to everyone since, in the order it came.
+export const updatesOf = s => [
+  ...familyNow(s).chat.map(m => ({ ...m, storyId: m.story })),
+  ...[...s.sent, ...sharedUpdates(s, s.viewer, story => mayAir(story, [s.viewer], membersOf(s), consentOf(s)))].sort((a, b) => (a.sentAt ?? 0) - (b.sentAt ?? 0)),
+];
 
 // Their own message in your language and their voice, when they said yes to that.
 export const isShe = id => { const sex = familyNow().tree?.[id]?.sex; return sex ? sex === 'f' : undefined; };
@@ -129,8 +135,8 @@ globalThis.addEventListener?.('pagehide', watched);
 export const answersIn = (s = state) => ({ ...reactions, seeded: familyNow(s).reactions });
 const clock = () => new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
 export const storyFor = (s, message) => {
-  const id = s.results[message.id]?.storyId ?? message.storyId;
-  const found = s.results[message.id]?.story ?? familyNow(s).stories.find(x => x.id === id);
+  const known = s.results[message.id] ?? s.read[message.id], id = known?.storyId ?? message.storyId;
+  const found = known?.story ?? familyNow(s).stories.find(x => x.id === id);
   return found ? withPhoto(voiced(s, found)) : null;
 };
 export const canAir = (s, story) => mayAir(story, audienceOf(s), membersOf(s), consentOf(s));
