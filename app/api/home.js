@@ -1,0 +1,103 @@
+// The shared home, so two phones can be in one family. { op: 'open' | 'add' | 'since', ... }
+// Who you are comes from your key alone, and what you may read is decided here, never on the phone.
+import { createHash, randomBytes } from 'node:crypto';
+import { guard } from './_guard.js';
+import { json } from './_sarvam.js';
+import { redisFrom, homes, KEEP_SECONDS } from './_store.js';
+import { keyFor, readKey, secretFrom } from './_key.js';
+import { inviteLink, readInvite } from '../src/core/invite.js';
+import { FAMILIES, familyOf } from '../src/core/families.js';
+import { check, homePeople, visibleTo } from '../src/core/homelog.js';
+
+const BIGGEST = 250_000;
+// Per visitor and hour. A phone asks `since` every five seconds, and a family may share one address.
+const OFTEN = { open: 5, add: 300, since: 3000 };
+
+// The family is cleaned by the same rules as an invitation link, because it is made into one and read back.
+function familyFrom({ family, own }) {
+  if (family !== undefined) return FAMILIES.some(f => f.id === family) && own === undefined ? { family } : null;
+  if (!own || typeof own !== 'object') return null;
+  const link = inviteLink('', { family: 'own', own: { told: own, fid: 'home' }, as: '' });
+  const read = readInvite(link.slice(1));
+  return read?.own ? { own: read.own.told } : null;
+}
+
+async function open(body, redis, secret, request) {
+  // The brake in guard() is per running server. Opening a home is counted in the database too, so it holds across all of them.
+  if (process.env.VERCEL) {
+    const from = request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0] ?? 'local';
+    const count = `opened:${createHash('sha256').update(from).digest('base64url').slice(0, 16)}`;
+    await redis('SET', count, 0, 'EX', 3600, 'NX');
+    if (await redis('INCR', count) > OFTEN.open) return json({ error: 'resting' }, 429);
+  }
+  let record = null, people = [];
+  try { record = familyFrom(body); if (record) people = homePeople(record); } catch { record = null; }
+  if (!record || new Set(people.map(p => p.id)).size !== people.length) return json({ error: 'no such family' }, 400);
+  if (!people.some(p => p.id === body.as)) return json({ error: 'unknown person' }, 400);
+  const home = randomBytes(16).toString('hex');
+  await homes(redis).open(home, record);
+  const all = Object.fromEntries(people.map(p => [p.id, keyFor(home, p.id, secret)]));
+  return json({ key: all[body.as], keys: all, days: KEEP_SECONDS / 86400 });
+}
+
+// A sample family's own stories are on every phone already, so they are not in the log.
+function written(record, id) {
+  const s = record.family && familyOf(record.family).stories.find(x => x.id === id);
+  return s ? { by: s.by, about: s.people.filter(p => p !== s.by) } : null;
+}
+// What a reaction or reply answers, if the sender can see it. Hidden and not there get the same answer.
+async function answeredBy(store, home, record, storyId, person) {
+  if (typeof storyId !== 'string' || storyId.length > 80) return null;
+  const found = written(record, storyId) ?? await store.answered(home, storyId) ?? (storyId.startsWith('m-') ? await store.answered(home, storyId.slice(2)) : null);
+  return found && visibleTo({ ...found, kind: 'story' }, person) ? found : null;
+}
+
+async function add(body, redis, who) {
+  const store = homes(redis), record = await store.family(who.home);
+  if (!record) return json({ error: 'gone' }, 410);
+  const thing = body.thing;
+  if (!thing || typeof thing !== 'object' || Array.isArray(thing)) return json({ error: 'bad thing' }, 400);
+  let known;
+  if (thing.kind === 'react' || thing.kind === 'reply') {
+    const storyId = thing.body?.storyId ?? undefined;
+    if (storyId !== undefined) {
+      known = await answeredBy(store, who.home, record, storyId, who.person);
+      if (!known) return json({ error: 'no such story' }, 400);
+    }
+  } else if (thing.kind === 'story') known = written(record, thing.body?.id) ?? undefined; // a sample line: who it is about is already written down
+  // `by` comes last, so whatever the phone said is written over.
+  const checked = check({ ...thing, by: who.person }, homePeople(record), known);
+  if (!checked.ok) return json({ error: checked.why }, checked.why === 'too big' ? 413 : 400);
+  const n = await store.add(who.home, checked.thing);
+  return n < 0 ? json({ error: 'gone' }, 410) : json({ n });
+}
+
+async function since(body, redis, who) {
+  const after = body.after ?? 0;
+  if (!Number.isSafeInteger(after) || after < 0) return json({ error: 'bad number' }, 400);
+  const got = await homes(redis).since(who.home, after);
+  if (!got) return json({ error: 'gone' }, 410);
+  // `next` passes over what was held back too, and nothing else here says that anything was.
+  return json({ next: got.next, things: got.things.filter(t => visibleTo(t, who.person)) });
+}
+
+export const homeApi = ({ env = process.env, send } = {}) => async function (request) {
+  if (Number(request.headers.get('content-length') ?? 0) > BIGGEST) return json({ error: 'too big' }, 413);
+  const raw = await request.text().catch(() => '');
+  if (raw.length > BIGGEST) return json({ error: 'too big' }, 413);
+  let body = null;
+  try { body = JSON.parse(raw); } catch { /* not JSON */ }
+  const op = Object.hasOwn(OFTEN, body?.op) ? body.op : null;
+  const stop = guard(request, `home-${op}`, OFTEN[op] ?? 60);
+  if (stop) return stop;
+  const redis = redisFrom(env, send), secret = secretFrom(env);
+  if (!redis || !secret) return json({ error: 'not set up' }, 503);
+  if (!op) return json({ error: 'say what to do' }, 400);
+  try {
+    if (op === 'open') return await open(body, redis, secret, request);
+    const who = readKey(body.key, secret);
+    if (!who) return json({ error: 'bad key' }, 403);
+    return await (op === 'add' ? add : since)(body, redis, who);
+  } catch { return json({ error: 'resting' }, 503); }
+};
+export const POST = homeApi();

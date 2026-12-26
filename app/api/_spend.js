@@ -1,8 +1,9 @@
 // The purse. Everyone who opens the public link spends the same Sarvam credits (1 credit is ₹1), so what is spent is
-// kept in one small file in Vercel Blob. A server takes ₹1 at a time from it before spending, and the file is only
-// changed if nobody else changed it first, so the limit holds however many servers run. If the file can't be
-// reached, nothing is spent: the show still plays, with its recorded voices.
+// kept in one place: in Redis where there is one, else in one small file in Vercel Blob. A server takes ₹1 at a time
+// from it before spending, and it is only changed if nobody else changed it first, so the limit holds however many
+// servers run. If it can't be reached, nothing is spent: the show still plays, with its recorded voices.
 import { get, put } from '@vercel/blob';
+import { redisFrom } from './_store.js';
 
 const FILE = 'purse.json', BLOCK = 1;
 const JUDGING = Date.parse('2026-12-30T00:00:00+05:30');
@@ -16,7 +17,8 @@ export function limits(now, env = process.env) {
 // The purse after taking `amount`, or null when it is not allowed.
 export function taking(purse, amount, now, limit) {
   const day = dayIn(now), today = purse.day === day ? purse.today : 0;
-  if (purse.spent + amount > limit.all || today + amount > limit.day) return null;
+  // Written this way round so that a limit or a total that is not a number lets nothing through.
+  if (!(purse.spent + amount <= limit.all && today + amount <= limit.day)) return null;
   return { spent: purse.spent + amount, day, today: today + amount };
 }
 
@@ -28,7 +30,36 @@ const blob = {
   write: (purse, etag) => put(FILE, JSON.stringify(purse), { access: 'private', contentType: 'application/json', addRandomSuffix: false, ...(etag ? { ifMatch: etag, allowOverwrite: true } : { allowOverwrite: false }) }),
 };
 
-export function createPurse(store = blob, clock = Date.now, limit = limits) {
+// The new purse goes in only if the old one is still what was read. '' means there was none.
+export const SWAP = `
+if (redis.call('GET', KEYS[1]) or '') ~= ARGV[1] then return 0 end
+redis.call('SET', KEYS[1], ARGV[2])
+return 1`;
+const sound = p => {
+  if (![p?.spent, p?.today].every(n => Number.isFinite(n) && n >= 0) || typeof p.day !== 'string') throw new Error('purse unreadable');
+  return p;
+};
+// The same two moves as the file, on Redis. The first time, what was spent so far is copied from `old`, the file;
+// if that can't be read either, this throws and nothing is spent. A Redis that fails never falls back to the file,
+// which by then is behind.
+export function redisPurse(redis, old) {
+  return {
+    async read() {
+      const kept = await redis('GET', 'purse');
+      if (kept !== null) return { purse: sound(JSON.parse(kept)), etag: kept };
+      return { purse: sound(old ? (await old.read()).purse : { spent: 0, day: '', today: 0 }) };
+    },
+    async write(next, etag) {
+      if (await redis('EVAL', SWAP, 1, 'purse', etag ?? '', JSON.stringify(next)) !== 1) throw new Error('changed');
+    },
+  };
+}
+export function purseStore(env = process.env, send) {
+  const redis = redisFrom(env, send);
+  return redis ? redisPurse(redis, env.BLOB_READ_WRITE_TOKEN || env.BLOB_STORE_ID ? blob : null) : blob;
+}
+
+export function createPurse(store = purseStore(), clock = Date.now, limit = limits) {
   let inHand = 0, turn = Promise.resolve();
   async function take(cost) {
     if (inHand >= cost) { inHand -= cost; return true; }
