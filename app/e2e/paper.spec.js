@@ -68,7 +68,7 @@ test('the picture says who it is about first, and is a real page 1080 wide', asy
 
 test('printing gives one A4 sheet with the paper and nothing else of the app', async ({ page }) => {
   await open(page);
-  await expect(page.locator('.paper-print figure img')).not.toHaveClass('waiting');
+  await expect(page.locator('.paper-print img.waiting')).toHaveCount(0);
   const pdf = await page.pdf({ preferCSSPageSize: true });
   expect(pdf.toString('latin1').match(/\/Type\s*\/Page(?!s)/g)).toHaveLength(1);
   await page.emulateMedia({ media: 'print' });
@@ -79,7 +79,9 @@ test('printing gives one A4 sheet with the paper and nothing else of the app', a
 });
 
 test('the paper is one tap from the end of the news and from Settings', async ({ page }) => {
-  await button(page, /Watch tonight/).click();
+  await comeIn(page);
+  await page.fill('#prompt', 'what is the news');
+  await page.keyboard.press('Enter');
   const again = page.getByRole('button', { name: 'Watch again' });
   await expect(async () => {
     if (!(await again.isVisible())) await button(page, /^Next/).click({ timeout: 1000 });
