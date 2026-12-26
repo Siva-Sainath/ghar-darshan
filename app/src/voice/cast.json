@@ -13,5 +13,25 @@
   "krish": "nupur_en_kids",
   "poo": "sophia_en_conversational",
   "rahul": "ojas_en_social"
+ },
+ "slots": {
+  "tara": "tara",
+  "bua": "bua",
+  "dadi": "older-f", "ammamma": "older-f", "ila": "older-f", "leela": "older-f", "nandini": "older-f", "maaji": "older-f", "bebe": "older-f", "manjit": "older-f", "sunita": "older-f",
+  "yash": "older-m", "raghavan": "older-m", "harish": "older-m", "babuji": "older-m", "vinod": "older-m", "baldev": "older-m",
+  "anjali": "younger-f", "poo": "younger-f", "pinky": "younger-f", "meenu": "younger-f", "gurleen": "younger-f",
+  "rahul": "younger-m", "rohan": "younger-m", "krish": "younger-m", "kabir": "younger-m", "ronak": "younger-m", "arjun": "younger-m", "unni": "younger-m", "golu": "younger-m", "harpreet": "younger-m"
+ },
+ "tongues": {
+  "hi": { "tara": "kavya_hi_conversational", "bua": "roopa_hi_companion", "older-f": "shilpa_hi_narration", "older-m": "anand_hi_documentary", "younger-f": "sarika_hi_conversation", "younger-m": "kabir_hi_conversational" },
+  "ta": { "tara": "meenakshi_ta_narration", "bua": "nila_ta_customer", "older-f": "thenmozhi_ta_customer", "older-m": "senthil_ta_documentary", "younger-f": "nila_ta_customer", "younger-m": "vijay_ta_narration" },
+  "te": { "tara": "kavitha_te_conversation", "bua": "sravani_te_companion", "older-f": "lavanya_te_narration", "older-m": "venkat_te_narration", "younger-f": "pooja_te_conversation", "younger-m": "charan_te_companion" },
+  "kn": { "tara": "chaitra_kn_conversation", "bua": "sahana_kn_customer", "older-f": "hamsa_kn_narration", "older-m": "prajwal_kn_narration", "younger-f": "spoorthi_kn_customer", "younger-m": "chetan_kn_conversation" },
+  "ml": { "tara": "anagha_ml_companion", "bua": "nimisha_ml_companion", "older-f": "nimisha_ml_companion", "older-m": "sreejith_ml_customer", "younger-f": "anagha_ml_companion", "younger-m": "midhun_ml_companion" },
+  "mr": { "tara": "ishita_mr_conversational", "bua": "rupali_mr_stories", "older-f": "mrunal_mr_narration", "older-m": "mukul_mr_stories", "younger-f": "neha_mr_narration", "younger-m": "nilesh_mr_conversation" },
+  "gu": { "tara": "pooja_gu_conversational", "bua": "pooja_gu_customer", "older-f": "pooja_gu_customer", "older-m": "bhavik_gu_conversation", "younger-f": "pooja_gu_customer", "younger-m": "bhavik_gu_conversation" },
+  "pa": { "tara": "harpreet_pa_narration", "bua": "harpreet_pa_narration", "older-f": "harpreet_pa_narration", "older-m": "jaspal_pa_banking", "younger-f": "harpreet_pa_narration", "younger-m": "anand_pa_conversation" },
+  "bn": { "tara": "roopa_bn_conversational", "bua": "roopa_bn_conversational", "older-f": "roopa_bn_conversational", "older-m": "arnab_bn_conversation", "younger-f": "roopa_bn_conversational", "younger-m": "arnab_bn_conversation" },
+  "od": { "tara": "rashmita_or_companion", "bua": "soumya_or_stories", "older-f": "subhashree_or_customer", "older-m": "prasanta_or_documentary", "younger-f": "snigdha_or_customer", "younger-m": "niranjan_or_companion" }
  }
 }
