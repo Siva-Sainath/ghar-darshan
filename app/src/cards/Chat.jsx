@@ -7,6 +7,8 @@ import { isNews } from '../core/feed.js';
 import Recorder from '../ui/Recorder.jsx';
 import Face from '../ui/Face.jsx';
 import Icon from '../ui/Icon.jsx';
+import personas from '../data/personas.json';
+import { CAST } from '../core/cast.js';
 
 // A photo, made small enough to keep on this device.
 const shrink = file => new Promise((done, fail) => {
@@ -39,6 +41,12 @@ export default function Chat({ state, app, card }) {
   const [note, setNote] = useState('');
   const [imported, setImported] = useState(null);
   const end = useRef(null), list = useRef(null);
+  // Tap a face to read only theirs, and to be reminded who they are.
+  const [only, setOnly] = useState(null);
+  const from = [...new Set(messages.map(m => m.by))];
+  const persona = only && personas[only];
+  const about = useRef(null);
+  useEffect(() => { about.current?.scrollIntoView({ block: 'start' }); }, [only]);
   const seen = useRef(null);
   const onTv = m => { const story = storyFor(state, m); return story && !blocked(story, members, consentOf(state)) ? story : null; };
   const news = messages.filter(onTv).map(m => m.id);
@@ -70,7 +78,7 @@ export default function Chat({ state, app, card }) {
     const sample = familyNow(state).suggestions[state.viewer]?.find(x => x.text === words);
     setText(''); setFiles({ photos: [], video: null });
     const out = await send(words, { story: sample?.story, photos: files.photos.length ? files.photos : undefined, video: files.video ?? undefined });
-    setNote(out.result.kind === 'refused' ? out.result.why : out.result.kind === 'chat' ? 'Sent to the chat. It is ordinary talk, so it stays here.' : '');
+    setNote(out.result.kind === 'refused' ? out.result.why : out.result.kind === 'chat' ? 'Added to updates. It is ordinary talk, so it stays here.' : '');
   }
   async function readExport(e) {
     const file = e.target.files[0];
@@ -104,14 +112,26 @@ export default function Chat({ state, app, card }) {
 
   return (
     <>
-      <ol className="chat" ref={list}>
-        {messages.map(m => {
+      <div className="cast" role="group" aria-label="Whose updates">
+        <button type="button" className="who-tab" aria-pressed={!only} onClick={() => setOnly(null)}><span className="all"><Icon name="people" size={28} /></span>All</button>
+        {from.map(id => <button type="button" key={id} className="who-tab" style={{ '--who': CAST[id]?.colour }} aria-pressed={only === id} onClick={() => setOnly(only === id ? null : id)}><Face id={id} size={52} />{id === state.viewer ? 'You' : nameOf(id)}</button>)}
+      </div>
+      {persona && (
+        <div className="persona" ref={about} style={{ '--who': CAST[only]?.colour }}>
+          <h3>{nameOf(only)}{CAST[only] && <small>{CAST[only].title}</small>}</h3>
+          <p>{persona.is}</p>
+          <p className="says">&ldquo;{persona.hello}&rdquo;</p>
+          {only !== state.viewer && <button type="button" className="btn small" onClick={() => app.open('person', { person: only })}><Icon name="phone" size={24} />Call {nameOf(only)}</button>}
+        </div>
+      )}
+      <ol className="chat updates" ref={list}>
+        {messages.filter(m => !only || m.by === only).map(m => {
           const story = onTv(m);
           return (
-            <li key={m.id} data-id={m.id} className={m.by === state.viewer ? 'mine' : ''}>
-              {m.by !== state.viewer && <Face id={m.by} size={40} />}
+            <li key={m.id} data-id={m.id} className={m.by === state.viewer ? 'mine' : ''} style={{ '--who': CAST[m.by]?.colour }}>
+              <Face id={m.by} size={44} />
               <div className="bubble">
-                <p className="meta"><b>{m.by === state.viewer ? 'You' : nameOf(m.by)}</b> {m.at}</p>
+                <p className="meta"><b>{m.by === state.viewer ? 'You' : nameOf(m.by)}</b>{CAST[m.by] && <i>{CAST[m.by].title}</i>}<time>{m.at}</time></p>
                 {m.art && <p>Good morning picture</p>}
                 {(m.photos ?? (m.photo ? [m.photo] : [])).map((p, i) => <img key={i} src={src(p)} alt="Photo from the sender" />)}
                 {m.video && <video src={m.video} controls playsInline />}
@@ -155,8 +175,8 @@ export default function Chat({ state, app, card }) {
 
       {suggestion && <button type="button" className="btn suggestion" onClick={() => setText(suggestion.text)}>Use this line: {suggestion.text}</button>}
       <form className="compose" onSubmit={submit}>
-        <label className="sr-only" htmlFor="line">Write to the family</label>
-        <textarea id="line" rows="2" value={text} onChange={e => setText(e.target.value)} placeholder="Write to the family" />
+        <label className="sr-only" htmlFor="line">Add your update</label>
+        <textarea id="line" rows="2" value={text} onChange={e => setText(e.target.value)} placeholder="Add your update" />
         <button type="submit" className="btn primary"><Icon name="send" size={24} />Send</button>
       </form>
       <div className="choices">

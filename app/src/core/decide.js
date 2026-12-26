@@ -31,7 +31,7 @@ export function shortcut(words) {
   // Kept on the device: these words are never sent off to be understood.
   const own = findTell(t);
   if (own && isPrivate(own)) return 'private';
-  if (/^(open |show )?(the )?(family )?(chat|messages)$/.test(t)) return 'chat';
+  if (/^(open |show )?(the )?(family )?(chat|messages|updates)$/.test(t)) return 'chat';
   return null;
 }
 
@@ -76,8 +76,8 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
     case 'pictures': return { say: 'Here are the family’s pictures.', open: 'pictures' };
     case 'prank': return { say: named ? `Poor ${name(named)}. Which one?` : 'Who’s it for?', open: 'prank', params: { to: named } };
     case 'settings': return { say: 'Here are your settings.', open: 'easy' };
-    case 'chat': return { say: 'Here’s the family chat.', open: 'chat' };
-    case 'share': return { say: 'It’s written in the family chat. Press Send when you’re ready.', open: 'chat', params: { words: words.replace(SHARE, '').trim() } };
+    case 'chat': return { say: 'Here are the family updates.', open: 'chat' };
+    case 'share': return { say: 'It’s written in family updates. Press Send when you’re ready.', open: 'chat', params: { words: words.replace(SHARE, '').trim() } };
     case 'react': {
       if (!onAir) return { say: 'Nothing is playing just now. Put on the TV and answer then.', offer: news.offer };
       return { say: 'Sending that to the TV.', do: 'react', kind: Object.keys(REACTIONS).find(k => REACTIONS[k].test(t)) ?? 'love' };
@@ -87,8 +87,8 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
     case 'gift':
     case 'support': {
       const what = action === 'gift' ? 'Leaving gifts' : 'Sending a hug from here';
-      const to = named ? `You can send ${name(named)} a few words in the family chat.` : 'You can send a few words in the family chat.';
-      return soon(what, { say: to, offer: { label: 'Open the chat', plan: { say: 'Here’s the family chat.', open: 'chat' } } });
+      const to = named ? `You can send ${name(named)} a few words in family updates.` : 'You can send a few words in family updates.';
+      return soon(what, { say: to, offer: { label: 'Open updates', plan: { say: 'Here are the family updates.', open: 'chat' } } });
     }
     case 'cooking': {
       const dish = DISHES.find(d => new RegExp(`\\b${d}\\b`).test(t)) ?? null;

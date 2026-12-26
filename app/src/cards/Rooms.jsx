@@ -4,7 +4,7 @@ import Icon from '../ui/Icon.jsx';
 
 // What you came for first, then the rooms.
 const DO = [['tv', 'tv', 'Family news'], ['say', 'mic', 'Tell the family'], ['everyone', 'phone', 'Call someone'], ['picture', 'photo', 'Share a picture'], ['prank', 'prank', 'Play a prank'], ['notes', 'heart', 'Left for you']];
-const CHAT = ['chat', 'people', 'Family chat'];
+const CHAT = ['chat', 'people', 'Updates'];
 const ALSO = [['radio', 'radio', 'Radio'], ['invite', 'people', 'Bring family in']];
 
 export default function Rooms({ state, app }) {

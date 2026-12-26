@@ -41,7 +41,7 @@ export default function Compose({ state, card, app }) {
     if (!words && !clip) return;
     if (c.to === 'all') {
       const out = await send(words, clip ? { voice: clip.seconds, clip: clip.clip } : {});
-      setDone(out.result.kind === 'refused' ? out.result.why : out.result.kind === 'chat' || out.result.kind === undefined ? 'It’s in the family chat on this device.' : 'It’s in the family chat on this device, and can be on their TV.');
+      setDone(out.result.kind === 'refused' ? out.result.why : out.result.kind === 'chat' || out.result.kind === undefined ? 'It’s in family updates on this device.' : 'It’s in family updates on this device, and can be on their TV.');
     } else {
       addNote({ to, text: words, clip: clip?.clip, seconds: clip?.seconds, room: c.room, private: c.private, about: `${card.type}:${card.id}` });
       setDone(`Kept for ${nameOf(to)} on this device. Only ${nameOf(to)} will see it, never the TV.`);

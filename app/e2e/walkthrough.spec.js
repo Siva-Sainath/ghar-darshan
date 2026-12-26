@@ -54,7 +54,7 @@ test('calling a made-up family member is never a dead end', async ({ page }) => 
   await button(page, /Watch tonight/).click();
   await button(page, /^Back/).click();
   await button(page, /^More/).click();
-  await expect(button(page, /^Family chat/)).toBeVisible();
+  await expect(button(page, /^Updates/)).toBeVisible();
   await accessible(page, 'more');
   await button(page, /^Call someone/).click();
   await button(page, /^Dadi/).click();

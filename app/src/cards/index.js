@@ -26,7 +26,7 @@ import { nameOf, familyNow } from '../state/store.js';
 
 export const CARDS = {
   tv: { title: 'Family TV', Body: Tv },
-  chat: { title: 'Family chat', Body: Chat },
+  chat: { title: 'Family updates', Body: Chat },
   radio: { title: 'Radio', Body: Radio },
   see: { title: 'Family TV, no sound', wide: true, Body: See },
   everyone: { title: 'Call your family', line: 'Who’s around just now.', Body: Everyone },
