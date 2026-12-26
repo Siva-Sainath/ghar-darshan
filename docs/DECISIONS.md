@@ -28,3 +28,4 @@
 | Mayura's own English letters, not the transliterate endpoint | That one slipped Hindi words into Telugu and Odia | Nothing |
 | "Watch tonight's news" on the front door | Five steps stood between a visitor and the point of it | They start in a sample family |
 | Every prank ends with "Call" | Laughing together is the reason, the call is the goal | Nothing |
+| The newspaper prints only what may leave the house, and asks who it is about before sending | A sheet on the fridge or in a group chat is read by people the reader did not choose | Quiet and big news is on the TV, never on the paper |

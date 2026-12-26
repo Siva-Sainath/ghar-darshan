@@ -29,6 +29,8 @@ body:has(.card .paper-sheet) .ways { display: none; }
 .paper-sheet figure { margin-bottom: 8px; }
 .paper-sheet figure img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--on-surface); }
 .paper-sheet img.waiting { filter: grayscale(1); }
+/* On a laptop the lead photograph leaves room for the words under it. */
+.card .paper-sheet figure img { max-height: 36vh; }
 .paper-sheet figcaption { font-size: .8em; }
 .paper-lead:not([lang]) .paper-text::first-letter { float: left; margin: .04em .1em 0 0; font-size: 3.1em; font-weight: 700; line-height: .9; color: var(--brand); }
 .paper-side, .paper-seconds { display: grid; gap: 18px; align-content: start; }
