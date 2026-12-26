@@ -92,20 +92,23 @@
 .cold-who span { display: grid; font: 700 24px/1.2 var(--read); color: var(--brand); }
 .cold-who time { font-size: 17px; font-weight: 500; color: #7a5a52; }
 .cold-words { font: 700 clamp(32px, 5vw, 68px)/1.16 var(--read); text-wrap: balance; overflow-wrap: anywhere; }
-.cold-line { margin: 0; max-width: 24em; text-align: center; text-wrap: balance; font: 600 clamp(20px, 2.1vw, 29px)/1.35 var(--read); color: var(--on-stage); animation: cold-rise .4s .45s both; }
+.cold-line { margin: 0; max-width: 24em; padding: 8px 18px; text-align: center; text-wrap: balance; font: 600 clamp(20px, 2.1vw, 29px)/1.35 var(--read); color: var(--on-stage); background: rgb(18 12 40 / .86); border-radius: var(--radius-l); animation: cold-rise .3s both; }
 @keyframes cold-pop { from { opacity: 0; transform: translateY(18px) scale(.86); } }
-@keyframes cold-rise { from { opacity: 0; transform: translateY(8px); } }
+/* The line only slides: fading in late left it too faint to read for much of the time it is up. */
+@keyframes cold-rise { from { transform: translateY(8px); } }
 .cold.fly { pointer-events: none; }
 .cold.fly .cold-room { animation: cold-gone .42s .3s both; }
 .cold.fly .cold-line { animation: cold-gone .18s both; }
 @keyframes cold-gone { to { opacity: 0; } }
 .tvwords .caption.cold-open .caption-words, .tvwords .caption.cold-open .btn.more { visibility: hidden; }
 /* With less motion nothing flies: the message fades into the news. */
-:root[data-still] .cold-bubble, :root[data-still] .cold-line { animation: cold-fade .3s both; }
+:root[data-still] .cold-bubble { animation: cold-fade .3s both; }
+:root[data-still] .cold-line { animation: none; }
 :root[data-still] .cold.fly { animation: cold-gone .5s .2s both; }
 :root[data-still] .cold.fly .cold-room, :root[data-still] .cold.fly .cold-line { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .cold-bubble, .cold-line { animation: cold-fade .3s both; }
+  .cold-bubble { animation: cold-fade .3s both; }
+  .cold-line { animation: none; }
   .cold.fly { animation: cold-gone .5s .2s both; }
   .cold.fly .cold-room, .cold.fly .cold-line { animation: none; }
 }

@@ -8,6 +8,7 @@ Defined once in `app/src/design.css`: brand maroon, marigold accent, paper surfa
 ## TV
 - Each kind of story is a programme with its own name, colour, motif and badge (`app/src/core/programmes.js`). A new story type gets an entry there.
 - The news is filmed inside the family's own house (`app/src/core/stage.js`, `app/src/ui/stage.js`): the room fits the story, the sender stands in it, anyone else the story is about stands with them, and the photo is a snapshot beside them. A picture somebody really sent keeps the whole screen, with the sender's framed portrait.
+- While Tara tells a story that has a photo, the picture cuts to it: the pinned snapshot grows to fill the screen (a quiet or sensitive story cross-fades), drifts slowly, and goes back to its place when somebody else speaks. Their message stays up, and "Sample photo" sits just above it.
 - Room pictures are baked into `app/public/rooms/`. After changing how the house is drawn, run `node scripts/bake-rooms.mjs` with the dev server up.
 - Between shows the family who sent tonight's news stands in the living room.
 - Opening the TV shows a short burst of static. It is skipped when the person asks for less motion.

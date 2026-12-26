@@ -122,21 +122,22 @@ function onSet(g, w, h, f, area, u, tall, lay = {}) {
     // Never up under the buttons.
     const up = snapshot(g, f.img, w * (tall ? .59 : .66), Math.max(area * (tall ? .3 : .4), tall ? (f.head ?? 0) + half : 0), across, f.sample ? 'Sample photo' : '', u, t, font, hidden);
     boxes.photo = up.box;
+    boxes.sample = up.label;
     lay.pin = up.pin;
   }
   if (!hidden) air(g, w, area, u, t);
   return boxes;
 }
 
-// Tara is telling it, so the picture is their photograph. The people are only reported while they can be seen,
-// and a sample photo goes on saying so, up in the corner that the buttons and answers leave free.
+// Tara is telling it, so the picture is their photograph. The people are only reported while they can be seen.
 function cutaway(g, w, h, f, boxes, pin, u) {
   boxes.photo = cutTo(g, f.img, pin, w, h, f.cut, f.drift, f.gentle);
   if (f.cut >= 1) { delete boxes.person; delete boxes.other; }
 }
-const sampled = (g, f, pad, u) => {
+// A sample photo goes on saying so just above their message, where no button or answer ever lands.
+const sampled = (g, f, bubble, pad, u) => {
   const size = Math.max(13, 2.6 * u);
-  return f.sample ? chip(g, 'Sample photo', pad, (f.head ?? 0) + size * 1.75 + u, size, u) : undefined;
+  return f.sample ? chip(g, 'Sample photo', bubble?.at.x ?? pad, bubble ? bubble.at.y - .9 * u : (f.head ?? 0) + size * 1.75 + u, size, u) : undefined;
 };
 
 // Where their message goes on a wide screen: under the photo and just above the headline, or, with no photo,
@@ -230,15 +231,28 @@ function chip(g, text, x, y, size, u, right) {
   return { x: left, y: y - high, w: width, h: high };
 }
 
-// The big tilted sticker that slams in at the joke.
-function sticker(g, text, x, y, width, u, on) {
+// The big tilted sticker that slams in at the joke. It never covers `keep`, the label that says a photo is a
+// sample: it settles under it if there is room above `floor`, or else over it. Answers the box it settles in.
+function sticker(g, text, x, y, width, u, on, { keep, floor, right }) {
   if (!text || on <= 0) return;
   const fitted = fit(g, text.toUpperCase(), width, 2, 8.4 * u, 800);
   font(g, fitted.size, 800);
   const bw = Math.max(...fitted.lines.map(l => g.measureText(l).width)) + 6 * u;
   const bh = fitted.lines.length * fitted.size * 1.08 + 4.4 * u;
   const scale = 1 + 1.3 * (1 - bounce(on));
+  const cos = Math.cos(.12), sin = Math.sin(.12), W = bw + 2 * u, H = bh + 2 * u;
+  const across = W * cos + H * sin, down = W * sin + H * cos;
+  // Clear of the answers down the side, too.
+  x = Math.min(x, right - across / 2);
   g.save();
+  if (keep) {
+    if (x - across / 2 < keep.x + keep.w && keep.x < x + across / 2 && y - down / 2 < keep.y + keep.h && keep.y < y + down / 2) {
+      const under = keep.y + keep.h + down / 2 + u;
+      y = under + down / 2 <= floor ? under : keep.y - down / 2 - u;
+    }
+    // While it is still slamming in, large, the label shows through.
+    g.beginPath(); g.rect(-1e5, -1e5, 2e5, 2e5); g.rect(keep.x, keep.y, keep.w, keep.h); g.clip('evenodd');
+  }
   g.globalAlpha = clamp(on * 4);
   g.translate(x, y); g.rotate(-.12); g.scale(scale, scale);
   g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 4 * u; g.shadowOffsetY = 1.6 * u;
@@ -250,6 +264,7 @@ function sticker(g, text, x, y, width, u, on) {
   g.textAlign = 'center';
   lines(g, fitted, 0, -fitted.lines.length * fitted.size * 1.08 / 2 + .2 * u, 1.08, 800, MAROON);
   g.restore();
+  return { x: x - across / 2, y: y - down / 2, w: across, h: down };
 }
 
 // frame: { img, headline, kicker, by, gag, gagOn, words, ticker, time, t, sample, live, small }
@@ -305,10 +320,10 @@ function wide(g, w, h, f) {
     const tabH = 6.6 * u, tabW = tab(g, f.kicker, pad, strapY - tabH, tabH, u, when(f), w * .7, f.programme?.accent, f.programme?.ink);
     boxes.kicker = { x: pad, y: strapY - tabH, w: tabW, h: tabH };
     if (f.msg) bubble = wideBubble(g, w, f, stood, strapY, strapY - 6.6 * u, u);
-    if (cut) { boxes.sample = sampled(g, f, pad, u); if (bubble && f.cut > .5) bubble.tail = null; }
+    if (cut) { boxes.sample = sampled(g, f, bubble, pad, u); if (bubble && f.cut > .5) bubble.tail = null; }
     if (f.person && !small) reporter(g, f.person, f.programme, pad, strapY - tabH - 2 * u, 25 * u, u, t, font);
     else if (f.by && !small && t > .4) chip(g, f.by, pad + tabW + 1.4 * u, strapY - .8 * u, 3 * u, u);
-    if (f.sample && !small && !staged) chip(g, 'Sample photo', w - pad - (f.foot ? 100 : 0), strapY - .8 * u, Math.max(11, 2.4 * u), u, true);
+    if (f.sample && !small && !staged) boxes.sample = chip(g, 'Sample photo', w - pad - (f.foot ? 100 : 0), strapY - .8 * u, Math.max(11, 2.4 * u), u, true);
   } else {
     const head = fit(g, f.headline, w * .82, 2, 13 * u, 800), block = head.lines.length * head.size * 1.12;
     const y = (tickerY - block) / 2 + 3 * u;
@@ -334,7 +349,8 @@ function wide(g, w, h, f) {
   if (bubble) boxes.bubble = pin(g, f, bubble);
   // The sticker never sits on their words.
   const big = bubble && !f.img;
-  sticker(g, f.gag, big ? Math.min(w * .77, bubble.at.x + bubble.b.w) : w * .77, big ? Math.min(boxes.headline?.y - 12 * u, bubble.at.y + bubble.b.h + 9 * u) : h * .3, w * .3, u * (big ? .8 : 1), f.gagOn);
+  boxes.sticker = sticker(g, f.gag, big ? Math.min(w * .77, bubble.at.x + bubble.b.w) : w * .77, big ? Math.min(boxes.headline?.y - 12 * u, bubble.at.y + bubble.b.h + 9 * u) : h * .3, w * .3, u * (big ? .8 : 1), f.gagOn,
+    { keep: boxes.sample, floor: boxes.bubble?.y ?? boxes.headline?.y ?? tickerY, right: w - (f.side ?? 0) });
   return boxes;
 }
 // The message pops in a moment after the person does.
@@ -381,7 +397,7 @@ function tall(g, w, h, f) {
       const from = ph - 34 * u, shade = g.createLinearGradient(0, from, 0, tickerY);
       shade.addColorStop(0, 'rgba(26,22,56,0)'); shade.addColorStop((ph - from) / (tickerY - from), 'rgba(26,22,56,.8)'); shade.addColorStop(1, 'rgba(26,22,56,.94)');
       g.save(); g.globalAlpha = f.cut; g.fillStyle = shade; g.fillRect(0, from, w, tickerY - from); g.restore();
-      boxes.sample = sampled(g, f, pad, u);
+      boxes.sample = sampled(g, f, bubble, pad, u);
       if (bubble && f.cut > .5) bubble.tail = null;
     }
   } else if (f.room) { backdrop(g, f.room, w, h, t, .5); air(g, w, tickerY, u, t); } else studio(g, w, h, t);
@@ -422,12 +438,13 @@ function tall(g, w, h, f) {
   if (f.cast?.length && !f.words) lineUp(g, f.cast, w / 2, tickerY - 3 * u, Math.min(22 * u, tickerY - y - 8 * u), w - 2 * pad, u * 1.2, t);
   if (f.words && f.by) chip(g, f.by, pad, (pictured ? ph : top - 2 * u) - tabH - 2 * u, 3.8 * u, u);
   // Under the picture, clear of the answers that sit along its side.
-  if (f.sample && f.img && !staged) chip(g, 'Sample photo', f.person ? pad : w - pad, f.person ? ph - 12.5 * u : Math.min(y + 2 * u, ph + room), 3 * u, u, !f.person);
+  if (f.sample && f.img && !staged) boxes.sample = chip(g, 'Sample photo', f.person ? pad : w - pad, f.person ? ph - 12.5 * u : Math.min(y + 2 * u, ph + room), 3 * u, u, !f.person);
   if (foot) { g.fillStyle = NIGHT; g.fillRect(0, h - foot, w, foot); }
   ticker(g, w, tickerY, tickerH, u, t, f.ticker, f.time);
   mark(g, w, u * 1.15, t, f.live);
   if (bubble) boxes.bubble = pin(g, f, bubble);
   const big = bubble && staged && !f.img;
-  sticker(g, f.gag, w * .66, big ? ph * .62 : f.img ? ph * .34 : h * .17, w * .5, u * 1.15, f.gagOn);
+  boxes.sticker = sticker(g, f.gag, w * .66, big ? ph * .62 : f.img ? ph * .34 : h * .17, w * .5, u * 1.15, f.gagOn,
+    { keep: boxes.sample, floor: boxes.bubble?.y ?? tickerY, right: w - (f.side ?? 0) });
   return boxes;
 }

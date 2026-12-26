@@ -166,20 +166,36 @@ test('the message stays in the picture and covers nothing, at three sizes', asyn
   }
 });
 
-test('their photograph fills the picture while Tara tells it, and still says it is a sample', async ({ page }) => {
-  await fromTheDoor(page);
-  await button(page, /^Next/).click();
+test('their photograph fills the picture while Tara tells it, and nothing covers the sample label', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'it brings its own sizes');
+  test.setTimeout(180_000);
   const boxes = async () => JSON.parse(await tv(page).getAttribute('data-boxes') ?? '{}');
-  // Pinned up in the house for the headline, then the whole picture from its top corner to the ticker.
-  await expect.poll(async () => { const b = await boxes(), c = await tv(page).boundingBox(); return b.on === 'outfits' && b.photo?.x === 0 && b.photo.y === 0 && b.photo.w >= c.width - 1; }, { timeout: 8000 }).toBe(true);
-  const b = await boxes(), c = await tv(page).boundingBox();
-  expect(b.photo.h).toBeGreaterThan(c.height * .55);
-  expect(b.person, 'nobody is reported behind the photograph').toBeUndefined();
-  expect(b.sample, 'the sample label is drawn').toBeTruthy();
-  expect(b.sample.x >= 0 && b.sample.y >= 0 && b.sample.x + b.sample.w <= c.width && b.sample.y + b.sample.h <= c.height).toBe(true);
-  await expect(tv(page)).toHaveAttribute('aria-label', /Sample photo$/);
-  await page.waitForTimeout(700);
-  await clear(page, 'photo full');
+  const apart = (a, b) => a.x + a.w <= b.x + 1 || b.x + b.w <= a.x + 1 || a.y + a.h <= b.y + 1 || b.y + b.h <= a.y + 1;
+  for (const [width, height] of [[390, 844], [768, 1024], [1366, 768]]) {
+    const where = `${width}x${height}`;
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await fromTheDoor(page);
+    await button(page, /^Next/).click();
+    // Pinned up in the house for the headline, then the whole picture from its top corner to the ticker.
+    await expect.poll(async () => { const b = await boxes(), c = await tv(page).boundingBox(); return b.on === 'outfits' && b.photo?.x === 0 && b.photo.y === 0 && b.photo.w >= c.width - 1; }, { timeout: 8000, message: where }).toBe(true);
+    const b = await boxes(), c = await tv(page).boundingBox();
+    expect(b.photo.h, where).toBeGreaterThan(c.height * .55);
+    expect(b.person, `${where}: nobody is reported behind the photograph`).toBeUndefined();
+    expect(b.sample, `${where}: the sample label is drawn`).toBeTruthy();
+    expect(b.sample.x >= 0 && b.sample.y >= 0 && b.sample.x + b.sample.w <= c.width && b.sample.y + b.sample.h <= c.height, where).toBe(true);
+    await expect(tv(page)).toHaveAttribute('aria-label', /Sample photo$/);
+    await page.waitForTimeout(700);
+    await clear(page, `${where} photo full`);
+    // The joke's sticker, in the house and again over the full photograph.
+    for (const full of [false, true]) {
+      await expect.poll(async () => { const b = await boxes(); return Boolean(b.sticker && b.sample) && (b.photo?.x === 0 && b.photo.y === 0) === full; }, { timeout: 30_000, intervals: [100], message: `${where} sticker, full ${full}` }).toBe(true);
+      const at = await boxes();
+      expect(apart(at.sticker, at.sample), `${where}: sticker ${JSON.stringify(at.sticker)} on label ${JSON.stringify(at.sample)}`).toBe(true);
+    }
+  }
 });
 
 // Your own words, seen by the others: filmed in the house, with the message where a photo would be.

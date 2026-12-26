@@ -100,12 +100,19 @@ function print(x, y, wide, t) {
 }
 
 // The photo, as something pinned up beside them. `font` sets the type. Answers its box, and where the photograph
-// is on it. `hidden` when the photograph has been cut to and only the measure is wanted.
+// is on it, and where its label is. `hidden` when the photograph has been cut to and only the measure is wanted.
 export function snapshot(g, img, x, y, wide, label, u, t, font, hidden) {
   const k = settle((t - .55) / .45), pin = print(x, y, wide, t);
   const { side: border, high, foot } = pin;
   const box = { x: x - wide / 2, y: y - (high + foot) / 2, w: wide, h: high + foot };
-  if (t < .55 || hidden) return { box, pin };
+  // Where the label is once it has settled, tilt and all, so nothing else is put over it.
+  let said;
+  if (label) {
+    font(g, foot * .48, 700);
+    const across = g.measureText(label).width + foot * .3;
+    said = { x: x - Math.sin(pin.turn) * high / 2 - across / 2, y: y + Math.cos(pin.turn) * high / 2 - foot / 2, w: across, h: foot };
+  }
+  if (t < .55 || hidden) return { box, pin, label: said };
   g.save();
   g.translate(x, y); g.rotate(pin.turn); g.scale(.6 + .4 * k, .6 + .4 * k);
   g.globalAlpha = clamp((t - .55) / .2);
@@ -120,7 +127,7 @@ export function snapshot(g, img, x, y, wide, label, u, t, font, hidden) {
   // A strip of tape holding it up.
   g.fillStyle = 'rgba(255,214,130,.75)'; g.fillRect(-wide * .12, -(high + foot) / 2 - wide * .025, wide * .24, wide * .06);
   g.restore();
-  return { box, pin };
+  return { box, pin, label: said };
 }
 
 // The photograph at no more than the size the screen needs, made once for each story, so a big picture
