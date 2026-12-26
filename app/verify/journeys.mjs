@@ -2,6 +2,9 @@
 // Each has a file in .claude/skills/verify-ghar-darshan/features/.
 import { HEARD } from './fake-sarvam.mjs';
 
+// Setup, not the thing under test: someone has already sent Rahul a prank.
+const seedPrank = (t, from, kind) => t.page.addInitScript(p => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('ghar-shared-v1', JSON.stringify({ pranks: [{ id: 'seeded-prank', from: p.from, to: 'rahul', kind: p.kind, words: '', at: Date.now() - 1000, found: null, laughed: false, told: false }] })); } }, { from, kind });
+
 export const JOURNEYS = [
   {
     id: 'first-visit', feature: 'Choose a family and come in', products: [],
@@ -156,6 +159,39 @@ export const JOURNEYS = [
       await t.ask('who is free'); await t.sees('Call your family'); await t.shot('router down');
       await t.click('Tell family'); await t.click('Start talking'); await t.page.waitForTimeout(1500); await t.click(/^Stop \(/);
       await t.sees(/off TV/, 30000); await t.shot('could not write it down');
+    },
+  },
+  {
+    id: 'thump', feature: 'Five thumps on the top left corner find a secret', products: [],
+    async run(t) {
+      await t.comeHome();
+      const corner = t.page.locator(t.viewport === 'desktop' ? '.top .sign' : '.top .clocks');
+      for (let i = 0; i < 5; i++) await corner.click();
+      await t.sees(/adjusting the antenna/); await t.shot('antenna');
+    },
+  },
+  {
+    id: 'monkey-still', feature: 'The monkey prank can be seen and tapped with motion reduced', products: [],
+    async run(t) {
+      await t.page.emulateMedia({ reducedMotion: 'reduce' });
+      await seedPrank(t, 'anjali', 'monkey'); await t.comeHome();
+      const monkey = t.page.locator('.monkey');
+      await monkey.waitFor({ timeout: 15000 }); await t.page.waitForTimeout(500);
+      const box = await monkey.boundingBox(), width = t.page.viewportSize().width;
+      t.check(box && box.x >= 0 && box.x + box.width <= width, `the monkey is off screen at x=${box?.x}`); await t.shot('monkey');
+      await monkey.click(); await t.sees(/got you/); await t.shot('found');
+    },
+  },
+  {
+    id: 'prank-reload', feature: 'A found prank is still there after a reload, until it is closed', products: [],
+    async run(t) {
+      await seedPrank(t, 'nandini', 'chappal'); await t.comeHome();
+      const chappal = t.page.getByRole('button', { name: 'A flying chappal' });
+      await t.page.getByRole('button', { name: /What’s going on/ }).click({ timeout: 15000 });
+      await t.sees(/got you/); await t.page.reload(); await t.click(/^Come in as/);
+      await t.sees(/got you/); await t.shot('still there');
+      await t.click('Ha ha, okay'); await t.page.reload(); await t.click(/^Come in as/); await t.page.waitForTimeout(4000);
+      t.check(!(await t.page.getByText(/got you/).count()) && !(await chappal.count()), 'a closed prank came back'); await t.shot('gone');
     },
   },
 ];

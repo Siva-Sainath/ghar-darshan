@@ -34,5 +34,6 @@ export function makePrank({ id, from, to, kind, words = '', hindi, at, noPranks 
   if (!PRANKS[kind] || !from || !to || from === to || noPranks.includes(to) || refusalFor(words)) return null;
   return { id, from, to, kind, words: words.trim().slice(0, 140), at, found: null, laughed: false, told: false, ...(kind === 'station' && { hindi: `यात्रीगण कृपया ध्यान दें। ${words.trim() && hindi ? hindi : PRANKS.station.hindi}`, words: (hindi && words.trim().slice(0, 140)) || PRANKS.station.says }) };
 }
-export const waitingPrank = (pranks, viewer, room, noPranks = []) => (noPranks.includes(viewer) ? null : pranks.find(p => p.to === viewer && !p.found && (PRANKS[p.kind].room ?? room) === room) ?? null);
+// A found prank stays `open` until it is closed, so a reload in between doesn't lose it.
+export const waitingPrank = (pranks, viewer, room, noPranks = []) => (noPranks.includes(viewer) ? null : pranks.find(p => p.to === viewer && (!p.found || p.open) && (PRANKS[p.kind].room ?? room) === room) ?? null);
 export const prankNews = (pranks, viewer) => pranks.find(p => p.from === viewer && p.found && !p.told) ?? null;

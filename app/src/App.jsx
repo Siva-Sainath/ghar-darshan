@@ -458,8 +458,8 @@ export default function App() {
   useEffect(() => { setPrank(null); }, [state.viewer]);
   // The cousins' own pranks own up after a while, so nobody is left with nine dogs over the house.
   useEffect(() => { if (!prank || prank.found || !prank.id.startsWith('hello-')) return; const t = setTimeout(found, 9000); return () => clearTimeout(t); }, [prank?.id, prank?.found]);
-  function found() { markPrank(prank.id, { found: Date.now() }); setPrank({ ...prank, found: Date.now() }); voice.cue('laugh'); }
-  function afterPrank(what) { const p = prank; if (what === 'laugh') { markPrank(p.id, { laughed: true }); voice.cue('laugh'); } setPrank(null); if (what === 'call') open('person', { person: p.from }); else if (what === 'back') open('prank', { to: p.from }); else say(what === 'laugh' ? `${nameOf(p.from)} will hear that you laughed.` : ''); }
+  function found() { markPrank(prank.id, { found: Date.now(), open: true }); setPrank({ ...prank, found: Date.now() }); voice.cue('laugh'); }
+  function afterPrank(what) { const p = prank; markPrank(p.id, { open: false }); if (what === 'laugh') { markPrank(p.id, { laughed: true }); voice.cue('laugh'); } setPrank(null); if (what === 'call') open('person', { person: p.from }); else if (what === 'back') open('prank', { to: p.from }); else say(what === 'laugh' ? `${nameOf(p.from)} will hear that you laughed.` : ''); }
   // The one who set it up hears that it worked, and new pictures are mentioned once.
   const fell = entered && !card && !prank ? prankNews(state.pranks, state.viewer) : null;
   useEffect(() => { if (!fell) return; markPrank(fell.id, { told: true }); say(fell.laughed ? `${nameOf(fell.to)} found your ${PRANKS[fell.kind].name.toLowerCase()}, and laughed.` : `${nameOf(fell.to)} fell for it: ${PRANKS[fell.kind].name.toLowerCase()}.`); }, [fell?.id]);

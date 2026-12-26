@@ -55,7 +55,7 @@ export default function Prank({ state, app, card }) {
         <>
           <h3>Secrets of the house: {got.length} of {secrets.length}</h3>
           {got.length > 0 && <ul className="secrets">{got.map(e => <li key={e.id}>{e.line}</li>)}</ul>}
-          <p className="note">Tap the odd things in the rooms. Some words work too: try “{secrets.find(e => e.say && !state.eggs.includes(e.id))?.say[0] ?? 'chai'}”. The name board likes a good thump.</p>
+          <p className="note">Tap the odd things in the rooms. Some words work too: try “{secrets.find(e => e.say && !state.eggs.includes(e.id))?.say[0] ?? 'chai'}”. The top left corner likes a good thump.</p>
         </>
       )}
       <label className="check"><input type="checkbox" checked={state.noPranks.includes(state.viewer)} onChange={e => set({ noPranks: e.target.checked ? [...get().noPranks, state.viewer] : get().noPranks.filter(x => x !== state.viewer) })} /><span>No pranks on me, please</span></label>
