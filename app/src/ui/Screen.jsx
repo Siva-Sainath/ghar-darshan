@@ -29,13 +29,16 @@ export function NewsCanvas({ id, frame, gag = false, label, className = 'news' }
         on = next.id; since = now; gagAt = 0;
       }
       if (!next.gag) gagAt = 0; else if (!gagAt) gagAt = now;
-      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; drawn = ''; }
+      const resized = canvas.width !== w || canvas.height !== h;
+      if (resized) { canvas.width = w; canvas.height = h; drawn = ''; }
       const frame = { ...next.frame, foot: (next.frame.foot ?? 0) * k, side: (next.frame.side ?? 0) * k, head: (next.frame.head ?? 0) * k, img: next.img, t: quiet ? 14 : (now - since) / 1000, gagOn: !gagAt ? 0 : quiet ? 1 : Math.min(1, (now - gagAt) / 520) };
       if (quiet) {
         const key = JSON.stringify([next.id, next.frame, Boolean(next.img), Boolean(next.frame.stage && cachedImage(next.frame.stage.room)), frame.gagOn, w, h, fonts]);
         if (key === drawn) return;
         drawn = key;
       }
+      // Behind the cold open nobody can see it, so it is drawn once and then left alone.
+      if (next.id === 'cold' && !changed && !resized) return;
       const slide = (now - swiped) / 340;
       let boxes;
       if (slide < 1) {

@@ -8,8 +8,22 @@ const clamp = v => Math.max(0, Math.min(1, v));
 const settle = v => 1 + 2.7 * (clamp(v) - 1) ** 3 + 1.7 * (clamp(v) - 1) ** 2;
 const font = (g, size, weight) => { g.font = `${weight} ${size}px ${READ}`; };
 
+// Until the letters themselves have arrived, nothing measured or drawn with them is worth keeping.
+let lettered = false;
+const ready = () => lettered ||= document.fonts.check(`600 20px ${READ}`) && document.fonts.check(`700 20px ${READ}`);
+
+// The same message at the same size, from one picture to the next.
+let sized = null, painted = null;
+export function sizeBubble(g, msg, room) {
+  const key = JSON.stringify([msg, room]);
+  if (sized?.key === key) return sized.b;
+  const b = { ...measure(g, msg, room), key };
+  sized = ready() ? { key, b } : null;
+  return b;
+}
+
 // How big it will be in `max` pixels of width: `size` is the type of their words, `rows` how many lines they get.
-export function sizeBubble(g, msg, { max, size, rows }) {
+function measure(g, msg, { max, size, rows }) {
   const pad = size * .62, label = size * .74, face = LOOK[msg.sprite] ? size * 2.3 : 0, gap = face ? size * .55 : 0;
   const room = max - 2 * pad - face - gap;
   font(g, size, 600);
@@ -37,13 +51,33 @@ export function sizeBubble(g, msg, { max, size, rows }) {
 }
 
 // `at` is where its top left corner goes; `tail` is the side the little point is on, and `aim` where along it.
+// Its soft shadow and its type are slow to draw, so it is painted once and that painting is placed each time.
 export function drawBubble(g, msg, b, at, { tail, aim, t }) {
-  const k = settle(t / .42);
   if (t <= 0) return;
-  const { x, y } = at, r = b.size * .75, point = b.size * .6;
+  const k = .7 + .3 * settle(t / .42), edge = Math.ceil(b.size * 2);
+  const along = aim === undefined ? undefined : Math.round(aim - (tail === 'left' ? at.y : at.x));
+  const key = `${b.key} ${tail} ${along}`;
+  let art = painted?.key === key ? painted.art : null;
+  if (!art) {
+    art = document.createElement('canvas');
+    art.width = Math.ceil(b.w) + 2 * edge; art.height = Math.ceil(b.h) + 2 * edge;
+    paint(art.getContext('2d'), msg, b, { x: edge, y: edge }, tail, along === undefined ? undefined : along + edge);
+    painted = ready() ? { key, art } : null;
+  }
   g.save();
   g.globalAlpha = clamp(t / .18);
-  g.translate(x + b.w / 2, y + b.h / 2); g.scale(.7 + .3 * k, .7 + .3 * k); g.translate(-x - b.w / 2, -y - b.h / 2);
+  // Settled, it sits on whole pixels, so the words stay sharp.
+  if (k === 1) g.drawImage(art, Math.round(at.x) - edge, Math.round(at.y) - edge);
+  else {
+    g.translate(at.x + b.w / 2, at.y + b.h / 2); g.scale(k, k);
+    g.drawImage(art, -b.w / 2 - edge, -b.h / 2 - edge);
+  }
+  g.restore();
+}
+
+function paint(g, msg, b, { x, y }, tail, aim) {
+  const r = b.size * .75, point = b.size * .6;
+  g.save();
   g.shadowColor = 'rgba(10,5,25,.5)'; g.shadowBlur = b.size * .9; g.shadowOffsetY = b.size * .28;
   g.fillStyle = PAPER;
   g.beginPath(); g.roundRect(x, y, b.w, b.h, r); g.fill();
