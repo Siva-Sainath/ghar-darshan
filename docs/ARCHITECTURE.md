@@ -105,7 +105,7 @@ love, a hug and pride. The person whose news it was is told once who answered, w
 - Every voice is Sarvam's or a family member's own recording. If a line can't be made, the captions stay up. The phone's robot voice is never used.
 
 ## Server
-`app/api/` holds eight small functions: `hear` (Dictate, Saaras), `own` (105B, voice cloning), `phrase` (Mayura), `route` (Prism), `write` and `cook` (105B), `speak` (Bulbul), `read` (Document AI, then 105B). They reach Sarvam
+`app/api/` holds nine small functions: `home` (the shared family log), `hear` (Dictate, Saaras), `own` (105B, voice cloning), `phrase` (Mayura), `route` (Prism), `write` and `cook` (105B), `speak` (Bulbul), `read` (Document AI, then 105B). They reach Sarvam
 through `api/_sarvam.js`, the only place the key is used; it retries when Sarvam is busy and has a limit per running server.
 Allergy, illness and food safety questions are refused by `core/cooking.js` before any call. The Vite dev server runs these functions locally.
 `scripts/tell-check.mjs` sends sample messages through the whole team, with planted mistakes the checks must catch.
@@ -115,8 +115,8 @@ Allergy, illness and food safety questions are refused by `core/cooking.js` befo
 There is no push server: nothing arrives once the app is fully closed.
 
 ## Not built yet
-Push when the app is closed, a stored spending cap (today's brake is per running server), real device and tracker
-connections, two people at once, and deployment. Today everything is saved on one device.
+Push when the app is closed, real device and tracker
+connections, and two people at once. Today everything is saved on one device.
 
 ## The credit limit online
 Everyone who opens the public link spends the same Sarvam credits. `api/_spend.js` keeps what was spent in one private Vercel Blob file.

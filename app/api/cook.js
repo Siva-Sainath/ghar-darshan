@@ -15,7 +15,7 @@ export async function POST(request) {
   if (unsafe(question)) return json({ answer: CANT });
   const body = { model: 'sarvam-105b-conversations', temperature: 0.2, max_tokens: 160,
     messages: [{ role: 'system', content: RULES }, { role: 'user', content: `Recipe: ${title}\n${lines.join('\n')}\n\nQuestion: ${question.trim()}` }] };
-  const { data, error } = await sarvam('/v1/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const { data, error } = await sarvam('/v2/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   if (error) return error;
   const answer = twoSentences(data.choices?.[0]?.message?.content ?? '');
   return answer ? json({ answer }) : json({ error: 'no answer' }, 502);

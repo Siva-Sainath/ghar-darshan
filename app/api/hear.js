@@ -15,7 +15,7 @@ export async function POST(request) {
     form.set('file', new Blob([audio], { type }), `said.${type.split('/')[1] ?? 'webm'}`);
     if (names.length) form.set('vocabulary', JSON.stringify(names.map(word => ({ word }))));
     const { data } = await sarvam('/v2/dictate', { method: 'POST', body: form }, .3);
-    if (data?.text?.trim()) return json({ text: data.text.trim(), tongue: (data.language_code ?? 'en').split('-')[0], by: 'Dictate' });
+    if (data?.text?.trim()) return json({ text: data.text.trim(), tongue: tongueFrom(data.language_code), by: 'Dictate' });
     // If that fails, Saaras still writes down every word.
   }
   // Saaras works out the language itself. For anything but English we also ask what it means in English, because
@@ -26,15 +26,20 @@ export async function POST(request) {
     form.set('model', 'saaras:v4');
     form.set('language_code', 'unknown');
     form.set('mode', mode);
+    // The family's names, so Saaras listens out for them too.
+    if (names?.length) form.set('keyterms', JSON.stringify(names.slice(0, 50)));
     return sarvam('/speech-to-text', { method: 'POST', body: form }, .3);
   };
   const { data, error } = await listen('transcribe');
   if (error) return error;
-  const tongue = (data.language_code ?? 'en').split('-')[0], text = data.transcript ?? '';
+  const tongue = tongueFrom(data.language_code), text = data.transcript ?? '';
   if (tongue === 'en' || !text.trim()) return json({ text, tongue: 'en', english: text, by: 'Saaras' });
   const english = await listen('translate');
   return json({ text, tongue, english: english.data?.transcript ?? '', by: 'Saaras' });
 }
+
+// Dictate calls Odia or-IN; the rest of the home calls it od.
+const tongueFrom = code => (code ?? 'en').split('-')[0].replace(/^or$/, 'od');
 
 // The family's names, sent along so they are spelled right. null when this is not for the family.
 function namesIn(header) {

@@ -21,8 +21,8 @@ Before you ring someone, their card gives you a question you have probably never
 ## What Sarvam does here
 | Product | Its job |
 |---|---|
-| Dictate | Writes down what the person meant: no ums, "Nandini, no sorry, Anjali" becomes Anjali, and family names spelled right |
-| Content Studio (voice cloning) | Says the sender's own message in your language, in their own voice, only if they tick yes, only for that message |
+| Dictate | Writes down what the person meant: no ums, "Nandini, no sorry, Anjali" becomes Anjali, and with your family's names given to it as spelling hints |
+| Instant Voice Cloning | Says the sender's own message in your language, in their own voice, only if they tick yes, only for that message |
 | Mayura | Gives you one line to say in their language before you call, and the grand Hindi of the railway prank |
 | Saaras | Hears what you ask the home to do, in any language, and backs up Dictate |
 | Sarvam 105B | Understands, writes, checks, and puts the news into eleven languages, ten of them Indian |
@@ -34,7 +34,7 @@ Without Sarvam the sample shows still play from recordings, but nobody's own new
 
 ## Languages
 Tara tells the news in Hindi, Telugu, Tamil, Malayalam, Kannada, Marathi, Gujarati, Punjabi, Bengali, Odia and English. Choose yours in Settings.
-You can talk to the home in any language Saaras hears.
+You can talk to the home in the 23 languages Saaras hears.
 
 ## Run it
 You need Node 22 or newer.

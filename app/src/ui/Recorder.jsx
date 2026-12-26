@@ -26,7 +26,7 @@ export default function Recorder({ onDone, label = 'Voice note', main }) {
       rec.current = r;
       r.start();
       setSecs(0);
-      timer.current = setInterval(() => { n += 1; setSecs(n); if (n >= 30) stop(); }, 1000);
+      timer.current = setInterval(() => { n += 1; setSecs(n); if (n >= 29) stop(); // Sarvam takes 30 seconds at most, and a clip runs a little over its count. }, 1000);
     } catch { setFailed(true); }
   }
 

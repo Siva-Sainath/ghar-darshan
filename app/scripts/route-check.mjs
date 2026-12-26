@@ -79,7 +79,7 @@ const ASK = 'A family member is speaking to a shared family home app. Which one 
 const MODELS = {
   prism: async said => { const { out, ms } = await post('/v2/systemone', { model: 'sarvam-prism', state: said, questions: { a: { type: 'choice', instructions: ASK, criteria } } });
     const a = out.answers.a; return { pick: a.choice, sure: a.probabilities[a.choice], ms, tokens: out.usage?.prompt_tokens ?? out.usage?.input_tokens }; },
-  '105b-conversations': async said => { const { out, ms } = await post('/v1/chat/completions', { model: 'sarvam-105b-conversations', temperature: 0, max_tokens: 12,
+  '105b-conversations': async said => { const { out, ms } = await post('/v2/chat/completions', { model: 'sarvam-105b-conversations', temperature: 0, max_tokens: 12,
       messages: [{ role: 'system', content: `${ASK} Reply with only the action name.\n${Object.entries(criteria).map(([k, v]) => `${k}: ${v}`).join('\n')}` }, { role: 'user', content: said }] });
     return { pick: out.choices[0].message.content.toLowerCase().match(/[a-z]+/)?.[0], sure: 1, ms }; },
 };
