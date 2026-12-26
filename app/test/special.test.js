@@ -1,0 +1,293 @@
+import test from 'node:test';
+import assert from 'node:assert';
+import { familyOf } from '../src/core/families.js';
+import { createDirector } from '../src/core/director.js';
+import { rundownFor } from '../src/core/rundown.js';
+import special from '../src/data/special.json' with { type: 'json' };
+
+const f = familyOf('raichand'), everyone = f.people.map(p => p.id);
+const sent = (id, by = 'dadi') => ({ id, by, people: [by], topics: ['food'], show: 'matchbox', headline: id, anchor: `${id}.`, ask: '', audio: {}, source: `${id} words`, sent: true });
+const tick = () => new Promise(r => setImmediate(r));
+
+// A house with a clock of its own: speech is fourteen letters a second, and every wait passes at once.
+function house({ viewer = 'rahul', stories = f.stories, wait, say, waits, silent, members = f.people } = {}) {
+  const h = { clock: 0, said: [], states: [], audience: [viewer], state: { yes: {}, off: [] }, sent: [], parts: new Map() };
+  const director = createDirector({
+    say: say ?? (async line => { h.said.push(line); h.clock += (line.text.length / 14) * 1000; }),
+    wait: wait ?? (async ms => { h.clock += ms; await tick(); }),
+    context: () => ({ audience: h.audience, members, stories, samples: stories, sent: h.sent, tapes: f.tapes, state: h.state, desk: f.desk, waits, silent }),
+  });
+  director.subscribe(() => h.states.push({ ...director.get(), clock: h.clock }));
+  h.director = director;
+  h.until = async (what, turns = 20000) => { for (let i = 0; i < turns; i++) { if (what(director.get())) return; await tick(); } assert.fail(`never came: ${JSON.stringify(h.said.map(s => s.text).slice(-4))}`); };
+  h.ended = () => h.until(s => s.at === 'idle');
+  h.texts = () => h.said.map(s => s.text);
+  h.partsSeen = () => h.states.filter(s => s.part).map(s => s.part.id).filter((x, i, all) => all.indexOf(x) === i);
+  return h;
+}
+const script = viewer => rundownFor(special, { audience: [viewer], members: f.people, stories: f.stories });
+const spoken = viewer => script(viewer).parts.filter(p => p.kind !== 'cold').flatMap(p => p.beats.map(b => b.text));
+const at = (part, beat) => s => s.part?.id === part && (beat === undefined || s.beat === beat);
+// Stops on a line until the test lets it be said.
+function gated() {
+  const g = { said: [], stop: null };
+  let held = null;
+  g.say = (line, signal) => new Promise(done => {
+    g.said.push(line.text);
+    if (g.stop && line.text.startsWith(g.stop)) { held = done; signal.addEventListener('abort', done); } else done();
+  });
+  g.go = () => { g.stop = null; held?.(); };
+  return g;
+}
+
+test('every viewer hears their own version from start to end, in order, each line once', async () => {
+  for (const viewer of everyone) {
+    const h = house({ viewer, members: f.people.map(p => ({ ...p, prefs: { ...p.prefs, comedy: true } })) });
+    h.director.special(special);
+    await h.ended();
+    assert.deepStrictEqual(h.texts(), [...spoken(viewer), special.end.text], viewer);
+    assert.deepStrictEqual(h.partsSeen(), script(viewer).parts.map(p => p.id), viewer);
+    assert.strictEqual(h.director.get().heldBack, ['rahul', 'yash'].includes(viewer), viewer);
+    assert.strictEqual(h.director.get().special, true);
+  }
+});
+
+test('the state says who is on the line, who is speaking and where in the part we are', async () => {
+  const g = gated(), h = house({ say: g.say });
+  g.stop = 'Hello?';
+  h.director.special(special);
+  await h.until(() => g.said.some(t => t.startsWith('Hello?')));
+  const now = h.director.get();
+  assert.deepStrictEqual([now.at, now.onLine, now.beat, now.line], ['part', 'yash', 1, 'Hello? Hello? Is it on?']);
+  assert.strictEqual(now.speaker, 'yash');
+  g.go();
+  await h.ended();
+  const cold = h.states.find(s => s.cold === 'message');
+  assert.deepStrictEqual([cold.at, cold.story.id, cold.part.id], ['cold', 'laddoo-1', 'cold']);
+});
+
+test('the quiet part is told slowly and with no sting, and recordings are used where there are any', async () => {
+  const cues = [], h = house();
+  h.director.special(special);
+  await h.ended();
+  assert.ok(h.said.filter(s => s.text.startsWith('He was away')).every(s => s.pace === 'slow'));
+  assert.strictEqual(h.said.find(s => s.text.startsWith('Poo is engaged')).audio, 'engaged-1-ec6078');
+});
+
+test('a presenter turned off takes their line with them, and so does comedy off', async () => {
+  const off = house({ silent: ['bunty'] });
+  off.director.special(special);
+  await off.ended();
+  assert.ok(!off.said.some(s => s.role === 'bunty'));
+  const yash = house({ viewer: 'nandini', members: f.people.map(p => ({ ...p, prefs: { ...p.prefs, comedy: false } })) });
+  yash.director.special(special);
+  await yash.ended();
+  assert.ok(!yash.texts().some(t => t.startsWith('Attention please') || t.startsWith('Ten kilometres! TEN')));
+});
+
+test('news breaking in between parts is told, and the show carries on from the next line', async () => {
+  const g = gated(), h = house({ say: g.say });
+  g.stop = 'It’s on, Yash ji';
+  h.director.special(special);
+  await h.until(() => g.said.some(t => t.startsWith('It’s on')));
+  assert.ok(h.director.breaking(sent('m-a')));
+  g.stop = null;
+  await h.ended();
+  const i = g.said.indexOf('m-a.');
+  assert.ok(i > 0 && g.said.includes(f.desk.justin.text));
+  // The line it cut across is said again, in full, and nothing before it.
+  assert.ok(g.said.slice(i).includes('It’s on, Yash ji. We wanted to ask about the laddoos.'));
+  assert.ok(!g.said.slice(i).includes('Hello? Hello? Is it on?'));
+  for (const text of spoken('rahul').filter(t => !t.startsWith('It’s on'))) if (!text.startsWith('One person')) assert.strictEqual(g.said.filter(x => x === text).length, 1, text);
+});
+
+test('news that arrives once the family has sent it is told once', async () => {
+  const g = gated(), h = house({ say: g.say }), story = sent('m-a');
+  g.stop = 'Checking what?';
+  h.director.special(special);
+  await h.until(() => g.said.includes('Checking what?'));
+  h.sent = [story];
+  h.director.breaking(story);
+  g.stop = null;
+  await h.ended();
+  assert.strictEqual(g.said.filter(x => x === 'm-a.').length, 1);
+});
+
+test('news already sent follows the teases, and your turn is not asked for', async () => {
+  const h = house();
+  h.sent = [sent('m-a')];
+  h.director.special(special);
+  await h.ended();
+  const t = h.texts();
+  assert.ok(t.indexOf('m-a.') > t.indexOf('I’m Tara, and this is Ghar Darshan.') && t.indexOf('m-a.') < t.indexOf(spoken('rahul')[5]));
+  assert.ok(!t.some(x => x.startsWith('One person')));
+});
+
+test('Next goes to the next part, never a line at a time', async () => {
+  const g = gated(), h = house({ say: g.say });
+  h.director.special(special);
+  assert.strictEqual(h.director.get().at, 'open');
+  await h.until(s => s.at === 'cold');
+  g.stop = 'Tonight.';
+  h.director.skip();
+  await h.until(() => g.said.length);
+  assert.strictEqual(h.director.get().part.id, 'teases');
+  g.stop = 'Last night';
+  h.director.skip();
+  await h.until(at('case'));
+  g.go();
+  await h.ended();
+  assert.strictEqual(g.said.filter(t => t.startsWith('Poo tries')).length, 0);
+});
+
+test('Next on a story that broke in goes back to the show, not past a part', async () => {
+  const g = gated(), h = house({ say: g.say });
+  g.stop = 'Checking what?';
+  h.director.special(special);
+  await h.until(() => g.said.includes('Checking what?'));
+  g.stop = 'm-a.';
+  h.director.breaking(sent('m-a'));
+  await h.until(() => g.said.includes('m-a.'));
+  g.stop = null;
+  h.director.skip();
+  await h.ended();
+  assert.strictEqual(g.said.filter(x => x === 'Checking what?').length, 2);
+  assert.strictEqual(g.said.filter(x => x === 'm-a.').length, 1);
+});
+
+test('each line is checked again just before it is said', async () => {
+  const g = gated(), h = house({ say: g.say });
+  g.stop = 'Now to Poo';
+  h.director.special(special);
+  await h.until(() => g.said.some(t => t.startsWith('Now to Poo')));
+  h.state = { off: ['special-wardrobe', 'engaged'] };
+  g.go();
+  await h.ended();
+  assert.ok(!g.said.some(t => t.startsWith('Fourteen lehengas') || t.startsWith('Poo is engaged')));
+});
+
+test('whoever has been watching stays unnamed, even after someone takes another seat', async () => {
+  const g = gated(), h = house({ say: g.say });
+  g.stop = 'Checking what?';
+  h.director.special(special);
+  await h.until(() => g.said.includes('Checking what?'));
+  h.audience = ['dadi'];
+  g.go();
+  await h.ended();
+  assert.ok(!g.said.some(t => /nine laddoos in a box/.test(t)));
+  // Asked for again from that seat, it is Dadi’s own show.
+  g.said.length = 0;
+  h.director.special(special);
+  await h.ended();
+  assert.ok(g.said.some(t => /nine laddoos in a box/.test(t)));
+});
+
+test('your turn waits eight seconds, or until told to go on', async () => {
+  const timers = [], h = house({ wait: (ms, signal) => (ms === 8000 ? new Promise(done => timers.push(done)) : tick()) });
+  h.director.special(special);
+  await h.until(s => s.turn === 'open' && s.speaker === null && timers.length);
+  assert.strictEqual(h.director.get().part.id, 'turn');
+  h.director.goOn();
+  await h.ended();
+  assert.ok(h.texts().some(t => t.startsWith('The family weather')));
+  timers.length = 0;
+  h.director.special(special);
+  await h.until(() => timers.length);
+  timers[0]();
+  await h.ended();
+});
+
+test('held open, your turn does not run out, and news from elsewhere waits', async () => {
+  const timers = [], h = house({ wait: (ms, signal) => (ms === 8000 ? new Promise(done => timers.push(done)) : tick()) });
+  h.director.special(special);
+  await h.until(() => timers.length);
+  assert.ok(h.director.hold());
+  assert.strictEqual(h.director.get().turn, 'held');
+  timers[0]();
+  assert.ok(h.director.breaking(sent('m-a')));
+  for (let i = 0; i < 20; i++) await tick();
+  assert.strictEqual(h.director.get().part.id, 'turn');
+  assert.ok(!h.texts().includes('m-a.'));
+  h.director.goOn();
+  await h.ended();
+  assert.ok(h.texts().indexOf('m-a.') < h.texts().findIndex(t => t.startsWith('The family weather')));
+  assert.strictEqual(h.director.hold(), false, 'only during your turn');
+});
+
+test('what you send in your turn breaks in, and the show carries on after it', async () => {
+  const timers = [], h = house({ wait: (ms, signal) => (ms === 8000 ? new Promise(done => timers.push(done)) : tick()) });
+  h.director.special(special);
+  await h.until(() => timers.length);
+  h.director.hold();
+  h.director.play(sent('m-a'), { justIn: true });
+  await h.ended();
+  const t = h.texts();
+  assert.ok(t.indexOf('m-a.') < t.findIndex(x => x.startsWith('The family weather')));
+  assert.strictEqual(t.filter(x => x.startsWith('One person')).length, 1);
+  assert.strictEqual(t.filter(x => x === special.end.text).length, 1);
+});
+
+test('someone who likes no hurry moves from part to part with Next', async () => {
+  const h = house({ waits: true, wait: ms => (ms > 1e8 ? new Promise(() => {}) : tick()) });
+  h.director.special(special);
+  await h.until(() => h.texts().includes('I’m Tara, and this is Ghar Darshan.'));
+  for (let i = 0; i < 50; i++) await tick();
+  assert.strictEqual(h.director.get().part.id, 'teases');
+  h.director.skip();
+  await h.until(() => h.texts().includes('I can’t say. He’s sitting right behind me.'));
+});
+
+test('stop ends it, watch tells only what arrived, start is the usual evening, forget clears it', async () => {
+  const g = gated(), h = house({ say: g.say });
+  g.stop = 'Checking what?';
+  h.director.special(special);
+  await h.until(() => g.said.includes('Checking what?'));
+  h.director.stop();
+  assert.strictEqual(h.director.get().at, 'off');
+  h.director.breaking(sent('m-a'));
+  g.said.length = 0;
+  g.stop = null;
+  assert.ok(h.director.watch());
+  await h.ended();
+  assert.deepStrictEqual(g.said, [f.desk.justin.text, 'm-a.', f.desk.end.text]);
+  g.said.length = 0;
+  h.director.special(special);
+  h.director.start();
+  await h.ended();
+  assert.ok(!h.director.get().special && g.said[0] === f.desk.open.text);
+  h.director.special(special);
+  h.director.forget();
+  for (let i = 0; i < 20; i++) await tick();
+  assert.strictEqual(h.director.get().at, 'off');
+});
+
+test('the script may arrive later, and if it cannot, the usual evening is told', async () => {
+  const h = house();
+  h.director.special(Promise.resolve(special));
+  await h.ended();
+  assert.ok(h.director.get().special);
+  h.said.length = 0;
+  h.director.special(Promise.resolve(null));
+  await h.ended();
+  assert.strictEqual(h.texts()[0], f.desk.open.text);
+});
+
+// Timed from Rahul’s seat. Others are shorter by what is about them.
+test('the big show takes about four minutes', async () => {
+  for (const viewer of everyone) {
+    const h = house({ viewer });
+    h.director.special(special);
+    await h.ended();
+    // Each stretch belongs to the part that was on the air when it began.
+    const spent = new Map();
+    let part = 'cold', from = 0;
+    for (const s of h.states) {
+      const next = s.at === 'signoff' || s.at === 'idle' ? 'end' : s.part?.id ?? part;
+      if (next !== part) { spent.set(part, (spent.get(part) ?? 0) + s.clock - from); part = next; from = s.clock; }
+    }
+    spent.set(part, (spent.get(part) ?? 0) + h.clock - from);
+    const total = h.clock / 1000;
+    console.log(`# ${viewer}: ${total.toFixed(0)} s. ${[...spent].map(([id, ms]) => `${id} ${(ms / 1000).toFixed(1)}`).join(', ')}`);
+    assert.ok(total >= (viewer === 'rahul' ? 210 : 180) && total <= 255, `${viewer}: ${total}`);
+  }
+});
