@@ -1,19 +1,21 @@
 // Words, and what Sarvam Prism made of them, to one thing for the home to do. Pure: no screen, no network,
 // no drawing. Whatever draws the rooms calls this and carries out what comes back:
-//   { say, open?, params?, do?: 'home' | 'hush' | 'comfort' | 'react', kind?, offer?: { label, plan }, miss? }
+//   { say, open?, params?, do?: 'home' | 'go' | 'hush' | 'comfort' | 'react', room?, kind?, offer?: { label, plan }, miss? }
 // Nothing here ever points at a screen that does not exist.
 import { route, REACTIONS, DISHES } from './intent.js';
 import { peopleIn } from './feed.js';
 import { findTell, findMiss, isPrivate, compose } from './together.js';
+import { placeIn, roomNamed } from './places.js';
+import { secretsFor } from './eggs.js';
 import actions from '../data/actions.json' with { type: 'json' };
 
 export const SURE = { act: .7, ask: .4 };
 // The screens that are built.
-export const SCREENS = ['tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who', 'tell', 'miss', 'compose', 'notes', 'cook', 'picture', 'pictures', 'prank'];
+export const SCREENS = ['rooms', 'tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who', 'tell', 'miss', 'compose', 'notes', 'cook', 'picture', 'pictures', 'prank'];
 
 const BY_CARD = { tv: 'news', radio: 'radio', see: 'quiet', paper: 'newspaper', year: 'year', react: 'react', cook: 'cooking', study: 'advice', person: 'call', everyone: 'who', court: 'activity', decorate: 'decorate', needs: 'comfort', quiet: 'hush' };
 const ASK = {
-  news: 'the family news', radio: 'the radio', quiet: 'the news without sound', newspaper: 'the newspaper', year: 'our year', share: 'to tell the family',
+  walk: 'to walk to another room', news: 'the family news', radio: 'the radio', quiet: 'the news without sound', newspaper: 'the newspaper', year: 'our year', share: 'to tell the family',
   react: 'to answer the story', gift: 'to leave a gift', support: 'to send some love', cooking: 'help with cooking', advice: 'some advice',
   call: 'to call someone', who: 'to see who is free', tell: 'to tell them something', picture: 'to share a picture', pictures: 'to see the family pictures', prank: 'to play a prank', miss: 'to tell me what you miss', activity: 'to do something together', decorate: 'to decorate', comfort: 'to make this easier', home: 'to go back',
 };
@@ -21,7 +23,12 @@ const SHARE = /^\s*(?:please\s+)?(?:tell|message)\s+(?:everyone|everybody|the fa
 
 // Words that need no help to understand.
 export function shortcut(words) {
-  const t = words.trim().toLowerCase().replace(/[.!]$/, '');
+  const t = words.trim().toLowerCase().replace(/’/g, "'").replace(/[.!?]+$/, '');
+  if (/^(help|help me|what can i (do|say)( here)?|what do i say|what can you do)$/.test(t)) return 'help';
+  // Looking for what the house is hiding, as against playing a prank of your own.
+  if (/\b(hint|easter eggs?)\b|\b(find|where|any|show)\b.*\b(pranks?|secrets?)\b|^(the )?secrets?$/.test(t)) return 'hint';
+  const place = placeIn(t);
+  if (place) return place.room ? 'walk' : place.screen;
   if (/^(home|go home|back|go back|close|all rooms)$/.test(t)) return 'home';
   if (/^(open |show )?(my |the )?settings$/.test(t)) return 'settings';
   if (/^tell (them|someone) something$/.test(t)) return 'tell';
@@ -46,7 +53,7 @@ function local(words, members, viewer) {
 }
 
 // What an action means for this house, today.
-function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir = false }) {
+function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir = false, room = 'living', family, found = [] }) {
   const named = peopleIn(words, members, viewer).find(id => id !== viewer) ?? null;
   const name = id => members.find(m => m.id === id)?.name;
   const t = words.toLowerCase();
@@ -57,6 +64,19 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
   const free = { say: 'You could see who’s free and call.', offer: { label: 'Who is free', plan: { say: 'Here’s everyone.', open: 'everyone' } } };
 
   switch (action) {
+    case 'walk': {
+      const to = placeIn(words, room)?.room ?? roomNamed(words);
+      return to ? { say: 'This way.', do: 'go', room: to } : { say: 'Which room? Kitchen, memories, evening chai, Moti’s courtyard or the living room.', open: 'rooms' };
+    }
+    case 'tv': return { say: 'Putting on the TV.', open: 'tv' };
+    case 'help': return { say: 'Try “go to the kitchen”, “what’s the news”, “call Dadi”, “play a prank on Rohan” or “give me a hint”. Any Indian language works.' };
+    case 'hint': {
+      const all = secretsFor(family, viewer), left = all.filter(e => !found.includes(e.id));
+      if (!all.length) return { say: 'This home has no secrets yet. You can still play a prank.', open: 'prank' };
+      if (!left.length) return { say: `You found all ${all.length} secrets. Now play a prank of your own.`, open: 'prank' };
+      const word = left.find(e => e.say)?.say[0];
+      return { say: `${all.length - left.length} of ${all.length} secrets found. ${word ? `Try saying “${word}”.` : 'Tap the odd things in the rooms.'}`, open: 'prank' };
+    }
     case 'news': return { say: 'Putting on the TV.', open: 'tv', params: named ? { about: named } : {} };
     case 'radio': return { say: 'Turning on the radio.', open: 'radio' };
     case 'quiet': return { say: 'The news in big words, with no sound.', open: 'see' };

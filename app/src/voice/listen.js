@@ -36,6 +36,8 @@ export function listen({ onInterim, onWords, onFail, onLevel }) {
     rec.onstop = send;
     rec.start(250);
     ctx = new AudioContext();
+    // Some phones start it asleep, and then silence is all it hears.
+    ctx.resume?.();
     const analyser = ctx.createAnalyser(), data = new Uint8Array(512);
     analyser.fftSize = 512;
     ctx.createMediaStreamSource(s).connect(analyser);

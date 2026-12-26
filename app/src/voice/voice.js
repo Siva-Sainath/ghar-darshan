@@ -4,7 +4,7 @@ import { createSounds } from './sounds.js';
 import { soundOf } from './speech.js';
 
 export function createVoice({ isMuted }) {
-  let ctx = null, analyser = null, player = null, sounds = null;
+  let ctx = null, analyser = null, player = null, sounds = null, held = false;
   const unlock = () => {
     if (!ctx) {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -27,7 +27,7 @@ export function createVoice({ isMuted }) {
     player.onended = () => done();
     player.onerror = () => fail(new Error('audio'));
     player.src = url; player.playbackRate = rate;
-    player.play().catch(fail);
+    if (!held) player.play().catch(fail);
   });
 
   const server = async (text, role, tongue, signal, rate) => {
@@ -58,5 +58,13 @@ export function createVoice({ isMuted }) {
     return silent(text, signal, pace);
   }
 
-  return { say, unlock, cue: name => { if (ctx && !isMuted()) sounds(name); }, get analyser() { return analyser; } };
+  // While someone is speaking to the home, whatever is being said waits, then carries on where it was.
+  const hold = () => { held = true; player?.pause(); };
+  const release = () => {
+    if (!held) return;
+    held = false;
+    if (player?.src && !player.ended) player.play().catch(() => {});
+  };
+
+  return { say, unlock, hold, release, cue: name => { if (ctx && !isMuted()) sounds(name); }, get analyser() { return analyser; } };
 }

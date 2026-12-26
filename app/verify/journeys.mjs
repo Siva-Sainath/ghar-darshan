@@ -43,6 +43,26 @@ export const JOURNEYS = [
     },
   },
   {
+    id: 'walk-by-asking', feature: 'Say where to go, and ask for a hint', products: [],
+    async run(t) {
+      await t.comeHome();
+      for (const [words, shows] of [['Go to the archive.', 'Memories. Tap a year'], ['Take me to the kitchen.', 'Kitchen. Look in the jars'], ['show me Moti', 'courtyard. He'], ['go to the living room', 'Living room. Tap the TV']]) {
+        await t.ask(words); await t.sees(shows); await t.shot(words);
+      }
+      await t.ask('give me a hint'); await t.sees(/secrets found/); await t.shot('hint');
+    },
+  },
+  {
+    id: 'tv-voice', feature: 'Speak to the home while the news is on (Saaras)', products: [],
+    async run(t) {
+      // The stand-in always hears one sentence, so the words are set here.
+      await t.page.route('**/api/hear', r => r.fulfill({ json: { text: 'Go to the kitchen.', tongue: 'en' } }));
+      await t.arrive(); await t.click('Watch tonight’s news'); await t.page.locator('.tvwords').waitFor();
+      await t.click(/^Speak$/); await t.page.waitForTimeout(1500); await t.shot('listening on tv'); await t.click(/^Stop$/);
+      await t.sees('Kitchen. Look in the jars'); await t.shot('walked from the tv');
+    },
+  },
+  {
     id: 'tell-typed', feature: 'Write to the family and it becomes news (105B)', products: ['Sarvam Prism', 'Sarvam 105B'],
     async run(t) {
       await t.comeHome();

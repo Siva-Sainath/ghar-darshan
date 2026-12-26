@@ -18,6 +18,10 @@
 .tvwords .choices { flex: none; flex-wrap: nowrap; }
 .tvfull .banner { top: 84px; left: 16px; right: auto; max-width: calc(100% - 32px); justify-content: flex-start; gap: 10px; padding: 6px 18px 6px 6px; font: 700 20px/1.2 var(--read); color: #1a1638; background: #fbf1da; border-radius: 999px; box-shadow: 0 6px 20px rgb(0 0 0 / .35); animation: banner-in .35s cubic-bezier(.2, 1.4, .4, 1); }
 @keyframes banner-in { from { opacity: 0; transform: translateY(-12px) scale(.9); } }
+.tvfull header .btn.mic.on { background: #c0392b; }
+.tvheard { position: absolute; z-index: 3; left: 16px; top: 84px; max-width: min(560px, calc(100% - 32px)); }
+.tvheard p { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0; padding: 10px 16px; font: 600 18px/1.35 var(--read); color: #1a1638; background: #fbf1da; border-radius: 16px; box-shadow: 0 6px 20px rgb(0 0 0 / .35); }
+.tvheard .btn.primary { min-height: 40px; }
 :root[data-inside] .dock { display: none; }
 :root[data-inside] .card { top: 16px; bottom: 128px; z-index: 3; }
 :root[data-inside] .card.folded { display: none; }
@@ -25,7 +29,8 @@
 @media (max-width: 759px) {
   .tvfull header { left: 8px; top: 8px; }
   .tvfull header .btn { min-height: 48px; padding: 2px 14px; font-size: 16px; }
-  .tvfull header .btn:last-child { font-size: 0; gap: 0; width: 48px; padding: 0; }
+  .tvfull header .btn:first-child, .tvfull header .btn:nth-child(3) { font-size: 0; gap: 0; width: 48px; padding: 0; }
+  .tvheard { left: 8px; top: 64px; max-width: calc(100% - 92px); }
   .tvwords .caption { flex-direction: column; align-items: stretch; gap: 10px; min-height: 176px; justify-content: space-between; padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); font-size: 20px; }
   .tvwords .choices { gap: 8px; }
   .tvwords .choices.idle { flex-wrap: wrap; }

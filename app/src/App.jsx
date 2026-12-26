@@ -141,6 +141,7 @@ export default function App() {
   // Back from the news, the next cousin has a prank ready. The first is Poo’s: too many Motis.
   function leaveTv() {
     close();
+    say('Back in the living room. Try saying “go to the kitchen” or “give me a hint”.');
     const s = get();
     if (familyNow().id !== 'raichand' || needsOf(s).easy || s.noPranks.includes(s.viewer) || waitingPrank(s.pranks, s.viewer, at, s.noPranks)) return;
     const next = nextPrank(s.viewer, s.pranks);
@@ -179,12 +180,13 @@ export default function App() {
     const answer = shortcut(words) ? null : await askAction(words);
     if (n !== asked.current) return;
     const onAir = card?.name === 'tv' && ['story', 'replay'].includes(director.get().at);
-    carryOut(decide({ words, answer, members: membersOf(get()), viewer: get().viewer, cooks: familyNow().cooks, advisers: familyNow().advisers, onAir }), words);
+    carryOut(decide({ words, answer, members: membersOf(get()), viewer: get().viewer, cooks: familyNow().cooks, advisers: familyNow().advisers, onAir, room: at, family: familyNow().id, found: get().eggs }), words);
   }
   function carryOut(out, words) {
     setVoiceState(out.miss ? 'error' : 'success');
     if (out.do === 'comfort') return adjust(words);
     if (out.do === 'home') return goHome();
+    if (out.do === 'go') { go(out.room); return say(`Heard: “${tidy(words)}”. ${HERE[out.room]}`); }
     if (out.do === 'hush') set({ quiet: true });
     if (out.do === 'react') open('react', { kind: out.kind });
     let reply = out.say, offered = out.offer && { label: out.offer.label, run: () => carryOut(out.offer.plan, words) };
@@ -207,13 +209,14 @@ export default function App() {
     // A second tap ends the recording and sends it.
     if (voiceState === 'listening') { stopListening.current?.(); return; }
     voice.unlock();
-    director.stop();
+    // The set holds its breath, so the mic hears you and not the news. "Next" and "laugh at that" still mean this story.
+    voice.hold();
     setHeard('');
     setVoiceState('listening');
     stopListening.current = listen({
       onInterim: setHeard,
-      onWords: words => act(words),
-      onFail: why => { setVoiceState('error'); say(HEARING[why] ?? HEARING.mic); inputRef.current?.focus(); },
+      onWords: words => { voice.release(); act(words); },
+      onFail: why => { voice.release(); setVoiceState('error'); say(HEARING[why] ?? HEARING.mic); inputRef.current?.focus(); },
       onLevel: () => {},
     });
   }
@@ -271,7 +274,7 @@ export default function App() {
     if (room === 'living') offer();
   }
 
-  useEffect(() => () => stopListening.current?.cancel(), []);
+  useEffect(() => () => { stopListening.current?.cancel(); voice.release(); }, []);
   useEffect(() => { document.documentElement.toggleAttribute('data-one', Boolean(needs.oneThing)); document.documentElement.toggleAttribute('data-talk', Boolean(needs.voiceOnly)); }, [needs.oneThing, needs.voiceOnly]);
   useEffect(() => {
     document.documentElement.dataset.big = state.big;
@@ -485,7 +488,8 @@ export default function App() {
       {stage === 'welcome' && <Welcome boxRef={setCardEl} onDone={welcomed} />}
       {entered && (
         <>
-          {full ? <TvFull state={state} mark={mark} more={more} onMore={() => setMore(m => !m)} onMark={throwIt} onBack={leaveTv} onTell={() => open('say')} onSound={() => set({ muted: !state.muted })} />
+          {full ? <TvFull state={state} mark={mark} more={more} onMore={() => setMore(m => !m)} onMark={throwIt} onBack={leaveTv} onTell={() => open('say')} onSound={() => set({ muted: !state.muted })}
+            onMic={mic} voiceState={voiceState} heard={heard} feedback={feedback} />
             : <TopBar barRef={topRef} family={family} muted={state.muted} onSound={() => set({ muted: !state.muted })} onOpen={open} onSecret={() => { const egg = tapSecret('sign', family.id, state.viewer); if (egg) reveal(egg); }} />}
           {shown && (card.name !== 'tv' || full) && (
             <Card key={card.name + (card.person ?? '') + (card.id ?? '')} folded={card.name === 'tv' && !more} title={typeof shown.title === 'function' ? shown.title(card) : shown.title} line={shown.line} wide={shown.wide} small={shown.small} left={shown.left} onHome={close} cardRef={setCardEl}>

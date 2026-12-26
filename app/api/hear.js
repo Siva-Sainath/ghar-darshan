@@ -15,7 +15,7 @@ export async function POST(request) {
     form.set('file', new Blob([audio], { type }), `said.${type.split('/')[1] ?? 'webm'}`);
     if (names.length) form.set('vocabulary', JSON.stringify(names.map(word => ({ word }))));
     const { data } = await sarvam('/v2/dictate', { method: 'POST', body: form }, .3);
-    if (data?.text?.trim()) return json({ text: data.text.trim(), tongue: (data.language_code ?? 'en').split('-')[0], by: 'Dictate' });
+    if (data?.text?.trim()) return json({ text: data.text.trim(), tongue: (data.language_code ?? 'en').split('-')[0].replace(/^or$/, 'od'), by: 'Dictate' });
     // If that fails, Saaras still writes down every word.
   }
   // Saaras works out the language itself. For anything but English we also ask what it means in English, because
