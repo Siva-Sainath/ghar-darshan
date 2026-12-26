@@ -3,6 +3,7 @@ import { buffer, shade, boxes, mix, noise, rgb, A, Z } from './draw.js';
 import { skyOver } from './sky.js';
 import { HOMES } from './homes.js';
 import { ROOMS, LABELS, ROOM_NAMES, WALK } from './rooms.js';
+import { around } from './around.js';
 import { person, tallness } from '../art/people.js';
 import { remaster } from '../art/remaster.js';
 
@@ -48,7 +49,7 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
   // The sky is the costliest thing to draw, so it is kept, and only the pixels still missing are worked out next time.
   const skies = new Map();
   function sky(place, city, sunset, view_) {
-    const w = Math.ceil(W / 2), h = Math.ceil(H / 2), ground = b.oy / 2 + 34, key = [W, H, ground, place, city, sunset].join();
+    const w = Math.ceil(W / 2), h = Math.ceil(H / 2), ground = framed ? b.oy / 2 + 34 : Math.max(30, (b.oy - 92) / 2), key = [W, H, ground, place, city, sunset].join();
     let kept = skies.get(key);
     if (!kept) { if (skies.size > 3) skies.clear(); const c = cv(w, h); skies.set(key, kept = { c, image: c.getContext('2d').createImageData(w, h), done: new Uint8Array(w * h), out: skyOver({ mid: W / 4, ground, place, city, sunset }) }); }
     const hidden = behind(b, w, h), data = kept.image.data;
@@ -63,7 +64,7 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
     builtFor = box(); unpainted = true; screen = null;
     const room_ = size(), { tall, h: h_ } = room_, h = HOMES[now.home] ?? HOMES.modern; swingArt.clear(); if (framed) crop(ctx, room_);
     const oy = Math.round(UP * Z + (tall ? Math.max(58, h_ * .1) : 10) / S), key = [W, H, oy, now.room, now.home].join(), again = made?.key === key && made.memories === now.memories;
-    if (!again) { b = buffer(W, H, Math.round(W / 2), oy); K = ROOMS[now.room](b, h, SIDE, { memories: now.memories ?? [] }); }
+    if (!again) { b = buffer(W, H, Math.round(W / 2), oy); if (!framed) b.around = SIDE; K = ROOMS[now.room](b, h, SIDE, { memories: now.memories ?? [] }); if (!framed) around(b, K, h, now.room, SIDE); }
     // On a phone, start between the sofa and you, so the family and the TV are both in view.
     if (fresh) { fresh = false; setPan(!tall ? 0 : (W / 2 - b.at(K.you.x, K.you.y, 0)[0]) * S * (now.room === 'living' ? .4 : 1)); }
     const dusk = now.room === 'chai' || now.room === 'pets';
@@ -75,8 +76,6 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
     const far = sky(h.outside, now.city, dusk, room_);
     const near = cv(W, H); near.getContext('2d').putImageData(img, 0, 0);
     base = cv(W, H); const bg = base.getContext('2d'); if (framed) crop(bg, room_); bg.imageSmoothingEnabled = true; bg.imageSmoothingQuality = 'high'; bg.drawImage(far, 0, 0, far.width * 2, far.height * 2);
-    // Lamplight spilling out under the house.
-    { const [x, y] = b.at(SIDE / 2, SIDE / 2, -.8), r = bg.createRadialGradient(0, 0, 0, 0, 0, 470); r.addColorStop(0, 'rgba(255,170,96,.26)'); r.addColorStop(.6, 'rgba(230,110,110,.12)'); r.addColorStop(1, 'rgba(120,60,140,0)'); bg.save(); bg.translate(x, y); bg.scale(1, .56); bg.fillStyle = r; bg.fillRect(-470, -470, 940, 940); bg.restore(); }
     bg.drawImage(near, 0, 0); glow = null;
     // A soft bloom round everything that gives light.
     const spark = cv(W, H), sg = spark.getContext('2d'), si = sg.createImageData(W, H); for (let i = 0; i < b.n; i++) if (b.id[i] && b.glow[i]) { const k = i * 4; for (let c = 0; c < 3; c++) si.data[k + c] = img.data[k + c]; si.data[k + 3] = 255; } sg.putImageData(si, 0, 0);

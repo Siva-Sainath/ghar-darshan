@@ -64,7 +64,7 @@ const chatai = (b, x, y, w, d, h) => { b.obj(); b.top(x, y, w, d, .012, (u, v) =
 function chai(b, h, R) {
   const K = kit(b, h, R), { box, soft, top, sideX, sideY, obj } = b, { lamps } = K, W = 6.6, D = 9;
   const tile = (x, y) => { const s = .5, u = mod(x, s), v = mod(y, s), q = (Math.floor(x / s) + Math.floor(y / s)) % 2; return u < .025 || v < .025 ? '#8c6a58' : q ? '#d8a07a' : '#f0dcbc'; };
-  obj(); top(0, 0, R, R, 0, h.feature === 'pillars' || h.art ? h.floor : tile);
+  K.floor = h.feature === 'pillars' || h.art ? h.floor : tile; obj(); top(0, 0, R, R, 0, K.floor);
   // the house wall, with the living room glowing behind a door and a window
   obj(); const c = h.wallX; sideX(0, 0, R, 0, HT, (u, v) => { if (u > 4.3 && u < 5.75 && v < 2.25) return null; if (u > 1.2 && u < 3.1 && v > .85 && v < 2.1) return null; return v < .13 ? h.wood : v > HT - .1 ? mix(c, '#ffffff', .4) : h.art ? h.art(u, v, c) : v < .8 && mod(u, .4) < .02 ? mix(c, '#3b2418', .12) : c; }); top(-TH, 0, TH, R + TH, HT, mix(c, '#3b2418', .55)); K.ends('x'); K.base(); K.eave('x');
   obj(); sideX(-.1, 1.2, 1.9, .85, 1.25, (u, v) => { const m = mod(u, .95); if (m < .06 || v < .06 || v > 1.19 || u > 1.84) return h.wood; if (v < .5 && Math.abs(u - 1.35) < .3) return '#c98a50'; return v > .95 ? mix(h.curtain, '#ffe2a0', .5) : '#ffd98c'; }, 1); obj(); box(-.02, 1.1, .78, .2, 2.1, .08, h.wood, { solid: false }); for (const y of [1.45, 2.05, 2.65]) K.plant(.09, y, .86, .36, '#5b9a4b', ['#c4623a', '#e8b23a', '#2f7d86'][Math.floor(y)], 6);
@@ -160,7 +160,7 @@ function archive(b, h, R, { memories = [] } = {}) {
 function pets(b, h, R) {
   const K = kit(b, h, R), { box, soft, top, sideX, sideY, obj } = b, { lamps } = K, wall = mix(h.wallY, h.feature === 'arches' ? '#d98a6a' : '#e0b080', .35);
   const lawn = (x, y) => { const path = Math.abs(x - 3.2 - .5 * Math.sin(y * .7)) < .62; if (path) { const s = .62, a = mod(y, s), k = Math.floor(y / s); return a < .06 ? '#6f9a48' : mix('#d8c3a0', '#c9ae88', noise(k, 3)); } const n = noise(Math.floor(x * 14), Math.floor(y * 14)); return n > .95 ? '#a9cf6a' : n > .82 ? '#6c9a48' : n < .015 ? '#fff0c4' : mix('#7fae55', '#76a44e', noise(Math.floor(x * 2), Math.floor(y * 2))); };
-  obj(); top(0, 0, R, R, 0, lawn); K.base('#6a4230', '#5b8a42'); K.ends('xy', 1.3);
+  K.floor = lawn; obj(); top(0, 0, R, R, 0, lawn); K.base('#6a4230', '#5b8a42'); K.ends('xy', 1.3);
   // low painted boundary wall with diya nooks
   const brick = (u, v) => { if (v > 1.2) return h.wood; const a = mod(u, .8) - .4; if (v > .45 && v < .85 && Math.abs(a) < .13 * Math.sqrt(Math.max(0, 1 - ((v - .45) / .4) ** 3)) + .02) return '#7d4a34'; return v < .2 ? mix(wall, '#7a4a2c', .4) : wall; };
   obj(); sideX(.0, 0, R, 0, 1.3, brick); sideY(.0, 0, R, 0, 1.3, brick); top(-TH, -TH, TH, R + TH, 1.3, mix(wall, '#ffffff', .25)); top(-TH, -TH, R + TH, TH, 1.3, mix(wall, '#ffffff', .25)); for (const y of [1.2, 2.8, 5.2]) K.diya(.0, y, .48); for (const x of [1.2, 6.0]) K.diya(x, .0, .48);
