@@ -1,7 +1,8 @@
 // The first seconds, and the message that stays in the picture.
 import { test, expect } from '@playwright/test';
 
-const WORDS = 'changed 6 times for one lunch. at HOME. dal chawal.';
+// The first evening on a device opens the big show, with Krish's message.
+const FIRST = '11 laddoos last night. 9 this morning. I am opening a case.';
 const button = (page, name) => page.getByRole('button', { name }).first();
 const tv = page => page.locator('.tvfull canvas.news');
 const day = n => new Date(Date.parse('2026-12-26T19:00:00+05:30') + n * 86400_000);
@@ -15,33 +16,51 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(() => expect(errors).toEqual([]));
 
+// A device that has had its first evening, so the short one is told.
+const pastTheFirst = async page => {
+  await page.evaluate(() => localStorage.setItem('ghar-device-v1', JSON.stringify({ watched: true })));
+  await page.reload();
+};
 const fromTheDoor = async page => {
   await button(page, /Watch tonight/).click();
   await expect(page.locator('.cold-bubble')).toBeVisible();
 };
 
-test('from the door: their message as sent, then the same story as news', async ({ page }, info) => {
-  const from = Date.now();
+test('the first evening opens the big show: Krish’s message as sent, then tonight’s four pictures', async ({ page }, info) => {
   await fromTheDoor(page);
-  await expect(page.locator('.cold-words')).toHaveText(WORDS);
-  await expect(page.locator('.cold-who')).toContainText('Poo');
-  await expect(page.locator('.cold-who')).toContainText('1:20 pm');
+  await expect(page.locator('.cold-words')).toHaveText(FIRST);
+  await expect(page.locator('.cold-who')).toContainText('Krish');
   await expect(page.locator('.cold-line')).toHaveText('Your family’s messages, told as the evening news.');
   // Said once to a screen reader, and nothing takes the focus.
-  await expect(page.locator('.tvfull [role=status].sr-only')).toContainText(WORDS);
+  await expect(page.locator('.tvfull [role=status].sr-only')).toContainText(FIRST);
   expect(await page.evaluate(() => Boolean(document.activeElement.closest('.cold')))).toBe(false);
   const box = await page.locator('.cold-bubble').boundingBox(), { width, height } = page.viewportSize();
   expect(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height, JSON.stringify(box)).toBe(true);
   await info.attach('cold', { body: await page.screenshot(), contentType: 'image/png' });
-  await expect(page.getByText('Poo changed her outfit', { exact: false })).toBeVisible({ timeout: 8000 });
-  console.log(`${info.project.name}: tap to the first line of news ${((Date.now() - from) / 1000).toFixed(1)} s`);
+  await expect(page.getByText('Laddoos are missing, and a nine-year-old', { exact: false })).toBeVisible({ timeout: 8000 });
   await expect(page.locator('.cold')).toHaveCount(0);
-  await expect(tv(page)).toHaveAttribute('aria-label', new RegExp(`Six outfits for one lunch\\. Poo wrote: ${WORDS.replace(/\./g, '\\.')}`));
-  // Heard it once; it is not said again.
+  await expect(tv(page)).toHaveAttribute('aria-label', /^Ghar Darshan\. TONIGHT\./);
   await expect(page.locator('.tvfull [role=status].sr-only')).toHaveText('');
 });
 
-test('a tap, Next, Space or Escape goes straight to that story', async ({ page }) => {
+test('Next goes a part at a time to the end, and Watch again is the big show once more', async ({ page }) => {
+  await fromTheDoor(page);
+  const parts = new Set();
+  const again = page.getByRole('button', { name: 'Watch again' });
+  await expect(async () => {
+    const label = await tv(page).getAttribute('aria-label');
+    for (const title of ['TONIGHT', 'CASE FILE', 'ON THE LINE', 'WARDROBE WATCH', 'YOUR TURN', 'FAMILY WEATHER', 'SPORT', 'Poo said we may tell you', 'PICTURE ROUND', 'FROM HOME', 'CASE CLOSED']) if (label.includes(title)) parts.add(title);
+    if (!(await again.isVisible())) await button(page, /^Next/).click({ timeout: 1000 });
+    await page.waitForTimeout(1600);
+    await expect(again).toBeVisible({ timeout: 100 });
+  }).toPass({ timeout: 80_000, intervals: [100] });
+  expect(parts.size, [...parts].join(', ')).toBe(11);
+  await expect(page.getByText('Somebody there would love to hear your voice.', { exact: false })).toBeVisible();
+  await again.click();
+  await expect(page.locator('.cold-words')).toHaveText(FIRST);
+});
+
+test('a tap, Next, Space or Escape leaves the message for what comes next', async ({ page }) => {
   const ways = {
     tap: () => page.mouse.click(page.viewportSize().width / 2, page.viewportSize().height / 3),
     next: () => button(page, /^Next/).click(),
@@ -55,23 +74,24 @@ test('a tap, Next, Space or Escape goes straight to that story', async ({ page }
     await fromTheDoor(page);
     await skip();
     await expect(page.locator('.cold'), way).toHaveCount(0, { timeout: 1500 });
-    await expect(tv(page), way).toHaveAttribute('aria-label', /Six outfits for one lunch/, { timeout: 2000 });
+    await expect(tv(page), way).toHaveAttribute('aria-label', /^Ghar Darshan\. TONIGHT\./, { timeout: 4000 });
   }
 });
 
-test('Watch again goes straight to the news, and the next evening does not lead with the same one', async ({ page }) => {
+test('the next evening is the short one, and Watch again goes straight to its news', async ({ page }) => {
   await fromTheDoor(page);
-  // Past the message and into the story, then away.
+  // Past the message and into the show, then away.
   await button(page, /^Next/).click();
-  await expect(tv(page)).toHaveAttribute('aria-label', /Six outfits/);
+  await expect(tv(page)).toHaveAttribute('aria-label', /^Ghar Darshan\. TONIGHT\./);
   await button(page, /^Back/).click();
   // A visitor who has not made themselves at home yet meets the same door again.
   await page.evaluate(() => localStorage.removeItem('ghar-darshan-v3'));
   await page.reload();
-  // Watched once on this device, so the senders take their turns again.
+  // Watched once on this device, so the senders take their turns.
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ghar-device-v1')).watched)).toBe(true);
   await button(page, /Watch tonight/).click();
   await expect(page.locator('.cold-words')).toBeVisible();
+  await expect(page.locator('.cold-words')).not.toHaveText(FIRST);
   await button(page, /^Next/).click();
   const again = page.getByRole('button', { name: 'Watch again' });
   await expect(async () => {
@@ -86,6 +106,7 @@ test('Watch again goes straight to the news, and the next evening does not lead 
 
 test('with motion, the message flies and lands on the headline itself', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await pastTheFirst(page);
   await fromTheDoor(page);
   const landed = await page.evaluate(() => new Promise(done => {
     const look = () => {
@@ -105,6 +126,7 @@ test('with motion, the message flies and lands on the headline itself', async ({
 });
 
 test('with less motion it only fades', async ({ page }) => {
+  await pastTheFirst(page);
   await fromTheDoor(page);
   const seen = await page.evaluate(() => new Promise(done => {
     const look = () => {
@@ -148,10 +170,10 @@ test('the message stays in the picture and covers nothing, at three sizes', asyn
   for (const [width, height] of SIZES) for (let n = 0; n < 4; n++) {
     await page.setViewportSize({ width, height });
     await page.clock.setFixedTime(day(n));
-    // The first evening, then the ones that rotate.
+    // The evenings after the first, which rotate.
     await page.goto('/');
-    await page.evaluate(n => { localStorage.clear(); if (n) localStorage.setItem('ghar-device-v1', JSON.stringify({ watched: true })); }, n);
-    await page.reload();
+    await page.evaluate(() => localStorage.clear());
+    await pastTheFirst(page);
     await fromTheDoor(page);
     await button(page, /^Next/).click();
     const seen = new Set();

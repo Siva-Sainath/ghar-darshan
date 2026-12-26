@@ -17,7 +17,7 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
   // The news that has arrived and not been told, and the one being brought in just now.
   let waiting = [], current = null, hurried = false, wake = null;
   // The big show being played, or null on every other evening; and your turn in it, while it lasts.
-  let big = null, gate = null;
+  let big = null, gate = null, straight = false;
   const listeners = new Set();
   const set = patch => { now = { ...now, ...patch, waiting }; listeners.forEach(f => f()); };
   // Kept as one list until it changes, so a screen that shows it is not drawn again for every line.
@@ -157,9 +157,12 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
   }
   async function enter(part, signal) {
     if (part.kind === 'cold') return;
-    set(onPart(part, { at: 'between', story: null }));
     if (!part.quiet) cue('wipe');
-    await pause(part.quiet ? HUSH : BETWEEN, signal);
+    // Someone who has just pressed Next has no way in to sit through.
+    if (straight) { straight = false; return; }
+    hurried = false;
+    set(onPart(part, { at: 'between', story: null }));
+    await linger(part.quiet ? HUSH : BETWEEN, signal);
   }
   // Their own message fills the screen, as they sent it.
   async function coldLine(part, signal) {
@@ -301,6 +304,7 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
       abort?.abort(); keep();
       seen = new Set(); usedTapes = []; aired = []; only = false; queue = queue.filter(x => x.justIn); counted();
       big = { script, told: new Set(), watchers: new Set() };
+      straight = false;
       set({ ...OFF, special: true, at: 'open' });
       return begin(false);
     },
@@ -342,9 +346,10 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
     },
     // During the cold open Next goes straight to the story. During the sign-off it ends the news: starting
     // it over would only say the sign-off again.
-    // In the big show Next goes to the next part.
+    // In the big show Next goes to the next part, or straight into the one that is on its way.
     skip() {
-      if (big && now.part) { passOver(now.part); begin(false); }
+      if (big && now.part && now.at === 'between') { hurried = true; wake?.(); }
+      else if (big && now.part) { passOver(now.part); straight = true; begin(false); }
       else if (now.cold) { hurried = true; wake?.(); }
       else if (now.at === 'signoff') { abort?.abort(); set({ at: 'idle' }); }
       else if (now.at !== 'off' && now.at !== 'idle') begin(false);

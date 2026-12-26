@@ -140,6 +140,20 @@ test('Next goes to the next part, never a line at a time', async () => {
   assert.strictEqual(g.said.filter(t => t.startsWith('Poo tries')).length, 0);
 });
 
+test('Next on the way into a part goes into that part, not past it', async () => {
+  const g = gated(), h = house({ say: g.say, wait: ms => (ms === 1400 ? new Promise(() => {}) : tick()) });
+  h.director.special(special);
+  await h.until(s => s.at === 'between' && s.part.id === 'teases');
+  g.stop = 'Tonight.';
+  h.director.skip();
+  await h.until(() => g.said.length);
+  assert.ok(g.said[0].startsWith('Tonight.'));
+  // And Next on a part that is being told lands on the next one with no way in to sit through.
+  g.stop = 'Last night';
+  h.director.skip();
+  await h.until(() => g.said.some(t => t.startsWith('Last night')));
+});
+
 test('Next on a story that broke in goes back to the show, not past a part', async () => {
   const g = gated(), h = house({ say: g.say });
   g.stop = 'Checking what?';
