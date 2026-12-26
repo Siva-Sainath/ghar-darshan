@@ -33,18 +33,18 @@ export const JOURNEYS = [
     },
   },
   {
-    id: 'ask-home', feature: 'Type what you want (Prism picks the action)', products: ['Sarvam Prism'],
+    id: 'ask-home', feature: 'Type what you want (105B picks the action)', products: ['Sarvam 105B'],
     async run(t) {
       await t.comeHome(); await t.shot('room');
-      await t.ask('who is free'); await t.reached('Sarvam Prism'); await t.sees('Call your family'); await t.shot('answered');
+      await t.ask('who is free'); await t.reached('Sarvam 105B'); await t.sees('Call your family'); await t.shot('answered');
     },
   },
   {
-    id: 'ask-home-voice', feature: 'Say what you want (Saaras, then Prism)', products: ['Saaras', 'Sarvam Prism'],
+    id: 'ask-home-voice', feature: 'Say what you want (Saaras, then 105B)', products: ['Saaras', 'Sarvam 105B'],
     async run(t) {
       await t.comeHome();
       await t.click(/^Speak$/); await t.page.waitForTimeout(1800); await t.shot('listening'); await t.click(/^Stop$/);
-      await t.reached('Saaras'); await t.reached('Sarvam Prism'); await t.page.locator('#line').waitFor(); t.check(await t.page.locator('#line').inputValue() === HEARD, 'what Saaras heard did not reach the chat box'); await t.shot('heard');
+      await t.reached('Saaras'); await t.reached('Sarvam 105B'); await t.page.locator('#line').waitFor(); t.check(await t.page.locator('#line').inputValue() === HEARD, 'what Saaras heard did not reach the chat box'); await t.shot('heard');
     },
   },
   {
@@ -58,6 +58,17 @@ export const JOURNEYS = [
     },
   },
   {
+    id: 'brain', feature: 'Any way of saying it is understood by Sarvam 105B', products: ['Sarvam 105B'],
+    async run(t) {
+      await t.comeHome();
+      // No name and no button word: only the brain can tell that this means ringing Dadi.
+      await t.ask('I want to hear my grandmother, ring her'); await t.reached('Sarvam 105B');
+      const asked = t.calls('Sarvam 105B').at(-1)?.request;
+      t.check(/dadi: Dadi, grandmother/.test(JSON.stringify(asked)), 'the family did not go with the question');
+      await t.sees('Here’s Dadi'); await t.shot('rang dadi');
+    },
+  },
+  {
     id: 'tv-voice', feature: 'Speak to the home while the news is on (Saaras)', products: [],
     async run(t) {
       // The stand-in always hears one sentence, so the words are set here.
@@ -68,12 +79,12 @@ export const JOURNEYS = [
     },
   },
   {
-    id: 'tell-typed', feature: 'Write to the family and it becomes news (105B)', products: ['Sarvam Prism', 'Sarvam 105B'],
+    id: 'tell-typed', feature: 'Write to the family and it becomes news (105B)', products: ['Sarvam 105B'],
     async run(t) {
       await t.comeHome();
-      await t.ask(HEARD); await t.reached('Sarvam Prism'); await t.page.locator('#line').waitFor(); await t.shot('written in chat');
+      await t.ask(HEARD); await t.reached('Sarvam 105B'); await t.page.locator('#line').waitFor(); await t.shot('written in chat');
       await t.page.locator('form.compose button[type=submit]').click();
-      await t.reached('Sarvam 105B'); await t.sees(/will play on your family/); await t.shot('became news');
+      await t.reached('Sarvam 105B', 15000, 1); await t.sees(/will play on your family/); await t.shot('became news');
       await t.click(/^See it as/); await t.page.locator('.tvwords, .tvfull').getByText(/made mango pickle/i).first().waitFor({ timeout: 12000 }); await t.shot('on tv');
     },
   },

@@ -9,6 +9,9 @@
   "hint": {
    "means": "Wants a hint, or to find the hidden secrets, easter eggs or pranks in the house"
   },
+  "calls": {
+   "means": "Answer the phone or hear a relative ring: the pretend calls from Yash, Krish, Rohan or Poo"
+  },
   "walk": {
    "means": "Go or walk to a room of the house: living room, kitchen, memories or archive, evening chai, the dog's courtyard"
   },

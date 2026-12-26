@@ -16,10 +16,10 @@ export function brief({ people, speaker }) {
   const who = people.map(p => `${p.id}: ${p.name}${p.role ? `, ${p.role}` : ''}${p.calls.length ? `, the speaker calls them ${p.calls.join(' or ')}` : ''}`).join('\n');
   const means = Object.entries(data.actions).map(([k, v]) => `${k}: ${v.means}`).join('\n');
   return `You run a voice-first family home app. ${speaker ? `${speaker} is speaking.` : 'A family member is speaking.'} Turn what they said into what the home should do.
-Actions:
-${means}
 Family:
 ${who}
+Actions:
+${means}
 do: the one action they want. unclear if you cannot tell, cannot if the home can't do it.
 then: a second action only if they asked for two things, otherwise none.
 person: the id of the family member they mean, by name or by what they call them; none if nobody. then_person: the same for the second action.

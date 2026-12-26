@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { decide, shortcut } from './core/decide.js';
-import { askAction } from './voice/ask.js';
+import { askAction, homeFor } from './voice/ask.js';
 import { mayAir } from './core/bulletin.js';
 import { listen } from './voice/listen.js';
 import { useStore, get, set, membersOf, audienceOf, consentOf, storiesOf, messagesOf, storyFor, tonight, receive, nameOf, applyNeeds, needsOf, director, voice, familyNow, lightDiya, markPrank, chooseFamily, watchAs, returnSeat, canAir } from './state/store.js';
@@ -170,7 +170,8 @@ export default function App() {
 
   // Words from the mic or the text box: Sarvam Prism picks the action, core/decide.js says what it means here.
   const asked = useRef(0);
-  async function act(words) {
+  // `heard` is there when the words were spoken: what was said, and in which language.
+  async function act(words, heard) {
     const n = ++asked.current;
     // Short orders for whatever is open need no help.
     const command = words.toLowerCase().match(/^(next|back|again|slower|pause|stop)[.!]?$/)?.[1];
@@ -183,20 +184,38 @@ export default function App() {
     const egg = wordSecret(words, familyNow().id, get().viewer);
     if (egg) { setVoiceState('success'); return reveal(egg); }
     setVoiceState('thinking');
-    say(`Heard: “${tidy(words)}”. One moment.`);
-    const answer = shortcut(words) ? null : await askAction(words);
+    const quoted = heard?.said ?? words, tongue = heard?.tongue ?? 'en';
+    say(`Heard: “${tidy(quoted)}”. One moment.`);
+    // Plain orders in English are obeyed at once. The rest goes to Sarvam 105B, which also answers in your language.
+    // Words marked private never leave the device.
+    const short = shortcut(words);
+    const answer = short && (tongue === 'en' || short === 'private') ? null : await askAction(words, { ...homeFor(membersOf(get()), get().viewer), said: quoted });
     if (n !== asked.current) return;
     const onAir = card?.name === 'tv' && ['story', 'replay'].includes(director.get().at);
-    carryOut(decide({ words, answer, members: membersOf(get()), viewer: get().viewer, cooks: familyNow().cooks, advisers: familyNow().advisers, onAir, room: at, family: familyNow().id, found: get().eggs }), words);
+    carryOut(decide({ words, answer, members: membersOf(get()), viewer: get().viewer, cooks: familyNow().cooks, advisers: familyNow().advisers, onAir, room: at, family: familyNow().id, found: get().eggs }), words, { spoken: Boolean(heard), quoted, tongue, reply: answer?.reply });
   }
-  function carryOut(out, words) {
+  // Voice first: what you said out loud is answered out loud, unless what opens has a voice of its own.
+  function answerAloud(text, tongue) {
+    talk.current?.abort(); talk.current = new AbortController();
+    voice.say({ text, role: 'tara', tongue: tongue === 'en' ? undefined : tongue }, talk.current.signal);
+  }
+  function carryOut(out, words, how = {}) {
+    const quoted = how.quoted ?? words;
+    // In another language, the brain's own words are the answer.
+    const answer = text => (how.tongue && how.tongue !== 'en' && how.reply) || text;
+    const aloud = text => how.spoken && !out.then && !['tv', 'radio', 'see', 'poo'].includes(out.open) && !(['tv', 'radio', 'see'].includes(card?.name) && !out.open && out.do !== 'go') && answerAloud(text, how.reply ? how.tongue : 'en');
     setVoiceState(out.miss ? 'error' : 'success');
     if (out.do === 'comfort') return adjust(words);
     if (out.do === 'home') return goHome();
-    if (out.do === 'go') { go(out.room); return say(`Heard: “${tidy(words)}”. ${HERE[out.room]}`); }
+    if (out.do === 'go') {
+      go(out.room);
+      if (out.then) return carryOut(out.then, words, how);
+      say(`Heard: “${tidy(quoted)}”. ${answer(HERE[out.room])}`);
+      return aloud(answer(HERE[out.room]));
+    }
     if (out.do === 'hush') set({ quiet: true });
     if (out.do === 'react') open('react', { kind: out.kind });
-    let reply = out.say, offered = out.offer && { label: out.offer.label, run: () => carryOut(out.offer.plan, words) };
+    let reply = answer(out.say), offered = out.offer && { label: out.offer.label, run: () => carryOut(out.offer.plan, words) };
     if (out.open) {
       open(out.open, out.params);
       // "Any news of Rohan?" goes straight to his story, or says there is none and offers a call.
@@ -208,7 +227,9 @@ export default function App() {
         else { reply = `Nothing new about ${nameOf(about)} tonight.`; offered = { label: `Call ${nameOf(about)}`, run: () => open('person', { person: about }) }; }
       }
     }
-    say(`Heard: “${tidy(words)}”. ${reply}`, offered);
+    if (out.then) return carryOut(out.then, words, how);
+    say(`Heard: “${tidy(quoted)}”. ${reply}`, offered);
+    aloud(reply);
   }
   // Words said inside a card are handled exactly like words said to the bar.
   const hear = words => act(words);
@@ -217,13 +238,14 @@ export default function App() {
     // A second tap ends the recording and sends it.
     if (voiceState === 'listening') { stopListening.current?.(); return; }
     voice.unlock();
+    talk.current?.abort();
     // The set holds its breath, so the mic hears you and not the news. "Next" and "laugh at that" still mean this story.
     voice.hold();
     setHeard('');
     setVoiceState('listening');
     stopListening.current = listen({
       onInterim: setHeard,
-      onWords: words => { voice.release(); act(words); },
+      onWords: (words, heard) => { voice.release(); act(words, heard); },
       onFail: why => { voice.release(); setVoiceState('error'); say(HEARING[why] ?? HEARING.mic); inputRef.current?.focus(); },
       onLevel: () => {},
     });
