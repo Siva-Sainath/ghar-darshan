@@ -8,10 +8,10 @@ export const PROGRAMMES = {
   matchbox: { name: 'KITCHEN SPECIAL', accent: '#c4571f', ink: '#fff6e2', motif: 'rays', badge: 'GARAM' },
   truck: { name: 'HORN OK PLEASE', accent: '#0f7d86', ink: '#fff1b8', motif: 'truck', badge: 'BEST DEAL' },
   tender: { name: 'FROM HOME', accent: '#5a4a86', ink: '#f4ecff', motif: null, badge: null },
-  pets: { name: 'MOTI & FRIENDS', accent: '#7a4e2d', ink: '#fff1b8', motif: 'garland', badge: 'CUTE ALERT' },
+  pets: { name: 'MOTI & FRIENDS', accent: '#7a4e2d', ink: '#fff1b8', motif: 'bunting', badge: 'CUTE ALERT' },
   farm: { name: 'KHET KHABAR', accent: '#5f7d1e', ink: '#eafff0', motif: 'rays', badge: 'FRESH' },
-  music: { name: 'SUR AUR SHOR', accent: '#7b2d8e', ink: '#f4ecff', motif: 'bunting', badge: 'ENCORE' },
+  music: { name: 'SUR AUR SHOR', accent: '#7b2d8e', ink: '#f4ecff', motif: 'score', badge: 'ENCORE' },
   tech: { name: 'TECH GURUJI', accent: '#2b6777', ink: '#eaf4ff', motif: 'flaps', badge: 'REBOOT?' },
-  house: { name: 'GRIHA PRAVESH', accent: '#3d6b5c', ink: '#fff6d8', motif: 'tape', badge: 'CAUTION' },
+  house: { name: 'GRIHA PRAVESH', accent: '#3d6b5c', ink: '#fff6d8', motif: 'garland', badge: 'NAYA GHAR' },
 };
 export const programmeFor = show => PROGRAMMES[show] ?? null;

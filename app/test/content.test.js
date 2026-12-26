@@ -69,7 +69,7 @@ test('pictures and pranks go between real people and keep surprises', () => {
   assert.deepStrictEqual([own.pictures, own.pranks], [[], []]);
 });
 
-// Raichand stories are on the tape programme, which has no programme card of its own (unchanged); the rule is for the other families.
+// The Raichands have old album tapes too, which wear the album look instead of a programme.
 test('every story of the other families has a programme of its own, with a voice', () => {
   for (const f of all.filter(f => f.id !== 'raichand')) {
     const shows = [...new Set(f.stories.map(s => s.show))];
