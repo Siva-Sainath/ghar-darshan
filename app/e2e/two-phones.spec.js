@@ -39,8 +39,10 @@ function redis() {
 }
 const ENV = { KV_REST_API_URL: 'https://redis.example', KV_REST_API_TOKEN: 't', HOME_SECRET: 'x'.repeat(43) };
 
-async function phone(browser, info, handle) {
-  const context = await browser.newContext({ ...info.project.use, permissions: ['clipboard-read', 'clipboard-write'] });
+const LAPTOP = { viewport: { width: 1366, height: 768 }, hasTouch: false, isMobile: false };
+const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
+async function phone(browser, info, handle, screen) {
+  const context = await browser.newContext({ ...info.project.use, ...screen, permissions: ['clipboard-read', 'clipboard-write', 'microphone'] });
   const it = { context, offline: false, refuse: null, answers: [], asked: [], errors: [], polls: 0 };
   await context.route('**/api/home', async route => {
     if (it.offline) return route.abort('internetdisconnected');
@@ -71,6 +73,8 @@ const say = async (p, words) => {
 };
 const shot = (p, info, name) => p.page.screenshot({ path: info.outputPath(`${name}.png`) }).then(() => info.attach(name, { path: info.outputPath(`${name}.png`), contentType: 'image/png' }));
 
+test.use({ launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] } });
+
 test('two phones, one home, and a third that must not hear about itself', async ({ browser }, info) => {
   test.setTimeout(180_000);
   const store = redis(), handle = homeApi({ env: ENV, send: store.send });
@@ -88,7 +92,6 @@ test('two phones, one home, and a third that must not hear about itself', async 
   await expect(a.page.getByText('Anyone with Dadi’s link can open the home as Dadi.')).toBeVisible();
   await a.page.waitForTimeout(400);
   await shot(a, info, 'invite');
-  await a.page.getByText('Tara talks them in').click();
   await a.click(/^Copy the link/);
   const dadi = (await a.page.evaluate(() => navigator.clipboard.readText())).split('\n')[1];
   expect(dadi).toMatch(/\/#join=[\w-]+&key=[a-f0-9]{32}\.dadi\.[\w-]{22}$/);
@@ -236,4 +239,79 @@ test('a server with no shared home shows nothing about one', async ({ browser },
   await expect(a.button(/another phone/)).toHaveCount(0);
   expect(a.errors).toEqual([]);
   await a.context.close();
+});
+
+// The pair a judge will use: Rahul on the laptop, Dadi on a phone, and news going both ways.
+test('a laptop as Rahul and a phone as Dadi, both ways', async ({ browser }, info) => {
+  test.skip(info.project.name !== 'laptop', 'it brings its own two screens');
+  test.setTimeout(240_000);
+  const store = redis(), handle = homeApi({ env: ENV, send: store.send });
+  const rahul = await phone(browser, info, handle, LAPTOP), dadi = await phone(browser, info, handle, PHONE);
+  // Dadi's words are written down by a stand-in; the writer is off.
+  await dadi.context.route('**/api/hear', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ text: 'The tulsi has new leaves today.', by: 'Dictate' }) }));
+  const onSet = (p, words) => p.page.getByRole('img', { name: words });
+  const watch = async p => {
+    await p.menu(/^Family news/);
+    await expect(p.page.getByRole('group', { name: 'Answer this story' })).toBeVisible({ timeout: 45_000 });
+  };
+  const reactions = async p => (await p.kept()).shared?.reactions?.map(r => `${r.from} ${r.kind}`) ?? [];
+
+  await rahul.page.goto(info.project.use.baseURL);
+  await rahul.click(/^Open this on another phone/);
+  await rahul.click(/^Open this on another phone/);
+  await expect(rahul.page.getByRole('img', { name: 'A code that opens the home as Dadi' })).toBeVisible();
+  await rahul.click(/^Copy the link/);
+  const link = (await rahul.page.evaluate(() => navigator.clipboard.readText())).split('\n')[1];
+  await dadi.page.goto(link);
+  await dadi.click(/^Come in as Dadi/);
+  await expect(dadi.page.locator('#prompt')).toBeVisible();
+  await watch(dadi);
+
+  // Laptop to phone.
+  await rahul.click(/^Back$/);
+  await rahul.click(/Watch tonight/);
+  await rahul.click(/^Back/);
+  await rahul.menu(/^Updates/);
+  await say(rahul, 'I finished my first marathon today.');
+  await expect(onSet(dadi, /JUST IN\. Something from Rahul|first marathon/)).toBeVisible({ timeout: 6500 });
+  await expect(onSet(dadi, /first marathon/)).toBeVisible({ timeout: 12_000 });
+  await shot(dadi, info, 'phone-hears-rahul');
+  await dadi.click(/^Love/);
+  await expect.poll(() => reactions(rahul), { timeout: 12_000 }).toContain('dadi love');
+
+  // Phone to laptop. One line is about Rahul, so it must never reach him.
+  await rahul.click(/^Close/);
+  await watch(rahul);
+  await dadi.click(/^Back/);
+  await dadi.menu(/^Updates/);
+  await say(dadi, 'Rahul sounded tired on the phone.');
+  await say(dadi, 'I made besan laddoos this morning.');
+  await expect(onSet(rahul, /besan laddoos/)).toBeVisible({ timeout: 45_000 });
+  await shot(rahul, info, 'laptop-hears-dadi');
+  await rahul.click(/^Laddoo/);
+  await expect.poll(() => reactions(dadi), { timeout: 12_000 }).toContain('rahul proud');
+
+  // Dadi just talks, and her voice arrives with the words.
+  await dadi.click(/^Close/);
+  await dadi.menu(/^Tell the family/);
+  await dadi.click(/^Start talking/);
+  await dadi.page.waitForTimeout(1800);
+  await dadi.click(/^Stop/);
+  await expect.poll(async () => (await rahul.kept()).shared.pictures.find(p => p.from === 'dadi' && p.words === 'The tulsi has new leaves today.')?.clip?.slice(0, 11), { timeout: 20_000 }).toBe('data:audio/');
+  await expect.poll(async () => Object.values((await rahul.kept()).shared.read ?? {}).some(r => /tulsi/.test(r.story?.headline ?? '')), { timeout: 12_000 }).toBe(true);
+
+  expect(rahul.answers.join('\n')).not.toContain('sounded tired');
+  expect([...rahul.errors, ...dadi.errors]).toEqual([]);
+
+  // "Add Dadi" has Tara talk her in, and she is still Dadi at the end of it.
+  const elder = await phone(browser, info, handle, PHONE);
+  const { keys } = (await rahul.kept()).homes.raichand;
+  await elder.page.goto(inviteLink(info.project.use.baseURL, { family: 'raichand', as: 'dadi', talk: true, key: keys.dadi }));
+  await elder.click(/^Come in as Dadi/);
+  await expect(elder.page.getByRole('button', { name: 'Yes, that’s me' })).toBeVisible();
+  await elder.click(/^Yes, that’s me/);
+  await elder.click(/^They’re fine/);
+  expect((await elder.kept()).homes.raichand.as).toBe('dadi');
+  expect(elder.errors).toEqual([]);
+  for (const p of [rahul, dadi, elder]) await p.context.close();
 });

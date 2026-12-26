@@ -63,7 +63,12 @@ export function HomeShare({ state }) {
     }
     setWho(id);
   }
-  const another = () => show(mayAdd ? (others.find(p => elder(p.id)) ?? others[0])?.id ?? me : me);
+  // The quick way in is for trying it: that phone goes straight into the home. "Add Dadi" still has Tara talk her in.
+  function another() {
+    const id = mayAdd ? (others.find(p => elder(p.id)) ?? others[0])?.id ?? me : me;
+    setTalk(t => ({ ...t, [id]: false }));
+    return show(id);
+  }
   const words = () => (shown.id === me ? `${my.name}’s own door.` : talks ? `${shown.name}, open this and just talk. Tara will help you. ${my.name}` : `${shown.name}, come home. Everyone’s here. ${my.name}`);
   async function copy() {
     try { await navigator.clipboard.writeText(`${words()}\n${link}`); setNote(`Copied. Paste it to ${shown.name}.`); }
@@ -98,7 +103,7 @@ export function HomeShare({ state }) {
       {mayAdd ? others.map(p => (
         <div key={p.id} className="invitee">
           <Face id={p.id} size={48} /><p><b>{p.name}</b><br /><small>{family.relation(me, p.id)?.detail ?? 'like family'}</small></p>
-          <button type="button" className="btn small" aria-pressed={who === p.id && Boolean(open)} disabled={busy} onClick={() => show(p.id)}>Add {p.name}</button>
+          <button type="button" className="btn small" aria-pressed={who === p.id && Boolean(open)} disabled={busy} onClick={() => { setTalk(t => ({ ...t, [p.id]: undefined })); show(p.id); }}>Add {p.name}</button>
         </div>
       )) : <p>You’re in this shared home as {my.name}. To bring someone else in, ask whoever started it.</p>}
       <p className="note">
