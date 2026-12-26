@@ -108,7 +108,8 @@ test('the director only speaks what this viewer may hear', async () => {
   await director.start();
   const forbidden = [...data.stories, ...data.tapes].filter(s => s.people.includes('nandini') || s.id === 'engaged');
   for (const s of forbidden) assert.ok(!spoken.includes(s.anchor), s.id);
-  assert.ok(spoken.includes(story('train').anchor));
+  // A quiet evening is three stories, and which three turns with the date.
+  assert.strictEqual(data.stories.filter(s => spoken.includes(s.anchor)).length, 3);
 });
 
 test('Next during the sign-off ends the news', async () => {

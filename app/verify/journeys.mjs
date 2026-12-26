@@ -4,6 +4,8 @@ import { HEARD } from './fake-sarvam.mjs';
 
 // Setup, not the thing under test: someone has already sent Rahul a prank.
 const seedPrank = (t, from, kind) => t.page.addInitScript(p => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('ghar-shared-v1', JSON.stringify({ pranks: [{ id: 'seeded-prank', from: p.from, to: 'rahul', kind: p.kind, words: '', at: Date.now() - 1000, found: null, laughed: false, told: false }] })); } }, { from, kind });
+// The memory room is two rooms to the right. It is not in the menu.
+const toMemories = async t => { for (let i = 0; i < 2; i++) await t.page.locator('.way.right').click(); await t.page.waitForTimeout(800); };
 
 export const JOURNEYS = [
   {
@@ -211,9 +213,9 @@ export const JOURNEYS = [
         more: async () => t.click(/^More$/),
         settings: async () => t.page.getByRole('button', { name: /^Settings$/ }).first().click(),
         say: async () => t.page.getByRole('button', { name: /^Tell family$/ }).first().click(),
-        memories: async () => { await t.menu('Memories'); },
-        album: async () => { await t.menu('Memories'); await t.click(/Yash and the sea/); },
-        hang: async () => { await t.menu('Memories'); await t.click(/Yash and the sea/); await t.page.locator('article.album > button.btn', { hasText: 'Hang a new memory' }).click(); },
+        memories: async () => { await toMemories(t); },
+        album: async () => { await toMemories(t); await t.click(/Yash and the sea/); },
+        hang: async () => { await toMemories(t); await t.click(/Yash and the sea/); await t.page.locator('article.album > button.btn', { hasText: 'Hang a new memory' }).click(); },
       };
       for (const [w, h] of SIZES) {
         const size = `${w}x${h}`;

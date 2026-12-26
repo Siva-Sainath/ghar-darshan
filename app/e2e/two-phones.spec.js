@@ -64,6 +64,7 @@ async function phone(browser, info, handle, screen) {
   it.button = name => it.page.getByRole('button', { name }).first();
   it.click = name => it.button(name).click();
   it.menu = async name => { await it.click(/^More/); await it.click(name); };
+  it.settings = async name => { await it.click(/^Settings/); await it.click(name); };
   it.kept = () => it.page.evaluate(() => ({ homes: JSON.parse(localStorage.getItem('ghar-home-v1')), shared: JSON.parse(localStorage.getItem('ghar-shared-v1')), mine: JSON.parse(localStorage.getItem('ghar-darshan-v3')) }));
   return it;
 }
@@ -107,7 +108,7 @@ test('two phones, one home, and a third that must not hear about itself', async 
   await expect(b.page.locator('#prompt')).toBeVisible();
   expect(b.page.url()).not.toContain('#');
   expect((await b.kept()).homes.raichand.as).toBe('dadi');
-  await b.menu(/^Family news/);
+  await b.menu(/^News$/);
   // Past Tara's opening, so a story is on.
   await expect(b.page.getByRole('group', { name: 'Answer this story' })).toBeVisible({ timeout: 40_000 });
 
@@ -120,7 +121,7 @@ test('two phones, one home, and a third that must not hear about itself', async 
   await a.click(/^Back$/);
   await a.click(/Watch tonight/);
   await a.click(/^Back/);
-  await a.menu(/^Updates/);
+  await a.settings(/^Updates/);
   await say(a, 'Maa made mango halwa today.');
   // The set says JUST IN first, then the line itself.
   await expect(b.page.getByRole('img', { name: /JUST IN\. Something from Rahul|mango halwa/ })).toBeVisible({ timeout: 6500 });
@@ -133,7 +134,7 @@ test('two phones, one home, and a third that must not hear about itself', async 
 
   // Something for Dadi alone.
   await a.click(/^Close/);
-  await a.menu(/^Tell one person something/);
+  await a.settings(/^Tell one person something/);
   await a.click(/^Thank you for something/);
   await a.page.getByRole('dialog').getByRole('button', { name: 'Dadi' }).click();
   await a.page.locator('#words').fill('Thank you for the secret recipe.');
@@ -142,7 +143,7 @@ test('two phones, one home, and a third that must not hear about itself', async 
 
   // A big photo is made small enough to travel, and reaches B's wall.
   await a.click(/^Close/);
-  await a.menu(/^Share a picture/);
+  await a.settings(/^Share a picture/);
   const noisy = await a.page.evaluate(() => {
     const c = Object.assign(document.createElement('canvas'), { width: 1400, height: 1400 }), g = c.getContext('2d'), img = g.createImageData(1400, 1400);
     for (let i = 0; i < img.data.length; i++) img.data[i] = i % 4 === 3 ? 255 : Math.random() * 256;
@@ -159,7 +160,7 @@ test('two phones, one home, and a third that must not hear about itself', async 
 
   // A prank crosses over, once.
   await a.click(/^Close/);
-  await a.menu(/^Play a prank/);
+  await a.menu(/^Prank$/);
   await a.page.getByRole('dialog').getByRole('button', { name: 'Dadi' }).click();
   await a.click(/^Rubber lizard/);
   await a.click(/^Set it up/);
@@ -168,7 +169,7 @@ test('two phones, one home, and a third that must not hear about itself', async 
   // A refusal is said kindly, leaves the list, and does not hold up what follows.
   a.refuse = 'sensitive';
   await a.click(/^Close/);
-  await a.menu(/^Updates/);
+  await a.settings(/^Updates/);
   await say(a, 'Rahul painted the old gate today.');
   await expect(a.page.getByText('This is theirs to tell. Send it to one person?')).toBeVisible({ timeout: 8000 });
   await say(a, 'Rahul watered every plant today.');
@@ -179,7 +180,7 @@ test('two phones, one home, and a third that must not hear about itself', async 
   // With no connection A keeps it, through a reload, and sends it once when the line is back.
   a.offline = true;
   await a.click(/^Close/);
-  await a.menu(/^Updates/);
+  await a.settings(/^Updates/);
   await say(a, 'Rahul finished the marathon today.');
   await expect.poll(async () => (await a.kept()).homes.raichand.out.length).toBe(1);
   await a.page.reload();
@@ -234,7 +235,7 @@ test('a server with no shared home shows nothing about one', async ({ browser },
   await expect(a.button(/another phone/)).toHaveCount(0);
   await a.click(/Watch tonight/);
   await a.click(/^Back/);
-  await a.menu(/^Bring family in/);
+  await a.settings(/^Bring your family in/);
   await expect(a.button(/^Invite/)).toBeVisible();
   await expect(a.button(/another phone/)).toHaveCount(0);
   expect(a.errors).toEqual([]);
@@ -251,7 +252,7 @@ test('a laptop as Rahul and a phone as Dadi, both ways', async ({ browser }, inf
   await dadi.context.route('**/api/hear', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ text: 'The tulsi has new leaves today.', by: 'Dictate' }) }));
   const onSet = (p, words) => p.page.getByRole('img', { name: words });
   const watch = async p => {
-    await p.menu(/^Family news/);
+    await p.menu(/^News$/);
     await expect(p.page.getByRole('group', { name: 'Answer this story' })).toBeVisible({ timeout: 45_000 });
   };
   const reactions = async p => (await p.kept()).shared?.reactions?.map(r => `${r.from} ${r.kind}`) ?? [];
@@ -271,7 +272,7 @@ test('a laptop as Rahul and a phone as Dadi, both ways', async ({ browser }, inf
   await rahul.click(/^Back$/);
   await rahul.click(/Watch tonight/);
   await rahul.click(/^Back/);
-  await rahul.menu(/^Updates/);
+  await rahul.settings(/^Updates/);
   await say(rahul, 'I finished my first marathon today.');
   await expect(onSet(dadi, /JUST IN\. Something from Rahul|first marathon/)).toBeVisible({ timeout: 6500 });
   await expect(onSet(dadi, /first marathon/)).toBeVisible({ timeout: 12_000 });
@@ -283,7 +284,7 @@ test('a laptop as Rahul and a phone as Dadi, both ways', async ({ browser }, inf
   await rahul.click(/^Close/);
   await watch(rahul);
   await dadi.click(/^Back/);
-  await dadi.menu(/^Updates/);
+  await dadi.settings(/^Updates/);
   await say(dadi, 'Rahul sounded tired on the phone.');
   await say(dadi, 'I made besan laddoos this morning.');
   await expect(onSet(rahul, /besan laddoos/)).toBeVisible({ timeout: 45_000 });
@@ -293,7 +294,7 @@ test('a laptop as Rahul and a phone as Dadi, both ways', async ({ browser }, inf
 
   // Dadi just talks, and her voice arrives with the words.
   await dadi.click(/^Close/);
-  await dadi.menu(/^Tell the family/);
+  await dadi.menu(/^Tell family$/);
   await dadi.click(/^Start talking/);
   await dadi.page.waitForTimeout(1800);
   await dadi.click(/^Stop/);
