@@ -8,11 +8,15 @@ import { PRANKS } from './share.js';
 import { telLink } from './dial.js';
 
 export const MOST_BYTES = 200_000;
+// The ways news can come in from outside the app. The server says which it was; it is never free text.
+export const VIAS = ['claude', 'chatgpt', 'grok', 'muse', 'whatsapp', 'telegram', 'shortcut', 'other'];
 
 // The only test for reading: your own things; a thing for one person only for them; else not if it is about you.
 export function visibleTo(thing, person) {
   if (!person || !thing) return false;
   if (thing.by === person) return true;
+  // News that is waiting for its sender's yes is theirs alone, whatever else it says.
+  if (thing.kind === 'held') return false;
   // An answer goes back to whoever told the story, and to nobody else.
   if (thing.kind === 'react') return thing.to === person;
   if (thing.to) return thing.to === person;
@@ -50,20 +54,22 @@ const isAudio = v => v && typeof v === 'object' && Object.entries(v).every(([k, 
 // Which evening of a story told in parts.
 const isSeries = v => v && typeof v === 'object' && Object.entries(v).every(([k, x]) => (k === 'title' ? isText(x) : ['part', 'of'].includes(k) && isNum(x)));
 
+const isVia = v => VIAS.includes(v);
 const said = { text: isText, clip: isClip, seconds: isNum, means: isText, at: isNum, id: isId };
 // What each kind may carry: the same names the app already uses.
 const KINDS = {
   story: { ...said, source: isText, headline: isText, anchor: isText, sidekick: isText, ask: isText, topics: isList, show: isId, sensitive: isBool,
     unsure: isList, people: isList, photo: isPhoto, own: isBool, picture: isBool, prank: isBool, audio: isAudio, scene: isScene, sent: isBool,
-    gag: isText, sample: isBool, voice: isNum, series: isSeries },
+    gag: isText, sample: isBool, voice: isNum, series: isSeries, via: isVia },
   picture: { ...said, words: isText, photo: isPhoto, about: v => v === 'moti', own: isBool, asked: isText, wrote: isText, hide: isList },
   note: { ...said, room: isId, private: isBool, thanked: isBool, about: isId, ask: isBool },
   reply: { ...said, storyId: isId },
   react: { id: isId, storyId: isId, kind: isId },
   prank: { id: isId, at: isNum, kind: v => Object.hasOwn(PRANKS, v), words: isText, hindi: isText, found: isNum, laughed: isBool, told: isBool },
   number: { id: isId, number: v => typeof v === 'string' && Boolean(telLink(v)) },
+  held: { id: isId, text: isText, via: isVia, why: v => ['sensitive', 'unsure', 'unread'].includes(v), means: isText },
 };
-const NEEDS = { story: ['id', 'headline', 'anchor'], react: ['storyId', 'kind'], prank: ['kind'], number: ['number'] };
+const NEEDS = { story: ['id', 'headline', 'anchor'], react: ['storyId', 'kind'], prank: ['kind'], number: ['number'], held: ['text', 'why'] };
 // Fields the app keeps on its own objects that are dropped: who it is from is the server's to say, and the rest stays on the phone.
 const DROPPED = ['by', 'from', 'to', 'live', 'said', 'heardBy', 'hook'];
 
@@ -100,6 +106,7 @@ export function check(thing, people, known) {
   if (!asked.every(member) || new Set(asked).size > 1) return no('unknown person');
   let to = asked[0];
   if (kind === 'react') to = target?.by;
+  if (kind === 'held') to = by;
   // An answer to something private stays between the same two.
   if (kind === 'reply' && target?.to) to = target.by === by ? target.to : target.by;
   if ((kind === 'react' || kind === 'prank') && !member(to)) return no(kind === 'react' ? 'no such story' : 'bad thing');
@@ -111,7 +118,7 @@ export function check(thing, people, known) {
   if (told.length > 120 || !told.every(member)) return no('unknown person');
   const words = [];
   const read = v => { if (typeof v === 'string') words.push(v); else if (v && typeof v === 'object') Object.values(v).forEach(read); };
-  for (const [key, value] of Object.entries(kept)) if (!['photo', 'clip', 'id', 'storyId', 'people', 'hide', 'unsure', 'number'].includes(key)) read(value);
+  for (const [key, value] of Object.entries(kept)) if (!['photo', 'clip', 'id', 'storyId', 'people', 'hide', 'unsure', 'number', 'via', 'why'].includes(key)) read(value);
   // Characters nobody can see must not hide a name.
   const text = words.join(' . ').normalize('NFKC').replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, '');
   const ref = typeof kept.about === 'string' ? kept.about.split(':').at(-1) : null;

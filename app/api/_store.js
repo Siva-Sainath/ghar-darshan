@@ -52,6 +52,21 @@ while at <= n do
 end
 return { at - 1, out }`;
 
+// An agent key works only while its version is the one kept here, beside the home's counts, so it ends with the home.
+// ARGV: the field, then '1' to cancel the old key by raising the version.
+export const AGENT = `
+if redis.call('EXISTS', KEYS[1]) == 0 then return -1 end
+redis.call('HSETNX', KEYS[2], ARGV[1], 1)
+if ARGV[2] == '1' then redis.call('HINCRBY', KEYS[2], ARGV[1], 1) end
+redis.call('PEXPIRE', KEYS[2], redis.call('PTTL', KEYS[1]))
+return tonumber(redis.call('HGET', KEYS[2], ARGV[1]))`;
+// One more message, unless this hour or this day is already full. Looked at and counted in one go.
+export const COUNT = `
+if tonumber(redis.call('GET', KEYS[1]) or '0') >= tonumber(ARGV[1]) or tonumber(redis.call('GET', KEYS[2]) or '0') >= tonumber(ARGV[2]) then return 0 end
+if redis.call('INCR', KEYS[1]) == 1 then redis.call('EXPIRE', KEYS[1], 3600) end
+if redis.call('INCR', KEYS[2]) == 1 then redis.call('EXPIRE', KEYS[2], 86400) end
+return 1`;
+
 const keys = home => [`home:${home}`, `home:${home}:log`, `home:${home}:meta`, `home:${home}:ids`];
 
 export const homes = redis => ({
@@ -62,8 +77,15 @@ export const homes = redis => ({
   // The thing's number, or -1 when the home has expired. The same id from the same person is kept once.
   add(home, thing) {
     const meta = JSON.stringify({ by: thing.by, to: thing.to, about: thing.about });
-    const refs = ['react', 'number'].includes(thing.kind) ? [] : [...new Set([thing.id, thing.body.id].filter(Boolean))].flatMap(id => [`ref:${id}`, meta]);
+    // Nobody can answer what is still waiting, so it leaves no reference behind.
+    const refs = ['react', 'number', 'held'].includes(thing.kind) ? [] : [...new Set([thing.id, thing.body.id].filter(Boolean))].flatMap(id => [`ref:${id}`, meta]);
     return redis('EVAL', ADD, 4, ...keys(home), `sent:${thing.by}|${thing.id}`, JSON.stringify(thing), KEEP_THINGS, KEEP_BYTES, KEEP_SECONDS, ...refs);
+  },
+  // The version of one person's agent key: a new or kept one, or -1 when the home has expired.
+  agentKey: (home, person, renew) => redis('EVAL', AGENT, 2, keys(home)[0], keys(home)[2], `agent:${person}`, renew ? '1' : '0'),
+  agentVersion: (home, person) => redis('HGET', keys(home)[2], `agent:${person}`),
+  async allow(home, person, perHour, perDay) {
+    return await redis('EVAL', COUNT, 2, `said:${home}:${person}:hour`, `said:${home}:${person}:day`, perHour, perDay) === 1;
   },
   // Every thing after a number, a page at a time, not yet filtered: { next, things }. null when the home is gone.
   async since(home, after) {

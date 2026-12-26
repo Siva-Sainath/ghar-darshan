@@ -1,17 +1,17 @@
-// The shared home, so two phones can be in one family. { op: 'open' | 'add' | 'since', ... }
+// The shared home, so two phones can be in one family. { op: 'open' | 'add' | 'since' | 'agent', ... }
 // Who you are comes from your key alone, and what you may read is decided here, never on the phone.
 import { createHash, randomBytes } from 'node:crypto';
 import { guard } from './_guard.js';
 import { json } from './_sarvam.js';
 import { redisFrom, homes, KEEP_SECONDS } from './_store.js';
-import { keyFor, readKey, secretFrom } from './_key.js';
+import { keyFor, readKey, secretFrom, agentKeyFor } from './_key.js';
 import { inviteLink, readInvite } from '../src/core/invite.js';
 import { FAMILIES, familyOf } from '../src/core/families.js';
 import { check, homePeople, visibleTo } from '../src/core/homelog.js';
 
 const BIGGEST = 250_000;
 // Per visitor and hour. A phone asks `since` every five seconds, and a family may share one address.
-const OFTEN = { open: 5, add: 300, since: 3000, ready: 600 };
+const OFTEN = { open: 5, add: 300, since: 3000, ready: 600, agent: 30 };
 
 // The family is cleaned by the same rules as an invitation link, because it is made into one and read back.
 function familyFrom({ family, own }) {
@@ -81,6 +81,14 @@ async function since(body, redis, who) {
   return json({ next: got.next, things: got.things.filter(t => visibleTo(t, who.person)) });
 }
 
+// A key for the same person's own assistant, and the address to give it. `renew` cancels the one before.
+async function agent(body, redis, who, request, secret) {
+  const version = await homes(redis).agentKey(who.home, who.person, body.renew === true);
+  if (version < 0) return json({ error: 'gone' }, 410);
+  const key = agentKeyFor(who.home, who.person, version, secret);
+  return json({ key, url: `${new URL(request.url).origin}/api/agent?key=${key}` });
+}
+
 export const homeApi = ({ env = process.env, send } = {}) => async function (request) {
   if (Number(request.headers.get('content-length') ?? 0) > BIGGEST) return json({ error: 'too big' }, 413);
   const raw = await request.text().catch(() => '');
@@ -99,7 +107,7 @@ export const homeApi = ({ env = process.env, send } = {}) => async function (req
     if (op === 'open') return await open(body, redis, secret, request);
     const who = readKey(body.key, secret);
     if (!who) return json({ error: 'bad key' }, 403);
-    return await (op === 'add' ? add : since)(body, redis, who);
+    return await { add, since, agent }[op](body, redis, who, request, secret);
   } catch { return json({ error: 'resting' }, 503); }
 };
 export const POST = homeApi();

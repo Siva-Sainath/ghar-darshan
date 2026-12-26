@@ -6,6 +6,19 @@ export const secretFrom = (env = process.env) => (env.HOME_SECRET?.length >= 32 
 const seal = (home, person, secret) => createHmac('sha256', secret).update(`${home}|${person}`).digest('base64url').slice(0, 22);
 
 export const keyFor = (home, person, secret = secretFrom()) => `${home}.${person}.${seal(home, person, secret)}`;
+// An agent key, for a personal assistant or a script: a.<home>.<person>.<version>.<seal>. The seal is over other words
+// than a door key's, so neither is ever accepted as the other. A newer version cancels the older keys.
+const agentSeal = (home, person, version, secret) => createHmac('sha256', secret).update(`agent|${home}|${person}|${version}`).digest('base64url').slice(0, 22);
+export const agentKeyFor = (home, person, version, secret = secretFrom()) => `a.${home}.${person}.${version}.${agentSeal(home, person, version, secret)}`;
+const same = (given, made) => timingSafeEqual(Buffer.from(given), Buffer.from(made));
+// { home, person, version } for a key we sealed. Whether that version is still the current one is for Redis to say.
+export function readAgentKey(key, secret = secretFrom()) {
+  if (!secret || typeof key !== 'string' || key.length > 200) return null;
+  const found = /^a\.([a-f0-9]{32})\.([\w-]{1,40})\.([1-9]\d{0,8})\.([\w-]{22})$/.exec(key);
+  if (!found) return null;
+  const [, home, person, version, given] = found;
+  return same(given, agentSeal(home, person, version, secret)) ? { home, person, version: Number(version) } : null;
+}
 // { home, person }, or null for anything we did not hand out.
 export function readKey(key, secret = secretFrom()) {
   if (!secret || typeof key !== 'string' || key.length > 200) return null;

@@ -2,7 +2,8 @@
 // writes it for the person watching in theirs, and a second pass checks nothing was added.
 import { guard } from './_guard.js';
 import { chat, json } from './_sarvam.js';
-import { withoutQuestions, understand, tell, putInto } from '../src/core/telling.js';
+import { newsOf } from './_write.js';
+import { putInto } from '../src/core/telling.js';
 import { TONGUES } from '../src/core/tongues.js';
 
 const short = (v, n) => typeof v === 'string' && v.trim() && v.length <= n;
@@ -20,12 +21,6 @@ export async function POST(request) {
     return json(told ? { to, ...told } : { to, unsure: true });
   }
   if (!short(text, 600)) return json({ error: 'say something short' }, 400);
-  const read = await understand(chat, sender.trim(), text.trim(), names, short(asked, 160) ? asked.trim() : '');
-  if (!read?.means?.trim()) return json({ error: 'not understood' }, 502);
-  if (read.unkind) return json({ refused: 'abuse' });
-  if (read.famous === true || !/^\W*(none|no|no one|nobody|n\/a)?\W*$/i.test(read.famous || '')) return json({ refused: 'public' });
-  const facts = { means: withoutQuestions(read.means.trim()), news: read.news !== false, sensitive: Boolean(read.private) };
-  if (!facts.news) return json(facts);
-  const told = await tell(chat, { sender: sender.trim(), means: facts.means, she, names });
-  return json(told ? { ...facts, ...told } : { ...facts, unsure: true });
+  const news = await newsOf(chat, { sender: sender.trim(), she, text: text.trim(), names, asked: short(asked, 160) ? asked.trim() : '' });
+  return news ? json(news) : json({ error: 'not understood' }, 502);
 }
