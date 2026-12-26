@@ -298,6 +298,7 @@ test('a laptop as Rahul and a phone as Dadi, both ways', async ({ browser }, inf
   await dadi.click(/^Start talking/);
   await dadi.page.waitForTimeout(1800);
   await dadi.click(/^Stop/);
+  await dadi.click(/^Send to everyone/);
   await expect.poll(async () => (await rahul.kept()).shared.pictures.find(p => p.from === 'dadi' && p.words === 'The tulsi has new leaves today.')?.clip?.slice(0, 11), { timeout: 20_000 }).toBe('data:audio/');
   await expect.poll(async () => Object.values((await rahul.kept()).shared.read ?? {}).some(r => /tulsi/.test(r.story?.headline ?? '')), { timeout: 12_000 }).toBe(true);
 
