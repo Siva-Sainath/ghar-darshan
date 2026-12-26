@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
+import { programmeFor } from '../src/core/programmes.js';
 import { FAMILIES, familyOf } from '../src/core/families.js';
 import { episodeFor } from '../src/core/episode.js';
 import { createDirector } from '../src/core/director.js';
@@ -15,6 +16,8 @@ test('the first evening on a device leads with the hook, and after that they rot
   for (let day = 0; day < 9; day++) {
     const items = evening(raichand, 'rahul', day, true);
     assert.strictEqual(items[0].story.id, 'outfits', `day ${day}`);
+    // The first label a visitor reads has to fit the story under it: this one once said CRICKET DESK.
+    assert.strictEqual(programmeFor(items[0].story.show).name, 'WARDROBE WATCH');
     assert.strictEqual(items.length, 3);
     assert.strictEqual(new Set(items.map(x => x.story.by)).size, 3);
     assert.strictEqual(new Set(items.map(x => x.story.show)).size, 3);

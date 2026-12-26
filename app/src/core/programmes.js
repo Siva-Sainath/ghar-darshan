@@ -2,6 +2,7 @@
 export const PROGRAMMES = {
   cricket: { name: 'CRICKET DESK', accent: '#1f7a4a', ink: '#eafff0', motif: 'score', badge: 'SIX!' },
   board: { name: 'ARRIVALS BOARD', accent: '#1d4e89', ink: '#eaf4ff', motif: 'flaps', badge: 'ON TIME?' },
+  style: { name: 'WARDROBE WATCH', accent: '#8e2a7d', ink: '#ffe9f6', motif: 'bunting', badge: 'SO POO' },
   topper: { name: 'TOPPER TIMES', accent: '#a3182f', ink: '#fff6d8', motif: 'bunting', badge: 'RANK 1' },
   missing: { name: 'CASE FILE', accent: '#3a3440', ink: '#ffe9a8', motif: 'tape', badge: 'UNSOLVED' },
   card: { name: 'SHUBH SAMACHAR', accent: '#b8315f', ink: '#fff3dc', motif: 'garland', badge: 'BADHAI' },

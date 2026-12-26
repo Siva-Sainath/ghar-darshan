@@ -100,7 +100,7 @@ function studio(g, w, h, t) {
 }
 
 // Good news worth throwing confetti for.
-const CHEER = new Set(['cricket', 'topper', 'card']);
+const CHEER = new Set(['cricket', 'style', 'topper', 'card']);
 
 // When the message has just flown in from the cold open, what it turns into waits for it to land.
 const LANDING = .4;

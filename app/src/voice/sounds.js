@@ -24,6 +24,8 @@ export function createSounds(getContext) {
     board: () => [0, .08, .16, .24, .32, .4].forEach(t => noise(t, .05, .25, 2600)),
     card: () => [659, 523, 587, 392].forEach((f, i) => tone(f, i * .22, .6, 'sine', .16)),
     cricket: () => { noise(0, 1.2, .14, 1100); tone(2100, .05, .25, 'square', .025, 2300); },
+    // The crowd again: Bunty calls the six outfits a six.
+    style: () => all.cricket(),
     truck: () => { tone(415, 0, .18, 'square', .06); tone(330, .22, .35, 'square', .06); },
     matchbox: () => [0, .18, .27, .45].forEach((t, i) => i % 2 ? noise(t, .07, .3, 2600) : tone(150, t, .17, 'sine', .4, 60)),
     topper: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .09, .3, 'triangle', .14)),
