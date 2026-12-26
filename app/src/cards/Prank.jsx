@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { familyNow, membersOf, nameOf, playPrank, watchAs, set, get } from '../state/store.js';
 import { PRANKS } from '../core/share.js';
 import { secretsFor } from '../core/eggs.js';
@@ -42,13 +42,18 @@ export default function Prank({ state, app, card }) {
       </div>
       {!to && <p>Who gets it tonight?</p>}
       {to && <p>{relation ? `${nameOf(to)}, ${relation.line}. What happens to them?` : `What happens to ${nameOf(to)}?`}</p>}
-      {to && <div className="people">{Object.entries(PRANKS).map(([id, p]) => <button type="button" key={id} className="btn row" aria-pressed={kind === id} onClick={() => setKind(id)}><b>{p.name}</b><small>{p.does}</small></button>)}</div>}
-      {kind && (
-        <>
-          <textarea aria-label={kind === 'station' ? 'What the announcement says' : 'What they see at the end'} placeholder={kind === 'station' ? PRANKS.station.says : 'A line for the end, if you like'} rows="2" maxLength={140} value={words} onChange={e => setWords(e.target.value)} />
-          <button type="button" className="btn primary big" disabled={busy} onClick={play}>{busy ? 'Finding the grandest Hindi' : 'Set it up'}</button>
-        </>
-      )}
+      {to && <div className="people">{Object.entries(PRANKS).map(([id, p]) => (
+        <Fragment key={id}>
+          <button type="button" className="btn row" aria-pressed={kind === id} onClick={() => setKind(id)}><b>{p.name}</b><small>{p.does}</small></button>
+          {/* Right under the one chosen, so nobody has to scroll past all the others to find the button. */}
+          {kind === id && (
+            <div className="composer" ref={el => el?.scrollIntoView({ block: 'nearest' })}>
+              <textarea aria-label={id === 'station' ? 'What the announcement says' : 'What they see at the end'} placeholder={id === 'station' ? p.says : 'A line for the end, if you like'} rows="2" maxLength={140} value={words} onChange={e => setWords(e.target.value)} />
+              <button type="button" className="btn primary big" disabled={busy} onClick={play}>{busy ? 'Finding the grandest Hindi' : 'Set it up'}</button>
+            </div>
+          )}
+        </Fragment>
+      ))}</div>}
       {note && <p className="announce" role="alert">{note}</p>}
       {mine.length > 0 && <><h3>Your pranks</h3>{mine.map(p => <p key={p.id}>{PRANKS[p.kind].name}: {p.laughed ? `${nameOf(p.to)} laughed.` : p.found ? `${nameOf(p.to)} fell for it.` : `${nameOf(p.to)} hasn’t found it yet.`}</p>)}</>}
       {secrets.length > 0 && (
