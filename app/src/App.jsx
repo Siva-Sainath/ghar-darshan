@@ -436,7 +436,16 @@ export default function App() {
     }
     const egg = tapSecret(spot.id, family.id, state.viewer);
     if (egg) return reveal(egg);
-    if (QUIRKS[spot.id]) { voice.cue('ping'); return say(QUIRKS[spot.id]); }
+    // Some things in the house are a reason to reach someone, so they offer to.
+    const nudge = {
+      'q-seat': { label: 'Say what you ate', run: () => open('compose', { type: 'miss', id: 'eating' }) },
+      'q-landline': { label: 'Who is free', run: () => open('everyone') },
+      'q-calendar': { label: 'Ring someone', run: () => open('everyone') },
+      'q-knit': { label: 'Ring someone', run: () => open('everyone') },
+      'q-quilts': { label: 'Old days', run: () => go('archive') },
+      'q-height': { label: 'Old days', run: () => go('archive') },
+    }[spot.id];
+    if (QUIRKS[spot.id]) { voice.cue('ping'); return say(QUIRKS[spot.id], nudge); }
     if (OPENS[spot.id]) return open(OPENS[spot.id]);
     if (spot.id.startsWith('jar-')) return open('jar', { id: spot.id.slice(4) });
     if (spot.id === 'plate') return open('compose', { type: 'miss', id: 'eating' });

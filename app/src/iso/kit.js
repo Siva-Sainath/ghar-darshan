@@ -1,18 +1,21 @@
 // Furniture and small things, shared by every room. Each takes metres from the back corner: x runs right-down, y runs left-down.
 import { mix, noise, rgb } from './draw.js';
+import { grounds } from './around.js';
 export const mod = (v, m) => ((v % m) + m) % m;
 export const HT = 2.75, TH = .3;
 
 export function kit(b, h, R) {
   const { box, soft, top, sideX, sideY, obj } = b, live = [], lamps = [], K = { live, lamps };
+  // Where the floor and walls end: past the room itself, when the rest of the house is drawn round it.
+  K.E = R;
   const skirt = c => (u, v) => v < .13 ? h.wood : v > HT - .1 ? (h.eave ? h.wood : mix(c, '#ffffff', .4)) : h.art ? h.art(u, v, c) : c;
   // Floor and two back walls. A hole is { wall: 'x'|'y', at, w, z, h, arch }.
   K.shell = ({ floor = h.floor, wallX = h.wallX, wallY = h.wallY, holes = [], dadoX, dadoY, wallless } = {}) => {
-    top(0, 0, R, R, 0, floor); K.base(); if (wallless) return;
+    const E = K.E; top(0, 0, E, E, 0, E > R ? grounds(floor, R) : floor); if (E === R) K.base(); if (wallless) return;
     const cut = side => { const hs = holes.filter(q => q.wall === side); return (u, v) => hs.some(q => u > q.at && u < q.at + q.w && v > q.z && v < q.z + q.h + (q.arch ? .34 * Math.sqrt(Math.max(0, 1 - ((u - q.at) / q.w * 2 - 1) ** 2)) - .3 : 0)); };
     const cx = cut('x'), cy = cut('y'), sx = skirt(wallX), sy = skirt(wallY);
-    obj(); sideX(0, 0, R, 0, HT, (u, v) => cx(u, v) ? null : dadoX?.(u, v) ?? sx(u, v)); sideY(0, 0, R, 0, HT, (u, v) => cy(u, v) ? null : dadoY?.(u, v) ?? sy(u, v));
-    const cap = mix(wallX, '#3b2418', .55); obj(); top(-TH, -TH, TH, R + TH, HT, cap); top(-TH, -TH, R + TH, TH, HT, cap); K.ends(); K.eave('xy');
+    obj(); sideX(0, 0, E, 0, HT, (u, v) => cx(u, v) ? null : dadoX?.(u, v) ?? sx(u, v)); sideY(0, 0, E, 0, HT, (u, v) => cy(u, v) ? null : dadoY?.(u, v) ?? sy(u, v));
+    const cap = mix(wallX, '#3b2418', .55); obj(); top(-TH, -TH, TH, E + TH, HT, cap); top(-TH, -TH, E + TH, TH, HT, cap); if (E === R) K.ends(); K.eave('xy');
     // the thickness of the wall, seen inside each opening
     for (const q of holes) { obj(); const c = mix(q.wall === 'x' ? wallX : wallY, '#3b2418', .28); if (q.wall === 'x') { b.sideY(q.at, -.16, .16, q.z, q.h, c); top(-.16, q.at, .16, q.w, q.z, h.wood); } else { b.sideX(q.at, -.16, .16, q.z, q.h, c); top(q.at, -.16, q.w, .16, q.z, h.wood); } }
   };
@@ -21,7 +24,7 @@ export function kit(b, h, R) {
   K.base = (c = h.eave ? '#7d4a34' : mix(h.wood, '#1c0f18', .35), edge = h.wood) => { const m = (u, v) => v > .37 ? mix(edge, '#ffffff', .1) : v > .33 ? '#1c0f18' : h.eave ? (mod(v, .11) < .02 || mod(u + (Math.floor(v / .11) % 2) * .16, .32) < .022 ? mix(c, '#1c0f18', .5) : mix(c, '#c98a5a', noise(Math.floor((u + (Math.floor(v / .11) % 2) * .16) / .32), Math.floor(v / .11)) * .3)) : mix(c, '#1c0f18', mod(u, 1.1) < .03 ? .5 : 0); obj(); sideX(R, -TH, R + TH, -.46, .46, m); sideY(R, -TH, R + TH, -.46, .46, m); };
   K.ends = (sides = 'xy', H2 = HT) => { const e = mix(h.wallX, '#3b2418', .5); obj(); if (sides.includes('x')) sideY(R, -TH, TH, 0, H2, e); if (sides.includes('y')) sideX(R, -TH, TH, 0, H2, e); };
   K.eave = (sides, at = HT) => { if (!h.eave) return; const tile = (u, v) => mod(u, .17) < .045 ? mix(h.eave, '#1c0f18', .45) : mod(u, .17) < .09 ? mix(h.eave, '#ffffff', .22) : mix(h.eave, '#5a2a24', noise(Math.floor(u / .17), Math.floor(v * 6)) * .45); obj();
-    for (let i = 0; i < 4; i++) { const o = .12 - i * .13, z = at + .01 + i * .085; if (sides.includes('x')) { sideX(o, -TH, R + TH, z, .1, (u, v) => tile(u, i)); top(o - .15, -TH, .15, R + TH, z + .1, (u, v) => tile(v, i)); } if (sides.includes('y')) { sideY(o, -TH, R + TH, z, .1, (u, v) => tile(u, i)); top(-TH, o - .15, R + TH, .15, z + .1, (u, v) => tile(u, i)); } } };
+    for (let i = 0; i < 4; i++) { const o = .12 - i * .13, z = at + .01 + i * .085; if (sides.includes('x')) { sideX(o, -TH, K.E + TH, z, .1, (u, v) => tile(u, i)); top(o - .15, -TH, .15, K.E + TH, z + .1, (u, v) => tile(v, i)); } if (sides.includes('y')) { sideY(o, -TH, K.E + TH, z, .1, (u, v) => tile(u, i)); top(-TH, o - .15, K.E + TH, .15, z + .1, (u, v) => tile(u, i)); } } };
   K.matka = (x, y) => { obj(); for (const [a, e] of [[0, 0], [.5, 0], [0, .4], [.5, .4]]) box(x + a, y + e, 0, .06, .06, .42, h.wood); box(x, y, .4, .56, .46, .05, h.wood); for (const [a, r, c] of [[.16, .17, '#b5563f'], [.44, .13, '#c4703f']]) { obj(); soft(x + a - r, y + .23 - r, .45, 2 * r, 2 * r, r * 1.9, { inset: t => t > .8 ? r * .45 : r * .5 * Math.abs(t - .42) ** 1.2 * 2 }, (u, v, f, t, nx) => t > .93 ? '#f4ead6' : nx > .2 && nx < .7 ? mix(c, '#ffffff', .22) : c, { solid: false }); } };
   // A standing fan.
   K.fan = (x, y) => { obj(); soft(x - .2, y - .2, 0, .4, .4, .05, {}, '#3e5f7a'); soft(x - .03, y - .03, .05, .07, .07, 1.05, {}, '#c9d2d6', { solid: false }); obj(); soft(x - .06, y - .06, 1.1, .14, .14, .16, {}, '#3e5f7a', { solid: false }); sideY(y + .1, x - .33, .66, .86, .66, (u, v) => { const a = u - .33, e = v - .33, d = Math.hypot(a, e); if (d > .33) return null; if (d > .29 || d < .05) return '#dfe7ea'; const t = mod(Math.atan2(e, a) + d * 2, 2.094); return t < 1.1 ? '#7fb0c4' : mod(d, .1) < .03 ? '#aebcc2' : null; }); };

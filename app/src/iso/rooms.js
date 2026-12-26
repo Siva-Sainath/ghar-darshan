@@ -1,11 +1,13 @@
 // The five rooms. Each builds itself with the kit and says where people sit or stand.
 import { kit, mix, noise, mod, HT, TH } from './kit.js';
 import { quirks, QUIRKS } from './quirks.js';
+import { around, grounds, WING } from './around.js';
 export { QUIRKS };
 
 // ---------------- living room: the family news ----------------
 function living(b, h, R) {
   const K = kit(b, h, R), { box, soft, top, sideX, sideY, obj } = b, { lamps, live } = K;
+  K.E = R + WING;
   const win = { wall: 'x', at: 4.55, w: 2.5, z: .1, h: 2.2 }; K.shell({ holes: [win] });
   obj('door-chai'); sideX(-.02, win.at, win.w, win.z, win.h, (u, v) => { const m = mod(u, win.w / 2); return m < .06 || u > win.w - .06 || v < .06 || v > win.h - .06 ? '#5a4338' : null; });
   obj('door-chai'); sideX(-.7, win.at - .6, win.w + 1, .05, .95, (u, v) => (mod(u, .2) < .05 || v > .88) ? '#3a2c3c' : null);
@@ -53,7 +55,7 @@ function living(b, h, R) {
   for (let i = 0; i < (h.many ? 7 : 3); i++) for (const k of [0, .14]) { obj('shoes'); soft(6.9 + (i % 4) * .3 + k, 1.0 + Math.floor(i / 4) * .42, 0, .11, .27, .07, { r: .05, puff: .02 }, ['#7a4a2c', '#c9405f', '#34407f', '#e8b23a', '#4f7d3a', '#f0e2c4', '#5a3526'][i], { solid: false }); }
   K.marigolds('x', win.at - .1, win.w + .2);
   lamps.push({ x: 3.2, y: 1.5, z: 1.4, r: 4.6, i: .62, c: [.5, .74, 1.12], shadow: false }, { x: 3.4, y: 3.2, z: 3.1, r: 10, i: .74 }, { x: .5, y: 5.8, z: 1.7, r: 3.2, i: .42, shadow: false }, { x: 3.2, y: .7, z: 1.5, r: 2.2, i: .38, shadow: false }, { x: 6.4, y: 6.2, z: 2.8, r: 8, i: .5, shadow: false });
-  K.seats = [...seats, { x: 2.35, y: 3.85, pose: 'sit' }, { x: 1.55, y: 5.45, dir: 'right' }, { x: 3.9, y: 5.4 }, { x: 6.7, y: 1.6 }, { x: 2.7, y: 6.3, dir: 'right' }]; K.you = { x: 5.3, y: 2.05 }; K.dog = { x: 3.75, y: 4.05 }; quirks(b, K, h, 'living'); return K;
+  K.seats = [...seats, { x: 2.35, y: 3.85, pose: 'sit' }, { x: 1.55, y: 5.45, dir: 'right' }, { x: 3.9, y: 5.4 }, { x: 6.7, y: 1.6 }, { x: 2.7, y: 6.3, dir: 'right' }]; K.you = { x: 5.3, y: 2.05 }; K.dog = { x: 3.75, y: 4.05 }; quirks(b, K, h, 'living'); around(b, K, h, R, 'living', kolam); return K;
 }
 const kolam = (b, kx, ky, s = .9) => { b.obj(); b.top(kx - s, ky - s, 2 * s, 2 * s, .006, (u, v) => { const x = (u - s) / s, y = (v - s) / s, r = Math.hypot(x, y), p = Math.abs(Math.cos(Math.atan2(y, x) * 4)) ** .6; return r < .14 ? '#ffc648' : r < .2 ? '#fff6e2' : r < .2 + .3 * p ? '#e8517a' : r < .3 + .32 * p ? '#fff6e2' : r < .4 + .46 * p ? '#f0961e' : r < .5 + .5 * p ? '#fff6e2' : null; }); };
 
@@ -63,10 +65,11 @@ const chatai = (b, x, y, w, d, h) => { b.obj(); b.top(x, y, w, d, .012, (u, v) =
 // ---------------- balcony: evening chai ----------------
 function chai(b, h, R) {
   const K = kit(b, h, R), { box, soft, top, sideX, sideY, obj } = b, { lamps } = K, W = 6.6, D = 9;
+  K.E = R + WING;
   const tile = (x, y) => { const s = .5, u = mod(x, s), v = mod(y, s), q = (Math.floor(x / s) + Math.floor(y / s)) % 2; return u < .025 || v < .025 ? '#8c6a58' : q ? '#d8a07a' : '#f0dcbc'; };
-  obj(); top(0, 0, R, R, 0, h.feature === 'pillars' || h.art ? h.floor : tile);
+  obj(); top(0, 0, K.E, K.E, 0, grounds(h.feature === 'pillars' || h.art ? h.floor : tile, R));
   // the house wall, with the living room glowing behind a door and a window
-  obj(); const c = h.wallX; sideX(0, 0, R, 0, HT, (u, v) => { if (u > 4.3 && u < 5.75 && v < 2.25) return null; if (u > 1.2 && u < 3.1 && v > .85 && v < 2.1) return null; return v < .13 ? h.wood : v > HT - .1 ? mix(c, '#ffffff', .4) : h.art ? h.art(u, v, c) : v < .8 && mod(u, .4) < .02 ? mix(c, '#3b2418', .12) : c; }); top(-TH, 0, TH, R + TH, HT, mix(c, '#3b2418', .55)); K.ends('x'); K.base(); K.eave('x');
+  obj(); const c = h.wallX; sideX(0, 0, K.E, 0, HT, (u, v) => { if (u > 4.3 && u < 5.75 && v < 2.25) return null; if (u > 1.2 && u < 3.1 && v > .85 && v < 2.1) return null; return v < .13 ? h.wood : v > HT - .1 ? mix(c, '#ffffff', .4) : h.art ? h.art(u, v, c) : v < .8 && mod(u, .4) < .02 ? mix(c, '#3b2418', .12) : c; }); top(-TH, 0, TH, K.E + TH, HT, mix(c, '#3b2418', .55)); K.eave('x');
   obj(); sideX(-.1, 1.2, 1.9, .85, 1.25, (u, v) => { const m = mod(u, .95); if (m < .06 || v < .06 || v > 1.19 || u > 1.84) return h.wood; if (v < .5 && Math.abs(u - 1.35) < .3) return '#c98a50'; return v > .95 ? mix(h.curtain, '#ffe2a0', .5) : '#ffd98c'; }, 1); obj(); box(-.02, 1.1, .78, .2, 2.1, .08, h.wood, { solid: false }); for (const y of [1.45, 2.05, 2.65]) K.plant(.09, y, .86, .36, '#5b9a4b', ['#c4623a', '#e8b23a', '#2f7d86'][Math.floor(y)], 6);
   obj('door-living'); sideX(-.1, 4.3, 1.45, 0, 2.25, (u, v) => { if (u < .08 || u > 1.37 || v > 2.17) return h.wood; if (v < .5) return mix('#ffd98c', '#8a5430', .5 - v); if (Math.abs(u - .75) < .5 && v > 1.0 && v < 1.65) return Math.abs(u - .75) > .45 || v < 1.05 || v > 1.6 ? '#2b2030' : '#3f7d86'; return '#ffd98c'; }, 1); K.marigolds('x', 4.2, 1.65, 2.42, 2);
   // two clocks: here and there
@@ -74,10 +77,10 @@ function chai(b, h, R) {
   // the letterbox for voices
   obj('voicenote'); box(.02, 6.15, 1.05, .22, .5, .62, (u, v, f) => f === 'x' ? (v > .42 && v < .48 && u > .08 && u < .42 ? '#3b1410' : Math.hypot(u - .25, v - .2) < .1 ? '#ffe08a' : '#c4382e') : f === 't' ? '#e2574a' : '#8f251f', { solid: false });
   // railing toward the city
-  if (h.rail === 'mud') { obj(); box(0, .0, 0, R, .24, .72, (u, v, f) => f === 't' ? '#f6ead2' : f === 'y' ? (v > .6 ? '#f6ead2' : v < .2 ? '#8c3b26' : Math.abs(mod(u, .5) - .25) + Math.abs(v - .4) * .9 < .12 ? '#f6ead2' : h.wallY) : h.wallY); for (const x of [1.6, 3.9]) K.pot(x, .12, .72, .13, '#b5563f', .22); }
-  else if (h.rail === 'wood') { obj(); box(0, .0, 0, R, .1, .12, h.wood); obj(); for (let x = .1; x < R; x += .3) box(x, .03, .12, .1, .05, .7, mix(h.wood, '#c78a58', .3), { solid: false }); obj(); box(0, .0, .82, R, .14, .09, h.wood, { solid: false }); for (const x of [.05, 2.9, 5.75]) { obj(); box(x, .02, 0, .16, .16, 2.5, h.wood, { solid: false }); } }
+  if (h.rail === 'mud') { obj(); box(0, .0, 0, K.E, .24, .72, (u, v, f) => f === 't' ? '#f6ead2' : f === 'y' ? (v > .6 ? '#f6ead2' : v < .2 ? '#8c3b26' : Math.abs(mod(u, .5) - .25) + Math.abs(v - .4) * .9 < .12 ? '#f6ead2' : h.wallY) : h.wallY); for (const x of [1.6, 3.9]) K.pot(x, .12, .72, .13, '#b5563f', .22); }
+  else if (h.rail === 'wood') { obj(); box(0, .0, 0, K.E, .1, .12, h.wood); obj(); for (let x = .1; x < K.E; x += .3) box(x, .03, .12, .1, .05, .7, mix(h.wood, '#c78a58', .3), { solid: false }); obj(); box(0, .0, .82, K.E, .14, .09, h.wood, { solid: false }); for (const x of [.05, 2.9, 5.75]) { obj(); box(x, .02, 0, .16, .16, 2.5, h.wood, { solid: false }); } }
   else {
-  obj(); box(0, .0, 0, R, .12, .32, (u, v, f) => f === 't' ? '#e9d8bd' : mix(h.wallY, '#c9a98a', .35)); obj(); for (let x = .15; x < R; x += .24) box(x, .04, .32, .045, .045, .62, '#4a3444', { solid: false }); obj(); box(0, .0, .94, R, .13, .07, h.wood, { solid: false });
+  obj(); box(0, .0, 0, K.E, .12, .32, (u, v, f) => f === 't' ? '#e9d8bd' : mix(h.wallY, '#c9a98a', .35)); obj(); for (let x = .15; x < K.E; x += .24) box(x, .04, .32, .045, .045, .62, '#4a3444', { solid: false }); obj(); box(0, .0, .94, K.E, .13, .07, h.wood, { solid: false });
   }
   if (h.clothes) K.washing(.1, .3, 5.6, 2.15);
   K.bulbs([...Array(26)].map((_, i) => { const t = i / 25; return [.1 + t * (R - .3), .12, 2.35 - .32 * Math.abs(Math.sin(t * Math.PI * 3)) + .1]; }));
@@ -88,12 +91,13 @@ function chai(b, h, R) {
   // a cane swing chair near the front
   const X = 5.2, Y = 3.6; obj('chair'); soft(X - .5, Y - .5, 0, 1, 1, .08, {}, '#6d4a34'); obj('chair'); soft(X - .5, Y - .5, .34, 1, 1, .2, { puff: .08 }, (u, v) => mod(Math.atan2(v, u), .3) < .1 ? '#a87444' : '#d6a468'); obj('chair'); soft(X - .42, Y - .42, .5, .84, .84, .12, { puff: .06 }, h.cushions[2]);
   lamps.push({ x: .5, y: 5, z: 1.6, r: 4.4, i: .7, shadow: false }, { x: .5, y: 2.1, z: 1.7, r: 3.4, i: .5, shadow: false }, { x: 3.4, y: 3, z: 3.2, r: 9, i: .5 }, { x: 5, y: 7, z: 2.6, r: 7, i: .3, shadow: false });
-  K.seats = [{ x: 2.1, y: 1.95, z: .42, pose: 'sit' }, { x: 5.25, y: 3.65, z: .52, pose: 'sit' }, { x: 4.6, y: 1.05, dir: 'left' }, { x: 1.35, y: 5.6, dir: 'right' }, { x: 3.6, y: 4.75, pose: 'sit' }]; K.you = { x: 2.1, y: 3.4, z: .42, pose: 'sit' }; K.dog = { x: 3.0, y: 4.3 }; quirks(b, K, h, 'chai'); return K;
+  K.seats = [{ x: 2.1, y: 1.95, z: .42, pose: 'sit' }, { x: 5.25, y: 3.65, z: .52, pose: 'sit' }, { x: 4.6, y: 1.05, dir: 'left' }, { x: 1.35, y: 5.6, dir: 'right' }, { x: 3.6, y: 4.75, pose: 'sit' }]; K.you = { x: 2.1, y: 3.4, z: .42, pose: 'sit' }; K.dog = { x: 3.0, y: 4.3 }; quirks(b, K, h, 'chai'); around(b, K, h, R, 'chai', kolam); return K;
 }
 
 // ---------------- kitchen ----------------
 function kitchen(b, h, R) {
   const K = kit(b, h, R), { box, soft, top, sideX, sideY, obj } = b, { lamps, live } = K;
+  K.E = R + WING;
   const accent = { modern: '#5f8f86', south: '#c98a3a', north: '#4f8f96', joint: '#d98a5a' }[h.key] ?? h.accent ?? '#5f8f86', stone = h.led ? '#3a3540' : '#4c4a4a';
   const splash = (u, v) => { if (v < .9 || v > 1.5 || u > 6.6) return null; const s = .3, a = Math.floor(u / s) + Math.floor(v / s); return mod(u, s) < .045 || mod(v, s) < .036 ? '#d9cdb8' : a % 2 ? mix(accent, '#f6efe0', .55) : '#f6efe0'; };
   const win = { wall: 'x', at: 1.5, w: 1.7, z: 1.0, h: 1.15 }; K.shell({ holes: [win], dadoY: splash });
@@ -122,7 +126,7 @@ function kitchen(b, h, R) {
   for (const [x, y] of [[2.0, 2.75], [2.0, 3.45]]) { obj(); soft(x, y, 0, .46, .46, .46, { inset: t => t > .8 ? 0 : .06 }, (u, v, f, t) => t > .8 ? h.cushions[0] : h.wood); } for (const [x, y] of [[5.0, 2.75], [5.0, 3.45]]) { obj(); soft(x, y, 0, .46, .46, .46, { inset: t => t > .8 ? 0 : .06 }, (u, v, f, t) => t > .8 ? h.cushions[1] : h.wood); }
   K.door('x', 4.3, 'living'); K.pot(.55, 6.2, 0, .3, '#b5563f', .5); obj(); soft(.4, 6.05, .5, .3, .3, .05, {}, '#8a5430', { solid: false }); K.plant(.65, 7.4, 0, 1.3, '#5b9a4b', '#e0a030', 11); K.marigolds('x', 4.2, 1.35, 2.45, 2); obj(); soft(6.5, 3.2, 0, .55, .55, .4, { inset: t => .05 * Math.abs(t - .5) }, (u, v, f, t) => f === 't' ? '#f3dfae' : mod(t, .3) < .1 ? '#a87444' : '#d6b078');
   lamps.push({ x: 3.6, y: 3.2, z: 2.7, r: 9.5, i: .85 }, { x: 4.5, y: .9, z: 2.0, r: 3, i: .5, shadow: false }, { x: 2.5, y: .8, z: 1.8, r: 2.2, i: .5, shadow: false }, { x: 6, y: 6.4, z: 2.6, r: 7, i: .45, shadow: false });
-  K.seats = [{ x: 2.55, y: 1.3, dir: 'up' }, { x: 5.25, y: 3.0, z: .4, pose: 'sit' }, { x: 2.25, y: 3.7, z: .4, pose: 'sit' }, { x: 1.0, y: 3.9, dir: 'right' }, { x: 3.2, y: 5.4 }]; K.you = { x: 4.6, y: 1.35 }; K.dog = { x: 1.5, y: 5.6 }; quirks(b, K, h, 'kitchen'); return K;
+  K.seats = [{ x: 2.55, y: 1.3, dir: 'up' }, { x: 5.25, y: 3.0, z: .4, pose: 'sit' }, { x: 2.25, y: 3.7, z: .4, pose: 'sit' }, { x: 1.0, y: 3.9, dir: 'right' }, { x: 3.2, y: 5.4 }]; K.you = { x: 4.6, y: 1.35 }; K.dog = { x: 1.5, y: 5.6 }; quirks(b, K, h, 'kitchen'); around(b, K, h, R, 'kitchen', kolam); return K;
 }
 
 // ---------------- archive: a door for every year ----------------
@@ -138,6 +142,7 @@ export const WORLDS = {
 };
 function archive(b, h, R, { memories = [] } = {}) {
   const K = Object.assign(kit(b, h, R), { doors: [] }), { box, soft, top, sideX, sideY, obj } = b, { lamps } = K, deep = { modern: '#39566b', south: '#6a3a30', north: '#7a3350', joint: '#3f6a5e' }[h.key] ?? '#39566b';
+  K.E = R + WING;
   const pat = (u, v) => v > 2.3 && v < 2.5 ? (Math.abs(mod(u, .24) - .12) + Math.abs(v - 2.4) < .08 ? '#f0c25a' : mix(deep, '#000000', .3)) : v > .13 && v < HT - .1 ? (Math.abs(mod(u, .5) - .25) < .02 && Math.abs(mod(v, .5) - .25) < .05 ? mix(deep, '#ffffff', .18) : deep) : null;
   K.shell({ dadoX: pat, dadoY: pat, floor: h.key === 'south' || h.key === 'joint' ? h.floor : (x, y) => { const p = .2, k = Math.floor(x / p), s = mod(y + (k % 2) * .6 + noise(k, 1), 1.2); return mod(x, p) < .02 || s < .02 ? '#5e3c28' : mix('#a06a44', '#b98055', noise(k, Math.floor((y + (k % 2) * .6 + noise(k, 1)) / 1.2))); } });
   /* The last door is always waiting for the next one. */ const doors = [...memories.slice(-5)]; while (doors.length < 6) doors.push({ id: `m-new-${doors.length}`, blank: true });
@@ -153,17 +158,18 @@ function archive(b, h, R, { memories = [] } = {}) {
   obj(); box(5.75, 1.75, 0, 1.05, .7, .5, (u, v, f) => f === 't' ? (mod(u, .35) < .05 ? '#d9a02e' : '#2f6f78') : mod(f === 'y' ? u : u, .35) < .05 || v > .44 ? '#d9a02e' : f === 'y' && Math.abs(u - .52) < .08 && Math.abs(v - .34) < .07 ? '#f0c25a' : '#275c64'); K.brass(6.1, 2.05, .5, .11, .36); K.photo(6.35, 2.05, .5);
   K.plant(.6, 6.75, 0, 1.3, '#4c8a49', '#c4623a', 11); K.plant(6.75, .55, 0, 1.2, '#5b9a4b', '#e8dcc4', 10);
   lamps.push({ x: 3.4, y: 3.4, z: 3.0, r: 9.5, i: .72 }, { x: 6.4, y: 6.4, z: 2.8, r: 7, i: .4, shadow: false });
-  K.seats = [{ x: 2.1, y: 3.15, z: .42, pose: 'sit' }, { x: 5.1, y: 2.4 }, { x: 2.6, y: 5.0, pose: 'sit' }, { x: 5.4, y: 4.4 }, { x: 1.3, y: 6.2, dir: 'right' }]; K.you = { x: 4.3, y: 4.5 }; K.dog = { x: 3.3, y: 4.5 }; quirks(b, K, h, 'archive'); return K;
+  K.seats = [{ x: 2.1, y: 3.15, z: .42, pose: 'sit' }, { x: 5.1, y: 2.4 }, { x: 2.6, y: 5.0, pose: 'sit' }, { x: 5.4, y: 4.4 }, { x: 1.3, y: 6.2, dir: 'right' }]; K.you = { x: 4.3, y: 4.5 }; K.dog = { x: 3.3, y: 4.5 }; quirks(b, K, h, 'archive'); around(b, K, h, R, 'archive', kolam); return K;
 }
 
 // ---------------- the courtyard: Moti's place ----------------
 function pets(b, h, R) {
   const K = kit(b, h, R), { box, soft, top, sideX, sideY, obj } = b, { lamps } = K, wall = mix(h.wallY, h.feature === 'arches' ? '#d98a6a' : '#e0b080', .35);
+  K.E = R + WING;
   const lawn = (x, y) => { const path = Math.abs(x - 3.2 - .5 * Math.sin(y * .7)) < .62; if (path) { const s = .62, a = mod(y, s), k = Math.floor(y / s); return a < .06 ? '#6f9a48' : mix('#d8c3a0', '#c9ae88', noise(k, 3)); } const n = noise(Math.floor(x * 14), Math.floor(y * 14)); return n > .95 ? '#a9cf6a' : n > .82 ? '#6c9a48' : n < .015 ? '#fff0c4' : mix('#7fae55', '#76a44e', noise(Math.floor(x * 2), Math.floor(y * 2))); };
-  obj(); top(0, 0, R, R, 0, lawn); K.base('#6a4230', '#5b8a42'); K.ends('xy', 1.3);
+  obj(); top(0, 0, K.E, K.E, 0, lawn);
   // low painted boundary wall with diya nooks
   const brick = (u, v) => { if (v > 1.2) return h.wood; const a = mod(u, .8) - .4; if (v > .45 && v < .85 && Math.abs(a) < .13 * Math.sqrt(Math.max(0, 1 - ((v - .45) / .4) ** 3)) + .02) return '#7d4a34'; return v < .2 ? mix(wall, '#7a4a2c', .4) : wall; };
-  obj(); sideX(.0, 0, R, 0, 1.3, brick); sideY(.0, 0, R, 0, 1.3, brick); top(-TH, -TH, TH, R + TH, 1.3, mix(wall, '#ffffff', .25)); top(-TH, -TH, R + TH, TH, 1.3, mix(wall, '#ffffff', .25)); for (const y of [1.2, 2.8, 5.2]) K.diya(.0, y, .48); for (const x of [1.2, 6.0]) K.diya(x, .0, .48);
+  obj(); sideX(.0, 0, K.E, 0, 1.3, brick); sideY(.0, 0, K.E, 0, 1.3, brick); top(-TH, -TH, TH, K.E + TH, 1.3, mix(wall, '#ffffff', .25)); top(-TH, -TH, K.E + TH, TH, 1.3, mix(wall, '#ffffff', .25)); for (const y of [1.2, 2.8, 5.2]) K.diya(.0, y, .48); for (const x of [1.2, 6.0]) K.diya(x, .0, .48);
   // kennel
   const X = 1.25, Y = .75; obj(); box(X, Y, 0, 1.5, 1.2, .85, (u, v, f) => f === 'y' ? (Math.abs(u - .75) < .36 && v < .5 + Math.sqrt(Math.max(0, .13 - (u - .75) ** 2)) * .6 ? '#4a2a20' : mod(v, .17) < .025 ? '#a86a3a' : '#d99a58') : mod(v, .17) < .025 ? '#8f552e' : '#c08044'); obj(); for (let i = 0; i < 17; i++) { const t = i / 17; box(X - .12, Y - .1 + t * .7, .85 + t * .62, 1.74, .09, .06, i % 3 ? '#c4382e' : '#a32c26', { solid: i % 5 === 0 }); box(X - .12, Y + 1.3 - t * .7 - .09, .85 + t * .62, 1.74, .09, .06, i % 3 ? '#d8483a' : '#b5342b', { solid: false }); } obj(); sideY(Y + 1.21, X + .4, 17 / 24, .6, 7 / 29, (u, v) => { const x = Math.floor(u * 24) - 1, y = 5 - Math.floor(v * 29), i = Math.floor(x / 4), c = x - i * 4, M = [[5, 7, 7, 5, 5], [7, 5, 5, 5, 7], [7, 2, 2, 2, 2], [7, 2, 2, 2, 7]]; return x >= 0 && i < 4 && c < 3 && y >= 0 && y < 5 && (M[i][y] >> (2 - c)) & 1 ? '#7d2418' : '#fff2c8'; });
   // tree with a swing of lights
@@ -176,7 +182,7 @@ function pets(b, h, R) {
   // a bench
   obj(); for (const y of [2.95, 4.35]) box(5.6, y, 0, .5, .1, .4, '#4a3444'); obj(); box(5.55, 2.85, .4, .62, 1.75, .07, (u, v, f) => f === 't' && mod(u, .16) < .03 ? '#6d4a34' : '#a8744a');
   lamps.push({ x: 3.4, y: 3.6, z: 3.4, r: 11, i: .66 }, { x: 1, y: 1, z: 2, r: 5, i: .3, shadow: false }, { x: 6.2, y: 6.2, z: 2.8, r: 8, i: .4, shadow: false });
-  K.seats = [{ x: 5.8, y: 3.3, z: .4, pose: 'sit' }, { x: 2.0, y: 4.6, pose: 'sit' }, { x: 6.2, y: 5.0 }, { x: 1.4, y: 3.6, dir: 'right' }]; K.you = { x: 4.6, y: 3.35 }; K.dog = { x: 3.35, y: 3.75, big: true }; K.cat = { x: 6.6, y: -.1, z: 1.3 }; K.outside = true; quirks(b, K, h, 'pets'); return K;
+  K.seats = [{ x: 5.8, y: 3.3, z: .4, pose: 'sit' }, { x: 2.0, y: 4.6, pose: 'sit' }, { x: 6.2, y: 5.0 }, { x: 1.4, y: 3.6, dir: 'right' }]; K.you = { x: 4.6, y: 3.35 }; K.dog = { x: 3.35, y: 3.75, big: true }; K.cat = { x: 6.6, y: -.1, z: 1.3 }; K.outside = true; quirks(b, K, h, 'pets'); around(b, K, h, R, 'pets', kolam); return K;
 }
 QUIRKS.shoes = 'Count the chappals and you’ll know who’s home.';
 export const ROOMS = { living, chai, kitchen, archive, pets };
@@ -184,4 +190,4 @@ export const ROOMS = { living, chai, kitchen, archive, pets };
 export const WALK = ['pets', 'kitchen', 'living', 'chai', 'archive'];
 export const beside = (room, by) => WALK[(WALK.indexOf(room) + by + WALK.length) % WALK.length];
 export const ROOM_NAMES = { living: 'Living room', chai: 'Evening chai', kitchen: 'Kitchen', archive: 'Memories', pets: 'Moti’s courtyard' };
-export const LABELS = { tv: 'Watch the family news', phone: 'Share a picture', radio: 'Listen to the news', photos: 'Family pictures', diya: 'Light a diya', cups: 'Pour chai', chair: 'Sit here', clock: 'Time at home and there', voicenote: 'Voice notes', stove: 'Cook together', plate: 'Set a plate', 'jar-pickle': 'Pickle jar', 'jar-dabba': 'Steel dabba', 'jar-biscuit': 'Biscuit tin', 'jar-laddoo': 'Laddoo box', 'jar-chai': 'Chai tin', paper: 'Family newspaper', moti: 'Moti', bowl: 'Feed Moti', ball: 'Throw the ball', petphoto: 'Moti’s album', tulsi: 'Tulsi', shoes: 'Count the chappals', 'q-carrom': 'Carrom board', 'q-peas': 'Shell the peas', 'q-prints': 'Old photos', 'q-doily': 'TV cover', 'q-remote': 'The remote', 'q-lizard': 'A lizard', 'q-nimbu': 'Lemon and chillies', 'q-bag': 'The bag of bags', 'q-cooker': 'Pressure cooker', 'q-cylinder': 'Gas cylinder', 'q-ants': 'Ants', 'q-barni': 'Pickle jars', 'q-crow': 'A crow', 'q-papad': 'Papads', 'q-cassette': 'Cassettes', 'q-top': 'Wooden top', 'q-kite': 'A stuck kite', 'q-chappal': 'One chappal' };
+export const LABELS = { tv: 'Watch the family news', phone: 'Share a picture', radio: 'Listen to the news', photos: 'Family pictures', diya: 'Light a diya', cups: 'Pour chai', chair: 'Sit here', clock: 'Time at home and there', voicenote: 'Voice notes', stove: 'Cook together', plate: 'Set a plate', 'jar-pickle': 'Pickle jar', 'jar-dabba': 'Steel dabba', 'jar-biscuit': 'Biscuit tin', 'jar-laddoo': 'Laddoo box', 'jar-chai': 'Chai tin', paper: 'Family newspaper', moti: 'Moti', bowl: 'Feed Moti', ball: 'Throw the ball', petphoto: 'Moti’s album', tulsi: 'Tulsi', shoes: 'Count the chappals', 'q-carrom': 'Carrom board', 'q-peas': 'Shell the peas', 'q-prints': 'Old photos', 'q-doily': 'TV cover', 'q-remote': 'The remote', 'q-lizard': 'A lizard', 'q-nimbu': 'Lemon and chillies', 'q-bag': 'The bag of bags', 'q-cooker': 'Pressure cooker', 'q-cylinder': 'Gas cylinder', 'q-ants': 'Ants', 'q-barni': 'Pickle jars', 'q-crow': 'A crow', 'q-papad': 'Papads', 'q-cassette': 'Cassettes', 'q-top': 'Wooden top', 'q-kite': 'A stuck kite', 'q-chappal': 'One chappal', 'q-cups': 'The good steel', 'q-calendar': 'The calendar', 'q-landline': 'The old telephone', 'q-almirah': 'The almirah', 'q-quilts': 'Winter quilts', 'q-machine': 'Sewing machine', 'q-matka': 'Cool water', 'q-door': 'The front door', 'q-height': 'Height marks', 'q-keys': 'Spare keys', 'q-trophy': 'School prizes', 'q-shrine': 'A little shrine', 'q-seat': 'A plate for you', 'q-ludo': 'Ludo', 'q-chalk': 'Hopscotch', 'q-scooter': 'The scooter', 'q-knit': 'Knitting', 'q-sparrows': 'Sparrows', 'q-pump': 'Hand pump' };
