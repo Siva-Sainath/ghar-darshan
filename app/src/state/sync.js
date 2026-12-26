@@ -227,12 +227,10 @@ async function askSince(family, home) {
     lively = Date.now();
     // Marked before they are stored, so nothing that arrived is ever sent back.
     patch(family, h => ({ seen: { ...h.seen, ...Object.fromEntries(res.things.map(t => [t.id, 1])) } }));
-    const stories = arrive(res.things, home.as);
-    if (director.get().at !== 'off') {
-      for (const id of stories) {
-        const story = storiesOf(get()).find(x => x.id === id);
-        if (story && director.breaking(story)) break;
-      }
+    // Every one is handed over: on air they queue, and with the news off they wait for "Watch it".
+    for (const id of arrive(res.things, home.as)) {
+      const story = storiesOf(get()).find(x => x.id === id);
+      if (story) director.breaking(story);
     }
   }
   patch(family, () => ({ after: res.next }));

@@ -16,7 +16,7 @@ import { ownVoice } from '../voice/own.js';
 
 // This device: which family, and how the screen behaves.
 const DEVICE = 'ghar-device-v1';
-const DEVICE_KEYS = ['family', 'own', 'muted', 'quiet', 'big', 'contrast', 'still', 'style'];
+const DEVICE_KEYS = ['family', 'own', 'muted', 'quiet', 'big', 'contrast', 'still', 'style', 'watched'];
 // Yours alone, and kept apart for each family.
 const KEY = 'ghar-darshan-v3';
 // The things in the house everyone shares; other tabs on this device see them change.
@@ -28,7 +28,7 @@ const under = (key, family) => (family === 'raichand' ? key : `${key}:${family}`
 
 const read = key => { try { return JSON.parse(localStorage.getItem(key)) ?? {}; } catch { return {}; } };
 const pick = (from, keys) => Object.fromEntries(keys.filter(k => k in from).map(k => [k, from[k]]));
-const device = () => ({ family: 'raichand', own: null, muted: false, quiet: false, big: 0, contrast: false, still: false, style: null, ...pick(read(DEVICE), DEVICE_KEYS) });
+const device = () => ({ family: 'raichand', own: null, muted: false, quiet: false, big: 0, contrast: false, still: false, style: null, watched: false, ...pick(read(DEVICE), DEVICE_KEYS) });
 // Everything kept for one family: sample beginnings, then what was saved.
 function load(id, own) {
   const f = familyOf(id, own);
@@ -66,7 +66,7 @@ export const useStore = () => useSyncExternalStore(subscribe, get);
 export const familyNow = (s = state) => familyOf(s.family, s.own);
 // Moving to another family: its own people, stories and saved things. `own` describes one typed in here.
 export function chooseFamily(id, own) {
-  director.stop();
+  director.forget();
   const entry = own ?? state.own;
   const family = familyOf(id, entry).id;
   // A new family brings its own home; you can change it afterwards.
@@ -78,6 +78,8 @@ export function chooseFamily(id, own) {
 export const membersOf = s => familyNow(s).people.map(p => ({ ...p, prefs: { ...p.prefs, ...s.prefs[p.id] } }));
 export const audienceOf = s => [s.viewer, ...s.room.filter(id => id !== s.viewer)];
 export const consentOf = s => ({ yes: s.yes, off: s.off });
+// The same, for choosing tonight's order: the first evening on a device leads with its best story.
+export const showState = s => ({ ...consentOf(s), first: !s.watched });
 // Sample photos from the internet, freely licensed; they sit on the story of the same name.
 const PHOTOS = ['outfits', 'homework', 'letters', 'marathon', 'sunday', 'kheer'];
 export const withPhoto = x => (PHOTOS.includes(x.id) && !x.photo ? { ...x, photo: `${x.id}.jpg`, sample: true } : x);
@@ -101,7 +103,7 @@ const voiced = (s, story) => {
   const m = s.sent.find(x => `m-${x.id}` === story.id);
   return m?.clip ? { ...story, clip: m.clip, seconds: m.voice } : story;
 };
-export const tonight = s => episodeFor(audienceOf(s), storiesOf(s), membersOf(s), consentOf(s)).items;
+export const tonight = s => episodeFor(audienceOf(s), storiesOf(s), membersOf(s), showState(s)).items;
 export const nameOf = id => familyNow().people.find(p => p.id === id)?.name ?? (id === 'desk' ? 'The family album' : id);
 export const messagesOf = s => [...familyNow(s).chat.map(m => ({ ...m, storyId: m.story })), ...s.sent];
 
@@ -113,8 +115,14 @@ export const voice = createVoice({ isMuted: () => state.muted });
 export const director = createDirector({
   say: voice.say,
   cue: voice.cue,
-  context: () => ({ audience: audienceOf(state), members: membersOf(state), stories: storiesOf(state), tapes: familyNow().tapes, state: consentOf(state), desk: deskNow(familyNow().desk), told: toldFor, own: ownFor, prepare: getReady, silent: state.silent, waits: needsOf(state).waits, answers: story => answersTo(story, state.viewer, answersIn()) }),
+  context: () => ({ audience: audienceOf(state), members: membersOf(state), stories: storiesOf(state), tapes: familyNow().tapes, state: showState(state), desk: deskNow(familyNow().desk), told: toldFor, own: ownFor, prepare: getReady, silent: state.silent, waits: needsOf(state).waits, answers: story => answersTo(story, state.viewer, answersIn()) }),
 });
+
+// An evening counts as watched once it is over or left, so the order never changes in the middle of one.
+let seenOne = false;
+const watched = () => { if (seenOne && !state.watched) set({ watched: true }); };
+director.subscribe(() => { const { at } = director.get(); if (at === 'story') seenOne = true; else if (['signoff', 'idle', 'off'].includes(at)) watched(); });
+globalThis.addEventListener?.('pagehide', watched);
 
 // The family's recorded answers, with the kinds of answer everyone has.
 export const answersIn = (s = state) => ({ ...reactions, seeded: familyNow(s).reactions });

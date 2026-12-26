@@ -79,3 +79,48 @@
 .tunein canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 .tunein p { position: relative; margin: 0; padding: 6px 18px; font: 800 28px/1.2 var(--read); letter-spacing: .12em; color: #fbf1da; background: #7d1f2b; border-radius: 8px; }
 @keyframes tune-out { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+
+/* The cold open: the message as it was sent, large, over the dark living room. Only transform and opacity move. */
+.cold { position: absolute; inset: 0; z-index: 1; display: grid; cursor: pointer; user-select: none; }
+.cold-room { position: absolute; inset: 0; background: #1a1638 center / cover no-repeat; image-rendering: pixelated; }
+.cold-room::after { content: ''; position: absolute; inset: 0; background: rgb(18 12 40 / .78); }
+.cold-mid { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; min-height: 0; padding: 24px 24px var(--foot, 112px); }
+.cold-bubble { position: relative; width: fit-content; max-width: min(920px, 100%); padding: 28px 38px 34px; color: var(--on-surface); background: var(--surface); border-radius: var(--radius-l) var(--radius-l) var(--radius-l) 6px; box-shadow: var(--lift-3); will-change: transform, opacity; animation: cold-pop .34s var(--ease-pop) both; }
+.cold-bubble p { margin: 0; }
+.cold-who { display: flex; align-items: center; gap: 14px; margin-bottom: 14px !important; }
+.cold-who .face { border-radius: 50%; }
+.cold-who span { display: grid; font: 700 24px/1.2 var(--read); color: var(--brand); }
+.cold-who time { font-size: 17px; font-weight: 500; color: #7a5a52; }
+.cold-words { font: 700 clamp(32px, 5vw, 68px)/1.16 var(--read); text-wrap: balance; overflow-wrap: anywhere; }
+.cold-line { margin: 0; max-width: 24em; text-align: center; text-wrap: balance; font: 600 clamp(20px, 2.1vw, 29px)/1.35 var(--read); color: var(--on-stage); animation: cold-rise .4s .45s both; }
+@keyframes cold-pop { from { opacity: 0; transform: translateY(18px) scale(.86); } }
+@keyframes cold-rise { from { opacity: 0; transform: translateY(8px); } }
+.cold.fly { pointer-events: none; }
+.cold.fly .cold-room { animation: cold-gone .42s .3s both; }
+.cold.fly .cold-line { animation: cold-gone .18s both; }
+@keyframes cold-gone { to { opacity: 0; } }
+.tvwords .caption.cold-open .caption-words, .tvwords .caption.cold-open .btn.more { visibility: hidden; }
+/* With less motion nothing flies: the message fades into the news. */
+:root[data-still] .cold-bubble, :root[data-still] .cold-line { animation: cold-fade .3s both; }
+:root[data-still] .cold.fly { animation: cold-gone .5s .2s both; }
+:root[data-still] .cold.fly .cold-room, :root[data-still] .cold.fly .cold-line { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .cold-bubble, .cold-line { animation: cold-fade .3s both; }
+  .cold.fly { animation: cold-gone .5s .2s both; }
+  .cold.fly .cold-room, .cold.fly .cold-line { animation: none; }
+}
+@keyframes cold-fade { from { opacity: 0; } }
+@media (max-width: 759px) {
+  .cold-mid { gap: 24px; padding: 72px 14px var(--foot, 176px); }
+  .cold-bubble { padding: 18px 18px 22px; }
+  .cold-words { text-wrap: pretty; }
+  .cold-who .face { width: 52px; height: 52px; }
+  .cold-who span { font-size: 21px; }
+}
+
+/* News that came while the set was off. */
+.justin { position: fixed; z-index: 6; left: 50%; top: 88px; translate: -50% 0; width: max-content; max-width: calc(100vw - 20px); display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 8px; color: var(--on-stage); background: var(--stage); border-radius: 999px; box-shadow: var(--lift-3); font: 600 18px/1.25 var(--read); animation: banner-in .35s var(--ease-pop); }
+.justin p { display: flex; align-items: center; gap: 12px; margin: 0; min-width: 0; }
+.justin .btn { flex: none; white-space: nowrap; }
+.justin b { flex: none; padding: 10px 16px; font-weight: 800; letter-spacing: .04em; white-space: nowrap; color: #fff; background: #c92532; border-radius: 999px; }
+@media (max-width: 759px) { .justin { top: 84px; width: calc(100vw - 16px); justify-content: space-between; gap: 8px; font-size: 16px; } .justin b { padding: 8px 10px; } .justin p { gap: 8px; } .justin .btn { padding-inline: 14px; font-size: 17px; } }

@@ -31,7 +31,8 @@ function withSeries(audience, stories, members, state, now) {
 const dayOf = now => { const d = new Date(now); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400_000); };
 
 // An evening with nothing new sent in is about a minute long: three stories, three programmes, three people.
-// The senders take turns to lead, a day each. A story in parts keeps its second place.
+// The senders take turns to lead, a day each. A story in parts keeps its second place. The very first evening on
+// a device (`state.first`) leads with the story marked `hook`, where this person may see it.
 function shortEvening(audience, stories, members, state, now) {
   const me = members.find(m => m.id === audience[0]), max = Math.min(SHORT, me.prefs.length);
   const whole = members.map(m => (m === me ? { ...m, prefs: { ...m.prefs, length: Infinity } } : m));
@@ -47,7 +48,9 @@ function shortEvening(audience, stories, members, state, now) {
   const chosen = part ? [part] : [];
   const could = wanted.filter(x => x.story.show !== 'tender' && x.story.by !== 'desk' && fits(x, chosen));
   const senders = members.map(m => m.id).filter(id => could.some(x => x.story.by === id));
-  if (senders.length) {
+  const hook = state.first && pool.find(x => x.story.hook && fits(x, chosen));
+  if (hook) chosen.unshift(hook);
+  else if (senders.length) {
     const day = dayOf(now), theirs = could.filter(x => x.story.by === senders[day % senders.length]);
     chosen.unshift(theirs[Math.floor(day / senders.length) % theirs.length]);
   }

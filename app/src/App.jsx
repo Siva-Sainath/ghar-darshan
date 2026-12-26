@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { decide, shortcut } from './core/decide.js';
 import { askAction } from './voice/ask.js';
 import { mayAir } from './core/bulletin.js';
@@ -31,6 +31,7 @@ import { jarsFor } from './core/cooking.js';
 import { announce, ask, permission, kindsOn } from './state/notifying.js';
 import { kindOfNote } from './core/notify.js';
 import { callWindow } from './core/callwindow.js';
+import { viaWords, capital } from './core/message.js';
 
 const HEARING = {
   silent: 'I didn’t hear anything. Tap Speak and try again.',
@@ -90,6 +91,8 @@ export default function App() {
     if (!watching) { setFull(false); home.current?.zoom(false); return; }
     let live = true;
     // Coming from another room, let the view slide across first.
+    // From the door there is no walk up to the set: the message is there at once.
+    if (card.cold) { setFull(true); return; }
     const t = setTimeout(async () => { await home.current?.zoom(true); if (live) setFull(true); }, moved.current && !stillWanted() && !get().still ? 600 : 0);
     moved.current = false;
     return () => { live = false; clearTimeout(t); };
@@ -266,12 +269,12 @@ export default function App() {
     if (get().greeted.includes(get().viewer)) { setStage('in'); offer(); } else setStage('welcome');
   }
   // Into the room that fits what they said.
-  function welcomed({ room, hard = [], voiceOnly, speaking, then }) {
+  function welcomed({ room, hard = [], voiceOnly, speaking, then, params }) {
     talk.current = speaking ?? null;
     set({ greeted: [...new Set([...get().greeted, get().viewer])] });
     setAt(room);
     setStage('in');
-    if (then) return open(then);
+    if (then) return open(then, params);
     // Someone who cannot see has the radio start by itself.
     if (voiceOnly) return open('radio');
     if (hard[0] === 'time') return say('See who is free right now.', { label: 'Who is free', run: () => open('everyone') });
@@ -294,6 +297,23 @@ export default function App() {
     if (dockRef.current) watch.observe(dockRef.current);
     return () => watch.disconnect();
   }, [stage, feedback.text]);
+
+  // News that came while the set was off. It never takes the screen from someone; it asks to be watched.
+  const waiting_ = useSyncExternalStore(director.subscribe, () => director.get().waiting);
+  const off = useSyncExternalStore(director.subscribe, () => director.get().at === 'off');
+  const came = entered && off ? waiting_.filter(s => canAir(state, s)) : [];
+  const rung = useRef(new Set());
+  useEffect(() => {
+    const fresh = came.filter(s => !rung.current.has(s.id));
+    if (!fresh.length) return;
+    for (const s of fresh) rung.current.add(s.id);
+    voice.cue('whistle');
+  }, [came.map(s => s.id).join()]);
+  function watchNews() {
+    voice.unlock();
+    director.watch();
+    open('tv');
+  }
 
   // The bubble that lifts out of the chat and lands in the TV.
   function fly(el) {
@@ -341,7 +361,7 @@ export default function App() {
       if (announced.current.has(id)) continue;
       announced.current.add(id);
       const story = storiesOf(state).find(x => x.id === id);
-      if (!story || card || state.quiet || !mayAir(story, audienceOf(state), membersOf(state), consentOf(state))) continue;
+      if (!story || card || state.quiet || director.get().waiting.some(x => x.id === id) || !mayAir(story, audienceOf(state), membersOf(state), consentOf(state))) continue;
       voice.cue('ping');
       say(`A new family broadcast is ready: ${story.headline}`, { label: 'Watch it', run: () => open('tv') });
     }
@@ -355,7 +375,7 @@ export default function App() {
     airing.current = new Set(ready.map(x => x.id));
     if (!fresh) return;
     announce('broadcast', { count: ready.length, name: nameOf(fresh.by) });
-    if (card || state.quiet) return;
+    if (card || state.quiet || director.get().waiting.some(x => x.id === fresh.id)) return;
     voice.cue('ping');
     say(`A new family broadcast is ready. ${nameOf(fresh.by)} has news.`, { label: 'Watch it', run: () => open('tv') });
   }, [state.read, entered]);
@@ -488,14 +508,20 @@ export default function App() {
       <ul className="sr-only" aria-label="Who is where">
         {members.map(m => <li key={m.id}>{m.id === state.viewer ? `${m.name} (you)` : m.name}: {family.doing[m.id]}.</li>)}
       </ul>
-      {stage === 'door' && <Arrival boardRef={setCardEl} name={state.greeted.includes(state.viewer) ? me.name : null} onEnter={enter} onNews={() => { voice.cue('ping'); voice.unlock(); welcomed({ room: 'living', then: 'tv' }); }} onTalk={() => { voice.cue('ping'); voice.unlock(); setStage('talkin'); }} invite={invite} onJoin={join} onStay={() => { history.replaceState(null, '', location.pathname); setInvite(null); }} />}
+      {stage === 'door' && <Arrival boardRef={setCardEl} name={state.greeted.includes(state.viewer) ? me.name : null} onEnter={enter} onNews={() => { voice.cue('ping'); voice.unlock(); welcomed({ room: 'living', then: 'tv', params: { cold: true } }); }} onTalk={() => { voice.cue('ping'); voice.unlock(); setStage('talkin'); }} invite={invite} onJoin={join} onStay={() => { history.replaceState(null, '', location.pathname); setInvite(null); }} />}
       {stage === 'talkin' && <TalkIn boxRef={setCardEl} known={state.greeted.includes(state.viewer)} onDone={welcomed} onTap={() => setStage('welcome')} />}
       {stage === 'welcome' && <Welcome boxRef={setCardEl} onDone={welcomed} />}
       {entered && (
         <>
-          {full ? <TvFull state={state} mark={mark} more={more} onMore={() => setMore(m => !m)} onMark={throwIt} onBack={leaveTv} onTell={() => open('say')} onCall={person => open('person', { person })} onSound={() => set({ muted: !state.muted })}
+          {full ? <TvFull state={state} cold={card?.cold} mark={mark} more={more} onMore={() => setMore(m => !m)} onMark={throwIt} onBack={leaveTv} onTell={() => open('say')} onCall={person => open('person', { person })} onSound={() => set({ muted: !state.muted })}
             onMic={mic} voiceState={voiceState} heard={heard} feedback={feedback} />
             : <TopBar barRef={topRef} family={family} muted={state.muted} onSound={() => set({ muted: !state.muted })} onOpen={open} onSecret={() => { const egg = tapSecret('sign', family.id, state.viewer); if (egg) reveal(egg); }} />}
+          {came.length > 0 && (
+            <div className="justin" role="status">
+              <p><b>JUST IN</b><span>{capital(viaWords(came[0], nameOf(came[0].by)))}{came.length > 1 ? `, and ${came.length - 1} more` : ''}</span></p>
+              <button type="button" className="btn primary" onClick={watchNews}>Watch it</button>
+            </div>
+          )}
           {shown && (card.name !== 'tv' || full) && (
             <Card key={card.name + (card.person ?? '') + (card.id ?? '')} folded={card.name === 'tv' && !more} title={typeof shown.title === 'function' ? shown.title(card) : shown.title} line={shown.line} wide={shown.wide} small={shown.small} left={shown.left} onHome={close} cardRef={setCardEl}>
               {shown.Body && <shown.Body state={state} app={app} card={card} />}
@@ -504,7 +530,9 @@ export default function App() {
           {!full && !prank && !(card && matchMedia('(max-width: 759px)').matches) && <Ways left={beside(at, -1)} right={beside(at, 1)} onGo={go} />}
           {secret && <Secret key={secret.at} secret={secret} still={state.still || stillWanted()} onDone={() => setSecret(null)} />}
           {prank && <PrankShow prank={prank} relation={family.relation(state.viewer, prank.from)} still={state.still || stillWanted()} onFound={found} onDone={afterPrank} />}
-          <Dock easy={needs.easy && !card} fresh={fresh.length} onOpen={open} dockRef={dockRef} inputRef={inputRef} card={card?.name ?? null} feedback={feedback} voiceState={voiceState} heard={heard}
+          <Dock easy={needs.easy && !card} fresh={fresh.length} onOpen={open} dockRef={dockRef} inputRef={inputRef} card={card?.name ?? null}
+            // One thing to press: the other offer to watch steps aside while news is waiting.
+            feedback={came.length && feedback.action?.label === 'Watch it' ? { text: '' } : feedback} voiceState={voiceState} heard={heard}
             onSend={words => { voice.unlock(); act(words); }} onMic={mic} onRooms={() => open('rooms')} muted={state.muted} onSound={() => set({ muted: !state.muted })} />
         </>
       )}

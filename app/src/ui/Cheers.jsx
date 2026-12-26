@@ -19,7 +19,7 @@ export default function Cheers({ state, mark, onMark }) {
   useEffect(() => { if (mark) throwUp(mark.kind); }, [mark]);
   useEffect(() => { if (show.beat === 'react' && show.reaction !== shown.current) throwUp(show.reaction.kind); shown.current = show.reaction; }, [show.beat, show.reaction]);
 
-  const onAir = show.at === 'story' && story;
+  const onAir = show.at === 'story' && story && !show.cold;
   const answered = onAir ? whoAnswered(story, state.reactions, answersIn(state)) : {};
   return (
     <>

@@ -124,7 +124,7 @@ test('two phones, one home, and a third that must not hear about itself', async 
   await a.settings(/^Updates/);
   await say(a, 'Maa made mango halwa today.');
   // The set says JUST IN first, then the line itself.
-  await expect(b.page.getByRole('img', { name: /JUST IN\. Something from Rahul|mango halwa/ })).toBeVisible({ timeout: 6500 });
+  await expect(b.page.getByRole('img', { name: /JUST IN\. From Rahul|mango halwa/ })).toBeVisible({ timeout: 6500 });
   await expect(b.page.getByText(/mango halwa/).or(b.page.getByRole('img', { name: /mango halwa/ })).filter({ visible: true }).first()).toBeVisible({ timeout: 12_000 });
   await shot(b, info, 'dadi-hears');
 
@@ -274,7 +274,7 @@ test('a laptop as Rahul and a phone as Dadi, both ways', async ({ browser }, inf
   await rahul.click(/^Back/);
   await rahul.settings(/^Updates/);
   await say(rahul, 'I finished my first marathon today.');
-  await expect(onSet(dadi, /JUST IN\. Something from Rahul|first marathon/)).toBeVisible({ timeout: 6500 });
+  await expect(onSet(dadi, /JUST IN\. From Rahul|first marathon/)).toBeVisible({ timeout: 6500 });
   await expect(onSet(dadi, /first marathon/)).toBeVisible({ timeout: 12_000 });
   await shot(dadi, info, 'phone-hears-rahul');
   await dadi.click(/^Love/);
@@ -316,4 +316,59 @@ test('a laptop as Rahul and a phone as Dadi, both ways', async ({ browser }, inf
   expect((await elder.kept()).homes.raichand.as).toBe('dadi');
   expect(elder.errors).toEqual([]);
   for (const p of [rahul, dadi, elder]) await p.context.close();
+});
+
+// News that arrives by itself: how long it takes to be on air, and that none is lost or told twice.
+test('a new story breaks in within ten seconds, and waits politely when the news is off', async ({ browser }, info) => {
+  test.setTimeout(180_000);
+  const store = redis(), handle = homeApi({ env: ENV, send: store.send });
+  const rahul = await phone(browser, info, handle), dadi = await phone(browser, info, handle);
+  const label = () => dadi.page.locator('.tvfull canvas.news').getAttribute('aria-label');
+  await rahul.page.goto(info.project.use.baseURL);
+  await rahul.click(/^Open this on another phone/);
+  await rahul.click(/^Open this on another phone/);
+  await rahul.click(/^Copy the link/);
+  await dadi.page.goto((await rahul.page.evaluate(() => navigator.clipboard.readText())).split('\n')[1]);
+  await dadi.click(/^Come in as Dadi/);
+  await expect(dadi.page.locator('#prompt')).toBeVisible();
+  await rahul.click(/^Back$/);
+  await rahul.click(/Watch tonight/);
+  await rahul.click(/^Back/);
+  await rahul.settings(/^Updates/);
+
+  // Dadi is watching.
+  await dadi.menu(/^News$/);
+  await expect(dadi.page.getByRole('group', { name: 'Answer this story' })).toBeVisible({ timeout: 45_000 });
+  let from = Date.now();
+  await say(rahul, 'I finished my first marathon today.');
+  await expect.poll(label, { timeout: 10_000, intervals: [100] }).toMatch(/^JUST IN\. From Rahul\. Rahul wrote: I finished my first marathon today\./);
+  console.log(`${info.project.name}: send to on air, watching: ${((Date.now() - from) / 1000).toFixed(1)} s`);
+  await shot(dadi, info, 'breaks-in');
+  await expect(dadi.page.getByRole('img', { name: /first marathon today.*Rahul wrote/ })).toBeVisible();
+
+  // Dadi is in the room. The set shows it and asks; the screen is hers.
+  await dadi.click(/^Back/);
+  from = Date.now();
+  await say(rahul, 'I made my own dal for dinner today.');
+  await say(rahul, 'I watered every plant on the balcony.');
+  const pill = dadi.page.locator('.justin');
+  await expect(pill).toBeVisible({ timeout: 10_000 });
+  console.log(`${info.project.name}: send to "Watch it", in the room: ${((Date.now() - from) / 1000).toFixed(1)} s`);
+  await expect(pill).toContainText('From Rahul, and 1 more', { timeout: 12_000 });
+  await expect(dadi.page.locator('.tvfull')).toHaveCount(0);
+  await expect(dadi.page.getByRole('button', { name: 'Watch it' })).toHaveCount(1);
+  await shot(dadi, info, 'waiting-in-the-room');
+  await pill.getByRole('button', { name: 'Watch it' }).click();
+  const told = [];
+  const ending = dadi.page.getByRole('button', { name: 'Watch again' });
+  await expect(async () => {
+    const said = await dadi.page.locator('.tvfull canvas.news').getAttribute('aria-label', { timeout: 500 }).catch(() => null);
+    const which = /dal for dinner/.test(said) ? 'dal' : /every plant/.test(said) ? 'plants' : /marathon/.test(said) ? 'marathon' : null;
+    if (which && !/^JUST IN\. From/.test(said) && told.at(-1) !== which) told.push(which);
+    await expect(ending).toBeVisible({ timeout: 100 });
+  }).toPass({ timeout: 90_000, intervals: [200] });
+  expect(told, 'both, once each, and nothing that had already aired').toEqual(['dal', 'plants']);
+  await expect(pill).toHaveCount(0);
+  expect([...rahul.errors, ...dadi.errors]).toEqual([]);
+  for (const p of [rahul, dadi]) await p.context.close();
 });

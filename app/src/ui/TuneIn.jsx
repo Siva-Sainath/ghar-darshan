@@ -3,7 +3,7 @@ import { still } from './Screen.jsx';
 import { voice } from '../state/store.js';
 
 // The set warms up the old way: a second of analog static, then the channel. Skipped when motion is off.
-export default function TuneIn() {
+export default function TuneIn({ ms = 1100 }) {
   const ref = useRef(null), [on, setOn] = useState(() => !still());
   useEffect(() => {
     if (!on) return;
@@ -17,8 +17,8 @@ export default function TuneIn() {
       raf = requestAnimationFrame(tick);
     };
     tick();
-    const done = setTimeout(() => setOn(false), 1100);
+    const done = setTimeout(() => setOn(false), ms);
     return () => { cancelAnimationFrame(raf); clearTimeout(done); };
   }, []);
-  return on ? <div className="tunein" aria-hidden="true"><canvas ref={ref} width="160" height="90" /><p>GHAR DARSHAN</p></div> : null;
+  return on ? <div className="tunein" aria-hidden="true" style={{ animationDuration: `${ms}ms` }}><canvas ref={ref} width="160" height="90" /><p>GHAR DARSHAN</p></div> : null;
 }

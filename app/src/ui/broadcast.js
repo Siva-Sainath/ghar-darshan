@@ -5,6 +5,7 @@ import { photoSrc } from './photo.js';
 import { programmeFor } from '../core/programmes.js';
 import { motif, reporter, lineUp } from './channel.js';
 import { backdrop, air, confetti, actor, snapshot } from './stage.js';
+import { sizeBubble, drawBubble } from './bubble.js';
 
 const MAROON = '#7d1f2b', MARIGOLD = '#f5b63f', CREAM = '#fbf1da', NIGHT = '#1a1638', RED = '#c92532';
 
@@ -101,16 +102,38 @@ function studio(g, w, h, t) {
 // Good news worth throwing confetti for.
 const CHEER = new Set(['cricket', 'topper', 'card']);
 
-// A story on its set. `area` is the height the picture has above the words.
-function onSet(g, w, h, f, area, u, tall) {
-  const { t, room } = f, who = f.stage.who;
+// When the message has just flown in from the cold open, what it turns into waits for it to land.
+const LANDING = .4;
+const when = f => f.t - (f.landing ? LANDING : 0);
+
+// A story on its set. `area` is the height the picture has above the words. `lay` says where the people stand
+// when the message needs room of its own. Answers where everyone and the photo ended up.
+function onSet(g, w, h, f, area, u, tall, lay = {}) {
+  const { t, room } = f, who = f.stage.who, boxes = {};
   backdrop(g, room, w, h, t);
   if (CHEER.has(f.show)) confetti(g, w, area, u, t);
-  const other = f.stage.other;
-  if (other) actor(g, other, w * (tall ? (f.img ? .6 : .68) : .4), area + (tall ? 3 : 7) * u, area * (tall ? .6 : .76), u, t - .25);
-  actor(g, who, w * (tall ? .28 : .2), area + (tall ? 3 : 7) * u, area * (tall ? .66 : .84), u, t);
-  if (f.img) snapshot(g, f.img, w * (tall ? .59 : .66), area * (tall ? .3 : .42), w * (tall ? .44 : .27), f.sample ? 'Sample photo' : '', u, t, font);
+  const other = f.stage.other, floor = lay.floor ?? area + (tall ? 3 : 7) * u, high = lay.high ?? area * (tall ? .66 : .84);
+  if (other) boxes.other = actor(g, other, w * (tall ? (f.img ? .6 : .68) : .4), floor, high * (tall ? .91 : .9), u, t - .25);
+  boxes.person = actor(g, who, w * (tall ? .28 : .2), floor, high, u, t);
+  if (f.img) {
+    const across = w * (tall ? .44 : .27), half = across * .405;
+    // Never up under the buttons.
+    boxes.photo = snapshot(g, f.img, w * (tall ? .59 : .66), Math.max(area * (tall ? .3 : .4), tall ? (f.head ?? 0) + half : 0), across, f.sample ? 'Sample photo' : '', u, t, font);
+  }
   air(g, w, area, u, t);
+  return boxes;
+}
+
+// Where their message goes on a wide screen: under the photo and just above the headline, or, with no photo,
+// in the photo's own place, large, as if the person had just said it.
+function wideBubble(g, w, f, boxes, strapY, area, u) {
+  const clear = Math.max(...[boxes.person, boxes.other].filter(Boolean).map(b => b.x + b.w), w * .3) + 2.4 * u;
+  const right = w - (f.side ?? 0) - 1.5 * u;
+  const big = !f.img;
+  const b = sizeBubble(g, f.msg, { max: Math.min(w * (big ? .46 : .42), right - clear), size: (big ? 4.5 : 3.1) * u, rows: big ? 4 : 2 });
+  const middle = w * (big ? .63 : .66), x = Math.max(clear, Math.min(right - b.w, middle - b.w / 2));
+  const y = big ? Math.max(f.head ?? 0, area * .46 - b.h / 2) : strapY - 2.6 * u - b.h;
+  return { b, at: { x, y }, tail: big ? 'left' : 'down', aim: big ? undefined : x + b.w * .3 };
 }
 
 const soft = typeof document === 'undefined' ? null : document.createElement('canvas');
@@ -224,34 +247,41 @@ export function drawNews(g, w, h, frame) {
   g.save();
   g.textAlign = 'left';
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-  if (h > w * 1.05) tall(g, w, h, { ...extra, img, headline, kicker, by, gag, gagOn, words, t, sample, live, ticker: frame.ticker, time: frame.time, foot: frame.foot });
-  else wide(g, w, h, { ...extra, img, headline, kicker, by, gag, gagOn, t, sample, live, small, ticker: frame.ticker, time: frame.time, foot: frame.foot });
+  // The small set in the living room has no room for the message, and a sent picture or video keeps its words.
+  const msg = small || words ? null : frame.msg;
+  const shared = { img, headline, kicker, by: msg ? '' : by, gag, gagOn, t, sample, live, ticker: frame.ticker, time: frame.time, foot: frame.foot, side: frame.side, head: frame.head, landing: frame.landing, msg };
+  const boxes = h > w * 1.05 ? tall(g, w, h, { ...extra, ...shared, words }) : wide(g, w, h, { ...extra, ...shared, small });
   g.restore();
+  return boxes;
 }
 
 function wide(g, w, h, f) {
   const { t, small } = f;
   const u = Math.min(h, w * .62) / 100 * (small ? 1.5 : 1);
   const foot = f.foot ?? 0, tickerH = small ? 5 * u : 5.6 * u, tickerY = h - foot - tickerH, pad = 3 * u;
-  const staged = f.stage?.who;
+  const staged = f.stage?.who, boxes = {};
+  let bubble = null;
   if (!staged) { if (f.room) { backdrop(g, f.room, w, h, t, .45); air(g, w, tickerY, u, t); } else if (f.img) photo(g, f.img, w, h, t); else studio(g, w, h, t); }
 
   if (f.img || staged) {
     const size = (small ? 10.5 : 8.2) * u, inner = 2.8 * u, bar = 1.5 * u;
     const head = fit(g, f.headline, w - 2 * pad - bar - 2 * inner, 2, size, 800);
     const strapH = head.lines.length * head.size * 1.1 + 3.6 * u, strapY = tickerY - 2 * u - strapH;
-    if (staged) onSet(g, w, h, f, strapY - 6.6 * u, u, false);
+    boxes.headline = { x: pad, y: strapY, w: w - 2 * pad, h: strapH };
+    if (staged) Object.assign(boxes, onSet(g, w, h, f, strapY - 6.6 * u, u, false));
     const shade = g.createLinearGradient(0, strapY - (staged ? 12 : 30) * u, 0, h);
     shade.addColorStop(0, 'rgba(26,22,56,0)'); shade.addColorStop(1, 'rgba(26,22,56,.92)');
     g.fillStyle = shade; g.fillRect(0, strapY - (staged ? 12 : 30) * u, w, h - strapY + (staged ? 12 : 30) * u);
-    const open = out((t - .15) / .45), strapW = (w - 2 * pad) * open;
+    const open = out((when(f) - .15) / .45), strapW = (w - 2 * pad) * open;
     g.fillStyle = CREAM; g.fillRect(pad, strapY, strapW, strapH);
     g.fillStyle = MARIGOLD; g.fillRect(pad, strapY, Math.min(bar, strapW), strapH);
     g.save(); g.beginPath(); g.rect(pad, strapY, strapW, strapH); g.clip();
     lines(g, head, pad + bar + inner, strapY + 1.9 * u, 1.1, 800, MAROON);
     g.restore();
     if (f.programme && !small) motif(g, f.programme, pad, strapY, strapW, u, t);
-    const tabH = 6.6 * u, tabW = tab(g, f.kicker, pad, strapY - tabH, tabH, u, t, w * .7, f.programme?.accent, f.programme?.ink);
+    const tabH = 6.6 * u, tabW = tab(g, f.kicker, pad, strapY - tabH, tabH, u, when(f), w * .7, f.programme?.accent, f.programme?.ink);
+    boxes.kicker = { x: pad, y: strapY - tabH, w: tabW, h: tabH };
+    if (f.msg) bubble = wideBubble(g, w, f, boxes, strapY, strapY - 6.6 * u, u);
     if (f.person && !small) reporter(g, f.person, f.programme, pad, strapY - tabH - 2 * u, 25 * u, u, t, font);
     else if (f.by && !small && t > .4) chip(g, f.by, pad + tabW + 1.4 * u, strapY - .8 * u, 3 * u, u);
     if (f.sample && !small && !staged) chip(g, 'Sample photo', w - pad - (f.foot ? 100 : 0), strapY - .8 * u, Math.max(11, 2.4 * u), u, true);
@@ -277,18 +307,43 @@ function wide(g, w, h, f) {
   if (foot) { g.fillStyle = NIGHT; g.fillRect(0, h - foot, w, foot); }
   ticker(g, w, tickerY, tickerH, u, t, small ? '' : f.ticker, small ? '' : f.time);
   mark(g, w, u * (small ? .95 : 1), t, f.live);
-  sticker(g, f.gag, w * .77, h * .3, w * .3, u, f.gagOn);
+  if (bubble) boxes.bubble = pin(g, f, bubble);
+  // The sticker never sits on their words.
+  const big = bubble && !f.img;
+  sticker(g, f.gag, big ? Math.min(w * .77, bubble.at.x + bubble.b.w) : w * .77, big ? Math.min(boxes.headline?.y - 12 * u, bubble.at.y + bubble.b.h + 9 * u) : h * .3, w * .3, u * (big ? .8 : 1), f.gagOn);
+  return boxes;
+}
+// The message pops in a moment after the person does.
+function pin(g, f, { b, at, tail, aim }) {
+  drawBubble(g, f.msg, b, at, { tail, aim, t: when(f) - .5 });
+  return { x: at.x, y: at.y, w: b.w, h: b.h };
 }
 
 // Upright, for phones and for sharing: the photo above, the news large below.
 function tall(g, w, h, f) {
   const { t } = f, u = w / 100, pad = 5 * u;
   const foot = f.foot ?? 0, tickerH = 8 * u, tickerY = h - foot - tickerH;
-  const staged = f.stage?.who, pictured = Boolean(f.img || staged);
+  const staged = f.stage?.who, pictured = Boolean(f.img || staged), boxes = {};
   const ph = (h - foot) * (staged && !f.words ? .73 : h > w * 1.6 ? .6 : .62);
+  const tabH = 8.4 * u;
+  // Their message: under the person when there is a photo, or else in the photo's place, above the person.
+  let bubble = null, lay = {};
+  if (f.msg && pictured) {
+    const x = 3 * u, max = w - x - Math.max(f.side ?? 0, 3 * u), big = staged && !f.img;
+    const b = sizeBubble(g, f.msg, { max, size: (big ? 5.4 : 4.3) * u, rows: big ? 4 : 2 });
+    if (big) {
+      const y = f.head ?? 12 * u, floor = ph - 6 * u;
+      bubble = { b, at: { x, y }, tail: 'down', aim: w * .28 };
+      lay = { floor, high: Math.min((ph - 9 * u) * .66, floor - y - b.h - 4 * u) };
+    } else {
+      const y = ph - tabH - 2.6 * u - b.h, floor = y - 4.5 * u;
+      bubble = { b, at: { x, y }, tail: staged ? 'up' : 'down', aim: w * .28 };
+      lay = { floor, high: Math.min((ph - 9 * u) * .66, (floor - (f.head ?? 0)) * .86) };
+    }
+  }
   if (pictured) {
     g.fillStyle = NIGHT; g.fillRect(0, 0, w, h);
-    if (staged) { g.save(); g.beginPath(); g.rect(0, 0, w, ph); g.clip(); onSet(g, w, ph, f, ph - 9 * u, u, true); g.restore(); }
+    if (staged) { g.save(); g.beginPath(); g.rect(0, 0, w, ph); g.clip(); Object.assign(boxes, onSet(g, w, ph, f, ph - 9 * u, u, true, lay)); g.restore(); }
     else photo(g, f.img, w, ph, t);
     const fade = g.createLinearGradient(0, ph - 22 * u, 0, ph);
     fade.addColorStop(0, 'rgba(26,22,56,0)'); fade.addColorStop(1, NIGHT);
@@ -301,7 +356,11 @@ function tall(g, w, h, f) {
   const top = pictured ? ph + 2.5 * u : Math.max(h * .3, (h - headH) / 2 - (f.words ? 16 * u : 0));
   const mid = !pictured && !f.words, x = mid ? w / 2 : pad;
   g.textAlign = mid ? 'center' : 'left';
+  boxes.headline = { x: mid ? pad : x, y: top, w: w - 2 * pad, h: headH };
+  g.save();
+  if (f.landing) g.globalAlpha = clamp((t - LANDING + .1) / .3);
   lines(g, head, x, top, 1.12, 800, pictured ? CREAM : '#fff7e6');
+  g.restore();
   g.fillStyle = MARIGOLD; g.fillRect(mid ? x - 8 * u : pad, top + headH + 2 * u, 16 * u, .9 * u);
   let y = top + headH + 5.5 * u;
   if (f.words) {
@@ -314,11 +373,11 @@ function tall(g, w, h, f) {
     g.fillText(f.by, x, Math.min(y + 2 * u, ph + room));
   }
   g.textAlign = 'left';
-  const tabH = 8.4 * u;
   if (f.kicker) {
     let at = pad;
     if (mid) { const k = fit(g, f.kicker, w - 2 * pad - 4.4 * u, 1, tabH * .56, 800); font(g, k.size, 800); at = (w - g.measureText(k.lines[0]).width - 4.4 * u) / 2; }
-    tab(g, f.kicker, at, (pictured ? ph : top - 2 * u) - tabH, tabH, u, t, w - 2 * pad, f.programme?.accent, f.programme?.ink);
+    const tabY = (pictured ? ph : top - 2 * u) - tabH, tabW = tab(g, f.kicker, at, tabY, tabH, u, when(f), w - 2 * pad, f.programme?.accent, f.programme?.ink);
+    boxes.kicker = { x: at, y: tabY, w: tabW, h: tabH };
   }
   if (f.programme && pictured) motif(g, f.programme, pad, top - .5 * u, w - 2 * pad, u * 1.1, t);
   // The person the news is about, in the space under the headline.
@@ -331,5 +390,8 @@ function tall(g, w, h, f) {
   if (foot) { g.fillStyle = NIGHT; g.fillRect(0, h - foot, w, foot); }
   ticker(g, w, tickerY, tickerH, u, t, f.ticker, f.time);
   mark(g, w, u * 1.15, t, f.live);
-  sticker(g, f.gag, w * .66, f.img ? ph * .34 : h * .17, w * .5, u * 1.15, f.gagOn);
+  if (bubble) boxes.bubble = pin(g, f, bubble);
+  const big = bubble && staged && !f.img;
+  sticker(g, f.gag, w * .66, big ? ph * .62 : f.img ? ph * .34 : h * .17, w * .5, u * 1.15, f.gagOn);
+  return boxes;
 }

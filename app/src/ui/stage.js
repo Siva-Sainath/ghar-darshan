@@ -57,7 +57,20 @@ export function confetti(g, w, h, u, t) {
   g.restore();
 }
 
+// The part of a drawing that has something in it, so it is known where on the screen somebody really is.
+const bounds = new WeakMap();
+function filled(art) {
+  if (!bounds.has(art)) {
+    const { width: w, height: h } = art, data = art.getContext('2d').getImageData(0, 0, w, h).data;
+    let l = w, t = h, r = 0, b = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (data[(y * w + x) * 4 + 3] > 24) { l = Math.min(l, x); r = Math.max(r, x + 1); t = Math.min(t, y); b = Math.max(b, y + 1); }
+    bounds.set(art, { l, t, r, b });
+  }
+  return bounds.get(art);
+}
+
 // The whole person, feet on `floor`, `high` pixels for a grown-up. They step up into view, breathe and blink.
+// Answers the box they stand in once they have settled, or null.
 export function actor(g, who, x, floor, high, u, t) {
   if (!who || !LOOK[who.sprite]) return;
   const moving = who.pose !== 'stand', blink = !moving && (t + who.sprite.length * .7) % 3.4 < .14;
@@ -73,13 +86,16 @@ export function actor(g, who, x, floor, high, u, t) {
   g.shadowColor = 'rgba(14,6,30,.55)'; g.shadowBlur = 2.5 * u; g.shadowOffsetX = 1.2 * u;
   g.drawImage(art, x - wide / 2, floor - 118 * scale + up + breath, wide, tall);
   g.restore();
+  const has = filled(art);
+  return { x: x - wide / 2 + has.l * scale, y: floor - 118 * scale + has.t * scale, w: (has.r - has.l) * scale, h: (has.b - has.t) * scale };
 }
 
-// The photo, as something pinned up beside them. `font` sets the type.
+// The photo, as something pinned up beside them. `font` sets the type. Answers its box.
 export function snapshot(g, img, x, y, wide, label, u, t, font) {
   const k = settle((t - .55) / .45);
-  if (t < .55) return;
   const border = wide * .04, high = wide * .68, foot = wide * .13;
+  const box = { x: x - wide / 2, y: y - (high + foot) / 2, w: wide, h: high + foot };
+  if (t < .55) return box;
   g.save();
   g.translate(x, y); g.rotate(.045 + Math.sin(t * 1.1) * .008); g.scale(.6 + .4 * k, .6 + .4 * k);
   g.globalAlpha = clamp((t - .55) / .2);
@@ -94,4 +110,5 @@ export function snapshot(g, img, x, y, wide, label, u, t, font) {
   // A strip of tape holding it up.
   g.fillStyle = 'rgba(255,214,130,.75)'; g.fillRect(-wide * .12, -(high + foot) / 2 - wide * .025, wide * .24, wide * .06);
   g.restore();
+  return box;
 }

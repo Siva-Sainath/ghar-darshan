@@ -1,15 +1,20 @@
 // The only owner of what is on air and of sound. Screens read its state and call its methods.
 import { mayAir, relatedTape } from './bulletin.js';
 import { episodeFor } from './episode.js';
+import { coldStory, holdFor, TUNE_MS, FLY_MS } from './coldopen.js';
 
 export const VOICE_FOR = { cricket: 'bunty', truck: 'bunty', matchbox: 'bunty', topper: 'bunty', missing: 'bunty', board: 'station', card: 'station', tape: 'album', tender: 'tara', pets: 'bunty', farm: 'station', music: 'album', tech: 'bunty', house: 'station' };
-const OFF = { at: 'off', story: null, beat: null, line: '', speaker: null, justIn: false, tape: null, why: '', reaction: null, own: null };
+const OFF = { at: 'off', story: null, beat: null, line: '', speaker: null, justIn: false, tape: null, why: '', reaction: null, own: null, cold: null };
 
 export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
   // context() returns { audience, members, stories, tapes, state, desk, onAired } fresh every time.
-  let now = OFF, abort = null, seen = new Set(), queue = [], usedTapes = [], aired = [], only = false;
+  let now = { ...OFF, waiting: [] }, abort = null, seen = new Set(), queue = [], usedTapes = [], aired = [], only = false;
+  // The news that has arrived and not been told, and the one being brought in just now.
+  let waiting = [], current = null, hurried = false, wake = null;
   const listeners = new Set();
-  const set = patch => { now = { ...now, ...patch }; listeners.forEach(f => f()); };
+  const set = patch => { now = { ...now, ...patch, waiting }; listeners.forEach(f => f()); };
+  // Kept as one list until it changes, so a screen that shows it is not drawn again for every line.
+  const counted = () => { waiting = queue.filter(x => x.justIn).map(x => x.story); };
   const allowed = story => { const c = context(); return mayAir(story, c.audience, c.members, c.state); };
 
   async function line(text, speaker, audio, signal, tongue) {
@@ -21,15 +26,31 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
   }
   const pause = async (ms, signal) => { await wait(ms, signal); signal.throwIfAborted(); };
 
-  async function tell(story, why, justIn, signal, short) {
+  // A wait in the cold open, which Next or a tap cuts short.
+  async function linger(ms, signal) {
+    if (!hurried) await Promise.race([wait(ms, signal), new Promise(done => { wake = done; })]);
+    signal.throwIfAborted();
+  }
+
+  // Tonight's first message as it was really sent, before it becomes the news.
+  async function coldOpen(story, signal) {
+    hurried = false;
+    set({ ...OFF, at: 'cold', story, cold: 'tune' });
+    await linger(TUNE_MS, signal);
+    if (!hurried) set({ cold: 'message' });
+    await linger(holdFor(story.source), signal);
+  }
+
+  async function tell(story, why, justIn, signal, short, cold) {
     const c = context();
-    if (justIn && story.show !== 'tender') {
-      set({ at: 'justin', story, beat: null, justIn, why });
+    if (cold) { /* The message itself has brought it in. */ }
+    else if (justIn && story.show !== 'tender') {
+      set({ at: 'justin', story, beat: null, justIn, why, line: '', speaker: null });
       cue('whistle');
-      await pause(1900, signal);
+      await pause(1400, signal);
       await line(c.desk.justin.text, 'tara', c.desk.justin.audio, signal, c.desk.justin.tongue);
     } else {
-      set({ at: 'between', story: null, beat: null, speaker: null });
+      set({ at: 'between', story: null, beat: null, speaker: null, justIn });
       if (story.show !== 'tender') cue('wipe');
       await pause(story.show === 'tender' ? 1200 : 600, signal);
     }
@@ -39,9 +60,12 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
     story = await (c.told?.(story) ?? story);
     signal.throwIfAborted();
     if (!allowed(story)) return;
-    set({ at: 'story', story, beat: 'headline', justIn, why, line: story.headline, tape: null, reaction: null, own: null });
-    await pause(1100, signal);
-    set({ beat: 'anchor' });
+    // The message lifts off the dark room and lands where the headline forms.
+    set({ at: 'story', story, beat: 'headline', justIn, why, line: story.headline, tape: null, reaction: null, own: null, cold: cold && !hurried ? 'fly' : null });
+    current = null;
+    if (cold) await linger(FLY_MS, signal);
+    else await pause(1100, signal);
+    set({ beat: 'anchor', cold: null });
     await line(story.anchor, 'tara', story.audio?.anchor, signal, story.tongue);
     context().onAired?.(story);
     // Then the sender, in their own voice.
@@ -99,10 +123,18 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
     await pause(1200, signal);
   }
 
-  async function run(opening, signal) {
+  async function run(opening, signal, cold) {
     try {
       let c = context(), short = false;
-      if (opening) {
+      const first = cold && coldStory(episodeFor(c.audience, c.stories, c.members, c.state).items);
+      if (first && allowed(first.story)) {
+        const list = episodeFor(c.audience, c.stories, c.members, c.state).items;
+        c.prepare?.(list.map(x => x.story));
+        short = list.some(x => x.short);
+        seen.add(first.story.id);
+        await coldOpen(first.story, signal);
+        await tell(first.story, first.why, false, signal, short, true);
+      } else if (opening) {
         set({ ...OFF, at: 'open' });
         cue('open');
         await pause(2600, signal);
@@ -113,6 +145,7 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
         c = context();
         const list = episodeFor(c.audience, c.stories, c.members, c.state).items;
         const urgent = queue.shift();
+        if (urgent) counted();
         const item = urgent
           ? { story: urgent.story, why: urgent.justIn ? 'Just in from the family chat' : list.find(x => x.story.id === urgent.story.id)?.why ?? 'You asked for it' }
           : only ? null : list.find(x => !seen.has(x.story.id));
@@ -120,6 +153,7 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
         short = list.some(x => x.short);
         seen.add(item.story.id);
         if (!allowed(item.story)) continue;
+        current = urgent ?? item;
         await tell(item.story, item.why, Boolean(urgent?.justIn), signal, short);
       }
       // The old tape waits for a longer evening.
@@ -129,28 +163,50 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
       set({ ...OFF, at: 'signoff' });
       await line(desk.text, 'tara', desk.audio, signal, desk.tongue);
       set({ at: 'idle' });
+      // Something came in while Tara was saying goodnight.
+      if (queue.length) return run(false, signal);
     } catch (e) { if (!signal.aborted) throw e; }
   }
 
-  function begin(opening) { abort?.abort(); abort = new AbortController(); return run(opening, abort.signal); }
+  function begin(opening, cold) { abort?.abort(); abort = new AbortController(); current = null; return run(opening, abort.signal, cold); }
+  // What was being brought in and had not reached its headline is kept for later.
+  function keep() {
+    if (!current) return;
+    if (current.justIn) { queue.unshift(current); counted(); } else seen.delete(current.story.id);
+    current = null;
+  }
 
   return {
     subscribe: f => (listeners.add(f), () => listeners.delete(f)),
     get: () => now,
-    start() { seen = new Set(); queue = []; usedTapes = []; aired = []; only = false; return begin(true); },
-    // A story that just arrived. It interrupts, and is refused if this audience may not see it.
+    // `cold` is the way in from the door. Anything that has arrived and not been told comes early.
+    start({ cold = false } = {}) { keep(); seen = new Set(); usedTapes = []; aired = []; only = false; queue = queue.filter(x => x.justIn); counted(); return begin(true, cold); },
+    // A story that just arrived. It is refused if this audience may not see it. On air it interrupts, unless
+    // another arrival is being told: then it waits its turn. With the news off it waits for `watch`.
     breaking(story) {
       if (!allowed(story)) return false;
+      if (queue.some(x => x.story.id === story.id) || aired.some(x => x.id === story.id) || now.story?.id === story.id) return false;
       queue.push({ story, justIn: true });
+      counted();
       only = false;
-      if (now.at === 'idle' || now.at === 'signoff' || now.at === 'story' || now.at === 'replay') begin(false);
+      if (!now.justIn && ['idle', 'signoff', 'story', 'replay', 'between', 'open'].includes(now.at) && !now.cold) { keep(); begin(false); }
+      else set({});
       return true;
     },
+    // Only what arrived, and then the ending.
+    watch() { if (!queue.some(x => x.justIn)) return false; only = true; aired = []; begin(false); return true; },
     // Somebody's own story, just sent, is the whole show: the ending follows it (`last`).
-    play(story, { justIn = false, last = justIn } = {}) { if (!allowed(story)) return false; queue = [{ story, justIn }]; only = last; begin(false); return true; },
-    // Next during the sign-off ends the news. Starting it over would only say the sign-off again.
-    skip() { if (now.at === 'signoff') { abort?.abort(); set({ at: 'idle' }); } else if (now.at !== 'off' && now.at !== 'idle') begin(false); },
-    stop() { abort?.abort(); queue = []; set(OFF); },
+    play(story, { justIn = false, last = justIn } = {}) { if (!allowed(story)) return false; keep(); queue = [{ story, justIn }, ...queue.filter(x => x.justIn && x.story.id !== story.id)]; counted(); only = last; begin(false); return true; },
+    // During the cold open Next goes straight to the story. During the sign-off it ends the news: starting
+    // it over would only say the sign-off again.
+    skip() {
+      if (now.cold) { hurried = true; wake?.(); }
+      else if (now.at === 'signoff') { abort?.abort(); set({ at: 'idle' }); }
+      else if (now.at !== 'off' && now.at !== 'idle') begin(false);
+    },
+    stop() { abort?.abort(); keep(); queue = queue.filter(x => x.justIn); set(OFF); },
+    // Another family: nothing that was waiting is theirs.
+    forget() { abort?.abort(); current = null; queue = []; counted(); set(OFF); },
   };
 }
 

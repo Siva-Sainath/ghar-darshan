@@ -10,7 +10,7 @@ export function NewsCanvas({ id, frame, gag = false, label, className = 'news' }
   latest.current = { id, frame, gag };
   useEffect(() => {
     const canvas = ref.current, g = canvas.getContext('2d'), prev = document.createElement('canvas');
-    let raf = 0, last = 0, on = null, since = 0, swiped = -1e9, gagAt = 0, drawn = '', fonts = false, held = null;
+    let raf = 0, last = 0, on = null, since = 0, swiped = -1e9, gagAt = 0, drawn = '', fonts = false, held = null, told = '';
     document.fonts.ready.then(() => { fonts = true; });
     const tick = now => {
       raf = requestAnimationFrame(tick);
@@ -24,23 +24,29 @@ export function NewsCanvas({ id, frame, gag = false, label, className = 'news' }
       const k = Math.min(1, canvas.clientWidth ? 1600 / (canvas.clientWidth * devicePixelRatio) : 1) * devicePixelRatio;
       const w = Math.round(canvas.clientWidth * k), h = Math.round(canvas.clientHeight * k);
       if (changed) {
-        if (on !== null && !quiet && canvas.width) { prev.width = canvas.width; prev.height = canvas.height; prev.getContext('2d').drawImage(canvas, 0, 0); swiped = now; }
+        // The cold open covers the set, so there is nothing to swipe away from.
+        if (on !== null && on !== 'cold' && !quiet && canvas.width) { prev.width = canvas.width; prev.height = canvas.height; prev.getContext('2d').drawImage(canvas, 0, 0); swiped = now; }
         on = next.id; since = now; gagAt = 0;
       }
       if (!next.gag) gagAt = 0; else if (!gagAt) gagAt = now;
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; drawn = ''; }
-      const frame = { ...next.frame, foot: (next.frame.foot ?? 0) * k, img: next.img, t: quiet ? 14 : (now - since) / 1000, gagOn: !gagAt ? 0 : quiet ? 1 : Math.min(1, (now - gagAt) / 520) };
+      const frame = { ...next.frame, foot: (next.frame.foot ?? 0) * k, side: (next.frame.side ?? 0) * k, head: (next.frame.head ?? 0) * k, img: next.img, t: quiet ? 14 : (now - since) / 1000, gagOn: !gagAt ? 0 : quiet ? 1 : Math.min(1, (now - gagAt) / 520) };
       if (quiet) {
         const key = JSON.stringify([next.id, next.frame, Boolean(next.img), Boolean(next.frame.stage && cachedImage(next.frame.stage.room)), frame.gagOn, w, h, fonts]);
         if (key === drawn) return;
         drawn = key;
       }
       const slide = (now - swiped) / 340;
+      let boxes;
       if (slide < 1) {
         const e = 1 - (1 - slide) ** 3;
-        g.save(); g.translate(Math.round(w * (1 - e)), 0); drawNews(g, w, h, frame); g.restore();
+        g.save(); g.translate(Math.round(w * (1 - e)), 0); boxes = drawNews(g, w, h, frame); g.restore();
         g.drawImage(prev, Math.round(-w * e), 0, w, h);
-      } else drawNews(g, w, h, frame);
+      } else boxes = drawNews(g, w, h, frame);
+      // Where the parts of the picture are, in screen pixels: the cold open lands on the headline.
+      const found = Object.fromEntries(Object.entries(boxes ?? {}).filter(([, b]) => b).map(([part, b]) => [part, Object.fromEntries(Object.entries(b).map(([side, v]) => [side, Math.round(v / k)]))]));
+      const now_ = JSON.stringify({ on: next.id, ...found });
+      if (now_ !== told) canvas.dataset.boxes = told = now_;
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);

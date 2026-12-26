@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { canvas as surface } from '../art/draw.js';
-import { director, needsOf, nameOf, tonight, get } from '../state/store.js';
+import { director, needsOf, nameOf, tonight, get, canAir } from '../state/store.js';
 import { PRESENTERS } from '../voice/presenters.js';
 import reactions from '../data/reactions.json';
 import { familyNow } from '../state/store.js';
@@ -12,6 +12,7 @@ import { roomSrc } from '../core/stage.js';
 import { lookId } from './looks.js';
 import { photoSrc } from './photo.js';
 import { toldAlready } from '../state/telling.js';
+import { messageOf, viaWords, capital } from '../core/message.js';
 import { needsReading, TONGUES } from '../core/tongues.js';
 import Bars from './Bars.jsx';
 import Face from './Face.jsx';
@@ -35,6 +36,14 @@ export const tickerFor = (state, id) => {
 };
 const clock = () => new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
 
+// Their own words for the bubble, with the face they wear in this house.
+export const bubbleFor = (story, state) => {
+  const msg = messageOf(story, { name: nameOf, chat: familyNow(state).chat });
+  return msg && { ...msg, sprite: lookId(familyNow(state).sprites[msg.by] ?? msg.by, state.look[msg.by]) };
+};
+
+const unlabelled = msg => msg && { ...msg, from: msg.name };
+
 // The small set in the living room: what is on air, or else tonight's photos, one after another.
 export function livingRoomSet(home, still) {
   // Drawn large, then smoothed down to about the size of the set, so faces stay clear in the room.
@@ -44,11 +53,13 @@ export function livingRoomSet(home, still) {
   let on = null, since = 0;
   const show = () => {
     const now = director.get(), live = ['story', 'replay'].includes(now.at) ? now.story : null;
+    // News that came while nobody was watching waits on the set.
+    const came = now.at === 'off' && now.waiting.find(s => canAir(get(), s));
     const items = tonight(get()), clockNow = performance.now();
     const photos = items.filter(x => x.story.photo), list = photos.length ? photos : items;
-    const story = live ?? list[Math.floor(clockNow / 6000) % list.length]?.story;
+    const story = live ?? (came || list[Math.floor(clockNow / 6000) % list.length]?.story);
     const tape = live && ['tape', 'turn'].includes(now.beat) ? now.tape : null;
-    const frame = story ? newsOf(story, { tape, justIn: live && now.justIn }) : { kicker: 'TONIGHT AT HOME', headline: 'News from home' };
+    const frame = story ? newsOf(story, { tape, justIn: came ? true : live && now.justIn }) : { kicker: 'TONIGHT AT HOME', headline: 'News from home' };
     const img = cachedImage(frame.src);
     if (img === null) return;
     const key = (tape ?? story)?.id;
@@ -59,11 +70,14 @@ export function livingRoomSet(home, still) {
   };
   show();
   const timer = setInterval(show, still ? 1000 : 125);
-  return () => clearInterval(timer);
+  // Something that has just come in is on the set at once.
+  let waited = director.get().waiting;
+  const told = director.subscribe(() => { if (director.get().waiting !== waited) { waited = director.get().waiting; show(); } });
+  return () => { clearInterval(timer); told(); };
 }
 
 // What is on the big television.
-export function Picture({ state, mark, style, foot = 0 }) {
+export function Picture({ state, mark, style, foot = 0, side = 0, head = 0 }) {
   const show = useShow();
   const { story, tape } = show;
   const onAir = ['story', 'replay'].includes(show.at) && story;
@@ -73,26 +87,42 @@ export function Picture({ state, mark, style, foot = 0 }) {
   useEffect(() => { if (show.beat === 'sidekick') setJoke(story?.id); else if (show.beat === 'headline') setJoke(null); }, [show.beat, story?.id]);
   // Tonight's photos are fetched before they are needed.
   useEffect(() => { for (const x of tonight(state)) if (x.story.photo) cachedImage(photoSrc(x.story.photo)); }, [state]);
+  // The story that flew in from the cold open lets its headline wait for the message to land.
+  const flown = useRef(null);
+  if (show.cold === 'fly') flown.current = story.id;
+  else if (show.at === 'cold' || show.at === 'between') flown.current = null;
+  // Its picture and its room are fetched while the message is being read.
+  useEffect(() => {
+    if (show.at !== 'cold' || !story) return;
+    if (story.photo) cachedImage(photoSrc(story.photo));
+    const stage = stageOf(story, familyNow());
+    if (stage.room) cachedImage(stage.room);
+  }, [show.at, story?.id]);
 
   const old = tape && (show.beat === 'tape' || show.beat === 'turn') ? tape : null;
   let next;
   if (onAir) {
     const frame = newsOf(story, { tape: old, justIn: show.justIn, by: story.by === 'desk' ? '' : `From ${whoIs(state, story.by)}` });
-    next = { id: (old ?? story).id, frame: { ...frame, ticker: tickerFor(state, story.id), time: clock() }, gag: !old && joke === story.id };
+    next = { id: (old ?? story).id, frame: { ...frame, msg: old ? null : bubbleFor(story, state), landing: flown.current === story.id, ticker: tickerFor(state, story.id), time: clock() }, gag: !old && joke === story.id };
   } else if (show.at === 'between' && held.current) next = held.current;
   else {
     const quiet = show.at === 'idle' || show.at === 'off';
     next = {
-      id: show.at === 'justin' ? `justin-${story.id}` : quiet ? 'idle' : 'desk',
+      id: show.at === 'justin' ? `justin-${story.id}` : quiet ? 'idle' : show.at === 'cold' ? 'cold' : 'desk',
+      // News breaking in: how it came, and their own message, before the headline is read.
       frame: show.at === 'justin'
-        ? { kicker: 'JUST IN', headline: `Something from ${nameOf(story.by)}`, ticker: tickerFor(state, story.id), time: clock() }
+        // The headline says how it came, so the bubble only needs to say who.
+        ? { kicker: 'JUST IN', headline: capital(viaWords(story, nameOf(story.by))), msg: unlabelled(bubbleFor(story, state)), ticker: tickerFor(state, story.id), time: clock() }
         : { kicker: 'TONIGHT AT HOME', headline: quiet ? 'That’s all for now.' : 'News from home', ticker: tickerFor(state), time: clock() },
     };
   }
   held.current = next;
-  next = { ...next, frame: { ...next.frame, foot } };
+  next = { ...next, frame: { ...next.frame, foot, side, head } };
   const sprite = id => lookId(familyNow().sprites[id] ?? id, state.look[id]);
-  if (onAir && !old) {
+  if (show.at === 'justin' && story.by !== 'desk') {
+    const stage = stageOf(story, familyNow(), { look: state.look, name: nameOf });
+    if (stage.who) next = { ...next, frame: { ...next.frame, stage } };
+  } else if (onAir && !old) {
     const id = story.by === 'desk' ? story.people.find(p => p !== 'desk') : story.by;
     const react = show.beat === 'react' && show.reaction;
     const pose = show.speaker === story.by ? 'speak' : react ? REACT_POSE[react.kind] ?? 'laugh' : joke === story.id ? 'laugh' : 'stand';
@@ -100,7 +130,7 @@ export function Picture({ state, mark, style, foot = 0 }) {
     // A picture somebody really sent keeps the whole screen. Everything else is filmed in the house.
     const stage = !story.picture && !story.video && stageOf(story, familyNow(), { look: state.look, name: nameOf, pose: pose === 'stand' ? undefined : pose });
     if (person) next = { ...next, frame: { ...next.frame, person, ...(stage && { stage }) } };
-  } else if (!onAir) {
+  } else if (!onAir && show.at !== 'justin') {
     // Between shows, everyone in tonight's news stands in the studio.
     const ids = [...new Set(tonight(state).map(x => x.story.by).filter(id => id !== 'desk'))].slice(0, 6);
     // They stand in their own living room.
@@ -111,7 +141,7 @@ export function Picture({ state, mark, style, foot = 0 }) {
   const answer = onAir && show.beat === 'react' ? { id: show.reaction.by, name: nameOf(show.reaction.by), kind: show.reaction.kind } : mark ? { id: state.viewer, name: 'You', kind: mark.kind } : null;
   return (
     <div className="screen" style={style}>
-      <NewsCanvas {...next} label={`${next.frame.kicker}. ${next.frame.headline}${next.frame.sample ? '. Sample photo' : ''}`} />
+      <NewsCanvas {...next} label={`${next.frame.kicker}. ${next.frame.headline}${next.frame.msg ? `. ${next.frame.msg.name} wrote: ${next.frame.msg.words}` : ''}${next.frame.sample ? '. Sample photo' : ''}`} />
       {video && <video className="news" src={story.video} autoPlay muted loop playsInline onClick={e => { e.currentTarget.muted = !e.currentTarget.muted; }} title="Play its sound" />}
       {answer && <p className="banner" key={`${answer.id}-${answer.kind}`}><Face id={answer.id} size={40} />{answer.name} {reactions.act[answer.kind]}</p>}
     </div>
@@ -126,7 +156,7 @@ export function Caption({ state, style, more, onMore, onTell }) {
   const idle = show.at === 'idle' || show.at === 'off';
   const teller = show.speaker && (PRESENTERS[show.speaker]?.name ?? nameOf(show.speaker));
   return (
-    <div className="caption" style={style}>
+    <div className={show.at === 'cold' ? 'caption cold-open' : 'caption'} style={style}>
       <div className="caption-words">
         {onAir && !tape && story.video && <h3>{story.headline}</h3>}
         {onAir && !tape && needsOf(state).whoIsWho && story.by !== 'desk' && <p className="who"><Face id={story.by} size={32} />From {whoIs(state, story.by)}</p>}

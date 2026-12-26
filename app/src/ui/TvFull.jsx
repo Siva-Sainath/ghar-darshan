@@ -5,11 +5,13 @@ import { hearAs } from '../core/episode.js';
 import Cheers from './Cheers.jsx';
 import Icon from './Icon.jsx';
 import TuneIn from './TuneIn.jsx';
+import ColdOpen from './ColdOpen.jsx';
+import { TUNE_MS } from '../core/coldopen.js';
 import '../tv.css';
 import '../cards/cards.css';
 
 // The view has gone into the television: the news fills the whole screen, and the words are said along the bottom.
-export default function TvFull({ state, mark, onMark, more, onMore, onBack, onSound, onTell, onCall, onMic, voiceState, heard, feedback }) {
+export default function TvFull({ state, cold, mark, onMark, more, onMore, onBack, onSound, onTell, onCall, onMic, voiceState, heard, feedback }) {
   const show = useShow();
   // The news is over once Tara signs off, or somebody stops it. Before it has begun is not "over".
   const begun = useRef(false), last = useRef(null), [tuned, setTuned] = useState(0);
@@ -58,8 +60,10 @@ export default function TvFull({ state, mark, onMark, more, onMore, onBack, onSo
       <div className="tvheard" role="status" aria-live="polite">
         {shown && <p>{shown}{!listening && feedback?.action && <button type="button" className="btn primary" onClick={feedback.action.run}>{feedback.action.label}</button>}</p>}
       </div>
-      <Picture state={state} mark={mark} foot={foot} />
-      <TuneIn key={tuned} />
+      {/* The buttons along the top and the answers down the side are kept clear of their message. */}
+      <Picture state={state} mark={mark} foot={foot} side={innerWidth < 760 ? 82 : 110} head={72} />
+      <ColdOpen state={state} />
+      <TuneIn key={tuned} ms={cold && !tuned ? TUNE_MS : undefined} />
       <Cheers state={state} mark={mark} onMark={onMark} />
       <div className="tvwords" ref={words}>
         {over ? (
