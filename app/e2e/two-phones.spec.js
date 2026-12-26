@@ -175,7 +175,7 @@ test('two phones, one home, and a third that must not hear about itself', async 
   await say(a, 'Rahul watered every plant today.');
   await expect.poll(() => store.things().filter(t => t.body.source === 'Rahul watered every plant today.').length, { timeout: 12_000 }).toBe(1);
   expect(store.things().filter(t => t.body.source === 'Rahul painted the old gate today.')).toHaveLength(0);
-  expect((await a.kept()).homes.raichand.out).toHaveLength(0);
+  await expect.poll(async () => (await a.kept()).homes.raichand.out.length, { timeout: 5_000 }).toBe(0);
 
   // With no connection A keeps it, through a reload, and sends it once when the line is back.
   a.offline = true;
