@@ -43,6 +43,8 @@ const LAPTOP = { viewport: { width: 1366, height: 768 }, hasTouch: false, isMobi
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 async function phone(browser, info, handle, screen) {
   const context = await browser.newContext({ ...info.project.use, ...screen, permissions: ['clipboard-read', 'clipboard-write', 'microphone'] });
+  // These are about two phones on an ordinary evening, past the big show a device opens with.
+  await context.addInitScript(() => { if (!localStorage.getItem('ghar-device-v1')) localStorage.setItem('ghar-device-v1', JSON.stringify({ watched: true })); });
   const it = { context, offline: false, refuse: null, answers: [], asked: [], errors: [], polls: 0 };
   await context.route('**/api/home', async route => {
     if (it.offline) return route.abort('internetdisconnected');

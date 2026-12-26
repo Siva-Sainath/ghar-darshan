@@ -17,6 +17,12 @@ async function accessible(page, where) {
   expect(violations.map(v => `${where}: ${v.id} ${v.nodes.map(n => n.target.join(' ')).join(', ')}`)).toEqual([]);
 }
 
+// The first evening on a device is the big show (broadcast.spec.js). These are about the short one, told after it.
+async function pastTheFirst(page) {
+  await page.evaluate(() => localStorage.setItem('ghar-device-v1', JSON.stringify({ watched: true })));
+  await page.reload();
+}
+
 // Press Next until the bulletin is over.
 async function toTheEnd(page) {
   const again = page.getByRole('button', { name: 'Watch again' });
@@ -32,6 +38,7 @@ test('door, news, the ending and the first prank', async ({ page }) => {
   await page.waitForTimeout(2500);
   await expect(page).toHaveScreenshot('door.png');
   await accessible(page, 'door');
+  await pastTheFirst(page);
 
   await button(page, /Watch tonight/).click();
   await button(page, /^Next/).click();
@@ -67,6 +74,7 @@ test('calling a made-up family member is never a dead end', async ({ page }) => 
 
 test('one tap plays three stories to the end, and everything else is still in Settings', async ({ page }) => {
   test.setTimeout(180_000);
+  await pastTheFirst(page);
   await button(page, /Watch tonight/).click();
   const label = page.locator('.tvfull canvas.news'), headlines = new Set();
   await expect(async () => {
