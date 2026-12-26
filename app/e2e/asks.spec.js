@@ -100,3 +100,58 @@ test('a ready line changed into something private asks first', async ({ page }) 
   await page.locator('.composer > .choices .btn.primary').click();
   await asks(page, 'diabetes is better');
 });
+
+// Press Next until the bulletin is over.
+const toTheEnd = async page => {
+  const again = page.getByRole('button', { name: 'Watch again' });
+  await expect(async () => {
+    if (!(await again.isVisible())) await button(page, /^Next/).click({ timeout: 1000 });
+    await expect(again).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 60_000, intervals: [300] });
+};
+
+test('notices are offered back in the room, never over the ending, which is in the language listened in', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(Notification, 'permission', { configurable: true, get: () => 'default' }));
+  await comeHome(page, { prefs: { rahul: { tongue: 'hi' } } });
+  await type(page, 'what is the news');
+  await expect(page.locator('.tvfull canvas.news')).toBeVisible();
+  await toTheEnd(page);
+  await expect(page.locator('.tvfull canvas.news')).toHaveAttribute('aria-label', /आज रात घर पर\. अभी के लिए बस इतना/);
+  await page.waitForTimeout(500);
+  await expect(page.getByText(/Shall I tell you/)).toHaveCount(0);
+  await button(page, /^Back/).click();
+  await expect(page.getByText(/Shall I tell you/)).toBeVisible();
+});
+
+test('the prank button sits right under the prank chosen, in view', async ({ page }) => {
+  await comeHome(page);
+  await type(page, 'play a prank on Rohan');
+  const rows = page.locator('.composer .people > .btn.row');
+  for (const n of [0, 3, (await rows.count()) - 1]) {
+    await rows.nth(n).click();
+    const set = button(page, 'Set it up');
+    await expect(set).toBeInViewport({ ratio: 1 });
+    const row = await rows.nth(n).boundingBox(), at = await set.boundingBox();
+    expect(at.y).toBeGreaterThan(row.y + row.height - 1);
+    expect(at.y - (row.y + row.height), 'right under it').toBeLessThan(160);
+  }
+});
+
+test('no label in any room is cut off at the side', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'it brings its own sizes');
+  await page.addInitScript(() => localStorage.setItem('ghar-darshan-v3', JSON.stringify({ viewer: 'rahul', greeted: ['rahul'], visited: [] })));
+  for (const [width, height] of [[360, 640], [390, 844], [768, 1024]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    // A room's things are named the first time you are in it.
+    await page.evaluate(() => localStorage.setItem('ghar-darshan-v3', JSON.stringify({ viewer: 'rahul', greeted: ['rahul'], visited: [] })));
+    await page.reload();
+    await button(page, /^Come in as/).click();
+    for (const room of ['living room', 'kitchen', 'evening chai', 'memories', 'courtyard']) {
+      await type(page, `go to the ${room}`);
+      await page.waitForTimeout(700);
+      const cut = await page.evaluate(() => [...document.querySelectorAll('.spot.named .tag')].map(t => ({ text: t.textContent, r: t.getBoundingClientRect() })).filter(({ r }) => r.right > 0 && r.left < innerWidth && (r.left < 0 || r.right > innerWidth)).map(x => x.text));
+      expect(cut, `${width} ${room}`).toEqual([]);
+    }
+  }
+});

@@ -12,6 +12,9 @@ const box = ({ x, y, w, h, kind }) => {
   return { left: x - (width - w) / 2, top: y - (height - h) / 2, width, height, zIndex: (kind === 'person' ? 2000 : 1000) - Math.min(999, Math.round(width * height / 400)) };
 };
 
+// How far a name has to move to stay inside the picture, when what it names is near a side.
+const nudge = (centre, width) => Math.max(width / 2 + 6 - centre, Math.min(0, innerWidth - 6 - width / 2 - centre));
+
 // Whether something that fills the screen is lying over the house.
 const COVERS = '.tvfull, .welcome-wrap.step-who, .talkin';
 function useCovered() {
@@ -66,12 +69,22 @@ export default function Home({ aside, room, homeStyle, cast, still, memories, in
   const named = useMemo(() => {
     const taken = [], show = new Set();
     for (const s of spots.filter(weight).sort((a, b) => weight(b) - weight(a))) {
-      const w = label(s).length * 8 + 14, x = s.x + s.w / 2, r = { l: x - w / 2, r: x + w / 2, t: s.y - 24, b: s.y + 4 };
+      // What is out of view is not named: half a name at the edge says nothing.
+      const centre = s.x + s.w / 2;
+      if (centre < 0 || centre > innerWidth) continue;
+      const w = label(s).length * 8 + 14, x = centre + nudge(centre, w), r = { l: x - w / 2, r: x + w / 2, t: s.y - 24, b: s.y + 4 };
       if (taken.some(q => r.l < q.r && q.l < r.r && r.t < q.b && q.t < r.b)) continue;
       taken.push(r); show.add(s.id);
     }
     return s => show.has(s.id);
   }, [spots, intro, label]);
+  // Measured, since each language and text size makes its own width.
+  useLayoutEffect(() => {
+    for (const tag of view.current.parentElement.querySelectorAll('.spot .tag')) {
+      const spot = tag.parentElement, centre = parseFloat(spot.style.left) + parseFloat(spot.style.width) / 2;
+      tag.style.setProperty('--nudge', `${nudge(centre, tag.offsetWidth)}px`);
+    }
+  });
   // The camera goes to what you tapped, and stays clear of the panel.
   const near = focus && aside && spots.find(s => s.id === focus);
   const camera = useMemo(() => {
