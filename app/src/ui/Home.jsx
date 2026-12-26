@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createHome } from '../iso/home.js';
 import { livingRoomSet } from './OnAir.jsx';
 import { canvas as surface } from '../art/draw.js';
-import { photoSrc } from './photo.js';
+import { smallSrc } from './photo.js';
 import { loadImage } from './postcard.js';
 
 const HERO = { living: 'tv', chai: 'cups', kitchen: 'stove', pets: 'moti' };
@@ -47,7 +47,7 @@ export default function Home({ aside, room, homeStyle, cast, still, memories, in
   const wall = photos.join('|'), doors = (memories ?? []).map(m => m.photo).filter(Boolean);
   useEffect(() => {
     let live = true;
-    const small = src => loadImage(photoSrc(src)).then(img => { const k = Math.min(1, 420 / Math.max(img.width, img.height)), c = surface(Math.round(img.width * k), Math.round(img.height * k)); c.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, c.width, c.height); return c; }).catch(() => null);
+    const small = src => loadImage(smallSrc(src)).then(img => { const k = Math.min(1, 420 / Math.max(img.width, img.height)), c = surface(Math.round(img.width * k), Math.round(img.height * k)); c.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, c.width, c.height); return c; }).catch(() => null);
     Promise.all([Promise.all(photos.map(small)), Promise.all(doors.map(small))]).then(([a, d]) => { if (live) home.current?.set({ photos: a.filter(Boolean), pics: new Map(doors.map((x, i) => [x, d[i]]).filter(([, c]) => c)) }); });
     return () => { live = false; };
   }, [wall, doors.join('|'), still]);

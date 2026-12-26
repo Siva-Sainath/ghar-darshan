@@ -11,7 +11,7 @@ import { personFor } from './channel.js';
 import { stageOf } from './stage.js';
 import { roomSrc } from '../core/stage.js';
 import { lookId } from './looks.js';
-import { photoSrc } from './photo.js';
+import { photoSrc, smallSrc } from './photo.js';
 import { toldAlready, tongueNow } from '../state/telling.js';
 import { messageOf, viaWords, capital } from '../core/message.js';
 import { needsReading, TONGUES } from '../core/tongues.js';
@@ -67,6 +67,9 @@ export function livingRoomSet(home, still) {
     const story = live ?? (came || list[Math.floor(clockNow / 6000) % list.length]?.story);
     const tape = live && ['tape', 'turn'].includes(now.beat) ? now.tape : null;
     const frame = story ? newsOf(story, { tape, justIn: came ? true : live && now.justIn }) : restingCard(get());
+    // The set is small, so it shows the small copy.
+    const shown = (tape ?? story)?.photo;
+    if (shown) frame.src = smallSrc(shown);
     const img = cachedImage(frame.src);
     if (img === null) return;
     const key = (tape ?? story)?.id;

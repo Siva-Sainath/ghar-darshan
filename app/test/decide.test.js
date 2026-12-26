@@ -46,6 +46,8 @@ const leads = plan => Boolean(plan.open && SCREENS.includes(plan.open)) || ['go'
 test('every action leads to a screen that is built or something that happens, and none says it is not ready', () => {
   for (const action of Object.keys(actions.actions)) for (const words of ['please', 'something for Dadi', 'play carrom', 'a diya for the house']) for (const onAir of [false, true]) {
     const plan = said(words, action, .9, { onAir });
+    // Help is the one answer that is only words, and they name things to try.
+    if (action === 'help') { assert.match(plan.say, /^Try “/); continue; }
     assert.ok(leads(plan), `${action} "${words}" ${JSON.stringify(plan)}`);
     assert.doesNotMatch(JSON.stringify(plan), /ready yet/, action);
     if (plan.open === 'compose') assert.ok(compose(plan.params.type, plan.params.id), `${action} ${plan.params.id}`);

@@ -130,15 +130,14 @@ export function snapshot(g, img, x, y, wide, label, u, t, font, hidden) {
   return { box, pin, label: said };
 }
 
-// The photograph at no more than the size the screen needs, made once for each story, so a big picture
-// is not resampled from scratch on every frame.
-const DRIFT = 1.07;
+// The whole photograph at the size it has when it fills the picture, resampled once for each story. From then
+// on each frame only copies the part that shows, pixel for pixel, which even a slow phone does easily.
 let copy = null;
 function screenCopy(img, w, h) {
-  const k = Math.min(1, Math.max(w / img.width, h / img.height) * DRIFT);
+  const k = Math.max(w / img.width, h / img.height) * 1.02;
   if (copy?.img !== img || copy.k !== k) {
     const c = document.createElement('canvas');
-    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.width = Math.ceil(img.width * k); c.height = Math.ceil(img.height * k);
     const to = c.getContext('2d');
     to.imageSmoothingQuality = 'high';
     to.drawImage(img, 0, 0, c.width, c.height);
@@ -148,24 +147,29 @@ function screenCopy(img, w, h) {
 }
 
 // The cut to their photograph: `by` goes from 0, pinned up, to 1, filling a picture `w` by `h`, and then it
-// drifts slowly for as long as `drift` counts. A quiet story does not grow: it comes through slowly instead.
+// drifts slowly across for as long as `drift` counts. A quiet story does not grow: it comes through slowly instead.
 // Answers the box the photograph is in.
 export function cutTo(g, img, pin, w, h, by, drift, gentle) {
   const e = gentle ? 1 : by, mix = (a, b) => a + (b - a) * e;
   const at = { x: mix(pin.x, w / 2), y: mix(pin.y, h / 2), w: mix(pin.w, w), h: mix(pin.h, h) };
-  const source = screenCopy(img, w, h), slow = clamp(drift / 16) * e;
-  const ratio = Math.max(at.w / source.width, at.h / source.height) * (1 + (DRIFT - 1) * slow);
+  const source = screenCopy(img, w, h), slow = clamp(drift / 14) * e;
+  const ratio = Math.max(at.w / source.width, at.h / source.height, e);
   const sw = at.w / ratio, sh = at.h / ratio;
-  const along = Math.min((source.width - sw) / 2, source.width * .015) * slow;
+  // Across whichever way there is picture to spare.
+  const along = axis => Math.min(axis / 2, w * .04) * slow;
+  let sx = (source.width - sw) / 2 + along(source.width - sw), sy = (source.height - sh) / 2 + along(source.height - sh);
   g.save();
   if (gentle) g.globalAlpha = by;
   g.translate(at.x, at.y); g.rotate(pin.turn * (1 - e));
   if (e < 1) {
     const side = pin.side * (1 - e), foot = pin.foot * (1 - e);
     g.fillStyle = '#fbf1da'; g.fillRect(-at.w / 2 - side, -at.h / 2 - side, at.w + 2 * side, at.h + side + foot);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'low';
+  } else {
+    sx = Math.round(sx); sy = Math.round(sy);
+    g.imageSmoothingEnabled = false;
   }
-  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'low';
-  g.drawImage(source, (source.width - sw) / 2 + along, (source.height - sh) / 2, sw, sh, -at.w / 2, -at.h / 2, at.w, at.h);
+  g.drawImage(source, sx, sy, sw, sh, -at.w / 2, -at.h / 2, at.w, at.h);
   g.restore();
   return { x: at.x - at.w / 2, y: at.y - at.h / 2, w: at.w, h: at.h };
 }

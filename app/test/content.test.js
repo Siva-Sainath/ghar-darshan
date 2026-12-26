@@ -10,6 +10,7 @@ import { PRANKS, checkPicture, picturesFor } from '../src/core/share.js';
 import { LOOK } from '../src/art/people.js';
 import { programmeFor } from '../src/core/programmes.js';
 import { VOICE_FOR } from '../src/core/director.js';
+import { SMALL_COPIES } from '../src/ui/photo.js';
 
 const photos = new URL('../public/photos/', import.meta.url);
 const credits = readFileSync(new URL('CREDITS.txt', photos), 'utf8');
@@ -116,7 +117,7 @@ const sizeOf = file => {
   throw new Error(`${file}: not a JPEG`);
 };
 // Photos that fill the screen should be large. These are not, and this is why.
-const SMALL = {
+const UNDER_SIZE = {
   'marathon.jpg': 'Flickr offers the original to signed-in people only',
   'kite-stuck.jpg': 'Flickr offers 1024 pixels without signing in',
   'pickle.jpg': 'Wikimedia Commons refused a larger download (too many requests)',
@@ -129,6 +130,8 @@ test('every Raichand story has a large enough photo of its own, credited', () =>
     assert.ok(s.sample, `${s.id}: the photo is not marked as a sample`);
     assert.ok(existsSync(new URL(s.photo, photos)), s.photo);
     assert.match(credits, new RegExp(`^${s.photo.replace('.', '\\.')}: .+licence .+\\n\\s+https://`, 'm'), s.photo);
-    if (!SMALL[s.photo]) assert.ok(Math.max(...sizeOf(s.photo)) >= 1200, `${s.photo} is ${sizeOf(s.photo).join('x')}`);
+    // The walls and the small set use a small copy, so the door does not fetch the large one.
+    assert.ok(SMALL_COPIES.has(s.photo) && existsSync(new URL(`small/${s.photo}`, photos)), `${s.photo} has no small copy`);
+    if (!UNDER_SIZE[s.photo]) assert.ok(Math.max(...sizeOf(s.photo)) >= 1200, `${s.photo} is ${sizeOf(s.photo).join('x')}`);
   }
 });

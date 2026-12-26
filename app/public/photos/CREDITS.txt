@@ -36,6 +36,8 @@ tracks.jpg: "Platform no.2 of Eluru Railway station (01)" by iMahesh, licence BY
   https://commons.wikimedia.org/wiki/File:Platform_no.2_of_Eluru_Railway_station_(01).jpg
 tiffin.jpg: "Tiffin box" by Nipunbayas, licence BY-SA 3.0
   https://commons.wikimedia.org/wiki/File:Tiffin_box.jpg
+dabba.jpg: "Tiffin box" by Nipunbayas, licence BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Tiffin_box.jpg
 kitchen-fridge.jpg: "Kitchen old design with utensils and appliances" by Smtzzz, licence BY-SA 4.0
   https://commons.wikimedia.org/wiki/File:Kitchen_old_design_with_utensils_and_appliances.jpg
 table-lamp.jpg: "Lamp with a lampshade illuminated by sunlight" by LoMit, licence BY-SA 4.0
@@ -144,3 +146,5 @@ fan.jpg: Pexels photo 39496419, licence Pexels (free to use)
   https://www.pexels.com/photo/39496419/
 kite-stuck.jpg: "דולפינים" by zeevveez, licence BY 2.0
   https://www.flickr.com/photos/zeevveez/6525927711
+
+small/: smaller copies of the photos above with the same name, under the same licences.

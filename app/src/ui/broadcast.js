@@ -232,8 +232,9 @@ function chip(g, text, x, y, size, u, right) {
 }
 
 // The big tilted sticker that slams in at the joke. It never covers `keep`, the label that says a photo is a
-// sample: it settles under it if there is room above `floor`, or else over it. Answers the box it settles in.
-function sticker(g, text, x, y, width, u, on, { keep, floor, right }) {
+// sample: it settles under it if there is room above `floor`, or else over it, made smaller if it would reach up
+// behind the buttons, which end at `head`. Answers the box it settles in.
+function sticker(g, text, x, y, width, u, on, { keep, floor, right, head = 0 }) {
   if (!text || on <= 0) return;
   const fitted = fit(g, text.toUpperCase(), width, 2, 8.4 * u, 800);
   font(g, fitted.size, 800);
@@ -249,6 +250,8 @@ function sticker(g, text, x, y, width, u, on, { keep, floor, right }) {
     if (x - across / 2 < keep.x + keep.w && keep.x < x + across / 2 && y - down / 2 < keep.y + keep.h && keep.y < y + down / 2) {
       const under = keep.y + keep.h + down / 2 + u;
       y = under + down / 2 <= floor ? under : keep.y - down / 2 - u;
+      const fits = (keep.y - u - head) / down;
+      if (y - down / 2 < head && fits > .5 && fits < .98) return sticker(g, text, x, keep.y, width * fits, u * fits, on, { keep, floor, right, head });
     }
     // While it is still slamming in, large, the label shows through.
     g.beginPath(); g.rect(-1e5, -1e5, 2e5, 2e5); g.rect(keep.x, keep.y, keep.w, keep.h); g.clip('evenodd');
@@ -350,7 +353,7 @@ function wide(g, w, h, f) {
   // The sticker never sits on their words.
   const big = bubble && !f.img;
   boxes.sticker = sticker(g, f.gag, big ? Math.min(w * .77, bubble.at.x + bubble.b.w) : w * .77, big ? Math.min(boxes.headline?.y - 12 * u, bubble.at.y + bubble.b.h + 9 * u) : h * .3, w * .3, u * (big ? .8 : 1), f.gagOn,
-    { keep: boxes.sample, floor: boxes.bubble?.y ?? boxes.headline?.y ?? tickerY, right: w - (f.side ?? 0) });
+    { keep: boxes.sample, floor: boxes.bubble?.y ?? boxes.headline?.y ?? tickerY, right: w - (f.side ?? 0), head: f.head });
   return boxes;
 }
 // The message pops in a moment after the person does.
@@ -445,6 +448,6 @@ function tall(g, w, h, f) {
   if (bubble) boxes.bubble = pin(g, f, bubble);
   const big = bubble && staged && !f.img;
   boxes.sticker = sticker(g, f.gag, w * .66, big ? ph * .62 : f.img ? ph * .34 : h * .17, w * .5, u * 1.15, f.gagOn,
-    { keep: boxes.sample, floor: boxes.bubble?.y ?? tickerY, right: w - (f.side ?? 0) });
+    { keep: boxes.sample, floor: boxes.bubble?.y ?? tickerY, right: w - (f.side ?? 0), head: f.head });
   return boxes;
 }
