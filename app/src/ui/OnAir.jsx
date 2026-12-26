@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { canvas as surface } from '../art/draw.js';
-import { director, needsOf, nameOf, tonight, get, canAir } from '../state/store.js';
+import { director, needsOf, nameOf, tonight, get, canAir, watchAgain } from '../state/store.js';
 import { PRESENTERS } from '../voice/presenters.js';
 import reactions from '../data/reactions.json';
 import endcard from '../data/endcard.json';
@@ -51,6 +51,21 @@ const restingCard = (state, over) => {
   return { kicker: card.kicker, headline: over ? card.done : card.headline };
 };
 
+// One line of the big show on the set as it stands: the part's name, the latest photo and whoever is speaking.
+// The part's own screens are still to be drawn.
+function partFrame(show, state) {
+  const { part, beat, speaker } = show;
+  const photo = part.beats.slice(0, beat + 1).findLast(b => b.photo)?.photo;
+  const family = familyNow(), who = part.caller ?? part.reporter ?? (family.sprites[speaker] ? speaker : null);
+  const person = who && personFor(lookId(family.sprites[who], state.look[who]), nameOf(who), speaker === who ? 'speak' : 'stand');
+  const frame = {
+    kicker: part.place ?? (part.caller ? `On the line: ${nameOf(part.caller)}` : 'Ghar Darshan'),
+    headline: part.note ?? part.title, src: photo ? photoSrc(photo) : null, sample: Boolean(photo),
+    ...(person && (photo ? { person } : { cast: [person] })), time: clock(),
+  };
+  return { id: `${part.id}-${photo ?? ''}`, frame };
+}
+
 // The small set in the living room: what is on air, or else tonight's photos, one after another.
 export function livingRoomSet(home, still) {
   // Drawn large, then smoothed down to about the size of the set, so faces stay clear in the room.
@@ -99,6 +114,8 @@ export function Picture({ state, mark, style, foot = 0, side = 0, head = 0 }) {
     else if (show.beat === 'react') setAnswered(story?.id);
     else if (show.beat === 'headline') { setJoke(null); setAnswered(null); }
   }, [show.beat, story?.id]);
+  const inPart = show.at === 'part';
+  useEffect(() => { for (const b of show.part?.beats ?? []) if (b.photo) cachedImage(photoSrc(b.photo)); }, [show.part?.id]);
   // Tonight's photos are fetched before they are needed.
   useEffect(() => { for (const x of tonight(state)) if (x.story.photo) cachedImage(photoSrc(x.story.photo)); }, [state]);
   // The story that flew in from the cold open lets its headline wait for the message to land.
@@ -122,7 +139,8 @@ export function Picture({ state, mark, style, foot = 0, side = 0, head = 0 }) {
     const full = !old && (show.beat === 'anchor' || (show.beat === 'ask' && answered !== story.id));
     const gentle = story.show === 'tender' || Boolean(story.sensitive);
     next = { id: (old ?? story).id, frame: { ...frame, full, gentle, msg: old ? null : bubbleFor(story, state), landing: flown.current === story.id, ticker: tickerFor(state, story.id), time: clock() }, gag: !old && joke === story.id };
-  } else if (show.at === 'between' && held.current) next = held.current;
+  } else if (inPart) next = partFrame(show, state);
+  else if (show.at === 'between' && held.current) next = held.current;
   else {
     const quiet = show.at === 'idle' || show.at === 'off';
     next = {
@@ -148,7 +166,7 @@ export function Picture({ state, mark, style, foot = 0, side = 0, head = 0 }) {
     // A picture somebody really sent keeps the whole screen. Everything else is filmed in the house.
     const stage = !story.picture && !story.video && stageOf(story, familyNow(), { look: state.look, name: nameOf, pose: pose === 'stand' ? undefined : pose });
     if (person) next = { ...next, frame: { ...next.frame, person, ...(stage && { stage }) } };
-  } else if (!onAir && show.at !== 'justin') {
+  } else if (!onAir && !inPart && show.at !== 'justin') {
     // Between shows, everyone in tonight's news stands in the studio.
     const ids = [...new Set(tonight(state).map(x => x.story.by).filter(id => id !== 'desk'))].slice(0, 6);
     // They stand in their own living room.
@@ -178,7 +196,7 @@ export function Caption({ state, style, more, onMore, onTell }) {
       <div className="caption-words">
         {onAir && !tape && story.video && <h3>{story.headline}</h3>}
         {onAir && !tape && needsOf(state).whoIsWho && story.by !== 'desk' && <p className="who"><Face id={story.by} size={32} />From {whoIs(state, story.by)}</p>}
-        <p className="speaker">{teller ?? 'Ghar Darshan'} <Bars on={Boolean(show.speaker)} /></p>
+        <p className="speaker">{show.part && familyNow(state).sprites[show.speaker] && <Face id={show.speaker} size={32} />}{teller ?? 'Ghar Darshan'} <Bars on={Boolean(show.speaker)} /></p>
         {idle ? <p>Watch it again, or call someone who made you smile.</p> : show.line !== story?.headline && <p>{show.line}</p>}
         {onAir && show.beat === 'voice' && show.own && <p className="means">{nameOf(story.by)}’s own voice, put into {TONGUES[show.own].name} by Sarvam.</p>}
         {onAir && show.beat === 'voice' && !show.own && story.means && !story.tongue && needsReading(story.source) && <p className="means">{story.means}</p>}
@@ -186,7 +204,7 @@ export function Caption({ state, style, more, onMore, onTell }) {
       <div className={idle ? 'choices idle' : 'choices'}>
         {idle
           ? <>{onTell && <button type="button" className="btn primary" onClick={onTell}><Icon name="mic" size={24} />Now tell them something</button>}
-            <button type="button" className={onTell ? 'btn' : 'btn primary'} onClick={() => director.start()}><Icon name="play" size={24} />Watch again</button></>
+            <button type="button" className={onTell ? 'btn' : 'btn primary'} onClick={watchAgain}><Icon name="play" size={24} />Watch again</button></>
           : <><button type="button" className="btn primary" onClick={() => director.skip()}><Icon name="next" size={24} />Next</button>
             <button type="button" className="btn" onClick={() => director.stop()}><Icon name="stop" size={24} />Stop</button></>}
         <button type="button" className="btn more" aria-expanded={more} onClick={onMore}>{more ? 'Close' : 'Answer or send'}</button>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useShow, whoIs } from '../ui/OnAir.jsx';
-import { director, voice, set, react, tonight, nameOf, familyNow } from '../state/store.js';
+import { director, voice, set, react, tonight, nameOf, familyNow, startEvening } from '../state/store.js';
 import { mayLeave, toSend } from '../ui/broadcast.js';
 import { makeShowVideo, storyPicture, videoKind } from '../ui/exportShow.js';
 import { shareFile } from '../ui/photo.js';
@@ -100,7 +100,7 @@ export default function Tv({ state, app, card }) {
   const show = useShow();
   const [said, setSaid] = useState('');
   useEffect(() => { setSaid(''); }, [show.story?.id]);
-  useEffect(() => { if (director.get().at === 'off') director.start({ cold: card.cold }); }, []);
+  useEffect(() => { if (director.get().at === 'off') startEvening({ cold: card.cold }); }, []);
 
   const items = tonight(state);
   const { story, tape } = show;

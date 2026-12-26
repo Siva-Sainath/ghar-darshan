@@ -3,7 +3,7 @@ import { decide, shortcut } from './core/decide.js';
 import { askAction, homeFor } from './voice/ask.js';
 import { mayAir } from './core/bulletin.js';
 import { listen } from './voice/listen.js';
-import { useStore, get, set, membersOf, audienceOf, consentOf, storiesOf, messagesOf, storyFor, tonight, receive, nameOf, applyNeeds, needsOf, director, voice, familyNow, lightDiya, markPrank, chooseFamily, watchAs, returnSeat, canAir } from './state/store.js';
+import { useStore, get, set, membersOf, audienceOf, consentOf, storiesOf, messagesOf, storyFor, tonight, receive, nameOf, applyNeeds, needsOf, director, voice, familyNow, watchAgain, lightDiya, markPrank, chooseFamily, watchAs, returnSeat, canAir } from './state/store.js';
 import TopBar from './ui/TopBar.jsx';
 import Dock from './ui/Dock.jsx';
 import Card from './ui/Card.jsx';
@@ -178,7 +178,7 @@ export default function App() {
     // Short orders for whatever is open need no help.
     const command = words.toLowerCase().match(/^(next|back|again|slower|pause|stop)[.!]?$/)?.[1];
     if (command && (card?.name === 'cook' || (command !== 'back' && ['tv', 'radio', 'see'].includes(card?.name)))) {
-      if (card.name === 'tv') command === 'next' ? director.skip() : command === 'again' ? director.start() : director.stop();
+      if (card.name === 'tv') command === 'next' ? director.skip() : command === 'again' ? watchAgain() : director.stop();
       setCard(c => ({ ...c, command, stamp: Date.now() }));
       setVoiceState('success');
       return say(`Heard: “${tidy(words)}”.`);

@@ -4,7 +4,7 @@ import { familyOf } from '../core/families.js';
 import { newsFrom, sharedThings, namedIn } from '../core/submissions.js';
 import { createDirector } from '../core/director.js';
 import { mayAir, concerned } from '../core/bulletin.js';
-import { episodeFor } from '../core/episode.js';
+import { episodeFor, FRESH } from '../core/episode.js';
 import { open as openGift } from '../core/gifts.js';
 import { answersTo } from '../core/family.js';
 import { checkPicture, makePrank, KEEP_PICTURES } from '../core/share.js';
@@ -119,13 +119,25 @@ export const voice = createVoice({ isMuted: () => state.muted });
 export const director = createDirector({
   say: voice.say,
   cue: voice.cue,
-  context: () => ({ audience: audienceOf(state), members: membersOf(state), stories: storiesOf(state), tapes: familyNow().tapes, state: showState(state), desk: deskNow(familyNow().desk), told: toldFor, own: ownFor, prepare: getReady, silent: state.silent, waits: needsOf(state).waits, answers: story => answersTo(story, state.viewer, answersIn()) }),
+  context: () => {
+    const stories = storiesOf(state);
+    // For the big show: every sample the family has, arrived or not, and what has really been sent lately.
+    const samples = familyNow().stories.map(withPhoto), sent = stories.filter(x => x.sent && Date.now() - (x.at ?? 0) < FRESH);
+    return { audience: audienceOf(state), members: membersOf(state), stories, samples, sent, tapes: familyNow().tapes, state: showState(state), desk: deskNow(familyNow().desk), told: toldFor, own: ownFor, prepare: getReady, silent: state.silent, waits: needsOf(state).waits, answers: story => answersTo(story, state.viewer, answersIn()) };
+  },
 });
+
+// The big show: the Raichands' first evening on a device, in English, and whenever it is asked for again. Its script is
+// fetched only then, so the front door stays light.
+export const watchBigShow = () => director.special(import('../data/special.json').then(m => m.default, () => null));
+export const specialTonight = s => !s.watched && familyNow(s).key === 'raichand' && tongueNow(s) === 'en';
+export const startEvening = opts => (specialTonight(state) ? watchBigShow() : director.start(opts));
+export const watchAgain = () => (director.get().special ? watchBigShow() : director.start());
 
 // An evening counts as watched once it is over or left, so the order never changes in the middle of one.
 let seenOne = false;
 const watched = () => { if (seenOne && !state.watched) set({ watched: true }); };
-director.subscribe(() => { const { at } = director.get(); if (at === 'story') seenOne = true; else if (['signoff', 'idle', 'off'].includes(at)) watched(); });
+director.subscribe(() => { const { at } = director.get(); if (at === 'story' || at === 'part') seenOne = true; else if (['signoff', 'idle', 'off'].includes(at)) watched(); });
 globalThis.addEventListener?.('pagehide', watched);
 
 // The family's recorded answers, with the kinds of answer everyone has.

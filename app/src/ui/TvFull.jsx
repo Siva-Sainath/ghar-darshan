@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Picture, Caption, useShow } from './OnAir.jsx';
-import { director, voice, get, set, borrowSeat, storiesOf, membersOf, consentOf, familyNow, nameOf } from '../state/store.js';
+import { director, voice, get, set, borrowSeat, storiesOf, membersOf, consentOf, familyNow, nameOf, watchAgain } from '../state/store.js';
 import { hearAs } from '../core/episode.js';
 import Cheers from './Cheers.jsx';
 import Icon from './Icon.jsx';
@@ -78,7 +78,7 @@ export default function TvFull({ state, cold, mark, onMark, more, onMore, onBack
             {elder ? <button type="button" className="btn primary main" onClick={retune}>Hear it as {elder.name}</button> : say}
             <div className="ending-more">
               {elder && say}
-              <button type="button" className="btn small" onClick={() => director.start()}><Icon name="play" size={24} />Watch again</button>
+              <button type="button" className="btn small" onClick={watchAgain}><Icon name="play" size={24} />Watch again</button>
               {call && <button type="button" className="btn small" onClick={() => onCall(call)}><Icon name="phone" size={24} />Call {nameOf(call)}</button>}
               {ready && <button type="button" className="btn small from-phone" onClick={onAnywhere}>Send from your phone</button>}
               <button type="button" className="btn small more" aria-expanded={more} onClick={onMore}>{more ? 'Close' : 'Send it on'}</button>

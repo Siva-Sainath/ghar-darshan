@@ -1,7 +1,8 @@
 // Tonight's running order, made from what the family sent in. Samples only fill a thin evening.
 import { airableFor, bulletinFor, mayAir } from './bulletin.js';
 
-const MOST = 7, PICTURES = 4, FRESH = 36 * 3600_000, SHORT = 3;
+export const FRESH = 36 * 3600_000;
+const MOST = 7, PICTURES = 4, SHORT = 3;
 // The language each sample family's eldest hears the news in, unless they have chosen one.
 const ELDER_TONGUE = { raichand: 'hi', saraf: 'hi', menon: 'ml', agarwal: 'hi', sandhu: 'pa' };
 
