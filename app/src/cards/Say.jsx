@@ -160,6 +160,11 @@ export default function Say({ state, app, card }) {
     if (!f) return;
     try { setPhoto(await shrink(f)); setNote(''); } catch { setNote('That one didn’t open. Try another picture.'); }
   }
+  // Opened with the words already there, as at the end of a call: go straight to who should hear them.
+  useEffect(() => {
+    const words = card?.words?.trim();
+    if (words) decide({ words, how: card.how ?? 'Heard', clip: card.clip, seconds: card.seconds });
+  }, [card?.words]);
   // The words are here. Nothing goes to the family until a choice is made.
   function decide(line) {
     const words = line.words.trim(), turn = ++asking.current;

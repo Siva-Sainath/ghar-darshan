@@ -58,13 +58,13 @@ export function tonguesFor(prefs = {}) {
 const READY = {
   raichand: {
     dadi: ['I hit the TV remote twice and now it works.', 'I made laddoos and counted them. I know who took one.'],
-    yash: ['I fixed the geyser myself. Nobody touch it.', 'I parked in one try and nobody was there to see.'],
-    nandini: ['I hid the last laddoo where nobody will ever look.', 'I cooked for eight and everyone says they are not hungry.'],
+    yash: ['I fixed the geyser myself. Nobody touch it.', 'I switched off nine lights. Who is leaving them on?'],
+    nandini: ['I hid the last laddoo where nobody will ever look.', 'One of my steel dabbas has not come back. I am counting.'],
     rahul: ['I made dal today, burnt the tadka, and ate it anyway.', 'I wore two sweaters in London and still called it summer.'],
     anjali: ['I got free dhaniya from the vegetable man again.', 'I found the TV remote inside the fridge.'],
     rohan: ['I missed my bus for a samosa. It was worth it.', 'I washed my clothes and now everything is pink.'],
-    poo: ['I changed outfits five times to go and buy milk.', 'I took forty selfies with one plate of gol gappe.'],
-    krish: ['I ate one vegetable today and I want a medal.', 'I did my homework before anyone asked me.'],
+    poo: ['I changed outfits five times to go and buy milk.', 'I gave my own outfit eleven out of ten.'],
+    krish: ['I ate one vegetable today and I want a medal.', 'I found the sweet hiding place. I am not telling.'],
   },
 };
 const ANY = ['I made too much food again. Please come and help.', 'I found my glasses. They were on my head.'];
