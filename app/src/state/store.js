@@ -10,6 +10,7 @@ import { answersTo } from '../core/family.js';
 import { checkPicture, makePrank, KEEP_PICTURES } from '../core/share.js';
 import { goodYear, titleFrom } from '../core/memories.js';
 import reactions from '../data/reactions.json';
+import { keepWaiting, chosen } from '../core/anywhere.js';
 import { createVoice } from '../voice/voice.js';
 import { toldFor, getReady, deskNow, tongueNow } from './telling.js';
 import { ownVoice } from '../voice/own.js';
@@ -21,7 +22,7 @@ const DEVICE_KEYS = ['family', 'own', 'muted', 'quiet', 'big', 'contrast', 'stil
 const KEY = 'ghar-darshan-v3';
 // The things in the house everyone shares; other tabs on this device see them change.
 const SHARED = 'ghar-shared-v1';
-const MINE = ['viewer', 'seat', 'room', 'sent', 'arrived', 'results', 'yes', 'off', 'prefs', 'silent', 'way', 'heard', 'needs', 'greeted', 'look', 'notify', 'visited', 'noticed', 'asked', 'seenPics'];
+const MINE = ['viewer', 'seat', 'room', 'sent', 'arrived', 'results', 'yes', 'off', 'prefs', 'silent', 'way', 'heard', 'needs', 'greeted', 'look', 'notify', 'visited', 'noticed', 'asked', 'seenPics', 'held', 'settled'];
 const OURS = ['decor', 'diyas', 'notes', 'gifts', 'reactions', 'memories', 'here', 'recipes', 'sat', 'moti', 'pictures', 'pranks', 'noPranks', 'read', 'eggs'];
 // The Raichands keep the names these were first saved under.
 const under = (key, family) => (family === 'raichand' ? key : `${key}:${family}`);
@@ -33,7 +34,7 @@ const device = () => ({ family: 'raichand', own: null, muted: false, quiet: fals
 function load(id, own) {
   const f = familyOf(id, own);
   const start = {
-    viewer: f.you, seat: null, room: [], sent: [], arrived: [], results: {}, yes: f.yes, off: [], prefs: {}, silent: [], way: {}, heard: [], needs: {}, greeted: [], look: {}, notify: {}, visited: [], noticed: [], asked: false, seenPics: [],
+    viewer: f.you, seat: null, room: [], sent: [], arrived: [], results: {}, yes: f.yes, off: [], prefs: {}, silent: [], way: {}, heard: [], needs: {}, greeted: [], look: {}, notify: {}, visited: [], noticed: [], asked: false, seenPics: [], held: [], settled: [],
     decor: f.decor, diyas: f.diyas, notes: [], gifts: [], reactions: [], memories: [], here: {}, recipes: [], sat: {}, moti: [], pictures: f.pictures ?? [], pranks: f.pranks ?? [], noPranks: [], read: {}, eggs: [],
   };
   const saved = { ...start, ...pick(read(under(KEY, f.key)), MINE), ...pick(read(under(SHARED, f.key)), OURS) };
@@ -265,7 +266,7 @@ export function arrive(things, me) {
   const name = id => family.people.find(p => p.id === id)?.name ?? 'Family';
   const mark = { received: true, remote: true };
   set(s => {
-    let { pictures, sent, results, read, notes, reactions: answers, pranks, yes, arrived } = s;
+    let { pictures, sent, results, read, notes, reactions: answers, pranks, yes, arrived, held, settled } = s;
     // Pictures first, so a story in the same page finds the picture it was made from.
     for (const t of [...things].sort((a, b) => (b.kind === 'picture') - (a.kind === 'picture'))) {
       const b = t.body, by = t.by, own = String(b.id ?? t.id).replace(/^m-/, '');
@@ -283,7 +284,7 @@ export function arrive(things, me) {
         const key = b.id.replace(/^m-/, ''), sample = family.stories.find(x => x.id === b.id);
         const story = { source: '', ask: `Call ${name(by)} and ask.`, topics: ['funny'], show: 'matchbox', audio: {}, sidekick: null, scene: { title: name(by), sub: 'From the family', rows: [] }, ...b, by, at: t.at, unsure: [], live: true, sent: true, people: b.people ?? [by, ...t.about], remote: true };
         if (story.sensitive) yes = { ...yes, [story.id]: [...new Set([...(yes[story.id] ?? []), ...concerned(story)])] };
-        const message = { id: sample ? t.id : key, by, at: clock(), sentAt: t.at, text: sample?.source ?? story.source, photo: story.photo, clip: story.clip, voice: story.seconds, storyId: sample?.id, ...mark };
+        const message = { id: sample ? t.id : key, by, at: clock(), sentAt: t.at, text: sample?.source ?? story.source, photo: story.photo, clip: story.clip, voice: story.seconds, storyId: sample?.id, via: story.via, ...mark };
         if (sample) {
           if (!arrived.includes(sample.id)) { arrived = [...arrived, sample.id]; fresh.push(sample.id); }
           sent = put(sent, message);
@@ -298,6 +299,9 @@ export function arrive(things, me) {
           // A new object, so the house notices that something came in.
           read = { ...read };
         }
+      } else if (t.kind === 'held') {
+        // News of mine that waits for my yes. It is never read out, and never goes on a TV from here.
+        held = keepWaiting(held, settled, t, me);
       } else if (t.kind === 'note') {
         notes = put(notes, { id: b.id ?? t.id, at: t.at, from: by, to: t.to ?? 'all', text: b.text ?? '', clip: b.clip, seconds: b.seconds, room: b.room, private: b.private, thanked: false, about: b.about, ask: b.ask, ...mark });
       } else if (t.kind === 'react') {
@@ -315,10 +319,12 @@ export function arrive(things, me) {
       }
     }
     pictures = [...pictures].sort((a, b) => b.at - a.at).slice(0, KEEP_PICTURES);
-    return { pictures, sent, results, read, notes, reactions: answers, pranks, yes, arrived };
+    return { pictures, sent, results, read, notes, reactions: answers, pranks, yes, arrived, held };
   });
   return fresh;
 }
+// The sender has chosen what to do with something that was waiting: it never comes back.
+export const settle = id => set(s => chosen(s.held, s.settled, id));
 export const addNote = note => set(s => ({ notes: [...s.notes, { id: stamp(), at: Date.now(), from: s.viewer, ...note }] }));
 export const lightDiya = id => set(s => ({ diyas: [...new Set([...s.diyas, id])] }));
 // A thank you goes back the same way, to the one person.

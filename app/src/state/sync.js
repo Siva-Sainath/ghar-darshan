@@ -1,9 +1,9 @@
 // Two phones, one home. Off until someone opens a home; then every new thing is sent once, and what the others
 // send is asked for while the page is in view. What may be read is decided on the server, never here.
 import { useSyncExternalStore } from 'react';
-import { get, subscribe, familyNow, arrive, chooseFamily, watchAs, set, director, storiesOf } from './store.js';
+import { get, subscribe, familyNow, arrive, chooseFamily, watchAs, set, director, storiesOf, membersOf, consentOf, borrowSeat } from './store.js';
 import { inviteLink } from '../core/invite.js';
-import { concerned } from '../core/bulletin.js';
+import { concerned, mayAir } from '../core/bulletin.js';
 
 const KEY = 'ghar-home-v1', PENDING = 'ghar-key';
 const FAST = 5000, SLOW = 60_000, QUIET = 10 * 60_000;
@@ -35,12 +35,12 @@ export const isShared = () => { const h = homeNow(); return Boolean(h && !h.gone
 
 // ---- what the screens watch
 const listeners = new Set();
-let version = 0, notice = null, ready = null;
+let version = 0, notice = null, ready = null, mine = null;
 function changed() { version += 1; listeners.forEach(f => f()); }
 const watch = f => (listeners.add(f), () => listeners.delete(f));
 export function useHome() {
   useSyncExternalStore(watch, () => version);
-  return { home: homeNow(), notice, ready };
+  return { home: homeNow(), notice, ready, mine };
 }
 export function tellSender(text, gone) { notice = { text, gone, at: Date.now() }; changed(); }
 export const dismiss = () => { notice = null; changed(); };
@@ -184,7 +184,24 @@ async function fit(url) {
 
 // ---- one request at a time
 let busy = false, timer = 0, failures = 0, retryAt = 0, askedAt = 0, lively = Date.now();
-const every = () => (Date.now() - lively > QUIET ? SLOW : FAST);
+// With the news on, or just after someone asked for a code, it keeps asking often.
+const every = () => (Date.now() - lively > QUIET && director.get().at === 'off' ? SLOW : FAST);
+
+// News I sent from outside the app. Nobody sees news about themselves, so it is shown from the seat of someone
+// at home who may see it, an elder first. With the set on it breaks in; otherwise the room offers it.
+export function seatFor(story) {
+  const s = get(), family = familyNow(s), members = membersOf(s);
+  const may = members.filter(m => m.id !== story.by && mayAir(story, [m.id], members, consentOf(s)));
+  return may.find(m => family.elders.includes(m.id)) ?? may[0] ?? null;
+}
+export function showMine(story) {
+  const seat = seatFor(story);
+  mine = null;
+  changed();
+  if (!seat) return;
+  borrowSeat(seat.id);
+  director.play(story, { justIn: true });
+}
 
 function over(family) {
   patch(family, () => ({ gone: true, out: [] }));
@@ -230,7 +247,10 @@ async function askSince(family, home) {
     // Every one is handed over: on air they queue, and with the news off they wait for "Watch it".
     for (const id of arrive(res.things, home.as)) {
       const story = storiesOf(get()).find(x => x.id === id);
-      if (story) director.breaking(story);
+      if (!story) continue;
+      if (story.by !== get().viewer || !story.via) director.breaking(story);
+      else if (director.get().at !== 'off') showMine(story);
+      else { mine = story.id; changed(); }
     }
   }
   patch(family, () => ({ after: res.next }));
@@ -259,6 +279,19 @@ function schedule() {
   timer = setTimeout(pump, Math.max(50, due - Date.now()));
 }
 const now = () => { clearTimeout(timer); timer = setTimeout(pump, 0); };
+
+// ---- a key for this person's own assistant or phone page. Kept only in the memory of whoever asked.
+export async function askAgent(renew = false) {
+  const family = familyNow().key, home = homeNow();
+  if (!home || home.gone) return null;
+  const res = await call({ op: 'agent', key: home.key, ...(renew && { renew: true }) });
+  if (res.status === 410 || res.error === 'bad key') { over(family); return null; }
+  if (res.status !== 200) return null;
+  // Something may be on its way, so ask often for a while.
+  lively = Date.now();
+  now();
+  return { key: res.key, url: res.url };
+}
 
 // ---- opening and joining
 // Everything already here before the home was opened stays here.

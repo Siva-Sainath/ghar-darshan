@@ -219,7 +219,8 @@ test('two phones, one home, and a third that must not hear about itself', async 
   await expect(a.page.getByText('This shared home has ended.', { exact: false })).toBeVisible({ timeout: 12_000 });
   await shot(a, info, 'ended');
   await a.click(/^Start a new one/);
-  await a.click(/^Open this on another phone/);
+  // The front door behind has a button of the same name, so this one is asked for by where it is.
+  await a.page.getByRole('dialog').getByRole('button', { name: /^Open this on another phone/ }).click();
   await expect(a.page.getByRole('img', { name: /A code that opens the home as/ })).toBeVisible();
 
   expect([...a.errors, ...b.errors, ...c.errors]).toEqual([]);

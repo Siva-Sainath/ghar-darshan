@@ -1,21 +1,19 @@
-import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/anek-latin';
-import '@fontsource/shrikhand/latin-400.css';
-import '@fontsource-variable/anek-telugu';
-import '@fontsource-variable/anek-devanagari';
-import '@fontsource-variable/anek-tamil';
-import '@fontsource-variable/anek-malayalam';
-import '@fontsource-variable/anek-kannada';
-import '@fontsource-variable/anek-gujarati';
-import '@fontsource-variable/anek-gurmukhi';
-import '@fontsource-variable/anek-bangla';
-import '@fontsource-variable/anek-odia';
-import './styles.css';
-import './design.css';
-import App from './App.jsx';
-import HomeNote from './ui/HomeNote.jsx';
-import { cssVars } from './art/palette.js';
-import { frameUrl } from './art/frame.js';
+// What to load: the whole home, or the one small page a scanned code opens. Each comes in its own piece,
+// so the small page never waits for the house.
+const scanned = /^#send=([\w.-]+)(?:&n=([^&]*))?$/.exec(location.hash);
+let sent = null;
+if (scanned) {
+  // The key leaves the address bar at once. It is kept for this tab only.
+  let name = '';
+  try { name = decodeURIComponent(scanned[2] ?? '').slice(0, 40); } catch { /* a name cut short */ }
+  sent = { key: scanned[1], name };
+  try { sessionStorage.setItem('ghar-send', JSON.stringify(sent)); } catch { /* private mode: it lasts until a reload */ }
+  history.replaceState({ send: true }, '', location.pathname);
+}
+// A code scanned into a tab that is already open.
+addEventListener('hashchange', () => location.hash.startsWith('#send=') && location.reload());
 
-document.head.append(Object.assign(document.createElement('style'), { textContent: `:root{${cssVars()}--frame:url(${frameUrl()})}` }));
-createRoot(document.getElementById('root')).render(<><App /><HomeNote /></>);
+if (scanned || history.state?.send) {
+  try { sent ??= JSON.parse(sessionStorage.getItem('ghar-send')); } catch { /* private mode */ }
+  import('./send/SendPage.jsx').then(page => page.default(sent));
+} else import('./root.jsx');

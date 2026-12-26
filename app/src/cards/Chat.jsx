@@ -6,6 +6,8 @@ import { consentOf } from '../state/store.js';
 import { parseExport, memberFor } from '../core/whatsapp.js';
 import { isNews } from '../core/feed.js';
 import Recorder from '../ui/Recorder.jsx';
+import Waiting from '../ui/Waiting.jsx';
+import { viaWords, capital } from '../core/message.js';
 import Face from '../ui/Face.jsx';
 import Icon from '../ui/Icon.jsx';
 import personas from '../data/personas.json';
@@ -117,6 +119,7 @@ export default function Chat({ state, app, card }) {
         <button type="button" className="who-tab" aria-pressed={!only} onClick={() => setOnly(null)}><span className="all"><Icon name="people" size={28} /></span>All</button>
         {from.map(id => <button type="button" key={id} className="who-tab" style={{ '--who': CAST[id]?.colour }} aria-pressed={only === id} onClick={() => setOnly(only === id ? null : id)}><Face id={id} size={52} />{id === state.viewer ? 'You' : nameOf(id)}</button>)}
       </div>
+      <Waiting state={state} app={app} />
       {persona && (
         <div className="persona" ref={about} style={{ '--who': CAST[only]?.colour }}>
           <h3>{nameOf(only)}{CAST[only] && <small>{CAST[only].title}</small>}</h3>
@@ -133,6 +136,7 @@ export default function Chat({ state, app, card }) {
               <Face id={m.by} size={44} />
               <div className="bubble">
                 <p className="meta"><b>{m.by === state.viewer ? 'You' : nameOf(m.by)}</b>{CAST[m.by] && <i>{CAST[m.by].title}</i>}<time>{m.at}</time></p>
+                {m.via && <p className="via">{capital(viaWords(m, nameOf(m.by)))}</p>}
                 {m.art && <p>Good morning picture</p>}
                 {(m.photos ?? (m.photo ? [m.photo] : [])).map((p, i) => <img key={i} src={src(p)} alt="Photo from the sender" />)}
                 {m.video && <video src={m.video} controls playsInline />}

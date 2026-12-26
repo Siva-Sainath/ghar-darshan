@@ -9,6 +9,7 @@ import Dock from './ui/Dock.jsx';
 import Card from './ui/Card.jsx';
 import Home from './ui/Home.jsx';
 import TvFull from './ui/TvFull.jsx';
+import Waiting, { MineCame } from './ui/Waiting.jsx';
 import Ways from './ui/Ways.jsx';
 import PrankShow from './ui/PrankShow.jsx';
 import Secret from './ui/Secret.jsx';
@@ -513,13 +514,19 @@ export default function App() {
       {stage === 'welcome' && <Welcome boxRef={setCardEl} onDone={welcomed} />}
       {entered && (
         <>
-          {full ? <TvFull state={state} cold={card?.cold} mark={mark} more={more} onMore={() => setMore(m => !m)} onMark={throwIt} onBack={leaveTv} onTell={() => open('say')} onCall={person => open('person', { person })} onSound={() => set({ muted: !state.muted })}
+          {full ? <TvFull state={state} cold={card?.cold} mark={mark} more={more} onMore={() => setMore(m => !m)} onMark={throwIt} onBack={leaveTv} onTell={() => open('say')} onAnywhere={() => open('anywhere')} onCall={person => open('person', { person })} onSound={() => set({ muted: !state.muted })}
             onMic={mic} voiceState={voiceState} heard={heard} feedback={feedback} />
             : <TopBar barRef={topRef} family={family} muted={state.muted} onSound={() => set({ muted: !state.muted })} onOpen={open} onSecret={() => { const egg = tapSecret('sign', family.id, state.viewer); if (egg) reveal(egg); }} />}
           {came.length > 0 && (
             <div className="justin" role="status">
               <p><b>JUST IN</b><span>{capital(viaWords(came[0], nameOf(came[0].by)))}{came.length > 1 ? `, and ${came.length - 1} more` : ''}</span></p>
               <button type="button" className="btn primary" onClick={watchNews}>Watch it</button>
+            </div>
+          )}
+          {!card && !full && !prank && at === 'living' && (
+            <div className="room-notes">
+              <MineCame onSee={() => open('tv')} />
+              <Waiting state={state} app={app} />
             </div>
           )}
           {shown && (card.name !== 'tv' || full) && (

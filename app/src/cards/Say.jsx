@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ownFor, sharePicture, addNote, remoteWriter, hearClip, nameOf, membersOf, familyNow, consentOf, storiesOf, sayYes, borrowSeat, director, voice } from '../state/store.js';
+import { ownFor, sharePicture, addNote, remoteWriter, hearClip, nameOf, membersOf, familyNow, consentOf, storiesOf, sayYes, borrowSeat, director, voice, settle } from '../state/store.js';
+import { useHome, askReady } from '../state/sync.js';
 import { toldFor } from '../state/telling.js';
 import { mayAir, concerned } from '../core/bulletin.js';
 import { checkPicture } from '../core/share.js';
@@ -150,6 +151,10 @@ export default function Say({ state, app, card }) {
   const [own, setOwn] = useState(false);
   const [kept, setKept] = useState(() => readKept(keptKey(state)));
   const asking = useRef(0), top = useRef(null);
+  // Something that was waiting for a yes, while it is being sent from here.
+  const waiting = useRef(null);
+  const { ready } = useHome();
+  useEffect(() => { askReady(); }, []);
   const members = membersOf(state), me = members.find(m => m.id === state.viewer), others = members.filter(m => m.id !== state.viewer);
   // Each new step starts at its top.
   useEffect(() => { top.current?.closest('.card-body')?.scrollTo(0, 0); }, [step]);
@@ -163,12 +168,13 @@ export default function Say({ state, app, card }) {
   // Opened with the words already there, as at the end of a call: go straight to who should hear them.
   useEffect(() => {
     const words = card?.words?.trim();
-    if (words) decide({ words, how: card.how ?? 'Heard', clip: card.clip, seconds: card.seconds });
+    waiting.current = card?.held ?? null;
+    if (words) decide({ words, how: card.how ?? 'Heard', clip: card.clip, seconds: card.seconds, pick: card.pick });
   }, [card?.words]);
   // The words are here. Nothing goes to the family until a choice is made.
   function decide(line) {
     const words = line.words.trim(), turn = ++asking.current;
-    setDraft({ ...line, words }); setMode(null); setNote(''); setStep('who');
+    setDraft({ ...line, words }); setMode(line.pick ?? null); setNote(''); setStep('who');
     setPerson(card?.from && card.from !== state.viewer && !named(words, null, members, state.viewer).includes(card.from) ? card.from : null);
     // Words this phone already knows are private are not sent anywhere to be read.
     if (!words || touches(words)) return setReader(null);
@@ -190,6 +196,7 @@ export default function Say({ state, app, card }) {
   }
   function again() {
     asking.current++;
+    waiting.current = null;
     setStep('ready'); setDraft(null); setTyped(''); setOut(null); setPhoto(null); setNote('');
   }
 
@@ -210,6 +217,7 @@ export default function Say({ state, app, card }) {
       sent = check.ok ? { ok: true, kept: addNote(way.thing) } : check;
     } else sent = sharePicture({ ...way.thing });
     if (!sent.ok) return setNote(sent.about ? `That’s big news about ${names(sent.about)}. They should be the one to tell it. You can still send it to one person.` : sent.why);
+    if (waiting.current) { settle(waiting.current); waiting.current = null; }
     voice.cue('ping');
     setOut({ mode: picked, to: way.thing.to, words: way.thing.words ?? way.thing.text, id: sent.picture?.id, hide: sent.hide, kept: sent.kept, how: draft.how, clip: draft.clip });
     setStep('done'); setNote('');
@@ -294,6 +302,7 @@ export default function Say({ state, app, card }) {
       <label className="btn file"><Icon name="photo" size={24} />{photo ? 'Another picture' : 'Add a picture'}<input type="file" accept="image/*" onChange={choose} /></label>
       <label className="check"><input type="checkbox" checked={own} onChange={e => setOwn(e.target.checked)} /><span>Say it in my voice to those who speak another language<small>Sarvam makes it from this recording. It’s used for this message only.</small></span></label>
       {alert}
+      {ready && <button type="button" className="quiet-link" onClick={() => app.open('anywhere')}>Send news from anywhere</button>}
       {kept.length > 0 && (
         <section>
           <h3>Only on this phone</h3>

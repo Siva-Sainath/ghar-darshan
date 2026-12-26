@@ -7,12 +7,17 @@ import Icon from './Icon.jsx';
 import TuneIn from './TuneIn.jsx';
 import ColdOpen from './ColdOpen.jsx';
 import { TUNE_MS } from '../core/coldopen.js';
+import { useHome, askReady } from '../state/sync.js';
 import '../tv.css';
 import '../cards/cards.css';
 
 // The view has gone into the television: the news fills the whole screen, and the words are said along the bottom.
-export default function TvFull({ state, cold, mark, onMark, more, onMore, onBack, onSound, onTell, onCall, onMic, voiceState, heard, feedback }) {
+export default function TvFull({ state, cold, mark, onMark, more, onMore, onBack, onSound, onTell, onAnywhere, onCall, onMic, voiceState, heard, feedback }) {
   const show = useShow();
+  const { ready } = useHome();
+  useEffect(() => { askReady(); }, []);
+  // News from my own phone, seen from someone else's seat.
+  const borrowed = state.seat && show.story?.via && show.story.by === state.seat;
   // The news is over once Tara signs off, or somebody stops it. Before it has begun is not "over".
   const begun = useRef(false), last = useRef(null), [tuned, setTuned] = useState(0);
   if (show.at !== 'off') begun.current = true;
@@ -21,7 +26,7 @@ export default function TvFull({ state, cold, mark, onMark, more, onMore, onBack
   const aired = over ? storiesOf(state).find(s => s.id === last.current) : null;
   // The visitor's own story can be heard again as an elder at home hears it.
   const elder = aired?.sent && !aired.prank ? hearAs(aired, { family: familyNow(state), members: membersOf(state), viewer: state.viewer, prefs: state.prefs, consent: consentOf(state) }) : null;
-  const call = aired && aired.by !== 'desk' && aired.by !== state.viewer ? aired.by : null;
+  const call = aired && aired.by !== 'desk' && aired.by !== state.viewer && aired.by !== state.seat ? aired.by : null;
   function retune() {
     voice.unlock();
     borrowSeat(elder.id);
@@ -58,6 +63,7 @@ export default function TvFull({ state, cold, mark, onMark, more, onMore, onBack
         <button type="button" className={`btn mic${listening ? ' on' : ''}`} aria-pressed={listening} onClick={onMic}><Icon name="mic" size={24} />{listening ? 'Stop' : 'Speak'}</button>
       </header>
       <div className="tvheard" role="status" aria-live="polite">
+        {borrowed && !shown && <p>Your own news, so this is {nameOf(state.viewer)}’s TV.</p>}
         {shown && <p>{shown}{!listening && feedback?.action && <button type="button" className="btn primary" onClick={feedback.action.run}>{feedback.action.label}</button>}</p>}
       </div>
       {/* The buttons along the top and the answers down the side are kept clear of their message. */}
@@ -74,6 +80,7 @@ export default function TvFull({ state, cold, mark, onMark, more, onMore, onBack
               {elder && say}
               <button type="button" className="btn small" onClick={() => director.start()}><Icon name="play" size={24} />Watch again</button>
               {call && <button type="button" className="btn small" onClick={() => onCall(call)}><Icon name="phone" size={24} />Call {nameOf(call)}</button>}
+              {ready && <button type="button" className="btn small from-phone" onClick={onAnywhere}>Send from your phone</button>}
               <button type="button" className="btn small more" aria-expanded={more} onClick={onMore}>{more ? 'Close' : 'Send it on'}</button>
             </div>
           </div>

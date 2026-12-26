@@ -21,6 +21,7 @@ import Prank from './Prank.jsx';
 import Say from './Say.jsx';
 import Invite from './Invite.jsx';
 import PooCall from './PooCall.jsx';
+import Anywhere from './Anywhere.jsx';
 import { compose } from '../core/together.js';
 import { jarsFor } from '../core/cooking.js';
 import { nameOf, familyNow } from '../state/store.js';
@@ -42,6 +43,7 @@ export const CARDS = {
   prank: { title: 'Play a prank', Body: Prank },
   say: { title: 'Tell the family', Body: Say },
   invite: { title: 'Bring your family in', Body: Invite },
+  anywhere: { title: 'Send news from anywhere', Body: Anywhere },
   moti: { title: 'Moti', small: true, Body: Moti },
   tell: { title: 'Tell them something', Body: Tell },
   miss: { title: 'What do you miss?', Body: Miss },

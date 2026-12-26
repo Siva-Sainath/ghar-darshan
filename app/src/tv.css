@@ -124,3 +124,10 @@
 .justin .btn { flex: none; white-space: nowrap; }
 .justin b { flex: none; padding: 10px 16px; font-weight: 800; letter-spacing: .04em; white-space: nowrap; color: #fff; background: #c92532; border-radius: 999px; }
 @media (max-width: 759px) { .justin { top: 84px; width: calc(100vw - 16px); justify-content: space-between; gap: 8px; font-size: 16px; } .justin b { padding: 8px 10px; } .justin p { gap: 8px; } .justin .btn { padding-inline: 14px; font-size: 17px; } }
+
+/* With "Send from your phone" there too, a phone keeps the small buttons to two rows, so the picture is not squeezed. */
+@media (max-width: 759px) {
+  .ending-more:has(.from-phone) { gap: 6px; }
+  .ending-more:has(.from-phone) .btn { min-height: 44px; padding: 2px 12px; font-size: 15px; }
+  .ending-more:has(.from-phone) .icon { display: none; }
+}

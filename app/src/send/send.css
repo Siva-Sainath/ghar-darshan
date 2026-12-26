@@ -1,0 +1,26 @@
+/* The small sending page: one warm sheet of paper on the night, with the family's colours. */
+@import '../design.css';
+
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; min-height: 100%; }
+body { font: 500 19px/1.4 'Anek Latin Variable', system-ui, sans-serif; color: var(--on-surface); background: var(--stage); }
+.send { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px 14px calc(16px + env(safe-area-inset-bottom)); }
+.send .brand { margin: 0; font: 400 28px/1 'Shrikhand', serif; color: var(--accent); }
+.send .sheet { width: min(440px, 100%); display: flex; flex-direction: column; gap: 14px; padding: 22px 18px; background: var(--surface); border-radius: var(--radius-l); box-shadow: var(--lift-3); }
+.send h1 { margin: 0; font: 400 30px/1.15 'Shrikhand', serif; color: var(--brand); text-wrap: balance; }
+.send h1:focus { outline: none; }
+.send p { margin: 0; }
+.send label { font-weight: 700; margin-bottom: -8px; }
+.send textarea { width: 100%; min-height: 128px; padding: 12px 14px; font: inherit; font-size: 20px; color: inherit; background: #fff; border: 2px solid rgb(125 31 43 / .35); border-radius: var(--radius-s); resize: vertical; }
+.send textarea::placeholder { color: #75513f; opacity: 1; }
+.send button { min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 6px 18px; font: inherit; font-weight: 700; color: var(--on-surface); background: #fff; border: 2px solid rgb(125 31 43 / .35); border-radius: 999px; cursor: pointer; }
+.send .mic { display: flex; flex-direction: column; gap: 8px; }
+.send .mic .recording { color: #fff; background: var(--brand); border-color: var(--brand); }
+.send button.go { min-height: 60px; font-size: 22px; background: var(--accent); border-color: var(--accent); }
+.send button:disabled { opacity: .55; cursor: default; }
+.send :focus-visible:not(h1) { outline: 3px solid var(--brand); outline-offset: 2px; }
+.send .note { font-size: 17px; font-weight: 700; color: var(--brand); }
+.send .small { font-size: 15px; text-align: center; color: #7a5a52; }
+.send .result { text-align: center; border-top: 10px solid var(--accent); }
+.send .result.no { border-top-color: var(--brand); }
+.send blockquote { margin: 0; padding: 12px 14px; overflow-wrap: anywhere; background: #fff; border-radius: var(--radius-m); box-shadow: var(--lift-1); }

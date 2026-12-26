@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useHome, askReady } from '../state/sync.js';
 import { set, get, chooseFamily, watchAs, familyNow, applyNeeds, needsOf, reset } from '../state/store.js';
 import { FAMILIES } from '../core/families.js';
 import { HARD, hardIn } from '../core/welcome.js';
@@ -26,6 +27,8 @@ export default function Settings({ state, app }) {
   const hard = needs.hard ?? [];
   const [own, setOwn] = useState(false);
   const [sure, setSure] = useState(false);
+  const { ready } = useHome();
+  useEffect(() => { askReady(); }, []);
   const slow = (state.prefs[state.viewer]?.pace ?? family.people.find(p => p.id === state.viewer)?.prefs.pace) === 'slow';
   const kinds = kindsOn(state);
   const [allowed, setAllowed] = useState(permission);
@@ -85,6 +88,7 @@ export default function Settings({ state, app }) {
       </div>
 
       <button type="button" className="btn primary" onClick={() => app.open('invite')}>Bring your family in</button>
+      {ready && <button type="button" className="btn" onClick={() => app.open('anywhere')}>Send news from anywhere</button>}
 
       <h3>Sound</h3>
       <div className="choices">
