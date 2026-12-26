@@ -28,3 +28,19 @@
 .call input { width: 100%; min-height: 52px; padding: 0 18px; font: inherit; color: var(--on-surface); background: var(--surface); border: 0; border-radius: 999px; }
 .call a.btn { text-decoration: none; }
 .call .hangup { background: #c92532; color: #fff; }
+
+/* Movement: panels deal their tiles in, buttons give under the finger, and the main one catches the light. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-still]) .btn { transition: transform var(--fast) var(--ease-pop), box-shadow var(--fast), filter var(--fast); }
+  :root:not([data-still]) .btn:hover { transform: translateY(-2px); filter: brightness(1.04); }
+  :root:not([data-still]) .btn:active { transform: translateY(1px) scale(.97); }
+  :root:not([data-still]) .card-body > *, :root:not([data-still]) .board > * { animation: deal var(--medium) var(--ease-pop) both; }
+  :root:not([data-still]) .card-body > :nth-child(2), :root:not([data-still]) .board > :nth-child(2) { animation-delay: .06s; }
+  :root:not([data-still]) .card-body > :nth-child(3), :root:not([data-still]) .board > :nth-child(3) { animation-delay: .12s; }
+  :root:not([data-still]) .card-body > :nth-child(n+4), :root:not([data-still]) .board > :nth-child(n+4) { animation-delay: .18s; }
+  :root:not([data-still]) .btn.primary { background-image: linear-gradient(110deg, transparent 40%, rgb(255 255 255 / .45) 50%, transparent 60%), linear-gradient(180deg, #ffd56e, #f2a93b); background-size: 260% 100%, 100% 100%; animation: shine 4.5s ease-in-out 1.2s infinite; }
+  :root:not([data-still]) .face { animation: bob 3.6s ease-in-out infinite; }
+}
+@keyframes deal { from { opacity: 0; translate: 0 14px; } }
+@keyframes shine { 0%, 70% { background-position: 130% 0, 0 0; } 100% { background-position: -30% 0, 0 0; } }
+@keyframes bob { 50% { translate: 0 -2px; } }

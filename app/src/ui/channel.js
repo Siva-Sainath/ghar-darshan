@@ -1,6 +1,6 @@
 // What makes the family channel look like a channel: each programme's motif, the sender standing by the
 // headline, and the line-up between shows. Drawn on the same canvas as the news.
-import { LOOK, person, W } from '../art/people.js';
+import { LOOK, closeUp, W } from '../art/people.js';
 
 const CREAM = '#fbf1da', MARIGOLD = '#f5b63f';
 
@@ -11,9 +11,11 @@ export function personFor(sprite, name, pose = 'stand') {
 // Head to waist, kept as hard pixels.
 function figure(g, p, x, y, high, t) {
   const size = LOOK[p.sprite].size ?? 0, crop = 40, wide = high * W / crop;
-  const moving = p.pose !== 'stand', art = person(p.sprite, 'down', moving ? Math.floor(t * 4) % 2 : 0, moving ? p.pose : 'stand');
+  // A blink now and then, at a different moment for each person.
+  const blink = p.pose === 'stand' && (t + p.sprite.length * .7) % 3.4 < .14;
+  const moving = p.pose !== 'stand', art = closeUp(p.sprite, moving ? Math.floor(t * 4) % 2 : 0, blink ? 'blink' : p.pose);
   g.save(); g.imageSmoothingEnabled = false;
-  g.drawImage(art, 0, size, W, crop, x, y + Math.round(Math.sin(t * 2.2) * high * .008), wide, high);
+  g.drawImage(art, 0, size * 2, W * 2, crop * 2, x, y + Math.round(Math.sin(t * 2.2) * high * .008), wide, high);
   g.restore();
 }
 

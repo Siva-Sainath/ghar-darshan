@@ -2,6 +2,7 @@
 // shade and soft coloured edge, and only the outside of the whole figure is inked.
 import { canvas, outline, flip } from './draw.js';
 import { ramp, skinRamp } from './ramp.js';
+import { remaster } from './remaster.js';
 import { C } from './palette.js';
 
 export const W = 34, H = 62;
@@ -232,6 +233,35 @@ function paint(g, id, dir, frame, pose) {
   if (front && L.bindi) px(hx - 1, cy - 3, '#c22e2e', 2, 2);
   if (side && L.bindi) px(hx - 7, cy - 2, '#c22e2e', 1, 2);
   if (front && slim && L.style !== 'scarf') { px(hx - 9, cy + 4, gold, 1, 2); px(hx + 8, cy + 4, gold, 1, 2); }
+  return { hx, cy };
+}
+
+// Drawn after the figure is doubled: the finer things a 34-pixel drawing has no room for.
+function finer(L, at, front, pose) {
+  return ({ g }) => {
+    const { width, height } = g.canvas, x0 = at.hx * 2, y0 = at.cy * 2, box = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+    g.save();
+    // Only ever paints on the figure, never round it.
+    g.globalCompositeOperation = 'source-atop';
+    // Lamp light from the upper left, cool shade to the lower right.
+    const light = g.createLinearGradient(width * .2, y0 - 24, width * .85, height);
+    light.addColorStop(0, 'rgba(255,226,170,.2)'); light.addColorStop(.45, 'rgba(255,226,170,0)'); light.addColorStop(1, 'rgba(44,24,92,.28)');
+    g.fillStyle = light; g.fillRect(0, 0, width, height);
+    if (front) {
+      const shut = ['blink', 'laugh', 'hug', 'love'].includes(pose);
+      for (const [i, x] of [x0 - 10, x0 + 6].entries()) {
+        // Soft round cheeks.
+        g.fillStyle = 'rgba(232,92,104,.2)'; g.beginPath(); g.ellipse(x + (i ? 5 : -1), y0 + 8, 5, 3, 0, 0, 7); g.fill();
+        if (shut || (pose === 'tease' && i === 1)) continue;
+        // An eye with a white, a round brown iris, a lash line and two points of light.
+        box(x - 1, y0 + 2, 6, 3, '#fdf3ea'); box(x, y0 + 1, 4, 1, '#fdf3ea'); box(x, y0 + 1, 4, 4, '#4a2a1c'); box(x + 1, y0, 2, 6, '#4a2a1c'); box(x + 1, y0 + 2, 2, 2, '#140a0c'); box(x, y0 - 1, 4, 1, '#2b1a18'); box(x - 1, y0, 1, 1, '#2b1a18'); box(x + 4, y0, 1, 1, '#2b1a18');
+        box(x + (i ? 2 : 0), y0 + 1, 2, 2, '#ffffff'); box(x + (i ? 0 : 3), y0 + 4, 1, 1, '#d9b8a0');
+      }
+      box(x0 - 2, y0 + 8, 3, 1, 'rgba(120,48,32,.45)'); box(x0 - 1, y0 + 5, 1, 3, 'rgba(255,240,224,.45)');
+      if (!['speak', 'laugh', 'whistle', 'scold', 'fuss', 'think', 'tease'].includes(pose) && !L.moustache) box(x0 - 2, y0 + 12, 3, 1, 'rgba(255,255,255,.4)');
+    }
+    g.restore();
+  };
 }
 
 function face(P, L, hx, cy, side, pose, frame) {
@@ -296,21 +326,32 @@ export function person(id, dir = 'down', frame = 0, pose = 'stand') {
   let hit = cache.get(key);
   if (hit) return hit;
   if (dir === 'right') hit = flip(person(id, 'left', frame, pose));
-  else { hit = canvas(W, H); paint(hit.getContext('2d', { willReadFrequently: true }), id, dir, frame, pose); outline(hit); }
+  else { hit = canvas(W, H); const at = paint(hit.getContext('2d', { willReadFrequently: true }), id, dir, frame, pose); outline(hit); hit.detail = finer(LOOK[id], at, dir === 'down', pose); }
   cache.set(key, hit);
   return hit;
+}
+// The same person at twice the size with the finer details, for wherever they are seen close.
+export function closeUp(id, frame = 0, pose = 'stand') {
+  const key = `close|${id}|${frame}|${pose}`;
+  if (!cache.has(key)) cache.set(key, remaster(person(id, 'down', frame, pose), false));
+  return cache.get(key);
 }
 // How tall someone is on screen, in sprite pixels, for tags and arrows.
 export const tallness = (id, pose = 'stand') => { const size = LOOK[id]?.size ?? 0, trunk = size > 12 ? 11 : 16; return pose === 'sit' ? 32 + trunk : H - 2 - size; };
 
-// Head and shoulders for cards, 40x40.
+// Head and shoulders for cards, 80x80.
 export function portrait(id) {
   const key = `portrait|${id}`;
   if (cache.has(key)) return cache.get(key);
-  const out = canvas(40, 40), g = out.getContext('2d'), size = LOOK[id].size ?? 0, box = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-  box('#5e3720', 0, 0, 40, 40); box(C.lime2, 2, 2, 36, 36); box(C.lime3, 2, 30, 36, 8);
-  g.drawImage(person(id), 0, size, W, 35, 3, 3, W, 35);
-  box('#5e3720', 0, 38, 40, 2);
+  const out = canvas(80, 80), g = out.getContext('2d'), size = LOOK[id].size ?? 0, box = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  box(0, 0, 80, 80, '#5e3720');
+  const wall = g.createRadialGradient(40, 28, 4, 40, 40, 52);
+  wall.addColorStop(0, '#fff0c9'); wall.addColorStop(1, '#e2a95c');
+  g.fillStyle = wall; g.fillRect(3, 3, 74, 74);
+  g.imageSmoothingEnabled = false;
+  // Close on the face: head and shoulders fill the frame.
+  g.drawImage(closeUp(id), 8, size * 2 + 3, 52, 52, 3, 3, 74, 74);
+  box(0, 77, 80, 3, '#5e3720');
   cache.set(key, out);
   return out;
 }

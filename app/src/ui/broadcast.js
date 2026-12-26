@@ -4,6 +4,7 @@ import { cover, wrap, READ } from './postcard.js';
 import { photoSrc } from './photo.js';
 import { programmeFor } from '../core/programmes.js';
 import { motif, reporter, lineUp } from './channel.js';
+import { backdrop, air, confetti, actor, snapshot } from './stage.js';
 
 const MAROON = '#7d1f2b', MARIGOLD = '#f5b63f', CREAM = '#fbf1da', NIGHT = '#1a1638', RED = '#c92532';
 
@@ -95,6 +96,21 @@ function studio(g, w, h, t) {
     const a = lon * Math.PI / 12 + t * .12, b = lat * Math.PI / 10, z = Math.cos(a) * Math.cos(b);
     if (z > 0) g.fillRect(w / 2 + Math.sin(a) * Math.cos(b) * r, h * .34 + Math.sin(b) * r, 1 + z * 2.5, 1 + z * 2.5);
   }
+}
+
+// Good news worth throwing confetti for.
+const CHEER = new Set(['cricket', 'topper', 'card']);
+
+// A story on its set. `area` is the height the picture has above the words.
+function onSet(g, w, h, f, area, u, tall) {
+  const { t, room } = f, who = f.stage.who;
+  backdrop(g, room, w, h, t);
+  if (CHEER.has(f.show)) confetti(g, w, area, u, t);
+  const other = f.stage.other;
+  if (other) actor(g, other, w * (tall ? (f.img ? .6 : .68) : .4), area + (tall ? 3 : 7) * u, area * (tall ? .6 : .76), u, t - .25);
+  actor(g, who, w * (tall ? .28 : .2), area + (tall ? 3 : 7) * u, area * (tall ? .66 : .84), u, t);
+  if (f.img) snapshot(g, f.img, w * (tall ? .59 : .66), area * (tall ? .3 : .42), w * (tall ? .44 : .27), f.sample ? 'Sample photo' : '', u, t, font);
+  air(g, w, area, u, t);
 }
 
 const soft = typeof document === 'undefined' ? null : document.createElement('canvas');
@@ -200,7 +216,9 @@ function sticker(g, text, x, y, width, u, on) {
 // frame: { img, headline, kicker, by, gag, gagOn, words, ticker, time, t, sample, live, small }
 export function drawNews(g, w, h, frame) {
   const programme = programmeFor(frame.show);
-  const extra = { programme, person: frame.person, cast: frame.cast };
+  // The set is used once its picture has arrived; until then the story is shown as before.
+  const room = frame.stage && !frame.small && cachedImage(frame.stage.room) || null;
+  const extra = { programme, person: room ? null : frame.person, cast: frame.cast, stage: room && frame.stage, room, show: frame.show };
   if (programme && frame.kicker === 'BREAKING NEWS') frame = { ...frame, kicker: programme.name };
   const { img, headline = '', kicker = '', by = '', gag = '', gagOn = 0, words = '', t = 0, sample, live = true, small } = frame;
   g.save();
@@ -215,15 +233,17 @@ function wide(g, w, h, f) {
   const { t, small } = f;
   const u = Math.min(h, w * .62) / 100 * (small ? 1.5 : 1);
   const foot = f.foot ?? 0, tickerH = small ? 5 * u : 5.6 * u, tickerY = h - foot - tickerH, pad = 3 * u;
-  if (f.img) photo(g, f.img, w, h, t); else studio(g, w, h, t);
+  const staged = f.stage?.who;
+  if (!staged) { if (f.room) { backdrop(g, f.room, w, h, t, .45); air(g, w, tickerY, u, t); } else if (f.img) photo(g, f.img, w, h, t); else studio(g, w, h, t); }
 
-  if (f.img) {
+  if (f.img || staged) {
     const size = (small ? 10.5 : 8.2) * u, inner = 2.8 * u, bar = 1.5 * u;
     const head = fit(g, f.headline, w - 2 * pad - bar - 2 * inner, 2, size, 800);
     const strapH = head.lines.length * head.size * 1.1 + 3.6 * u, strapY = tickerY - 2 * u - strapH;
-    const shade = g.createLinearGradient(0, strapY - 30 * u, 0, h);
+    if (staged) onSet(g, w, h, f, strapY - 6.6 * u, u, false);
+    const shade = g.createLinearGradient(0, strapY - (staged ? 12 : 30) * u, 0, h);
     shade.addColorStop(0, 'rgba(26,22,56,0)'); shade.addColorStop(1, 'rgba(26,22,56,.92)');
-    g.fillStyle = shade; g.fillRect(0, strapY - 30 * u, w, h - strapY + 30 * u);
+    g.fillStyle = shade; g.fillRect(0, strapY - (staged ? 12 : 30) * u, w, h - strapY + (staged ? 12 : 30) * u);
     const open = out((t - .15) / .45), strapW = (w - 2 * pad) * open;
     g.fillStyle = CREAM; g.fillRect(pad, strapY, strapW, strapH);
     g.fillStyle = MARIGOLD; g.fillRect(pad, strapY, Math.min(bar, strapW), strapH);
@@ -234,7 +254,7 @@ function wide(g, w, h, f) {
     const tabH = 6.6 * u, tabW = tab(g, f.kicker, pad, strapY - tabH, tabH, u, t, w * .7, f.programme?.accent, f.programme?.ink);
     if (f.person && !small) reporter(g, f.person, f.programme, pad, strapY - tabH - 2 * u, 25 * u, u, t, font);
     else if (f.by && !small && t > .4) chip(g, f.by, pad + tabW + 1.4 * u, strapY - .8 * u, 3 * u, u);
-    if (f.sample && !small) chip(g, 'Sample photo', w - pad - (f.foot ? 100 : 0), strapY - .8 * u, Math.max(11, 2.4 * u), u, true);
+    if (f.sample && !small && !staged) chip(g, 'Sample photo', w - pad - (f.foot ? 100 : 0), strapY - .8 * u, Math.max(11, 2.4 * u), u, true);
   } else {
     const head = fit(g, f.headline, w * .82, 2, 13 * u, 800), block = head.lines.length * head.size * 1.12;
     const y = (tickerY - block) / 2 + 3 * u;
@@ -264,22 +284,24 @@ function wide(g, w, h, f) {
 function tall(g, w, h, f) {
   const { t } = f, u = w / 100, pad = 5 * u;
   const foot = f.foot ?? 0, tickerH = 8 * u, tickerY = h - foot - tickerH;
-  const ph = (h - foot) * (h > w * 1.6 ? .6 : .62);
-  if (f.img) {
+  const staged = f.stage?.who, pictured = Boolean(f.img || staged);
+  const ph = (h - foot) * (staged && !f.words ? .73 : h > w * 1.6 ? .6 : .62);
+  if (pictured) {
     g.fillStyle = NIGHT; g.fillRect(0, 0, w, h);
-    photo(g, f.img, w, ph, t);
+    if (staged) { g.save(); g.beginPath(); g.rect(0, 0, w, ph); g.clip(); onSet(g, w, ph, f, ph - 9 * u, u, true); g.restore(); }
+    else photo(g, f.img, w, ph, t);
     const fade = g.createLinearGradient(0, ph - 22 * u, 0, ph);
     fade.addColorStop(0, 'rgba(26,22,56,0)'); fade.addColorStop(1, NIGHT);
     g.fillStyle = fade; g.fillRect(0, ph - 22 * u, w, 22 * u + 1);
-  } else studio(g, w, h, t);
+  } else if (f.room) { backdrop(g, f.room, w, h, t, .5); air(g, w, tickerY, u, t); } else studio(g, w, h, t);
 
   const room = tickerY - ph - 3 * u;
-  const head = fit(g, f.headline, w - 2 * pad, f.img ? 2 : 3, f.img ? 9 * u : 12 * u, 800);
+  const head = fit(g, f.headline, w - 2 * pad, pictured ? 2 : 3, pictured ? 9 * u : 12 * u, 800);
   const headH = head.lines.length * head.size * 1.12;
-  const top = f.img ? ph + 2.5 * u : Math.max(h * .3, (h - headH) / 2 - (f.words ? 16 * u : 0));
-  const mid = !f.img && !f.words, x = mid ? w / 2 : pad;
+  const top = pictured ? ph + 2.5 * u : Math.max(h * .3, (h - headH) / 2 - (f.words ? 16 * u : 0));
+  const mid = !pictured && !f.words, x = mid ? w / 2 : pad;
   g.textAlign = mid ? 'center' : 'left';
-  lines(g, head, x, top, 1.12, 800, f.img ? CREAM : '#fff7e6');
+  lines(g, head, x, top, 1.12, 800, pictured ? CREAM : '#fff7e6');
   g.fillStyle = MARIGOLD; g.fillRect(mid ? x - 8 * u : pad, top + headH + 2 * u, 16 * u, .9 * u);
   let y = top + headH + 5.5 * u;
   if (f.words) {
@@ -296,16 +318,16 @@ function tall(g, w, h, f) {
   if (f.kicker) {
     let at = pad;
     if (mid) { const k = fit(g, f.kicker, w - 2 * pad - 4.4 * u, 1, tabH * .56, 800); font(g, k.size, 800); at = (w - g.measureText(k.lines[0]).width - 4.4 * u) / 2; }
-    tab(g, f.kicker, at, (f.img ? ph : top - 2 * u) - tabH, tabH, u, t, w - 2 * pad, f.programme?.accent, f.programme?.ink);
+    tab(g, f.kicker, at, (pictured ? ph : top - 2 * u) - tabH, tabH, u, t, w - 2 * pad, f.programme?.accent, f.programme?.ink);
   }
-  if (f.programme && f.img) motif(g, f.programme, pad, top - .5 * u, w - 2 * pad, u * 1.1, t);
+  if (f.programme && pictured) motif(g, f.programme, pad, top - .5 * u, w - 2 * pad, u * 1.1, t);
   // The person the news is about, in the space under the headline.
   const space = tickerY - y - u;
   if (f.person && !f.words && space > 18 * u) reporter(g, f.person, f.programme, pad, tickerY - 2 * u, Math.min(space, 36 * u), u * 1.2, t, font);
   if (f.cast?.length && !f.words) lineUp(g, f.cast, w / 2, tickerY - 3 * u, Math.min(22 * u, tickerY - y - 8 * u), w - 2 * pad, u * 1.2, t);
-  if (f.words && f.by) chip(g, f.by, pad, (f.img ? ph : top - 2 * u) - tabH - 2 * u, 3.8 * u, u);
+  if (f.words && f.by) chip(g, f.by, pad, (pictured ? ph : top - 2 * u) - tabH - 2 * u, 3.8 * u, u);
   // Under the picture, clear of the answers that sit along its side.
-  if (f.sample && f.img) chip(g, 'Sample photo', f.person ? pad : w - pad, f.person ? ph - 12.5 * u : Math.min(y + 2 * u, ph + room), 3 * u, u, !f.person);
+  if (f.sample && f.img && !staged) chip(g, 'Sample photo', f.person ? pad : w - pad, f.person ? ph - 12.5 * u : Math.min(y + 2 * u, ph + room), 3 * u, u, !f.person);
   if (foot) { g.fillStyle = NIGHT; g.fillRect(0, h - foot, w, foot); }
   ticker(g, w, tickerY, tickerH, u, t, f.ticker, f.time);
   mark(g, w, u * 1.15, t, f.live);

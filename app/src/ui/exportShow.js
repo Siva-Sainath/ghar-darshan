@@ -1,7 +1,15 @@
 // Tonight's news as an upright video that any phone app can take. The sound goes into the file only,
 // never to the speakers, and every picture comes from the same drawing as the TV.
 import { drawNews, newsOf, toSend, whenLoaded } from './broadcast.js';
+import { stageOf } from './stage.js';
 import { soundOf } from '../voice/speech.js';
+
+// The set for one story. The store is fetched only when something is being made.
+async function onSet(story) {
+  if (story.picture) return null;
+  const { familyNow, nameOf, get } = await import('../state/store.js');
+  return stageOf(story, familyNow(), { look: get().look, name: nameOf });
+}
 import { VOICE_FOR } from '../core/director.js';
 
 const W = 1080, H = 1920;
@@ -70,7 +78,8 @@ export async function makeShowVideo({ items, family, silent = [], onProgress = (
       const lines = [{ text: story.anchor, role: 'tara', recorded: story.audio?.anchor }];
       if (story.sidekick && !silent.includes(role)) lines.push({ text: story.sidekick, role, recorded: story.audio?.sidekick, joke: true });
       for (const line of lines) line.buffer = await sound(line.text, line.role, line.recorded);
-      const frame = newsOf(story, { by: '' });
+      const frame = { ...newsOf(story, { by: '' }), stage: await onSet(story) };
+      if (frame.stage) await whenLoaded(frame.stage.room);
       prepared.push({ story, lines, frame, img: (await whenLoaded(frame.src)) || null });
       onProgress(.1 * (i + 1) / stories.length);
     }
@@ -147,7 +156,8 @@ export async function makeShowVideo({ items, family, silent = [], onProgress = (
 
 // One story as an upright picture, 1080 by 1350.
 export async function storyPicture(story, by) {
-  const frame = newsOf(story, { by });
+  const frame = { ...newsOf(story, { by }), stage: await onSet(story) };
+  if (frame.stage) await whenLoaded(frame.stage.room);
   await document.fonts.load("800 80px 'Anek Latin Variable'");
   await document.fonts.ready;
   const img = (await whenLoaded(frame.src)) || null;

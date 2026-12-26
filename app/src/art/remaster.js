@@ -12,7 +12,8 @@ const MATERIAL = {
 const isA = (kind, v) => MATERIAL[kind].some(k => rgb(C[k]) === v);
 const hash = (x, y) => Math.abs(((x * 374761393) ^ (y * 668265263)) % 97);
 
-export function remaster(src, inked = true, detail) {
+// A drawing may carry its own finer details, added once it has been doubled.
+export function remaster(src, inked = true, detail = src.detail) {
   const w = src.width, h = src.height, W = w * 2, H = h * 2;
   const from = new Uint32Array(src.getContext('2d').getImageData(0, 0, w, h).data.buffer);
   const at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : from[y * w + x]);

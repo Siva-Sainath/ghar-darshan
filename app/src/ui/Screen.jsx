@@ -31,7 +31,7 @@ export function NewsCanvas({ id, frame, gag = false, label, className = 'news' }
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; drawn = ''; }
       const frame = { ...next.frame, foot: (next.frame.foot ?? 0) * k, img: next.img, t: quiet ? 14 : (now - since) / 1000, gagOn: !gagAt ? 0 : quiet ? 1 : Math.min(1, (now - gagAt) / 520) };
       if (quiet) {
-        const key = JSON.stringify([next.id, next.frame, Boolean(next.img), frame.gagOn, w, h, fonts]);
+        const key = JSON.stringify([next.id, next.frame, Boolean(next.img), Boolean(next.frame.stage && cachedImage(next.frame.stage.room)), frame.gagOn, w, h, fonts]);
         if (key === drawn) return;
         drawn = key;
       }

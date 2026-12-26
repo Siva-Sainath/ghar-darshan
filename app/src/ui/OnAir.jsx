@@ -7,6 +7,8 @@ import { familyNow } from '../state/store.js';
 import { NewsCanvas } from './Screen.jsx';
 import { drawNews, newsOf, cachedImage } from './broadcast.js';
 import { personFor } from './channel.js';
+import { stageOf } from './stage.js';
+import { roomSrc } from '../core/stage.js';
 import { lookId } from './looks.js';
 import { photoSrc } from './photo.js';
 import { toldAlready } from '../state/telling.js';
@@ -95,11 +97,14 @@ export function Picture({ state, mark, style, foot = 0 }) {
     const react = show.beat === 'react' && show.reaction;
     const pose = show.speaker === story.by ? 'speak' : react ? REACT_POSE[react.kind] ?? 'laugh' : joke === story.id ? 'laugh' : 'stand';
     const person = id && personFor(sprite(id), nameOf(id), pose);
-    if (person) next = { ...next, frame: { ...next.frame, person } };
+    // A picture somebody really sent keeps the whole screen. Everything else is filmed in the house.
+    const stage = !story.picture && !story.video && stageOf(story, familyNow(), { look: state.look, name: nameOf, pose: pose === 'stand' ? undefined : pose });
+    if (person) next = { ...next, frame: { ...next.frame, person, ...(stage && { stage }) } };
   } else if (!onAir) {
     // Between shows, everyone in tonight's news stands in the studio.
     const ids = [...new Set(tonight(state).map(x => x.story.by).filter(id => id !== 'desk'))].slice(0, 6);
-    next = { ...next, frame: { ...next.frame, cast: ids.map(id => personFor(sprite(id), nameOf(id), 'wave')).filter(Boolean) } };
+    // They stand in their own living room.
+    next = { ...next, frame: { ...next.frame, stage: { room: roomSrc(`${familyNow().home}-living`) }, cast: ids.map(id => personFor(sprite(id), nameOf(id), 'wave')).filter(Boolean) } };
   }
 
   const video = onAir && !old && story.video;

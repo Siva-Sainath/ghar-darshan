@@ -1,0 +1,97 @@
+// The news filmed inside the family's own house: their room behind, the sender standing in it, the photo as a
+// snapshot beside them, and a little life in the air. Drawn on the same canvas as the rest of the news.
+import { closeUp, LOOK } from '../art/people.js';
+import { stageFor, roomSrc } from '../core/stage.js';
+import { personFor } from './channel.js';
+import { lookId } from './looks.js';
+
+// What a story needs to be staged. `look` is whatever people have chosen to wear.
+export function stageOf(story, family, { look = {}, name = id => id, pose } = {}) {
+  const sprites = Object.fromEntries(Object.keys(family.sprites).map(id => [id, lookId(family.sprites[id], look[id])]));
+  const at = stageFor(story, { home: family.home, sprites });
+  const id = story.by && story.by !== 'desk' ? story.by : story.people?.find(p => p !== 'desk');
+  const other = at.other && personFor(sprites[at.other] ?? at.other, name(at.other), 'stand');
+  return { room: roomSrc(at.room), who: at.who && personFor(at.who, name(id), pose ?? at.pose), other };
+}
+
+const clamp = v => Math.max(0, Math.min(1, v));
+const settle = v => 1 + 2.7 * (clamp(v) - 1) ** 3 + 1.7 * (clamp(v) - 1) ** 2;
+// A number that looks random but is the same every frame.
+const chance = (i, k) => Math.abs(Math.sin(i * 127.1 + k * 311.7) * 43758.5453) % 1;
+
+// The room, slowly pushed in on, and pixel sharp.
+export function backdrop(g, room, w, h, t, dim = .16) {
+  const zoom = 1.04 + .08 * clamp(t / 16), scale = Math.max(w / room.width, h / room.height) * zoom;
+  const wide = room.width * scale, high = room.height * scale;
+  g.save(); g.imageSmoothingEnabled = false;
+  g.drawImage(room, (w - wide) / 2, Math.min(0, Math.max(h - high, h * .5 - high * .56)), wide, high);
+  g.fillStyle = `rgba(26,22,56,${dim})`; g.fillRect(0, 0, w, h);
+  g.restore();
+}
+
+// Warm motes rising through the lamplight.
+export function air(g, w, h, u, t) {
+  g.save();
+  for (let i = 0; i < 22; i++) {
+    const rise = (t * (.012 + chance(i, 1) * .02) + chance(i, 2)) % 1;
+    const x = chance(i, 3) * w + Math.sin(t * .5 + i) * 2 * u, y = h * (1 - rise);
+    g.globalAlpha = Math.sin(rise * Math.PI) * (.25 + .5 * chance(i, 4));
+    g.fillStyle = '#ffdf9a'; g.fillRect(x, y, (.3 + chance(i, 5) * .5) * u, (.3 + chance(i, 5) * .5) * u);
+  }
+  g.restore();
+}
+
+// Good news gets thrown in the air.
+export function confetti(g, w, h, u, t) {
+  if (t > 3.2 || t < .2) return;
+  g.save(); g.globalAlpha = clamp((3.2 - t) / .8);
+  const colours = ['#ffc648', '#e8517a', '#8fd06a', '#6fc3ff', '#fff6e2'];
+  for (let i = 0; i < 60; i++) {
+    const s = t - .2, side = chance(i, 1) < .5 ? -1 : 1;
+    const x = w / 2 + side * (chance(i, 2) * w * .5) * (1 - Math.exp(-s * 2.2)) + Math.sin(s * 6 + i) * u;
+    const y = h * .5 - chance(i, 3) * h * .55 * (1 - Math.exp(-s * 3)) + s * s * h * .09;
+    g.save(); g.translate(x, y); g.rotate(s * (3 + chance(i, 4) * 5) + i);
+    g.fillStyle = colours[i % colours.length]; g.fillRect(-u * .7, -u * .35, u * 1.4, u * .7 * Math.abs(Math.cos(s * 5 + i)) + .2 * u);
+    g.restore();
+  }
+  g.restore();
+}
+
+// The whole person, feet on `floor`, `high` pixels for a grown-up. They step up into view, breathe and blink.
+export function actor(g, who, x, floor, high, u, t) {
+  if (!who || !LOOK[who.sprite]) return;
+  const moving = who.pose !== 'stand', blink = !moving && (t + who.sprite.length * .7) % 3.4 < .14;
+  const art = closeUp(who.sprite, moving ? Math.floor(t * 4) % 2 : 0, blink ? 'blink' : who.pose);
+  const scale = high / 108, wide = art.width * scale, tall = art.height * scale;
+  const up = (1 - settle((t - .1) / .55)) * high * .25, breath = Math.sin(t * 2.1) * high * .004;
+  g.save();
+  g.globalAlpha = clamp((t - .05) / .25);
+  const lamp = g.createRadialGradient(x, floor - high * .55, 0, x, floor - high * .55, high * .7);
+  lamp.addColorStop(0, 'rgba(255,208,140,.3)'); lamp.addColorStop(1, 'rgba(255,208,140,0)');
+  g.fillStyle = lamp; g.fillRect(x - high * .7, floor - high * 1.25, high * 1.4, high * 1.4);
+  g.imageSmoothingEnabled = false;
+  g.shadowColor = 'rgba(14,6,30,.55)'; g.shadowBlur = 2.5 * u; g.shadowOffsetX = 1.2 * u;
+  g.drawImage(art, x - wide / 2, floor - 118 * scale + up + breath, wide, tall);
+  g.restore();
+}
+
+// The photo, as something pinned up beside them. `font` sets the type.
+export function snapshot(g, img, x, y, wide, label, u, t, font) {
+  const k = settle((t - .55) / .45);
+  if (t < .55) return;
+  const border = wide * .04, high = wide * .68, foot = wide * .13;
+  g.save();
+  g.translate(x, y); g.rotate(.045 + Math.sin(t * 1.1) * .008); g.scale(.6 + .4 * k, .6 + .4 * k);
+  g.globalAlpha = clamp((t - .55) / .2);
+  g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 3 * u; g.shadowOffsetY = 1.4 * u;
+  g.fillStyle = '#fbf1da'; g.fillRect(-wide / 2, -(high + foot) / 2, wide, high + foot);
+  g.shadowColor = 'transparent';
+  const inner = wide - 2 * border, room = high - border, ratio = Math.max(inner / img.width, room / img.height);
+  const sw = inner / ratio, sh = room / ratio;
+  g.imageSmoothingEnabled = true;
+  g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, -wide / 2 + border, -(high + foot) / 2 + border, inner, room);
+  if (label) { font(g, foot * .48, 700); g.fillStyle = '#4a1420'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, 0, (high + foot) / 2 - foot / 2); }
+  // A strip of tape holding it up.
+  g.fillStyle = 'rgba(255,214,130,.75)'; g.fillRect(-wide * .12, -(high + foot) / 2 - wide * .025, wide * .24, wide * .06);
+  g.restore();
+}
