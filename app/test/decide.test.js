@@ -67,7 +67,10 @@ test('what has no screen of its own goes to the nearest thing that is built', ()
   assert.strictEqual(said('let us cook together', 'activity').open, 'cook');
   assert.strictEqual(said('light a diya', 'activity').do, 'diya');
   assert.strictEqual(said('decorate the house', 'decorate').do, 'diya');
-  assert.strictEqual(said('the newspaper', 'newspaper').open, 'see');
+  assert.strictEqual(said('the newspaper', 'newspaper').open, 'paper');
+  for (const words of ['newspaper', 'Paper.', 'read the paper', 'show me the family newspaper', 'akhbar please']) assert.strictEqual(shortcut(words), 'newspaper', words);
+  // News about a paper is not a request for ours.
+  assert.strictEqual(shortcut('I found my paper under the sofa'), null);
 });
 
 test('with no server the word matcher stands in', () => {

@@ -12,7 +12,7 @@ import actions from '../data/actions.json' with { type: 'json' };
 
 export const SURE = { act: .7, ask: .4 };
 // The screens that are built.
-export const SCREENS = ['rooms', 'poo', 'tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who', 'tell', 'miss', 'compose', 'notes', 'cook', 'picture', 'pictures', 'prank', 'say'];
+export const SCREENS = ['rooms', 'poo', 'tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who', 'tell', 'miss', 'compose', 'notes', 'cook', 'picture', 'pictures', 'prank', 'say', 'paper'];
 
 const BY_CARD = { tv: 'news', radio: 'radio', see: 'quiet', paper: 'newspaper', year: 'year', react: 'react', cook: 'cooking', study: 'advice', person: 'call', everyone: 'who', court: 'activity', decorate: 'decorate', needs: 'comfort', quiet: 'hush' };
 const ASK = {
@@ -20,8 +20,7 @@ const ASK = {
   react: 'to answer the story', gift: 'to leave a gift', support: 'to send some love', cooking: 'help with cooking', advice: 'some advice',
   call: 'to call someone', who: 'to see who is free', tell: 'to tell them something', picture: 'to share a picture', pictures: 'to see the family pictures', prank: 'to play a prank', miss: 'to tell me what you miss', activity: 'to do something together', decorate: 'to decorate', comfort: 'to make this easier', home: 'to go back',
 };
-// There is no printed family newspaper yet, so tonight's news to read stands in. Change this when there is one.
-const NEWSPAPER = { say: 'Here is tonight’s news, to read.', open: 'see' };
+const NEWSPAPER = { say: 'Here is the family newspaper.', open: 'paper' };
 const SHARE = /^\s*(?:please\s+)?(?:tell|message)\s+(?:everyone|everybody|the family|all)(?:\s+that)?\b[:,]?\s*/i;
 
 // Words that need no help to understand.
@@ -36,6 +35,8 @@ export function shortcut(words) {
   if (/^(home|go home|back|go back|close|all rooms)$/.test(t)) return 'home';
   if (/^(open |show )?(my |the )?settings$/.test(t)) return 'settings';
   if (/^tell (them|someone) something$/.test(t)) return 'tell';
+  // Asking for the paper by name needs nobody to work it out.
+  if (/^((read|open|show)( me)? )?((the|my|our) )?(family )?(news ?paper|paper|akhbaa?r)( please)?$/.test(t)) return 'newspaper';
   if (/\b(share|send|add|put up)\b.*\b(pictures?|photos?|pics?)\b/.test(t)) return 'picture';
   if (/\bpranks?\b/.test(t)) return 'prank';
   if (/^what (do|did) you miss\??$/.test(t)) return 'miss';
