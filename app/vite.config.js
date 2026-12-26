@@ -9,11 +9,12 @@ const localApi = () => ({
     Object.assign(process.env, { SARVAM_LIMIT: '5000' }, loadEnv(server.config.mode, process.cwd(), 'SARVAM_'));
     server.middlewares.use('/api', async (req, res, next) => {
       const name = req.url.split('?')[0].slice(1);
-      if (req.method !== 'POST' || !/^[a-z]+$/.test(name)) return next();
+      if (!['GET', 'POST'].includes(req.method) || !/^[a-z]+$/.test(name)) return next();
       const chunks = [];
       for await (const c of req) chunks.push(c);
-      const { POST } = await server.ssrLoadModule(`/api/${name}.js`);
-      const out = await POST(new Request(`http://local/api/${name}`, { method: 'POST', headers: req.headers, body: Buffer.concat(chunks) }));
+      const handler = (await server.ssrLoadModule(`/api/${name}.js`))[req.method];
+      if (!handler) return next();
+      const out = await handler(new Request(`http://local${req.originalUrl}`, { method: req.method, headers: req.headers, ...(req.method === 'POST' && { body: Buffer.concat(chunks) }) }));
       res.statusCode = out.status;
       out.headers.forEach((v, k) => res.setHeader(k, v));
       res.end(Buffer.from(await out.arrayBuffer()));

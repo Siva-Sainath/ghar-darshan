@@ -20,6 +20,7 @@ import Pictures, { NewPicture } from './Pictures.jsx';
 import Prank from './Prank.jsx';
 import Say from './Say.jsx';
 import Invite from './Invite.jsx';
+import PooCall from './PooCall.jsx';
 import { compose } from '../core/together.js';
 import { jarsFor } from '../core/cooking.js';
 import { nameOf, familyNow } from '../state/store.js';
@@ -47,5 +48,6 @@ export const CARDS = {
   compose: { title: card => compose(card.type, card.id).title, Body: Compose },
   notes: { title: 'Left for you', Body: Notes },
   easy: { title: 'Settings', line: 'Change anything. Or just tell me.', Body: Settings },
+  poo: { title: 'Poo is calling', Body: PooCall },
   who: { title: 'Who is holding this?', line: 'Each person sees news about the others.', Body: Who },
 };

@@ -1,0 +1,129 @@
+import { useEffect, useReducer, useRef, useState } from 'react';
+import { voice, watchAs, sharePicture, tonight, membersOf, familyNow, nameOf } from '../state/store.js';
+import { step, told, RINGING, LINES } from '../core/poocall.js';
+import { listen } from '../voice/listen.js';
+import { liveSettings, liveCall } from '../voice/call.js';
+import Face from '../ui/Face.jsx';
+import Icon from '../ui/Icon.jsx';
+import './cards.css';
+
+// Poo, from the made-up Raichands, rings Dadi. Dadi talks, and what she says becomes family news.
+export default function PooCall({ state, app }) {
+  const [s, send] = useReducer(step, RINGING);
+  const [typed, setTyped] = useState(''), [note, setNote] = useState(''), [theirs, setTheirs] = useState(''), [news, setNews] = useState('');
+  const hang = useRef(null), live = useRef(undefined), quiet = useRef(new AbortController());
+  const dadi = state.viewer === 'dadi';
+  const say = text => voice.say({ text, role: 'poo' }, quiet.current.signal);
+
+  useEffect(() => {
+    quiet.current = new AbortController();
+    liveSettings().then(config => { live.current = config; });
+    return () => { quiet.current.abort(); hang.current?.(); };
+  }, []);
+
+  // Her line is spoken, then she listens. In a live call the agent does its own talking.
+  useEffect(() => {
+    if (!s.line) return;
+    let here = true;
+    say(s.line).then(async () => {
+      if (!here) return;
+      send({ type: 'said' });
+      if (s.at === 'done' && news) await say(`And here’s one for you. ${news}`);
+    });
+    return () => { here = false; };
+  }, [s.line, s.at === 'done']);
+
+  useEffect(() => {
+    if (s.at !== 'listening' && s.at !== 'listening2') return;
+    setNote('');
+    const stop = listen({
+      onInterim: setNote, onLevel: () => {},
+      onWords: (meaning, heard) => send({ type: 'heard', text: heard?.said ?? meaning, meaning }),
+      // With no microphone or no server, she waits for typed words.
+      onFail: why => (why === 'silent' ? send({ type: 'silent' }) : setNote('I can’t hear you here. Type it instead.')),
+    });
+    hang.current = () => stop.cancel();
+    return () => stop.cancel();
+  }, [s.at]);
+
+  useEffect(() => {
+    if (s.at !== 'thinking') return;
+    fetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ said: told(s) }), signal: AbortSignal.timeout(10_000) })
+      .then(res => (res.ok ? res.json() : {})).catch(() => ({}))
+      .then(out => send({ type: 'followup', question: out.question }));
+  }, [s.at]);
+
+  async function answer() {
+    voice.unlock();
+    if (!dadi) watchAs('dadi');
+    const config = live.current;
+    if (!config) return send({ type: 'answer' });
+    send({ type: 'answer', live: true });
+    try {
+      hang.current = await liveCall(config, { onTurn: text => send({ type: 'turn', text }), onLine: setTheirs, onEnd: () => send({ type: 'over' }) });
+    } catch {
+      // No live line just now: the same call, a step at a time.
+      live.current = null;
+      send({ type: 'fallback' });
+    }
+  }
+
+  function hangUp() {
+    quiet.current.abort();
+    hang.current?.();
+    send({ type: 'hangup' });
+  }
+
+  function type(e) {
+    e.preventDefault();
+    if (!typed.trim()) return;
+    send({ type: 'heard', text: typed.trim() });
+    setTyped('');
+  }
+
+  function choose(to) {
+    if (to !== 'keep') {
+      const sent = sharePicture({ to, words: told(s) });
+      if (!sent.ok) return setNote(sent.about ? `That’s big news about ${sent.about.map(nameOf).join(' and ')}. They should be the one to tell it.` : sent.why);
+    }
+    setNote(to === 'keep' ? 'I’ve kept it to myself. It went nowhere.' : '');
+    // One piece of news back. `tonight` never holds news about Dadi.
+    const item = tonight(state).map(x => x.story).find(x => x.by !== 'dadi');
+    setNews(item?.anchor ?? '');
+    send({ type: 'choose', to });
+  }
+
+  if (familyNow(state).id !== 'raichand') return <p className="huge-text">Poo only rings the Raichands.</p>;
+  const hearing = s.at === 'listening' || s.at === 'listening2';
+  const others = membersOf(state).filter(m => m.id !== 'dadi');
+  return (
+    <div className="say">
+      <Face id="poo" size={120} />
+      {s.at === 'ringing' && <>
+        <p className="huge-text" role="status"><b>Poo is ringing Dadi…</b></p>
+        <p className="by">Poo here is an AI helper with a Sarvam voice. The family is made up.</p>
+        <div className="say-main"><button type="button" className="btn primary big" onClick={answer}><Icon name="phone" size={24} />{dadi ? 'Answer' : 'Answer as Dadi'}</button></div>
+      </>}
+      {s.at === 'stopped' && <p className="huge-text" role="status">Call ended. Nothing was sent.</p>}
+      {s.at === 'live' && <p className="huge-text" role="status">{theirs || 'You’re on the line. Say hello.'}</p>}
+      {s.line && <p className="huge-text" role="status">“{s.line}”</p>}
+      {s.at === 'thinking' && <p role="status">One moment.</p>}
+      {hearing && <>
+        <p className="by" role="status">{note || 'Listening. Talk now.'}</p>
+        <form className="tell" onSubmit={type}><input aria-label="Or type what Dadi says" placeholder="I made mango pickle today" maxLength={300} value={typed} onChange={e => setTyped(e.target.value)} /><button type="submit" className="btn">Send</button></form>
+      </>}
+      {s.words.length > 0 && <p className="slip">You said: “{told(s)}”</p>}
+      {s.at === 'choosing' && <div className="choices">
+        <button type="button" className="btn primary" onClick={() => choose('all')}>Everyone</button>
+        {others.map(m => <button type="button" key={m.id} className="btn small" onClick={() => choose(m.id)}>Only {m.name}</button>)}
+        <button type="button" className="btn small" onClick={() => choose('keep')}>Keep it with me</button>
+      </div>}
+      {s.at !== 'listening' && s.at !== 'listening2' && note && <p className="note" role="alert">{note}</p>}
+      {s.at === 'done' && <>
+        {news && <p className="slip">{news}</p>}
+        <button type="button" className="btn primary big" onClick={() => app.open('person', { person: 'yash' })}>Call Yash</button>
+      </>}
+      {s.at !== 'done' && s.at !== 'stopped' && <button type="button" className="btn hangup" onClick={hangUp}>Hang up</button>}
+    </div>
+  );
+}
