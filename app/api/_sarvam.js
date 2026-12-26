@@ -21,11 +21,17 @@ export async function sarvam(path, init, cost = .1, tries = 3) {
   } catch { return { error: json({ error: 'sarvam is slow or down' }, 504) }; }
 }
 
+// Sarvam 105B on Token Factory (/v2). If that ever refuses a request, the older address answers it instead.
+export async function completions(body) {
+  const ask = path => sarvam(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const first = await ask('/v2/chat/completions');
+  return first.error?.status === 502 ? ask('/v1/chat/completions') : first;
+}
+
 // One question to Sarvam 105B, answered as a small object of the shape asked for. Null when it can't.
 export async function chat(system, user, shape, size = 400) {
   const schema = { type: 'object', properties: shape, required: Object.keys(shape), additionalProperties: false };
-  const { data } = await sarvam('/v1/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ model: 'sarvam-105b-conversations', temperature: 0.2, max_tokens: size, response_format: { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema } },
-      messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }) });
+  const { data } = await completions({ model: 'sarvam-105b-conversations', temperature: 0.2, max_tokens: size, response_format: { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema } },
+      messages: [{ role: 'system', content: system }, { role: 'user', content: user }] });
   try { return JSON.parse(data.choices[0].message.content); } catch { return null; }
 }

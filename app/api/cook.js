@@ -1,6 +1,6 @@
 // A question while cooking, answered by Sarvam 105B in two short sentences.
 import { guard } from './_guard.js';
-import { sarvam, json } from './_sarvam.js';
+import { completions, json } from './_sarvam.js';
 import { unsafe, twoSentences, CANT } from '../src/core/cooking.js';
 
 const RULES = 'You help someone cooking a family recipe at home. Answer in at most two short sentences of plain, everyday English. Use the recipe given. If you are not sure, begin with "I am guessing:". Never judge allergy, illness or whether food is safe to eat; say to ask someone they trust.';
@@ -15,7 +15,7 @@ export async function POST(request) {
   if (unsafe(question)) return json({ answer: CANT });
   const body = { model: 'sarvam-105b-conversations', temperature: 0.2, max_tokens: 160,
     messages: [{ role: 'system', content: RULES }, { role: 'user', content: `Recipe: ${title}\n${lines.join('\n')}\n\nQuestion: ${question.trim()}` }] };
-  const { data, error } = await sarvam('/v1/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const { data, error } = await completions(body);
   if (error) return error;
   const answer = twoSentences(data.choices?.[0]?.message?.content ?? '');
   return answer ? json({ answer }) : json({ error: 'no answer' }, 502);

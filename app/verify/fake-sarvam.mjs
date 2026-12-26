@@ -29,14 +29,15 @@ function answer(body) {
   } else if (keys.includes('said')) {
     const lang = /into (\w+), the way/.exec(system)?.[1];
     out.said = LINES[lang] ?? 'I made mango pickle today.';
-  } else if (keys.includes('english')) out.english = 'Mango pickle was made at home today.';
+  } else if (keys.includes('question')) out.question = 'Was it mango or lime?';
+  else if (keys.includes('english')) out.english = 'Mango pickle was made at home today.';
   for (const k of keys) if (!(k in out)) out[k] = k === 'wrong' ? false : 'none';
   return JSON.stringify(out);
 }
 
 export const PRODUCTS = {
   '/speech-to-text': 'Saaras', '/v2/dictate': 'Dictate', '/voices/clone': 'Voice cloning', '/translate': 'Mayura',
-  '/v1/chat/completions': 'Sarvam 105B', '/text-to-speech': 'Bulbul', '/v2/systemone': 'Sarvam Prism', '/doc-ai/v1/job': 'Document AI',
+  '/v2/chat/completions': 'Sarvam 105B', '/v1/chat/completions': 'Sarvam 105B', '/text-to-speech': 'Bulbul', '/v2/systemone': 'Sarvam Prism', '/doc-ai/v1/job': 'Document AI',
 };
 export const productOf = path => PRODUCTS[Object.keys(PRODUCTS).find(p => path.startsWith(p))] ?? `unknown ${path}`;
 
@@ -61,7 +62,7 @@ export function installSarvam(log, { live = false, fail = () => false } = {}) {
     if (path === '/voices/clone') return json({ audio_b64: mp3 });
     if (path === '/text-to-speech') return json({ audios: [mp3] });
     if (path === '/translate') return json({ translated_text: body.output_script === 'roman' ? 'Khaana khaya?' : LINES[CODES[body.target_language_code]] });
-    if (path === '/v1/chat/completions') return json({ choices: [{ message: { content: answer(body) } }] });
+    if (path.endsWith('/chat/completions')) return json({ choices: [{ message: { content: answer(body) } }] });
     if (path === '/v2/systemone') {
       const choice = ACTIONS.find(([r]) => r.test(body.state))?.[1] ?? 'unclear';
       return json({ answers: { a: { choice, probabilities: { [choice]: 0.93 } } } });
