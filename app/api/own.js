@@ -13,7 +13,7 @@ wrong: true if extra or missing is not none, if a different person does somethin
 
 const RULES = (name, said) => `Put what this person said to their family into ${name}, the way ${name} speakers talk at home. They are speaking, so keep "I" and "we" as they said it.
 Say exactly the same things, with the same names and numbers. Add nothing and leave nothing out. Translate the meaning; never spell the original's sounds in another script. Write numbers as digits.
-${PICKLE.test(said) ? 'Putting avakaya or achaar means making pickle, not planting it. ' : ''}Keep the names of dishes, and pick one word for each thing: never two joined by a slash or by "or".
+${PICKLE.test(said) ? 'The pickle they speak of was made at home, not planted or merely set down. Name it once, by one name. ' : ''}Keep the names of dishes, and pick one word for each thing: never two joined by a slash or by "or".
 When they call to someone (Ammamma, Nani, Dadi, Achan, Bebe and the like), keep that very word, written by its sound. It never becomes another relative, such as mother, and never becomes an exclamation such as "Oh my".
 Calling a younger person nanna, kanna, amma, beta or raja is a pet name. Put it as a pet name too, such as "dear", never as father or mother.`;
 
