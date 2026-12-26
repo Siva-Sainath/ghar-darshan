@@ -26,7 +26,9 @@ export async function POST(request) {
   const sound = /^data:audio\/wav;base64,([A-Za-z0-9+/=]+)$/.exec(typeof clip === 'string' ? clip : '')?.[1];
   if (!sound || sound.length > 900_000 || typeof text !== 'string' || !text.trim() || text.length > 600 || !TONGUES[to]) return json({ error: 'a short recording and its words, please' }, 400);
   let said = null;
-  for (let go = 0; go < 3 && !said; go++) {
+  // The whole request has 45 seconds, and the voice still has to be made, so no new attempt starts late.
+  const began = Date.now();
+  for (let go = 0; go < 3 && !said && Date.now() - began < 14_000; go++) {
     const out = (await chat(RULES(TONGUES[to].name, text), `${typeof she === 'boolean' ? `The speaker is a ${she ? 'woman' : 'man'}.\n` : ''}They said: ${text.trim()}`, { said: { type: 'string' } }, 600))?.said?.trim().replace(/^(.{12,}?)\s+\1$/s, '$1');
     // The same numbers, in the right letters, or not at all.
     if (out && out.length <= 900 && !out.includes('/') && (to === 'en' ? plainEnglish(out) : wellWritten(out, to)) && digitsIn(text).every(n => digitsIn(out).includes(n))

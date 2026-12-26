@@ -37,7 +37,7 @@ export function wellWritten(text, tongue) {
 }
 
 // Is it really English, or another language spelled in English letters? English can't go far without its small words.
-const SMALL = new Set('a an the i we you he she it they my our your his her their me us him them is are was were am be been do did does have has had will can to of in on at for from with and but so not this that there when what how who'.split(' '));
+const SMALL = new Set('a an the i we you he she it they my our your his her their me us him them is are was were am be been do did does have has had will can to of in on at for from with and but so not this that there when what how who today tonight yesterday tomorrow made make got get came went home new good very all some just now here'.split(' '));
 export function plainEnglish(text) {
   const words = text.toLowerCase().match(/[a-z’']+/g) ?? [];
   return words.length > 0 && !needsReading(text) && words.filter(w => SMALL.has(w)).length / words.length >= .1;

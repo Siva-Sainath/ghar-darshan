@@ -50,6 +50,6 @@ export const CARDS = {
   compose: { title: card => compose(card.type, card.id).title, Body: Compose },
   notes: { title: 'Left for you', Body: Notes },
   easy: { title: 'Settings', line: 'Change anything. Or just tell me.', Body: Settings },
-  poo: { title: 'Poo is calling', Body: PooCall },
+  poo: { title: 'Family calls', Body: PooCall },
   who: { title: 'Who is holding this?', line: 'Each person sees news about the others.', Body: Who },
 };

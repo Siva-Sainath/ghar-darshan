@@ -1,5 +1,14 @@
 {
  "actions": {
+  "settings": {
+   "means": "Open settings: bigger text, contrast, language, sound"
+  },
+  "help": {
+   "means": "Asks what they can say or what this home can do"
+  },
+  "hint": {
+   "means": "Wants a hint, or to find the hidden secrets, easter eggs or pranks in the house"
+  },
   "walk": {
    "means": "Go or walk to a room of the house: living room, kitchen, memories or archive, evening chai, the dog's courtyard"
   },

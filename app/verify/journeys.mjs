@@ -95,7 +95,7 @@ export const JOURNEYS = [
     id: 'poo-calls', feature: 'Poo rings Dadi and what Dadi says becomes news', products: ['Saaras', 'Sarvam 105B', 'Bulbul'],
     async run(t) {
       await t.comeHome();
-      await t.ask('who is free'); await t.click('Let Poo make a call'); await t.shot('ringing');
+      await t.ask('who is free'); await t.click('Someone is ringing'); await t.shot('who is ringing'); await t.click(/Poo is ringing Dadi/); await t.shot('ringing');
       await t.click('Answer as Dadi'); await t.sees(/what happened at home today/); await t.shot('asking');
       await t.reached('Saaras', 30000); await t.sees(/mango or lime/, 30000); await t.shot('follow up');
       await t.button(/^Everyone$/).waitFor({ timeout: 30000 }); await t.shot('who hears');
