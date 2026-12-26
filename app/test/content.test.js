@@ -8,6 +8,8 @@ import { mayAir } from '../src/core/bulletin.js';
 import { peopleIn } from '../src/core/feed.js';
 import { PRANKS, checkPicture, picturesFor } from '../src/core/share.js';
 import { LOOK } from '../src/art/people.js';
+import { programmeFor } from '../src/core/programmes.js';
+import { VOICE_FOR } from '../src/core/director.js';
 
 const photos = new URL('../public/photos/', import.meta.url);
 const credits = readFileSync(new URL('CREDITS.txt', photos), 'utf8');
@@ -65,6 +67,18 @@ test('pictures and pranks go between real people and keep surprises', () => {
   }
   const own = familyOf('own', customFamily({ name: 'The Raos', home: 'south', city: 'Kochi', you: { name: 'Ravi', sex: 'm' }, people: [{ id: 'a', name: 'Sita', is: 'mother' }] }));
   assert.deepStrictEqual([own.pictures, own.pranks], [[], []]);
+});
+
+// Raichand stories are on the tape programme, which has no programme card of its own (unchanged); the rule is for the other families.
+test('every story of the other families has a programme of its own, with a voice', () => {
+  for (const f of all.filter(f => f.id !== 'raichand')) {
+    const shows = [...new Set(f.stories.map(s => s.show))];
+    assert.ok(shows.length >= 4, `${f.id} has ${shows.length} programmes: ${shows}`);
+    for (const show of shows) {
+      assert.ok(programmeFor(show), `${f.id}: no programme for ${show}`);
+      assert.ok(VOICE_FOR[show], `${f.id}: no voice for ${show}`);
+    }
+  }
 });
 
 test('each viewer has five stories or more to watch', () => {

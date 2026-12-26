@@ -2,7 +2,7 @@
 import { mayAir, relatedTape } from './bulletin.js';
 import { episodeFor } from './episode.js';
 
-export const VOICE_FOR = { cricket: 'bunty', truck: 'bunty', matchbox: 'bunty', topper: 'bunty', missing: 'bunty', board: 'station', card: 'station', tape: 'album', tender: 'tara' };
+export const VOICE_FOR = { cricket: 'bunty', truck: 'bunty', matchbox: 'bunty', topper: 'bunty', missing: 'bunty', board: 'station', card: 'station', tape: 'album', tender: 'tara', pets: 'bunty', farm: 'station', music: 'album', tech: 'bunty', house: 'station' };
 const OFF = { at: 'off', story: null, beat: null, line: '', speaker: null, justIn: false, tape: null, why: '', reaction: null, own: null };
 
 export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
