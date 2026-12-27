@@ -921,3 +921,45 @@ test('three phones talking at once: every voice arrives once, in one order, and 
   expect([...a.errors, ...b.errors, ...c.errors]).toEqual([]);
   for (const p of [a, b, c]) await p.context.close();
 });
+
+// The whole idea in one go: said by voice on one phone, seen in the house and heard on the news on the other, which calls.
+test('the dog tore the sofa: said by voice, the house shows it on both phones, Dadi hears it, and can call', async ({ browser }, info) => {
+  test.setTimeout(180_000);
+  const store = redis(), handle = homeApi({ env: ENV, send: store.send });
+  const [a, b] = [await phone(browser, info, handle), await phone(browser, info, handle)];
+  const base = info.project.use.baseURL;
+  await a.context.route('**/api/hear', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ text: 'The dog tore the sofa.', by: 'Dictate' }) }));
+  await a.page.goto(base);
+  await a.click(/^Open this on another phone/);
+  await a.click(/^Open this on another phone/);
+  await expect(a.page.getByRole('img', { name: 'A code that opens the home as Dadi' })).toBeVisible();
+  const { keys } = (await a.kept()).homes.raichand;
+  await b.page.goto(inviteLink(base, { family: 'raichand', as: 'dadi', key: keys.dadi }));
+  await b.click(/^Come in as/);
+  await expect(inside(b.page)).toBeVisible();
+  await a.click(/^Back$/);
+  await a.click(/Watch tonight/);
+  await a.click(/^Back/);
+
+  await a.click(/^Tell family/);
+  await a.click(/^Start talking/);
+  await a.page.waitForTimeout(1500);
+  await a.click(/^Stop/);
+  await a.click(/^Send to everyone/);
+  await expect(a.page.getByText(/Your family can hear you now/)).toBeVisible({ timeout: 15_000 });
+  await shot(a, info, 'sofa-1-sent');
+  await a.click(/^Close/);
+  for (const [p, name] of [[a, 'rahul'], [b, 'dadi']]) {
+    await expect(p.page.getByText(/^Torn sofa, right here/)).toBeVisible({ timeout: 20_000 });
+    await p.page.waitForTimeout(1200);
+    await shot(p, info, `sofa-2-${name}`);
+  }
+  await b.click(/^Watch it$/);
+  await expect(b.page.locator('.tvwords').getByText(/tore the sofa/i).first()).toBeVisible({ timeout: 40_000 });
+  await shot(b, info, 'sofa-3-news');
+  await b.click(/^Call Rahul/);
+  await expect(b.page.locator('.card').getByRole('button', { name: /^Call Rahul/ })).toBeVisible();
+  await shot(b, info, 'sofa-4-call');
+  expect([...a.errors, ...b.errors]).toEqual([]);
+  for (const p of [a, b]) await p.context.close();
+});

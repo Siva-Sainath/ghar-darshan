@@ -198,13 +198,15 @@ export function Picture({ state, mark, style, foot = 0, side = 0, head = 0 }) {
 }
 
 // The words, large, under the set, with the show's two buttons.
-export function Caption({ state, style, more, onMore, onTell, note }) {
+export function Caption({ state, style, more, onMore, onTell, onCall, note }) {
   const show = useShow();
   const { story, tape } = show;
   const onAir = ['story', 'replay'].includes(show.at) && story;
   const idle = show.at === 'idle' || show.at === 'off';
   // In the big show a line stays on screen for a breath after it is said, and still says whose it was.
   const who = show.speaker ?? (show.at === 'part' ? show.part.beats[show.beat]?.by : null);
+  // Somebody's own news can be rung about while it is told. The way out is still at the top, and by asking.
+  const call = onCall && onAir && !['desk', state.viewer].includes(story.by) && story.by;
   const teller = who && (PRESENTERS[who]?.name ?? nameOf(who));
   return (
     <div className={show.at === 'cold' ? 'caption cold-open' : 'caption'} style={style}>
@@ -222,7 +224,8 @@ export function Caption({ state, style, more, onMore, onTell, note }) {
           ? <>{onTell && <button type="button" className="btn primary" onClick={onTell}><Icon name="mic" size={24} />Now tell them something</button>}
             <button type="button" className={onTell ? 'btn' : 'btn primary'} onClick={watchAgain}><Icon name="play" size={24} />Watch again</button></>
           : <><button type="button" className="btn primary" aria-describedby="up-next" onClick={() => director.skip()}><Icon name="next" size={24} />Next</button>
-            <button type="button" className="btn" onClick={() => director.stop()}><Icon name="stop" size={24} />Stop</button></>}
+            {call ? <button type="button" className="btn" onClick={() => onCall(call)}><Icon name="phone" size={24} />Call {nameOf(call)}</button>
+              : <button type="button" className="btn" onClick={() => director.stop()}><Icon name="stop" size={24} />Stop</button>}</>}
         <button type="button" className="btn more" aria-expanded={more} onClick={onMore}>{more ? 'Close' : 'Answer or send'}</button>
       </div>
     </div>

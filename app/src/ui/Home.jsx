@@ -60,12 +60,17 @@ export default function Home({ away, aside, room, homeStyle, cast, still, memori
     const kinds = events.map(e => e.kind), before = seenEvents.current;
     seenEvents.current = kinds;
     const fresh = before && events.find(e => !before.includes(e.kind));
-    if (!fresh || still) return;
+    if (!fresh) return;
     const where = fresh.room === 'all' ? 'all over the house' : fresh.room === room ? 'right here' : `in the ${ROOM_NAMES[fresh.room]?.toLowerCase() ?? 'house'}`;
     setNews(`${EVENTS[fresh.kind].label}, ${where}. The house shows what the family tells it.`);
+  }, [JSON.stringify(events)]);
+  // It waits for whatever is open to be closed, so it is said when the room can be seen.
+  const hidden = away || covered || Boolean(aside);
+  useEffect(() => {
+    if (!news || hidden) return;
     const t = setTimeout(() => setNews(null), 7000);
     return () => clearTimeout(t);
-  }, [JSON.stringify(events)]);
+  }, [news, hidden]);
   useLayoutEffect(() => { home.current.set({ room, home: homeStyle, view: facing, moved, cast, memories, city, dogs, events, prank }); }, [room, homeStyle, facing, moved, city, dogs, prank, JSON.stringify(cast), still, memories, JSON.stringify(events)]);
 
   // Real photos for the frames, the floor and the memory doors, loaded once each.
@@ -131,7 +136,7 @@ export default function Home({ away, aside, room, homeStyle, cast, still, memori
       ))}
       {arranging && !away && <Arrange room={room} pieces={pieces} onLook={x => home.current?.look(x)} />}
     </main>
-    {news && !away && <p className="happened" role="status">{news}</p>}
+    {news && !hidden && <p className="happened" role="status">{news}</p>}
     </>
   );
 }

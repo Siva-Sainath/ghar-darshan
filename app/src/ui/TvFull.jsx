@@ -157,7 +157,7 @@ export default function TvFull({ state, app, handed, cold, under, mark, onMark, 
               <button type="button" className="btn small more" aria-expanded={more} onClick={onMore}>{more ? 'Close' : 'Send it on'}</button>
             </div>
           </div>
-        ) : show.at !== 'off' && <Caption state={state} more={more} onMore={onMore} note={whose || unready} />}
+        ) : show.at !== 'off' && <Caption state={state} onCall={onCall} more={more} onMore={onMore} note={whose || unready} />}
       </div>
     </section>
   );
