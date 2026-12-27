@@ -13,7 +13,7 @@ test('a change asked for in so many words is understood on the device', () => {
     ['Make it a village house.', 'home:village'], ['show me the haveli', 'home:north'], ['I want a south Indian house', 'home:south'], ['change the house to a city flat', 'home:modern'],
     ['house in the hills', 'home:hills'], ['try the chawl', 'home:chawl'], ['show me another home', 'home:next'], ['change the house', 'home:next'], ['give me my own house back', 'home:own'],
     ['Can you make the words bigger?', 'words:bigger'], ['smaller letters', 'words:smaller'], ['mute', 'sound:off'], ['turn the sound on', 'sound:on'], ['speak slowly', 'pace:slow'],
-    ['stop the animations', 'motion:still'], ['big buttons', 'buttons:big'], ['speak in Telugu', 'tongue:te'], ['tell me the news in Hindi', 'tongue:hi'], ['change it back', 'undo:last'],
+    ['stop the animations', 'motion:still'], ['big buttons', 'buttons:big'], ['speak in Telugu', 'tongue:te'], ['talk to me in Tamil from now on', 'tongue:ta'], ['tell me the news in Hindi', 'tongue:hi'], ['change it back', 'undo:last'],
   ]) assert.equal(changeIn(words), change, words);
 });
 

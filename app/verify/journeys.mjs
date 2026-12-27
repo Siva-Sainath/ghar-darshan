@@ -88,6 +88,16 @@ export const JOURNEYS = [
     },
   },
   {
+    id: 'many-things', feature: 'Several things asked in one breath, with a named prank and a named day', products: [],
+    async run(t) {
+      await t.comeHome();
+      await t.ask('play the monkey prank on Rohan and then show me the train memory');
+      await t.sees('Ready for Rohan'); await t.shot('monkey chosen for Rohan');
+      await t.ask('do it'); await t.sees('waiting for Rohan'); await t.shot('prank set');
+      await t.click('Next'); await t.sees('Dadi feeds the whole coach'); await t.shot('train memory');
+    },
+  },
+  {
     id: 'tv-voice', feature: 'Speak to the home while the news is on (Saaras)', products: [],
     async run(t) {
       // The stand-in always hears one sentence, so the words are set here.

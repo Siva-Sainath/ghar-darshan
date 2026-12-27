@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { familyNow, membersOf, nameOf, playPrank, watchAs, set, get } from '../state/store.js';
 import { PRANKS } from '../core/share.js';
 import { secretsFor } from '../core/eggs.js';
@@ -9,13 +9,20 @@ import Face from '../ui/Face.jsx';
 export default function Prank({ state, app, card }) {
   const people = membersOf(state).filter(p => p.id !== state.viewer && !state.noPranks.includes(p.id));
   const [to, setTo] = useState(people.find(p => p.id === card.to)?.id ?? null);
-  const [kind, setKind] = useState(null);
+  const [kind, setKind] = useState(PRANKS[card.prank] ? card.prank : null);
   const [words, setWords] = useState('');
   const [done, setDone] = useState(null);
   const [note, setNote] = useState('');
   const secrets = secretsFor(familyNow(state).id, state.viewer), got = secrets.filter(e => state.eggs.includes(e.id));
   const mine = state.pranks.filter(p => p.from === state.viewer).slice(-4).reverse();
   const [busy, setBusy] = useState(false);
+  // Asked for by voice while this is already open.
+  useEffect(() => {
+    if (people.some(p => p.id === card.to)) { setTo(card.to); setDone(null); }
+    if (PRANKS[card.prank]) { setKind(card.prank); setDone(null); }
+  }, [card.to, card.prank]);
+  // "Do it" is the yes that sets it up.
+  useEffect(() => { if (card.command === 'go' && to && kind && !done && !busy) play(); }, [card.stamp]);
   async function play() {
     // The loudspeaker needs its Hindi first. With no words of yours, or no server, it has a line of its own.
     setBusy(true);

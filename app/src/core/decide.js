@@ -7,13 +7,15 @@ import { peopleIn } from './feed.js';
 import { findTell, findMiss, isPrivate, compose } from './together.js';
 import { placeIn, roomNamed } from './places.js';
 import { changeIn } from './changes.js';
+import { prankIn, memoryIn } from './tasks.js';
+import { withPerson } from './memories.js';
 import { touches } from './audience.js';
 import { secretsFor } from './eggs.js';
 import actions from '../data/actions.json' with { type: 'json' };
 
 export const SURE = { act: .7, ask: .4 };
 // The screens that are built.
-export const SCREENS = ['rooms', 'poo', 'tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who', 'tell', 'miss', 'compose', 'notes', 'cook', 'picture', 'pictures', 'prank', 'say', 'paper'];
+export const SCREENS = ['rooms', 'poo', 'tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who', 'tell', 'miss', 'compose', 'notes', 'cook', 'picture', 'pictures', 'prank', 'say', 'paper', 'memory'];
 
 const BY_CARD = { tv: 'news', radio: 'radio', see: 'quiet', paper: 'newspaper', year: 'year', react: 'react', cook: 'cooking', study: 'advice', person: 'call', everyone: 'who', court: 'activity', decorate: 'decorate', needs: 'comfort', quiet: 'hush' };
 const ASK = {
@@ -28,6 +30,8 @@ const SHARE = /^\s*(?:please\s+)?(?:tell|message)\s+(?:everyone|everybody|the fa
 export function shortcut(words) {
   const t = words.trim().toLowerCase().replace(/’/g, "'").replace(/[.!?]+$/, '');
   if (/^(help|help me|what can i (do|say)( here)?|what do i say|what can you do)$/.test(t)) return 'help';
+  // "Show me the monkey prank on Rohan" is one of yours to play, not a secret to find.
+  if (/\bprank\b/.test(t) && prankIn(t)) return 'prank';
   // Looking for what the house is hiding, as against playing a prank of your own.
   if (/\b(hint|easter eggs?)\b|\b(find|where|any|show)\b.*\b(pranks?|secrets?)\b|^(the )?secrets?$/.test(t)) return 'hint';
   if (/^(who('s| is) (ringing|calling)( me)?|(answer|pick up)( the)? (phone|call)|let poo (make a call|ring))$/.test(t)) return 'calls';
@@ -36,6 +40,7 @@ export function shortcut(words) {
   if (changeIn(t)) return 'change';
   const place = placeIn(t);
   if (place) return place.room ? 'walk' : place.screen;
+  if (/\b(show|open|see|play)\b.*\b(memory (of|from|with|about)|(train|sea|beach|rain|diwali|hills?) (memory|trip|day))\b/.test(t)) return 'year';
   if (/^(home|go home|back|go back|close|all rooms)$/.test(t)) return 'home';
   if (/^(open |show )?(my |the )?settings$/.test(t)) return 'settings';
   if (/^tell (them|someone) something$/.test(t)) return 'tell';
@@ -64,7 +69,7 @@ function local(words, members, viewer) {
 const asking = (words, pick) => ({ say: 'Who should hear this?', open: 'say', params: { words, pick } });
 
 // What an action means for this house, today.
-function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir = false, room = 'living', family, found = [], pick = {} }) {
+function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir = false, room = 'living', family, found = [], memories = [], pick = {} }) {
   // Sarvam 105B may already know who and where, from "my grandmother" or from another language.
   const named = (pick.person !== viewer && pick.person) || (peopleIn(words, members, viewer).find(id => id !== viewer) ?? null);
   const name = id => members.find(m => m.id === id)?.name;
@@ -117,8 +122,16 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
       return named ? { say: `Tell ${name(named)}.`, open: 'compose', params: { type: 'tell', id: 'miss-you', person: named } } : { say: 'What do you miss?', open: 'miss' };
     }
     case 'picture': return { say: 'Choose a picture. Then one line about it.', open: 'picture', params: { to: named ?? 'all', about: /\b(moti|dog)\b/.test(t) ? 'moti' : undefined } };
-    case 'pictures': return { say: 'Here are the family’s pictures.', open: 'pictures' };
-    case 'prank': return { say: named ? `Poor ${name(named)}. Which one?` : 'Who’s it for?', open: 'prank', params: { to: named } };
+    case 'pictures': {
+      // "That day on the train" is a page of the album, not the latest pictures.
+      const id = memoryIn(words, memories);
+      return id ? plan('year', { words, members, viewer, memories }) : { say: 'Here are the family’s pictures.', open: 'pictures' };
+    }
+    case 'prank': {
+      // Named or not, it is still only set up by their own yes.
+      const prank = prankIn(words);
+      return { say: prank && named ? `Ready for ${name(named)}. Say “do it”, or tap Set it up.` : named ? `Poor ${name(named)}. Which one?` : 'Who’s it for?', open: 'prank', params: { to: named, prank } };
+    }
     case 'settings': return { say: 'Here are your settings.', open: 'easy' };
     case 'chat': return { say: 'Here are the family updates.', open: 'chat' };
     // Nothing is told from here. The next screen asks who should hear it.
@@ -144,7 +157,12 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
       return { say: `${name(who)} would be a good one to ask.`, offer: line(`See when to call ${name(who)}`, who) };
     }
     case 'newspaper': return NEWSPAPER;
-    case 'year': return { say: 'Tap a year to look back.', do: 'go', room: 'archive' };
+    case 'year': {
+      const id = memoryIn(words, memories), theirs = named ? withPerson(memories, named) : [];
+      if (id) return { say: `Here’s ${memories.find(m => m.id === id).title}, ${memories.find(m => m.id === id).year}.`, open: 'memory', params: { id } };
+      if (theirs.length) return { say: `Here’s a day with ${name(named)}.`, open: 'memory', params: { id: theirs.at(-1).id, with: named } };
+      return { say: 'Tap a year to look back.', do: 'go', room: 'archive' };
+    }
     case 'activity':
       if (/\b(diya|lamp)\b/.test(t)) return lamp;
       if (/\b(prank|trick)\b/.test(t)) return plan('prank', { words, members, viewer });

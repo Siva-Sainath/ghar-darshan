@@ -56,7 +56,7 @@ const PLAIN = [
 
 // The change asked for in so many words, or null. Anything said less plainly is left to Sarvam 105B.
 export function changeIn(words) {
-  const t = String(words).trim().toLowerCase().replace(/’/g, "'").replace(/[.!?।]+$/, '').replace(/^(?:(?:please|can you|could you|now|hey) )+/, '').replace(/ please$/, '');
+  const t = String(words).trim().toLowerCase().replace(/’/g, "'").replace(/[.!?।]+$/, '').replace(/^(?:(?:please|can you|could you|now|hey) )+/, '').replace(/(?: please| from now(?: on)?)+$/, '');
   const plain = PLAIN.find(([, re]) => re.test(t));
   if (plain) return plain[0];
   const style = Object.keys(HOMES).find(id => home(id).some(re => re.test(t)));

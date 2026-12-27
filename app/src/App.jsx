@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { decide, shortcut } from './core/decide.js';
 import { changeTo } from './core/changes.js';
+import { tasksIn } from './core/tasks.js';
+import { allMemories } from './core/memories.js';
 import { askAction, homeFor } from './voice/ask.js';
 import { mayAir } from './core/bulletin.js';
 import { listen } from './voice/listen.js';
@@ -192,8 +194,21 @@ export default function App() {
       setVoiceState('success');
       return say(`Heard: “${tidy(words)}”.`);
     }
+    // "Do it" sets up the prank that is chosen on the screen.
+    if (card?.name === 'prank' && /^(yes,? )?(do it|set it up|go ahead|send it)[.!]?$/i.test(words.trim())) {
+      setCard(c => ({ ...c, command: 'go', stamp: Date.now() }));
+      return setVoiceState('success');
+    }
+    if (/^(stop|cancel|never ?mind)[.!]?$/i.test(words.trim())) setQueue([]);
     const egg = wordSecret(words, familyNow().id, get().viewer);
     if (egg) { setVoiceState('success'); return reveal(egg); }
+    // Several jobs in one breath are done one at a time.
+    const [first, ...later] = tasksIn(words, membersOf(get()), get().viewer);
+    setQueue([]);
+    const rest = later.map(task => ({ words: task, heard: heard && { said: task, tongue: heard.tongue } }));
+    await work(first ?? words, later.length && heard ? { said: first, tongue: heard.tongue } : heard, n, rest);
+  }
+  async function work(words, heard, n, rest = []) {
     setVoiceState('thinking');
     const quoted = heard?.said ?? words, tongue = heard?.tongue ?? 'en';
     say(`Heard: “${tidy(quoted)}”. One moment.`);
@@ -203,7 +218,8 @@ export default function App() {
     const answer = short && (tongue === 'en' || short === 'private') ? null : await askAction(words, { ...homeFor(membersOf(get()), get().viewer), said: quoted, tongue });
     if (n !== asked.current) return;
     const onAir = card?.name === 'tv' && ['story', 'replay'].includes(director.get().at);
-    carryOut(decide({ words, answer, members: membersOf(get()), viewer: get().viewer, cooks: familyNow().cooks, advisers: familyNow().advisers, onAir, room: at, family: familyNow().id, found: get().eggs }), words, { spoken: Boolean(heard), quoted, tongue, reply: answer?.reply });
+    carryOut(decide({ words, answer, members: membersOf(get()), viewer: get().viewer, cooks: familyNow().cooks, advisers: familyNow().advisers, onAir, room: at, family: familyNow().id, found: get().eggs, memories: allMemories(familyNow(), get().memories) }), words, { spoken: Boolean(heard), quoted, tongue, reply: answer?.reply, later: rest });
+    setQueue(rest);
   }
   // Voice first: what you said out loud is answered out loud, unless what opens has a voice of its own.
   function answerAloud(text, tongue) {
@@ -242,9 +258,26 @@ export default function App() {
       }
     }
     if (out.then) return carryOut(out.then, words, how);
-    say(`Heard: “${tidy(quoted)}”. ${reply}`, offered);
+    // With more to do, the rest waits for this screen to be closed, or for a tap.
+    const next = how.later?.[0]?.words;
+    say(`Heard: “${tidy(quoted)}”. ${reply}${next ? ` Next: “${tidy(next)}”.` : ''}`, next ? { label: 'Next', run: () => step.current() } : offered);
     aloud(reply);
   }
+  const [queue, setQueue] = useState([]);
+  // A step that opened nothing goes straight on; one that opened a screen waits until it is closed.
+  const step = useRef(null);
+  step.current = () => {
+    const [task, ...rest] = queue;
+    if (!task) return;
+    setQueue([]);
+    work(task.words, task.heard, ++asked.current, rest);
+  };
+  useEffect(() => {
+    if (card || !queue.length) return;
+    // Long enough to see what the last one did and hear it said.
+    const t = setTimeout(() => step.current(), 2500);
+    return () => clearTimeout(t);
+  }, [card, queue]);
   // A change to the home shows at once, and can be taken back.
   const undone = useRef(null);
   function changeHome(out, words, how) {
