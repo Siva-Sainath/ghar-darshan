@@ -189,6 +189,8 @@ export const JOURNEYS = [
   {
     id: 'hindi-tv', feature: 'Watch the news in your own language', products: ['Sarvam 105B', 'Bulbul'],
     async run(t) {
+      // The short news, put into Hindi as it goes out. The big show has its own recordings in Hindi.
+      await t.page.addInitScript(() => { globalThis.GHAR_READY_TONGUES = ['en']; });
       await t.comeHome({ prefs: { rahul: { tongue: 'hi' } } });
       await t.menu(/^News$/); await t.page.locator('.tvwords').waitFor();
       await t.reached('Sarvam 105B'); await t.shot('opening in hindi');

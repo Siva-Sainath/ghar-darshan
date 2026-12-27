@@ -137,7 +137,7 @@ test('notices are offered back in the room, never over the ending, which is in t
   await type(page, 'what is the news');
   await expect(page.locator('.tvfull canvas.news')).toBeVisible();
   await toTheEnd(page);
-  await expect(page.locator('.tvfull canvas.news')).toHaveAttribute('aria-label', /आज रात घर पर\. अभी के लिए बस इतना/);
+  await expect(page.locator('.tvfull canvas.news')).toHaveAttribute('aria-label', /आज रात घर पर\. अभी के लिए बस इतना/, { timeout: 20_000 }); // once Tara has said goodbye
   await page.waitForTimeout(500);
   await expect(page.getByText(/Shall I tell you/)).toHaveCount(0);
   await button(page, /^Back/).click();
