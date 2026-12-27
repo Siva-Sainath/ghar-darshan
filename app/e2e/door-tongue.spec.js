@@ -16,3 +16,12 @@ test('the evening news follows the door’s language', async ({ page }) => {
   await page.getByRole('button', { name: 'आज की ख़बरें देखें' }).click();
   await expect(page.locator('[lang="hi"]').filter({ hasText: /[\u0900-\u097F]{3}/ }).first()).toBeVisible({ timeout: 30_000 });
 });
+
+test('the English door does not fetch the Hindi letters', async ({ page }) => {
+  const asked = [];
+  page.on('request', r => asked.push(r.url()));
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'हिन्दी में' })).toBeVisible();
+  await page.waitForTimeout(1500);
+  expect(asked.filter(u => /devanagari/.test(u))).toEqual([]);
+});

@@ -85,6 +85,8 @@
 .arrival { background: linear-gradient(90deg, transparent 45%, rgb(40 8 20 / .5)); }
 .arrival .board { border-radius: 200px 200px 24px 24px; padding-top: 58px; }
 .arrival h1 { color: var(--brand); }
+/* The phone's own letters: our Devanagari font is 250 KB, too much to fetch for one word on an English door. */
+.arrival .door-tongue:lang(hi) { font-family: system-ui, sans-serif; }
 .arrival h1::after { content: ''; display: block; width: 120px; height: 10px; margin: 8px auto 0; background: radial-gradient(circle, #f0961e 0 4px, transparent 5px) center / 20px 10px repeat-x; }
 @media (max-width: 759px) { .arrival .board { border-radius: 110px 110px 22px 22px; padding-top: 34px; } .arrival h1::after { margin-top: 4px; height: 8px; } }
 .way, .ways button, .feedback, .clocks, .top .clock { background: rgb(84 18 36 / .92); box-shadow: inset 0 0 0 1.5px rgb(233 185 72 / .6), 0 4px 12px rgb(10 5 25 / .35); }
