@@ -5,6 +5,7 @@ import { closeUp, LOOK } from '../art/people.js';
 import { cover, READ, TITLE } from './postcard.js';
 import { programmeFor } from '../core/programmes.js';
 import { cachedImage, fitText, ticker } from './broadcast.js';
+import { confetti } from './stage.js';
 import { photoSrc } from './photo.js';
 
 const MAROON = '#7d1f2b', MARIGOLD = '#f5b63f', CREAM = '#fbf1da', NIGHT = '#1a1638', RED = '#c92532', INK = '#35191b';
@@ -763,7 +764,74 @@ function turn(g, s) {
   return {};
 }
 
-const PAINT = { phone, live, teases, title: titleCard, bumper, round, weather, letters, turn };
+// ---- good news, told with their yes ----
+// The photograph whole, the stamp under it, and then who it is and what they said. Nothing lies on the hands or
+// the face.
+function justin(g, s) {
+  const { w, f, px, top, bottom, t } = s, b = f.big, who = b.who;
+  const floor = bottom - 34 * px, high = floor - top, m = (s.wide ? 24 : 12) * px;
+  const picture = img(b.photo), ratio = picture ? picture.width / picture.height : 1.5;
+  const stampSize = (s.wide ? 40 : 28) * px, stampRoom = stampSize * 2.5, tagRoom = (s.wide ? 46 : 36) * px;
+  // Wide: the photograph on the left and them on the right. Upright: one above the other.
+  const across = s.wide ? w * .56 : w - 2 * m, down = s.wide ? high - tagRoom - m : high - tagRoom - stampRoom - 150 * px;
+  const pw = Math.max(80 * px, Math.min(across, down * ratio)), ph = pw / ratio;
+  const photo = { x: s.wide ? m + (across - pw) / 2 : (w - pw) / 2, y: top + tagRoom + (s.wide ? (high - tagRoom - m - ph) / 2 : 0), w: pw, h: ph };
+  const side = s.wide ? { x: m * 2 + across, y: top, w: w - across - 3 * m, h: high } : { x: m, y: photo.y + ph, w: w - 2 * m, h: floor - photo.y - ph };
+  const art = layer(`justin ${b.photo} ${w}x${s.h} ${top} ${bottom} ${Boolean(picture)}`, w, s.h, c => {
+    haveli(c, w, s.h, s.unit, s.head + 2 * px);
+    const rim = 7 * px;
+    shadowed(c, 18 * px, 8 * px, () => box(c, photo.x - rim, photo.y - rim, pw + 2 * rim, ph + 2 * rim, 12 * px, CREAM));
+    shot(c, b.photo, photo.x, photo.y, pw, ph);
+    sampleTag(c, photo.x + pw - 8 * px, photo.y + ph - 8 * px, 13 * px, true);
+    tag(c, b.title, s.wide ? m : photo.x - rim, top, (s.wide ? 24 : 18) * px, RED);
+  });
+  g.drawImage(art, 0, 0);
+
+  const stampY = s.wide ? top + stampRoom * .55 : side.y + stampRoom * .55;
+  // Their face in a round window, and beside it what they sent.
+  const noteSize = 18 * px, noteHigh = noteSize * 1.75;
+  const room = { y: s.wide ? stampY + stampRoom * .55 : side.y + stampRoom, h: 0 };
+  room.h = floor - room.y - noteHigh - 14 * px;
+  const r = Math.max(30 * px, Math.min(s.wide ? side.w * .24 : w * .17, room.h * (s.wide ? .34 : .5)));
+  const face = s.wide
+    ? { x: side.x + side.w / 2, y: room.y + r }
+    : { x: m + r * 1.1, y: room.y + room.h / 2 };
+  const card = s.wide
+    ? { x: side.x, y: face.y + r * 1.25, w: side.w, h: room.h - r * 2.25 }
+    : { x: face.x + r * 1.3, y: room.y, w: w - face.x - r * 1.3 - m, h: room.h };
+  g.save();
+  g.fillStyle = MARIGOLD; g.beginPath(); g.arc(face.x, face.y, r * 1.08, 0, 7); g.fill();
+  g.beginPath(); g.arc(face.x, face.y, r, 0, 7); g.clip();
+  g.fillStyle = '#8e2f4c'; g.fillRect(face.x - r, face.y - r, 2 * r, 2 * r);
+  stand(g, who.id, face.x, face.y + r * 1.12, r * 2.02, 58, mood(who.id, t, false, s.still, 'love'));
+  g.restore();
+
+  const quote = `“${b.words}”`, pad = 12 * px;
+  let size = (s.wide ? 34 : 26) * px, said = fit(g, quote, card.w - 2 * pad, 4, size);
+  while (said.lines.length * said.size * 1.25 + 40 * px > card.h && size > 18 * px) { size *= .93; said = fit(g, quote, card.w - 2 * pad, 4, size); }
+  const cardHigh = said.lines.length * said.size * 1.25 + 44 * px, cardY = s.wide ? card.y : card.y + Math.max(0, (card.h - cardHigh) / 2);
+  box(g, card.x, cardY, card.w, cardHigh, 14 * px, CREAM);
+  text(g, who.name, card.x + pad, cardY + 18 * px, 18 * px, RED, { weight: 800 });
+  said.lines.forEach((line, i) => text(g, line, card.x + pad, cardY + 34 * px + (i + .5) * said.size * 1.25, said.size, INK, { weight: 800 }));
+  // How it came to be told.
+  if (b.note) {
+    font(g, noteSize, 600);
+    const wide = Math.min(g.measureText(b.note).width + noteSize * 1.4, w - 2 * m), x = s.wide ? side.x + (side.w - wide) / 2 : (w - wide) / 2, y = floor - noteHigh - 8 * px;
+    box(g, x, y, wide, noteHigh, noteHigh / 2, 'rgba(26,22,56,.86)');
+    text(g, b.note, x + wide / 2, y + noteHigh / 2, noteSize, CREAM, { weight: 600, align: 'center', max: wide - noteSize });
+  }
+  // The stamp has a band of its own, clear of the hands and the face.
+  const stampX = s.wide ? side.x + side.w / 2 : w / 2;
+  if (b.stamp) {
+    font(g, stampSize, 900);
+    const fits = Math.min(1, (side.w - 16 * px) / (g.measureText(b.stamp.words).width + stampSize * 1.6));
+    stamp(g, b.stamp.words, stampX, stampY, stampSize * fits, s.still ? 1 : clamp((t - b.stamp.after) / .35));
+  }
+  if (!s.still) confetti(g, w, floor, 5 * px, t);
+  return { photo, person: { x: face.x - r, y: face.y - r, w: 2 * r, h: 2 * r }, stamp: { x: stampX - side.w / 2, y: stampY - stampSize, w: side.w, h: stampSize * 2 } };
+}
+
+const PAINT = { phone, live, teases, title: titleCard, bumper, round, weather, letters, turn, justin };
 const TICKER = ['Ghar Darshan, the news from your own home', 'Seen something funny today? Tell everyone', 'A call home takes two minutes'].join('     •     ');
 
 // The fonts the big titles use are not on any page until one is drawn, so ask for them once.

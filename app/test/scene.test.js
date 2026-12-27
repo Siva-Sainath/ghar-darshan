@@ -13,11 +13,16 @@ const part = (id, viewer = 'rahul') => parts(viewer).find(p => p.id === id);
 const scene = (p, beat, speaker = p.beats[beat].by, at = 'part') => sceneFor({ at, part: p, beat, speaker, line: p.beats[beat].text }, { people: f.people, clocks });
 
 test('each part has its own kind of picture', () => {
-  const kinds = Object.fromEntries(parts('rahul').filter(p => p.kind !== 'cold' && p.kind !== 'story').map(p => [p.id, scene(p, 0).kind]));
-  assert.deepStrictEqual(kinds, { teases: 'teases', case: 'live', yash: 'phone', wardrobe: 'live', turn: 'turn', weather: 'weather', sport: 'phone', round: 'round', letters: 'letters', kicker: 'live' });
-  // Their own message and a story told as news keep the pictures the news already has.
+  const kinds = Object.fromEntries(parts('rahul').filter(p => p.kind !== 'cold').map(p => [p.id, scene(p, 0).kind]));
+  assert.deepStrictEqual(kinds, { teases: 'teases', case: 'live', yash: 'phone', wardrobe: 'live', turn: 'turn', weather: 'weather', sport: 'phone', justin: 'justin', round: 'round', letters: 'letters', kicker: 'live' });
+  // Their own message, and news the family has really sent, keep the pictures the news already has.
   assert.strictEqual(sceneFor({ at: 'cold', part: part('cold'), beat: 0 }, { people: f.people, clocks }), null);
-  assert.strictEqual(scene(part('justin'), 0), null);
+  assert.strictEqual(sceneFor({ at: 'part', part: { ...part('justin'), sent: true, beats: [] }, beat: 0 }, { people: f.people, clocks }), null);
+});
+test('good news told with a yes has their photograph, their face, their words and the stamp', () => {
+  const s = scene(part('justin'), 2, 'tara');
+  assert.deepStrictEqual([s.photo, s.who.id, s.words, s.stamp.words, s.headline, s.note], ['sweet-hands.jpg', 'poo', 'He asked. I said yes!!', 'SHE SAID YES!', 'Poo is engaged!', 'Poo said we may tell you']);
+  assert.deepStrictEqual(s.photos, ['sweet-hands.jpg']);
 });
 test('a photograph holds until the next one in the same part, and each is a real file', () => {
   const p = part('case');

@@ -7,24 +7,29 @@ export function localTime(clocks, city) {
   return { time: clockWords(h * 60 + m), night: h < 6 || h >= 19 };
 }
 
-const kindOf = (part, beat) => (part.kind === 'phone' && part.quiet ? 'letters' : part.kind === 'teases' && !part.beats[beat].photo ? 'title' : part.kind);
+const kindOf = (part, beat) => (part.kind === 'story' ? 'justin' : part.kind === 'phone' && part.quiet ? 'letters' : part.kind === 'teases' && !part.beats[beat].photo ? 'title' : part.kind);
 
 export function sceneFor({ at, part, beat, speaker, line }, { people, clocks }) {
-  if (!part || !['part', 'between'].includes(at) || part.kind === 'cold' || (part.kind === 'story' && at === 'part')) return null;
+  // News the family has really sent has no script, and keeps the pictures the news already has.
+  if (!part || !['part', 'between'].includes(at) || part.kind === 'cold' || part.sent) return null;
   const empty = { id: part.id, show: part.show, title: part.title, quiet: Boolean(part.quiet), photos: part.beats.flatMap(b => b.photo ?? []), talking: null, photo: null, ticker: false, hard: false, stamp: null, behind: null };
   // The title card on the way into a part. Quiet news has none.
   if (at === 'between') return { ...empty, kind: 'bumper', words: part.quiet ? '' : part.title };
   const said = part.beats.slice(0, beat + 1), now = part.beats[beat], kind = kindOf(part, beat);
-  const person = people.find(p => p.id === (part.caller ?? part.reporter));
+  // Good news told with a yes: their photograph, their face and their words.
+  const told = kind === 'justin' ? part.story : null;
+  const person = people.find(p => p.id === (told?.by ?? part.caller ?? part.reporter));
   return {
     ...empty, kind, beat: now.n, talking: speaker ?? null,
-    photo: kind === 'title' ? null : said.findLast(b => b.photo)?.photo ?? null,
-    words: kind === 'teases' ? now.title ?? '' : kind === 'letters' || kind === 'turn' ? line : '',
+    photo: kind === 'title' ? null : told?.photo ?? said.findLast(b => b.photo)?.photo ?? null,
+    ...(told && { photos: [told.photo] }),
+    words: kind === 'teases' ? now.title ?? '' : kind === 'letters' || kind === 'turn' ? line : told ? part.quote ?? '' : '',
+    ...(told && { headline: told.headline, note: part.note }),
     who: person && { id: person.id, name: person.name, city: person.city, ...localTime(clocks, person.city) },
     by: now.by, place: part.place ?? null,
-    ticker: ['phone', 'live', 'weather'].includes(kind),
+    ticker: ['phone', 'live', 'weather', 'justin'].includes(kind),
     hard: part.kind === 'teases',
-    stamp: said.findLast(b => b.stamp)?.stamp ?? null,
+    stamp: told?.gag ? { words: told.gag, after: 1.4 } : said.findLast(b => b.stamp)?.stamp ?? null,
     behind: now.behind ?? null,
     prints: kind === 'round' ? said.filter(b => b.photo).map(b => ({ photo: b.photo, title: b.title })) : [],
     skies: said.flatMap(b => b.sky ?? []),
