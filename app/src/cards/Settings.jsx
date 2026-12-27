@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useHome, askReady, showsMe, isShared } from '../state/sync.js';
+import { useHome, askReady, showsMe, isShared, addPerson } from '../state/sync.js';
 import { set, get, chooseFamily, watchAs, familyNow, applyNeeds, needsOf, reset, askedTongue, chooseTongue } from '../state/store.js';
 import { htmlLang } from '../core/showtongues.js';
-import { FAMILIES } from '../core/families.js';
+import { FAMILIES, MOST_PEOPLE } from '../core/families.js';
 import { HARD, hardIn } from '../core/welcome.js';
 import { listenTo } from '../core/needs.js';
 import { firstView } from '../iso/draw.js';
@@ -29,7 +29,8 @@ export default function Settings({ state, app }) {
   const hard = needs.hard ?? [];
   const [own, setOwn] = useState(false);
   const [sure, setSure] = useState(false);
-  const { ready } = useHome();
+  const { ready, home } = useHome();
+  const [added, setAdded] = useState('');
   useEffect(() => { askReady(); }, []);
   const slow = (state.prefs[state.viewer]?.pace ?? family.people.find(p => p.id === state.viewer)?.prefs.pace) === 'slow';
   const kinds = kindsOn(state);
@@ -46,6 +47,12 @@ export default function Settings({ state, app }) {
     set({ greeted: [...new Set([...get().greeted, get().viewer])] });
     setOwn(false);
   }
+  async function add(person) {
+    const out = await addPerson(person);
+    if (!out.ok) return out.why;
+    setAdded(person.name.trim().slice(0, 20));
+    setOwn(false);
+  }
   function setHard(list, heard) {
     const settings = list.includes('see') ? { ...EASIER, ...heard } : {};
     applyNeeds({ ...settings, hard: list });
@@ -57,7 +64,7 @@ export default function Settings({ state, app }) {
   };
 
   const shared = isShared();
-  if (own) return <OwnFamily from={own === 'more' ? state.own : undefined} onDone={entry => move('own', entry)} onBack={() => setOwn(false)} />;
+  if (own) return <OwnFamily from={own === 'more' ? state.own : undefined} onAdd={own === 'more' && shared ? add : undefined} onDone={entry => move('own', entry)} onBack={() => setOwn(false)} />;
   return (
     <>
       <h3>Who I am</h3>
@@ -95,9 +102,10 @@ export default function Settings({ state, app }) {
         {state.own && <button type="button" className="btn" aria-pressed={state.family === 'own'} onClick={() => move('own')}>{state.own.name}</button>}
         <button type="button" className="btn" onClick={() => setOwn(true)}>Make your own</button>
       </div>
-      {state.family === 'own' && (shared
-        ? <p className="note">This home is shared with other phones, so nobody can be added to it yet.</p>
-        : <button type="button" className="btn" onClick={() => setOwn('more')}>Add someone to {family.name}</button>)}
+      {added && <p className="announce" role="status">{added} is added. {home?.keys ? `Send ${added} the family link or their own link: Bring your family in, below.` : `Ask whoever started this home to send ${added} a link.`}</p>}
+      {state.family === 'own' && (family.people.length < MOST_PEOPLE
+        ? <button type="button" className="btn" onClick={() => { setAdded(''); setOwn('more'); }}>Add someone to {family.name}</button>
+        : <p className="note">This home is full. {MOST_PEOPLE} people is the most.</p>)}
 
       {shared && (
         <>

@@ -1,6 +1,6 @@
 // What the family has said and chosen. Saved on this device only.
 import { useSyncExternalStore } from 'react';
-import { familyOf } from '../core/families.js';
+import { familyOf, customFamily } from '../core/families.js';
 import { newsFrom, sharedThings, namedIn } from '../core/submissions.js';
 import { peopleIn } from '../core/feed.js';
 import { needsReading } from '../core/tongues.js';
@@ -83,6 +83,8 @@ export function chooseFamily(id, own) {
   tell();
   readShared();
 }
+// The typed-in family has one more in it: the same home, and everything on the screen stays as it was.
+export const growFamily = told => set(s => ({ own: customFamily({ ...told, fid: s.own.fid }) }));
 export const membersOf = s => familyNow(s).people.map(p => ({ ...p, prefs: { ...p.prefs, ...s.prefs[p.id] } }));
 export const audienceOf = s => [s.viewer, ...s.room.filter(id => id !== s.viewer)];
 export const consentOf = s => ({ yes: s.yes, off: s.off });

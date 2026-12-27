@@ -1,7 +1,7 @@
 // Two phones, one home. Off until someone opens a home; then every new thing is sent once, and what the others
 // send is asked for while the page is in view. What may be read is decided on the server, never here.
 import { useSyncExternalStore } from 'react';
-import { get, subscribe, familyNow, arrive, chooseFamily, watchAs, set, director, storiesOf, membersOf, consentOf, borrowSeat, returnSeat, keepAnswers, dropAnswer, offerExtra } from './store.js';
+import { get, subscribe, familyNow, arrive, chooseFamily, watchAs, set, director, storiesOf, membersOf, consentOf, borrowSeat, returnSeat, keepAnswers, dropAnswer, offerExtra, growFamily } from './store.js';
 import { inviteLink, inviteFrom } from '../core/invite.js';
 import { concerned, mayAir } from '../core/bulletin.js';
 import { familyPart } from '../core/daily.js';
@@ -318,6 +318,23 @@ async function sendNext(family, home) {
   later();
 }
 
+// The family as the server has it now, when somebody has been added to it. Whoever started the home is sent the new key too.
+function grow(family, { own, keys }) {
+  if (familyNow().key !== family || own.people.length < get().own.told.people.length) return;
+  patch(family, h => (keys && h.keys ? { keys: { ...h.keys, ...keys } } : {}));
+  if (own.people.length > get().own.told.people.length) growFamily(own);
+}
+// Adds one person to the shared home: { ok } or { ok: false, why }.
+export async function addPerson(person) {
+  const family = familyNow().key, home = homeNow();
+  const res = await call({ op: 'person', key: home.key, person });
+  if (res.status === 410 || res.error === 'bad key') { over(family); return { ok: false, why: 'This shared home has ended.' }; }
+  if (res.status !== 200) return { ok: false, why: res.status === 400 ? res.error : 'That didn’t go through. Please try again.' };
+  grow(family, { own: res.own, keys: res.key && { [res.id]: res.key } });
+  lively = Date.now();
+  return { ok: true };
+}
+
 // Who has come into the home. In a family that was typed in, the others are told once about each newcomer. The first
 // answer to somebody who has just joined only says who was there already.
 function whoIsIn(family, ids) {
@@ -336,9 +353,13 @@ async function askSince(family, home) {
   askedAt = Date.now();
   const here = !document.hidden && using() && showsMe() ? room : undefined;
   const have = get().daily.map(a => `${a.day}:${a.from}`);
-  const res = await call({ op: 'since', key: home.key, after: home.after, who: true, ...(here && { room: here }), ...(have.length && { have }), ...(get().lamp && { lamp: get().lamp }) });
+  // How many of the family this phone has, or has keys for, so that it is told of anyone added.
+  const knows = familyNow().id === 'own' ? Math.min(familyNow().people.length, home.keys ? Object.keys(home.keys).length : Infinity) : undefined;
+  const res = await call({ op: 'since', key: home.key, after: home.after, who: true, ...(knows && { knows }), ...(here && { room: here }), ...(have.length && { have }), ...(get().lamp && { lamp: get().lamp }) });
   if (res.status === 410 || res.error === 'bad key') return over(family);
   if (res.status !== 200 || familyNow().key !== family) return nobodyHere();
+  // Before anything else, so that news from somebody new has their name on it.
+  if (res.own) grow(family, res);
   if (res.in) whoIsIn(family, res.in);
   nowHere(res.here ?? {});
   if (res.day) heardToday(family, res.day, res.answered ?? [], res.lamps ?? []);

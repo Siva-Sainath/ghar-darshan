@@ -394,6 +394,73 @@ async function typeFamily(a, info) {
   await a.click(/^Nothing, I’m fine/);
 }
 
+// The home is shared first, and Nani is added afterwards.
+test('someone added after the home is shared turns up on the other phone, and joins by the family link', async ({ browser }, info) => {
+  test.setTimeout(240_000);
+  const store = redis(), handle = homeApi({ env: ENV, send: store.send });
+  const [a, b, n] = [await phone(browser, info, handle), await phone(browser, info, handle), await phone(browser, info, handle)];
+  await typeFamily(a, info);
+  await a.click(/^Bring them in/);
+  await a.click(/^Get the family link/);
+  await a.click(/^Copy the family link/);
+  const link = (await a.page.evaluate(() => navigator.clipboard.readText())).split('\n')[1];
+  await b.page.goto(link);
+  await b.page.locator('.board').getByRole('button', { name: 'Meera', exact: true }).click();
+  await expect(b.page.locator('#prompt')).toBeVisible();
+  // Meera talks about Nani before she is there.
+  await b.settings(/^Updates/);
+  await say(b, 'Calling Lakshmi tonight.', store);
+  await expect.poll(() => store.things().length).toBeGreaterThan(0);
+
+  // Meera is in the middle of Settings while Asha adds her.
+  await b.click(/^Close/);
+  await b.click(/^Settings/);
+  const who = p => p.page.locator('.card').getByRole('button', { name: /^Lakshmi$/ });
+  await expect(who(b)).toHaveCount(0);
+  await a.click(/^Close/);
+  await a.click(/^Settings/);
+  await a.click(/^Add someone to The Raos/);
+  await expect(a.page.getByText('hear what is sent from now on', { exact: false })).toBeVisible();
+  await a.page.getByRole('textbox', { name: 'Their name' }).fill('Meera');
+  await a.page.getByRole('combobox', { name: 'They are your' }).selectOption('sister');
+  await a.click(/^Add them/);
+  await expect(a.page.getByRole('alert')).toContainText('There is already a Meera');
+  await a.page.getByRole('textbox', { name: 'Their name' }).fill('Lakshmi');
+  await a.page.getByRole('combobox', { name: 'They are your' }).selectOption('nani');
+  await a.page.getByRole('textbox', { name: 'You call them' }).fill('Nani');
+  await shot(a, info, 'n1-form');
+  await accessible(a, '.card');
+  await a.click(/^Add them/);
+  await expect(a.page.getByText('Lakshmi is added. Send Lakshmi the family link or their own link', { exact: false })).toBeVisible();
+  await a.page.getByText('Lakshmi is added.', { exact: false }).scrollIntoViewIfNeeded();
+  await shot(a, info, 'n1-settings-asha');
+  await accessible(a, '.card');
+  await small(a, info, 'n1-settings-asha-small');
+
+  // No reload: Meera's Settings, still open, has her.
+  await expect(who(b)).toBeVisible({ timeout: 12_000 });
+  await shot(b, info, 'n1-settings-meera');
+  const fid = Object.keys((await b.kept()).homes)[0];
+  expect((await b.page.evaluate(k => JSON.parse(localStorage.getItem(`ghar-darshan-v3:${k}`)), fid)).viewer).toBe('p1');
+
+  // Asha has Lakshmi's own link too.
+  await a.click(/^Bring your family in/);
+  await a.click(/^Add Lakshmi/);
+  await expect(a.page.getByRole('img', { name: 'A code that opens the home as Lakshmi' })).toBeVisible();
+
+  // Lakshmi opens the family link and picks her own name. What was said before she came is not sent to her.
+  await n.page.goto(link);
+  await n.page.locator('.board').getByRole('button', { name: 'Lakshmi', exact: true }).click();
+  await expect(n.page.locator('#prompt')).toBeVisible();
+  await b.click(/^Close/);
+  await b.settings(/^Updates/);
+  await say(b, 'Dinner is at eight tonight.', store);
+  await expect.poll(() => n.answers.join('\n'), { timeout: 15_000 }).toContain('Dinner is at eight');
+  expect(n.answers.join('\n')).not.toContain('Calling Lakshmi');
+  expect([...a.errors, ...b.errors, ...n.errors]).toEqual([]);
+  for (const p of [a, b, n]) await p.context.close();
+});
+
 // A new family: one person types it in, sends one link to the group, and each of the others taps their own name.
 test('a new family: one link for the group, each says who they are, and news still keeps its secret', async ({ browser }, info) => {
   test.setTimeout(240_000);
