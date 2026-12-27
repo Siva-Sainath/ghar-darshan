@@ -21,6 +21,7 @@
 .tvfull header .btn.mic.on { background: #c0392b; }
 /* The show's language: a button by the others, and a list under them, clear of the words along the bottom. */
 .tongue-pick { display: flex; }
+.tongue-pick > .btn::after { content: '▾' / ''; }
 .tongue-list { position: absolute; left: 0; top: calc(100% + 8px); z-index: 5; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: min(340px, calc(100vw - 16px)); max-height: calc(100dvh - var(--foot, 112px) - 88px); overflow: auto; margin: 0; padding: 6px; list-style: none; background: #1a1638; border-radius: 20px; box-shadow: var(--lift-3); }
 .tongue-list .btn { width: 100%; min-width: 0; min-height: 44px; padding: 2px 8px; font-size: min(var(--fs), 24px); }
 .tvfull .tongue-list .btn[aria-current] { color: #1a1638; background: #f5b63f; box-shadow: none; }

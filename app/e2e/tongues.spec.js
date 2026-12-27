@@ -151,11 +151,7 @@ test('switched on the show’s own screen, the same line is said again in that l
   await expect(pick(page)).toHaveText('हिन्दी');
   await frame(page, info, 'switched');
   // By asking, the same way the home's language has always been changed.
-  await page.route('**/api/hear', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ text: 'speak in English', by: 'Dictate' }) }));
-  await page.route('**/api/route', route => route.fulfill({ status: 503, body: '{}' }));
-  await page.locator('.tvfull header').getByRole('button', { name: 'Speak' }).click();
-  await page.waitForTimeout(1200);
-  await page.locator('.tvfull header > button').filter({ hasText: 'Stop' }).click();
+  await ask(page, 'speak in English');
   await expect(pick(page)).toHaveText('English', { timeout: 15_000 });
   await expect(words(page)).toContainText(/laddoo|newspaper|Krish/, { timeout: 15_000 });
   expect((await prefs(page)).rahul.tongue).toBe('en');
@@ -174,21 +170,42 @@ test('from Dadi’s seat the language chosen is your own, not hers', async ({ pa
   expect([chosen.rahul.tongue, chosen.dadi?.tongue]).toEqual(['hi', undefined]);
 });
 
-test('a language that is not ready gets the English show, one line saying so, and no speech is made', async ({ page }, info) => {
+// What Dictate would have heard, said over the show.
+async function ask(page, text) {
+  await page.route('**/api/hear', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ text, by: 'Dictate' }) }));
+  await page.route('**/api/route', route => route.fulfill({ status: 503, body: '{}' }));
+  await page.locator('.tvfull header').getByRole('button', { name: 'Speak' }).click();
+  await page.waitForTimeout(1200);
+  await page.locator('.tvfull header > button').filter({ hasText: 'Stop' }).click();
+}
+
+test('a language the big show is not ready in: the first evening is the short news instead, told in that language', async ({ page }) => {
+  await speaking(page, 'te');
+  await enter(page);
+  await expect(tv(page)).toBeVisible();
+  await page.waitForTimeout(3000);
+  await expect(dot(page, 'CASE FILE')).toHaveCount(0);
+  await expect(pick(page)).toHaveCount(0);
+  await expect(words(page)).not.toContainText('big show');
+});
+
+test('asked in the middle for a language that is not ready, the big show stays in English, says so, and none of it is spoken live', async ({ page }, info) => {
   test.setTimeout(150_000);
   const calls = [];
   page.on('request', r => r.url().includes('/api/speak') && calls.push(r.postData()));
-  await speaking(page, 'te');
+  await speaking(page, 'en');
   await enter(page);
+  await dot(page, 'CASE FILE').click();
+  await expect(words(page)).toContainText('Last night there were eleven laddoos.', { timeout: 15_000 });
+  await ask(page, 'speak in Telugu');
   await expect(words(page)).toContainText('The big show isn’t in తెలుగు yet, so this one is in English.', { timeout: 15_000 });
-  await expect(words(page)).toContainText('Laddoos are missing');
   await expect(pick(page)).toHaveText('English');
   await frame(page, info, 'unready');
-  for (const title of ['CASE FILE', 'ON THE LINE', 'WARDROBE WATCH', 'FAMILY WEATHER', 'SPORT', 'JUST IN', 'PICTURE ROUND', 'FROM HOME', 'CASE CLOSED', 'Goodnight']) {
+  for (const title of ['ON THE LINE', 'WARDROBE WATCH', 'FAMILY WEATHER', 'SPORT', 'JUST IN', 'PICTURE ROUND', 'FROM HOME', 'CASE CLOSED', 'Goodnight']) {
     await dot(page, title).click();
     await page.waitForTimeout(2500);
   }
-  expect(calls).toEqual([]);
+  expect(calls.filter(c => c.includes('"te"'))).toEqual([]);
   expect(hindiWords()).toEqual([]);
   await expect(page.locator('.ending')).toBeVisible();
 });

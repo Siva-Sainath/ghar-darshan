@@ -149,7 +149,8 @@ const bigScript = () => {
 export const watchBigShow = only => director.special(bigScript(), { only });
 // Changed in the middle, by the button or by asking, the show carries on from the same line in the new language.
 subscribe(() => { if (director.get().special && showTongue(askedTongue(state)) !== heard) director.retell(bigScript()); });
-export const specialTonight = s => !s.watched && familyNow(s).key === 'raichand';
+// It opens the first evening where it is ready in their language; anyone else hears the short news in their own.
+export const specialTonight = s => !s.watched && familyNow(s).key === 'raichand' && showTongue(askedTongue(s)) === askedTongue(s);
 export const startEvening = opts => (specialTonight(state) ? watchBigShow() : director.start(opts));
 export const watchAgain = () => (director.get().special ? watchBigShow() : director.start());
 
