@@ -2,6 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { pickPhoto, mayHaveFilePhoto, onlyKnown, pictureOf } from '../src/core/filephoto.js';
+import { newsFrom } from '../src/core/submissions.js';
+import { check, homePeople } from '../src/core/homelog.js';
+import { homeApi } from '../api/home.js';
+import { fakeRedis } from './fake-redis.js';
+import { ENV } from './raichand-server.js';
 
 const json = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
 const fixture = json('filephotos.fixture.json'), photos = new URL('../public/photos/', import.meta.url);
@@ -70,4 +75,41 @@ test('only an id the library has is kept, and their own photo wins', async () =>
   assert.equal(pictureOf({ photo: 'data:x', filePhoto: 'fx-kheer' }), 'data:x');
   assert.equal(pictureOf({ filePhoto: 'fx-kheer' }), 'file/fx-kheer.jpg');
   assert.equal(pictureOf({ filePhoto: '../x' }), null);
+});
+
+const family = homePeople({ family: 'raichand' });
+const library = async () => fixture;
+const line = (text, more = {}) => ({ id: 'a', by: 'rahul', text, at: 1, ...more });
+
+test('a line with no photo gets one when it is made, and the reader’s meaning is what counts', async () => {
+  const told = [];
+  const out = await newsFrom(line('I finally passed my driving test'), family, { library, take: id => told.push(id) });
+  assert.equal(out.story.filePhoto, 'fx-driving');
+  assert.deepEqual(told, ['fx-driving']);
+  const hindi = await newsFrom(line('आज मैंने खीर बनाई'), family, { library, writer: async () => ({ means: 'Rahul made kheer today.', news: true }) });
+  assert.equal(hindi.story.filePhoto, 'fx-kheer');
+  // Their own photo wins, and private news has none.
+  for (const message of [line('I made kheer for everyone today', { photo: 'data:image/jpeg;base64,AA==' }), line('I made kheer at the hospital today')]) {
+    assert.equal((await newsFrom(message, family, { library })).story.filePhoto, undefined);
+  }
+  // The library is not fetched for a story that could not have one.
+  await newsFrom(line('I was fired from my job today'), family, { library: () => assert.fail('fetched') });
+});
+
+test('the shared home keeps only a file photo the library has, on news for everyone that may have one', async () => {
+  const redis = fakeRedis(), home = homeApi({ env: ENV, send: redis.fetch, library });
+  const call = async body => (await home(new Request('https://ghar.example/api/home', { method: 'POST', body: JSON.stringify(body) }))).json();
+  const { keys } = await call({ op: 'open', family: 'raichand', as: 'rahul' });
+  const story = (id, body, to) => call({ op: 'add', key: keys.rahul, thing: { id, kind: 'story', ...(to && { to }), body: { id, headline: 'Rahul made kheer', anchor: 'Rahul made kheer.', ...body } } });
+  await story('a', { filePhoto: 'fx-kheer' });
+  await story('b', { filePhoto: 'not-in-library' });
+  await story('c', { filePhoto: 'fx-kheer', show: 'tender' });
+  await story('d', { filePhoto: 'fx-kheer' }, 'dadi');
+  const got = (await call({ op: 'since', key: keys.dadi, after: 0 })).things;
+  assert.deepEqual(got.map(t => [t.id, t.body.filePhoto]), [['a', 'fx-kheer'], ['b', undefined], ['c', undefined], ['d', undefined]]);
+});
+
+test('a picture’s id is not read as words about anybody', () => {
+  const thing = { id: 'x', kind: 'story', by: 'rahul', body: { id: 'x', headline: 'Rahul saw Poo dance', anchor: 'Rahul saw Poo dance.', filePhoto: 'baby-hospital' } };
+  assert.equal(check(thing, family).thing.body.filePhoto, 'baby-hospital');
 });

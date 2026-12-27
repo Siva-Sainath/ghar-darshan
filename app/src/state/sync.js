@@ -5,6 +5,7 @@ import { get, subscribe, familyNow, arrive, chooseFamily, watchAs, set, director
 import { inviteLink, inviteFrom } from '../core/invite.js';
 import { concerned, mayAir } from '../core/bulletin.js';
 import { familyPart } from '../core/daily.js';
+import { onlyKnown } from '../core/filephoto.js';
 
 const KEY = 'ghar-home-v1', PENDING = 'ghar-key';
 const FAST = 5000, SLOW = 60_000, QUIET = 10 * 60_000;
@@ -81,7 +82,7 @@ const SENTENCE = {
   'bad media': 'That one couldn’t travel. It stays on this phone.',
   seat: 'You’re looking as someone else, so that stayed on this phone.',
 };
-const STORY = ['id', 'source', 'headline', 'anchor', 'sidekick', 'ask', 'topics', 'show', 'sensitive', 'unsure', 'people', 'photo', 'own', 'picture', 'prank', 'audio', 'scene', 'sent', 'at', 'means', 'sample', 'voice', 'series', 'clip', 'seconds'];
+const STORY = ['id', 'source', 'headline', 'anchor', 'sidekick', 'ask', 'topics', 'show', 'sensitive', 'unsure', 'people', 'photo', 'filePhoto', 'own', 'picture', 'prank', 'audio', 'scene', 'sent', 'at', 'means', 'sample', 'voice', 'series', 'clip', 'seconds'];
 const only = (from, keys) => Object.fromEntries(keys.filter(k => from[k] !== undefined && from[k] !== null).map(k => [k, from[k]]));
 const agreed = (s, story) => !story.unsure?.length && (!story.sensitive || concerned(story).every(p => s.yes[story.id]?.includes(p)));
 
@@ -350,8 +351,10 @@ async function askSince(family, home) {
     lively = Date.now();
     // Marked before they are stored, so nothing that arrived is ever sent back.
     patch(family, h => ({ seen: { ...h.seen, ...Object.fromEntries(res.things.map(t => [t.id, 1])) } }));
+    const things = await onlyKnown(res.things);
+    if (familyNow().key !== family) return;
     // Every one is handed over: on air they queue, and with the news off they wait for "Watch it".
-    for (const id of arrive(res.things, home.as)) {
+    for (const id of arrive(things, home.as)) {
       const story = storiesOf(get()).find(x => x.id === id);
       if (!story) continue;
       if (story.by !== get().viewer || !story.via) director.breaking(story);

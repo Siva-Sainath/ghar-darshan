@@ -6,6 +6,7 @@ import { needsReading } from './tongues.js';
 import { familyOf, customFamily } from './families.js';
 import { PRANKS } from './share.js';
 import { telLink } from './dial.js';
+import { isFileId, mayHaveFilePhoto } from './filephoto.js';
 
 export const MOST_BYTES = 200_000;
 // The rooms a person can be in: the same ids the house is drawn with.
@@ -61,7 +62,7 @@ const said = { text: isText, clip: isClip, seconds: isNum, means: isText, at: is
 // What each kind may carry: the same names the app already uses.
 const KINDS = {
   story: { ...said, source: isText, headline: isText, anchor: isText, sidekick: isText, ask: isText, topics: isList, show: isId, sensitive: isBool,
-    unsure: isList, people: isList, photo: isPhoto, own: isBool, picture: isBool, prank: isBool, audio: isAudio, scene: isScene, sent: isBool,
+    unsure: isList, people: isList, photo: isPhoto, filePhoto: isFileId, own: isBool, picture: isBool, prank: isBool, audio: isAudio, scene: isScene, sent: isBool,
     gag: isText, sample: isBool, voice: isNum, series: isSeries, via: isVia },
   picture: { ...said, words: isText, photo: isPhoto, about: v => v === 'moti', own: isBool, asked: isText, wrote: isText, hide: isList },
   note: { ...said, room: isId, private: isBool, thanked: isBool, about: isId, ask: isBool },
@@ -128,7 +129,7 @@ export function check(thing, people, known) {
   if (told.length > 120 || !told.every(member)) return no('unknown person');
   const words = [];
   const read = v => { if (typeof v === 'string') words.push(v); else if (v && typeof v === 'object') Object.values(v).forEach(read); };
-  for (const [key, value] of Object.entries(kept)) if (!['photo', 'clip', 'id', 'storyId', 'people', 'hide', 'unsure', 'number', 'via', 'why'].includes(key)) read(value);
+  for (const [key, value] of Object.entries(kept)) if (!['photo', 'filePhoto', 'clip', 'id', 'storyId', 'people', 'hide', 'unsure', 'number', 'via', 'why'].includes(key)) read(value);
   // Characters nobody can see must not hide a name.
   const text = words.join(' . ').normalize('NFKC').replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, '');
   const ref = typeof kept.about === 'string' ? kept.about.split(':').at(-1) : null;
@@ -145,6 +146,8 @@ export function check(thing, people, known) {
   const out = { ...kept };
   if (kind === 'story') Object.assign(out, { by, people: [by, ...about], sensitive: Boolean(kept.sensitive || needsYes(text) || topicsOf(text).includes('health')), unsure: [] });
   else out.from = by;
+  // A file photo only ever goes with news for everyone that may have one, whatever the phone says.
+  if (out.filePhoto && (to || !mayHaveFilePhoto(out))) delete out.filePhoto;
   if (kind === 'picture') Object.assign(out, { to: to ?? 'all', hide: about });
   else if (kind === 'note' || kind === 'prank') out.to = to ?? 'all';
   const done = { id, kind, by, at: isNum(at) ? Math.min(at, Date.now()) : Date.now(), ...(to && { to }), about, body: out };

@@ -48,6 +48,18 @@ async function add(store, home, thing, people) {
   return checked;
 }
 
+// Everything written down for the home, oldest first.
+async function logged(store, home) {
+  const things = [];
+  for (let after = 0; ;) {
+    const page = await store.since(home, after);
+    if (!page) throw new Error('gone');
+    things.push(...page.things);
+    if (page.next === after) return things;
+    after = page.next;
+  }
+}
+
 async function decide({ store, record, people, sender, home, text, via, to, name, at }, ask, now) {
   const by = sender.id;
   // For one person it is a private note, in their own words: nothing to write, so Sarvam never sees it.
@@ -65,7 +77,8 @@ async function decide({ store, record, people, sender, home, text, via, to, name
     return written;
   };
   // With no writer's answer this quotes their own words; it never makes a story up.
-  const out = await newsFrom({ id: `in-${name}`, by, text, at }, people, { writer });
+  const told = (await logged(store, home)).flatMap(t => (t.kind === 'story' ? t.body.filePhoto ?? [] : []));
+  const out = await newsFrom({ id: `in-${name}`, by, text, at }, people, { writer, used: () => told });
   if (out.kind === 'refused') return refused(out.why === REFUSAL.public ? WHY.public : WHY.abuse);
   if (out.kind === 'chat') return refused(WHY.chat);
 
@@ -137,14 +150,7 @@ export async function familyNews(redis, who, now = Date.now()) {
   const store = homes(redis), record = await store.family(who.home);
   if (!record) throw new Error('gone');
   const people = homePeople(record), name = id => people.find(p => p.id === id)?.name ?? 'Family';
-  const things = [];
-  for (let after = 0; ;) {
-    const page = await store.since(who.home, after);
-    if (!page) throw new Error('gone');
-    things.push(...page.things);
-    if (page.next === after) break;
-    after = page.next;
-  }
+  const things = await logged(store, who.home);
   const family = record.family ? familyOf(record.family) : null;
   const samples = new Set(family?.stories.map(s => s.id));
   const item = (headline, by, when, ask, sample) => ({ headline, from: name(by), when, ask: ask || `Call ${name(by)} and ask about it.`, ...(sample && { sample: true }) });

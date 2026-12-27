@@ -9,6 +9,7 @@ import { inviteLink, readInvite } from '../src/core/invite.js';
 import { FAMILIES, familyOf } from '../src/core/families.js';
 import { check, homePeople, visibleTo, ROOM_IDS } from '../src/core/homelog.js';
 import { dayIn, dayBefore } from '../src/core/daily.js';
+import { fileLibrary, onlyKnown } from '../src/core/filephoto.js';
 
 const BIGGEST = 250_000;
 // Per visitor and hour. A phone asks `since` every five seconds, and a family may share one address.
@@ -73,11 +74,12 @@ async function answeredBy(store, home, record, storyId, person) {
   return found && visibleTo({ ...found, kind: 'story' }, person) ? found : null;
 }
 
-async function add(body, redis, who, now) {
+async function add(body, redis, who, now, library) {
   const store = homes(redis), record = await store.family(who.home);
   if (!record) return json({ error: 'gone' }, 410);
-  const thing = body.thing;
-  if (!thing || typeof thing !== 'object' || Array.isArray(thing)) return json({ error: 'bad thing' }, 400);
+  if (!body.thing || typeof body.thing !== 'object' || Array.isArray(body.thing)) return json({ error: 'bad thing' }, 400);
+  // A file photo is a picture in the library, or it is left off.
+  const [thing] = await onlyKnown([body.thing], library);
   let known;
   if (thing.kind === 'react' || thing.kind === 'reply') {
     const storyId = thing.body?.storyId ?? undefined;
@@ -127,7 +129,7 @@ async function agent(body, redis, who, request, secret) {
   return json({ key, url: `${new URL(request.url).origin}/api/agent?key=${key}` });
 }
 
-export const homeApi = ({ env = process.env, send, now = Date.now } = {}) => async function (request) {
+export const homeApi = ({ env = process.env, send, now = Date.now, library = fileLibrary } = {}) => async function (request) {
   if (Number(request.headers.get('content-length') ?? 0) > BIGGEST) return json({ error: 'too big' }, 413);
   const raw = await request.text().catch(() => '');
   if (raw.length > BIGGEST) return json({ error: 'too big' }, 413);
@@ -147,7 +149,7 @@ export const homeApi = ({ env = process.env, send, now = Date.now } = {}) => asy
     const atDoor = op === 'seats' || op === 'claim';
     const who = atDoor ? readDoor(body.door, secret) : readKey(body.key, secret);
     if (!who) return json({ error: 'bad key' }, 403);
-    if (op === 'add' || op === 'since') return await { add, since }[op](body, redis, who, now);
+    if (op === 'add' || op === 'since') return await { add, since }[op](body, redis, who, now, library);
     return await { agent, seats, claim }[op](body, redis, who, request, secret);
   } catch { return json({ error: 'resting' }, 503); }
 };

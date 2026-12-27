@@ -206,6 +206,13 @@ export async function hearClip(clip) {
   } catch { return { words: '' }; }
 }
 
+// The file photos told so far, oldest first. One just chosen counts before its story is saved.
+const justTaken = [];
+const filePhotos = {
+  used: () => [...storiesOf(state).filter(s => s.filePhoto).sort((a, b) => (a.at ?? 0) - (b.at ?? 0)).map(s => s.filePhoto), ...justTaken],
+  take: id => { justTaken.push(id); justTaken.splice(0, justTaken.length - 3); },
+};
+
 // Everything sent into the house goes to the newsroom once. What nobody could read yet is tried again.
 const reading = new Map();
 function readOnce(id, job) {
@@ -222,7 +229,7 @@ function readShared() {
 }
 async function readThing(thing) {
   const family = familyNow().key, members = membersOf(state);
-  const { kind, why, story, trace } = await newsFrom(thing, members, { writer: remoteWriter });
+  const { kind, why, story, trace } = await newsFrom(thing, members, { writer: remoteWriter, ...filePhotos });
   const result = { kind, why, trace, story: story && { ...story, photo: undefined } };
   if (familyNow().key !== family) return result;
   // Words in another script are only understood now, so the wall learns who to hide it from.
@@ -235,7 +242,7 @@ async function readThing(thing) {
 }
 async function readMessage(message, sample) {
   const family = familyNow().key, words = message.text || message.heard || (message.clip && !sample ? (await hearClip(message.clip)).words : '');
-  const result = await newsFrom({ ...message, text: words, at: message.sentAt }, membersOf(state), { writer: sample ? null : remoteWriter });
+  const result = await newsFrom({ ...message, text: words, at: message.sentAt }, membersOf(state), { writer: sample ? null : remoteWriter, ...filePhotos });
   if (familyNow().key !== family) return result;
   if (result.story) Object.assign(result.story, { sent: !message.received }, message.video && { video: message.video });
   set(s => ({

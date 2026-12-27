@@ -3,6 +3,7 @@ import { toStory } from './newsroom.js';
 import { peopleIn } from './feed.js';
 import { needsReading } from './tongues.js';
 import { PRANKS } from './share.js';
+import { fileLibrary, mayHaveFilePhoto, pickPhoto } from './filephoto.js';
 
 // Pictures, voices, lines about the dog and pranks that were found out. Anything for one person stays out.
 export function sharedThings({ pictures = [], moti = [], pranks = [], noPranks = [] }) {
@@ -34,7 +35,19 @@ function prankStory({ id, by, at, prank: { to, kind } }, members) {
 }
 
 // One thing in, one decision out: { kind: 'story' | 'waiting' | 'unsure' | 'chat' | 'refused' | 'unread', story?, why? }.
-export async function newsFrom(message, members, { writer } = {}) {
+// A story that came with nothing to show gets its file photo here, once, so every phone shows the same one.
+// `used` answers the file photos told so far, oldest first, and `take` hears which one was chosen.
+export async function newsFrom(message, members, { writer, library = fileLibrary, used = () => [], take } = {}) {
+  const out = await decided(message, members, writer), { story } = out;
+  // Moti is a real dog, so a stranger's dog is never put up for him.
+  if (!story || message.photo || message.video || message.moti || !mayHaveFilePhoto(story)) return out;
+  const id = pickPhoto(await library().catch(() => []), story, members, used());
+  if (!id) return out;
+  take?.(id);
+  return { ...out, story: { ...story, filePhoto: id } };
+}
+
+async function decided(message, members, writer) {
   if (message.prank) return prankStory(message, members);
   const sender = members.find(m => m.id === message.by), text = (message.text ?? '').trim();
   if (!sender) return { kind: 'chat' };
