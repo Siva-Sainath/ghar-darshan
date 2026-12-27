@@ -71,7 +71,7 @@ const KINDS = {
 };
 const NEEDS = { story: ['id', 'headline', 'anchor'], react: ['storyId', 'kind'], prank: ['kind'], number: ['number'], held: ['text', 'why'] };
 // Fields the app keeps on its own objects that are dropped: who it is from is the server's to say, and the rest stays on the phone.
-const DROPPED = ['by', 'from', 'to', 'live', 'said', 'heardBy', 'hook'];
+const DROPPED = ['by', 'from', 'to', 'live', 'said', 'heardBy', 'hook', 'rests'];
 
 const size = x => new TextEncoder().encode(JSON.stringify(x)).length;
 const no = why => ({ ok: false, why });

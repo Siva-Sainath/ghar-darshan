@@ -42,7 +42,11 @@ function shortEvening(audience, stories, members, state, now) {
   const all = [...ranked.items, ...ranked.skipped.map(x => ({ story: x.story, why: 'Something from home' }))], taped = x => Boolean(x.story.audio?.anchor);
   const recorded = all.filter(taped).length >= max, first = list => (recorded ? [...list.filter(taped), ...list.filter(x => !taped(x))] : list);
   const wanted = recorded ? ranked.items.filter(taped) : ranked.items, pool = first(all);
-  const series = airableFor(audience, stories, members, state).find(s => s.series && s.series.part === partTonight(s.series, now) && (!recorded || s.audio?.anchor));
+  const opening = state.first && pool.some(x => x.story.hook);
+  // A story in parts that `rests` is told once through and then waits as many evenings, so its teller's other news gets
+  // a turn. Such an evening may end on something tender, which never leads.
+  const resting = s => s.rests && !opening && Math.floor(Math.floor(now / 86400_000) / s.series.of) % 2 === 1;
+  const series = airableFor(audience, stories, members, state).find(s => s.series && !resting(s) && s.series.part === partTonight(s.series, now) && (!recorded || s.audio?.anchor));
   const part = series && { story: series, why: `Part ${series.series.part} of ${series.series.title}` };
   const fits = (x, chosen) => chosen.every(c => c.story.by !== x.story.by && c.story.show !== x.story.show);
 
@@ -55,7 +59,16 @@ function shortEvening(audience, stories, members, state, now) {
     const day = dayOf(now), theirs = could.filter(x => x.story.by === senders[day % senders.length]);
     chosen.unshift(theirs[Math.floor(day / senders.length) % theirs.length]);
   }
-  for (const x of pool) if (chosen.length < max && fits(x, chosen)) chosen.push(x);
+  const tender = wanted.filter(x => x.story.show === 'tender' && x.story.by !== 'desk' && fits(x, chosen));
+  const last = !part && !hook && tender.length && chosen.length ? tender[dayOf(now) % tender.length] : null;
+  // The places in between go round too, so the same story does not fill every evening.
+  while (chosen.length < max - (last ? 1 : 0)) {
+    const free = pool.filter(x => x !== last && fits(x, last ? [...chosen, last] : chosen)), good = free.filter(x => x.story.show !== 'tender' && x.story.by !== 'desk' && (!recorded || taped(x)));
+    const from = good.length ? good : free.slice(0, 1);
+    if (!from.length) break;
+    chosen.push(from[opening ? 0 : dayOf(now) % from.length]);
+  }
+  if (last) chosen.push(last);
 
   const items = chosen.slice(0, max).map(x => ({ ...x, short: true })), on = new Set(items.map(x => x.story));
   return { items, skipped: pool.filter(x => !on.has(x.story)).map(({ story }) => ({ story, why: 'Saved for another evening' })) };

@@ -66,3 +66,10 @@ test('the big button joins as Rahul: three stories from three people, none about
     assert.ok(stories.every(s => s.by !== 'rahul' && !s.people.includes('rahul')), `day ${day}`);
   }
 });
+
+test('over a month of ordinary evenings every one of Rahul’s stories gets a turn, and none is on more than half of them', () => {
+  const f = familyOf('raichand'), nights = 48, told = {};
+  for (let d = 0; d < nights; d++) for (const { story } of episodeFor(['rahul'], f.stories, f.people, { yes: f.yes }, Date.UTC(2026, 11, 27 + d, 14)).items) told[story.id] = (told[story.id] ?? 0) + 1;
+  for (const id of ['spelling', 'salary', 'walk', 'resolutions', 'scooter', 'driving', 'puppies', 'dance', 'laddoo-1', 'letters']) assert.ok(told[id], id);
+  assert.ok(Math.max(...Object.values(told)) <= nights / 2, JSON.stringify(told));
+});
