@@ -54,7 +54,23 @@ test('12 families of 6 phones talk at once: nothing is lost, doubled or heard ne
     const own = { name: 'The Raos', home: 'modern', city: 'Delhi', you: { name: 'Asha', sex: 'f', city: 'Delhi' }, people: ['mother', 'father', 'sister', 'brother', 'friend'].map((is, i) => ({ id: `p${i + 1}`, name: ['Meera', 'Suresh', 'Kavya', 'Nikhil', 'Farah'][i], is, city: 'Delhi' })) };
     const homes = await Promise.all([...Array(FAMILIES)].map((_, n) => ask(n % 2 ? { op: 'open', own, as: 'own-me' } : { op: 'open', family: 'raichand', as: 'rahul' })));
     for (const h of homes) assert.equal(h.status, 200);
-    const phones = homes.flatMap((h, n) => (n % 2 ? Object.keys(h.keys) : people).map(id => ({ n, id, key: h.keys[id], after: 0, got: [] })));
+    // Half the families (one of each kind in every four) come in by the family link: everybody taps their name at the
+    // same moment, and two phones tap the very same one. Exactly one of the two gets it.
+    const linked = n => n % 4 >= 2;
+    const joined = await Promise.all(homes.map(async (h, n) => {
+      const ids = n % 2 ? Object.keys(h.keys) : people;
+      if (!linked(n)) return ids.map(id => ({ n, id, key: h.keys[id] }));
+      const starter = n % 2 ? 'own-me' : 'rahul', others = ids.filter(id => id !== starter);
+      const tries = await Promise.all(others.flatMap(id => [id, id]).map(async as => ({ as, ...await ask({ op: 'claim', door: h.door, as }) })));
+      for (const id of others) {
+        const two = tries.filter(t => t.as === id);
+        assert.deepEqual(two.map(t => t.status).sort(), [200, 409], `home ${n}, ${id}: exactly one wins`);
+      }
+      const seats = (await ask({ op: 'seats', door: h.door })).seats;
+      assert.deepEqual(seats.filter(s => s.taken).map(s => s.id).sort(), [...ids].sort());
+      return [{ n, id: starter, key: h.key }, ...others.map(id => ({ n, id, key: tries.find(t => t.as === id && t.status === 200).key }))];
+    }));
+    const phones = joined.flat().map(p => ({ ...p, after: 0, got: [] }));
     assert.equal(phones.length, FAMILIES * 6);
 
     const heard = async p => { const out = await ask({ op: 'since', key: p.key, after: p.after }); assert.equal(out.status, 200); p.after = out.next; p.got.push(...out.things); };
@@ -70,6 +86,12 @@ test('12 families of 6 phones talk at once: nothing is lost, doubled or heard ne
     // A phone asks one thing at a time.
     async function heardOnce(p) { p.turn = (p.turn ?? Promise.resolve()).then(() => heard(p)); return p.turn; }
     await Promise.all(phones.map(heardOnce));
+
+    // Each home knows its own six are in, and only its own.
+    for (const p of phones) {
+      const who = await ask({ op: 'since', key: p.key, after: p.after, who: true });
+      assert.deepEqual(who.in.sort(), phones.filter(q => q.n === p.n).map(q => q.id).sort());
+    }
 
     for (const p of phones) {
       const want = lines.filter(l => l.n === p.n && (l.by === p.id || l.about !== p.id)).map(l => l.words).sort();

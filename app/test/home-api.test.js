@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { homeApi } from '../api/home.js';
 import { KEEP_THINGS } from '../api/_store.js';
 import { fakeRedis } from './fake-redis.js';
-import { keyFor, readKey } from '../api/_key.js';
+import { keyFor, readKey, readAgentKey, doorFor, readDoor } from '../api/_key.js';
 
 const ENV = { KV_REST_API_URL: 'https://redis.example', KV_REST_API_TOKEN: 't', HOME_SECRET: 'x'.repeat(43) };
 const DAY = 86400_000;
@@ -267,4 +267,113 @@ test('online, one address opens five homes an hour, on however many servers, and
     const seen = [...redis.data.keys()].filter(k => k.startsWith('opened:'));
     assert.ok(seen.every(k => !k.includes('9.9.9.9')));
   } finally { delete process.env.VERCEL; }
+});
+
+// ---- the family door: one link for the whole group
+const opened = async () => {
+  const s = await raichands();
+  const { door } = await s.call({ op: 'open', family: 'raichand', as: 'anjali' });
+  const seats = async (d = door) => s.call({ op: 'seats', door: d });
+  const claim = (as, d = door) => s.call({ op: 'claim', door: d, as });
+  const free = async () => (await seats()).seats.filter(x => !x.taken).map(x => x.id);
+  return { ...s, door, seats, claim, free };
+};
+
+test('the door lists seats and nothing else, and the one who opened the home is already in', async () => {
+  const { door, seats } = await opened();
+  assert.match(door, /^f\.[a-f0-9]{32}\.[\w-]{22}$/);
+  const got = await seats();
+  assert.deepEqual(Object.keys(got).sort(), ['family', 'seats', 'status']);
+  assert.deepEqual(got.seats.filter(x => x.taken).map(x => x.id), ['anjali']);
+  assert.ok(got.seats.every(x => Object.keys(x).join() === 'id,taken'));
+  const own = { name: 'The Raos', home: 'modern', city: 'Delhi', you: { name: 'Asha', sex: 'f', city: 'Delhi' }, people: [{ id: 'p1', name: 'Meera', is: 'mother', city: 'Delhi' }] };
+  const { call } = server();
+  const typed = await call({ op: 'open', own, as: 'own-me' });
+  const theirs = await call({ op: 'seats', door: typed.door });
+  assert.equal(theirs.own.you.name, 'Asha');
+  assert.deepEqual(theirs.seats, [{ id: 'own-me', taken: true }, { id: 'p1', taken: false }]);
+});
+
+test('claiming a seat gives that person’s key, once', async () => {
+  const { claim, free, call } = await opened();
+  const got = await claim('rohan');
+  assert.deepEqual(readKey(got.key, ENV.HOME_SECRET).person, 'rohan');
+  assert.ok((await call({ op: 'since', key: got.key, after: 0 })).status === 200);
+  assert.deepEqual(await claim('rohan'), { status: 409, error: 'taken' });
+  assert.deepEqual(await claim('anjali'), { status: 409, error: 'taken' });
+  assert.ok(!(await free()).includes('rohan'));
+  assert.equal((await claim('nobody')).status, 400);
+  assert.equal((await claim('__proto__')).status, 400);
+  assert.equal((await claim(undefined)).status, 400);
+});
+
+test('of many claims of one seat at the same moment, exactly one wins', async () => {
+  const { claim } = await opened();
+  const all = await Promise.all([...Array(8)].map(() => claim('dadi')));
+  assert.equal(all.filter(x => x.status === 200).length, 1);
+  assert.equal(all.filter(x => x.status === 409 && x.error === 'taken' && !x.key).length, 7);
+});
+
+test('a personal link marks its seat the first time it is used', async () => {
+  const s = server();
+  const { keys, door } = await s.call({ op: 'open', family: 'raichand', as: 'anjali' });
+  const taken = async () => (await s.call({ op: 'seats', door })).seats.filter(x => x.taken).map(x => x.id).sort();
+  assert.deepEqual(await taken(), ['anjali']);
+  await s.call({ op: 'since', key: keys.dadi, after: 0 });
+  assert.deepEqual(await taken(), ['anjali', 'dadi']);
+  assert.equal((await s.call({ op: 'claim', door, as: 'dadi' })).status, 409);
+});
+
+test('who is in is told to a member who asks, and to nobody who does not', async () => {
+  const s = server();
+  const { key, keys, door } = await s.call({ op: 'open', family: 'raichand', as: 'anjali' });
+  assert.deepEqual(await s.call({ op: 'since', key, after: 0 }), { status: 200, next: 0, things: [] });
+  await s.call({ op: 'claim', door, as: 'rohan' });
+  assert.deepEqual((await s.call({ op: 'since', key, after: 0, who: true })).in.sort(), ['anjali', 'rohan']);
+  assert.deepEqual((await s.call({ op: 'since', key: keys.dadi, after: 0, who: true })).in.sort(), ['anjali', 'dadi', 'rohan']);
+});
+
+test('a door can never read, send, open the agent key, or pass for a person or an agent', async () => {
+  const { door, call, keys } = await opened();
+  const home = door.split('.')[1], seal = door.split('.')[2];
+  assert.equal(readKey(door, ENV.HOME_SECRET), null);
+  assert.equal(readAgentKey(door, ENV.HOME_SECRET), null);
+  const asKeys = [door, `${home}.anjali.${seal}`, `a.${home}.anjali.1.${seal}`, `${home}.door.${seal}`];
+  for (const key of asKeys) {
+    for (const body of [{ op: 'since', key, after: 0 }, { op: 'add', key, thing: note('hello') }, { op: 'agent', key }]) {
+      assert.deepEqual(await call(body), { status: 403, error: 'bad key' }, `${body.op} with ${key}`);
+    }
+    assert.equal((await call({ op: 'since', door: key, after: 0 })).status, 403);
+  }
+  // Nor does a person's key, or an agent's, open the door.
+  const made = await call({ op: 'agent', key: keys.anjali });
+  for (const other of [keys.anjali, made.key]) {
+    assert.equal(readDoor(other, ENV.HOME_SECRET), null);
+    for (const op of ['seats', 'claim']) assert.deepEqual(await call({ op, door: other, key: other, as: 'rohan' }), { status: 403, error: 'bad key' });
+  }
+});
+
+test('a changed, shortened, lengthened or made-up door is refused', async () => {
+  const { door, call } = await opened();
+  const [, home, seal] = door.split('.');
+  const bad = [door.slice(0, -1) + (door.endsWith('A') ? 'B' : 'A'), door.slice(0, -1), `${door}A`, `f.${'0'.repeat(32)}.${seal}`, `g.${home}.${seal}`, `${home}.${seal}`,
+    doorFor(home, 'y'.repeat(43)), `f.${home}.${'é'.repeat(22)}`, '', 'f..', null, 7, { door }, [door], door.repeat(100)];
+  for (const d of bad) for (const op of ['seats', 'claim']) assert.deepEqual(await call({ op, door: d, as: 'rohan' }), { status: 403, error: 'bad key' }, `${op} ${JSON.stringify(d)?.slice(0, 60)}`);
+});
+
+test('seats end with the home, and a door to an ended home says it is gone', async () => {
+  const { claim, seats, call, wait, redis, door } = await opened();
+  await claim('rohan');
+  const meta = `home:${door.split('.')[1]}:meta`;
+  assert.equal(redis.ends.get(meta), redis.ends.get(`home:${door.split('.')[1]}`));
+  wait(14 * DAY + 1);
+  assert.deepEqual(await seats(), { status: 410, error: 'gone' });
+  assert.deepEqual(await claim('dadi'), { status: 410, error: 'gone' });
+  assert.equal(redis.data.has(meta) && redis.ends.get(meta) > 14 * DAY + 1, false);
+});
+
+test('with no database a door gets 503, like everything else', async () => {
+  const { call } = server({});
+  const door = doorFor('0'.repeat(32), ENV.HOME_SECRET);
+  for (const op of ['seats', 'claim']) assert.deepEqual(await call({ op, door, as: 'dadi' }), { status: 503, error: 'not set up' });
 });
