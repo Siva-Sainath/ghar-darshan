@@ -340,6 +340,40 @@ test('every screen of the show passes the accessibility checks', async ({ page }
   }
 });
 
+test('a photograph that arrives late is still shown on the call', async ({ page }) => {
+  await page.route('**/photos/newspaper.jpg', async route => { await new Promise(done => setTimeout(done, 3000)); await route.continue(); });
+  await start(page);
+  await dot(page, 'ON THE LINE').click();
+  await expect(tv(page)).toHaveAttribute('aria-label', /On the line: Yash.*Sample photo/, { timeout: 15_000 });
+  // A blank mount is one flat colour. A photograph has many.
+  await expect.poll(() => page.evaluate(() => {
+    const canvas = document.querySelector('.tvfull canvas.news'), b = JSON.parse(canvas.dataset.boxes).photo;
+    if (!b) return 0;
+    const k = canvas.width / canvas.clientWidth, d = canvas.getContext('2d').getImageData((b.x + b.w * .25) * k, (b.y + b.h * .25) * k, b.w * .5 * k, b.h * .5 * k).data;
+    const seen = new Set();
+    for (let i = 0; i < d.length; i += 400) seen.add(`${d[i] >> 4},${d[i + 1] >> 4},${d[i + 2] >> 4}`);
+    return seen.size;
+  }), { timeout: 15_000 }).toBeGreaterThan(20);
+});
+
+test('behind the TV nothing in the room takes the keyboard', async ({ page }) => {
+  await start(page);
+  await expect(page.locator('main.stage')).toHaveAttribute('inert', '');
+  await button(page, /^Back/).click();
+  await expect(page.locator('main.stage')).not.toHaveAttribute('inert', '');
+});
+
+test('turned on its side, a phone still shows the picture and the whole of your turn’s buttons', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone');
+  await myTurn(page);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect.poll(async () => (await page.locator('.tvwords').boundingBox()).height).toBeLessThan(130);
+  for (const name of ['Say it', 'Type it', 'Later']) {
+    const b = await panel(page).getByRole('button', { name, exact: true }).boundingBox(), words = await page.locator('.tvwords').boundingBox();
+    expect(b.y + b.height, name).toBeLessThan(words.y);
+  }
+});
+
 // ---- a shared home: news from another phone, and your own from yours
 const ENV = { KV_REST_API_URL: 'https://redis.example', KV_REST_API_TOKEN: 't', HOME_SECRET: 'x'.repeat(43) };
 async function shared(page) {
@@ -382,4 +416,19 @@ test('news from another phone waits while you type, and your own from your phone
   expect((await mine(page)).seat).toBe('rahul');
   await expect.poll(async () => (await mine(page)).viewer, { timeout: 45_000 }).toBe('rahul');
   await expect(tv(page)).toHaveAttribute('aria-label', /pickle/i, { timeout: 30_000 });
+});
+
+test('news from another phone breaks into a live part, and the show carries on', async ({ page }) => {
+  test.setTimeout(150_000);
+  const home = await shared(page);
+  await myTurn(page);
+  await panel(page).getByRole('button', { name: 'Send from my phone' }).click();
+  await panel(page).getByRole('button', { name: /From your phone’s camera/ }).click();
+  await expect.poll(() => Boolean(home.phone)).toBe(true);
+  await dot(page, 'CASE FILE').click();
+  await expect(tv(page)).toHaveAttribute('aria-label', /^The kitchen\. CASE FILE/, { timeout: 15_000 });
+  const body = { id: 'm-nani1', headline: 'Dadi made pickle', anchor: 'Dadi made mango pickle today.', source: 'I made mango pickle today.', people: ['dadi'], topics: ['food'], show: 'matchbox', ask: 'Call Dadi.', sent: true };
+  expect(await home.add('dadi', { id: 'm-nani1', kind: 'story', body })).toHaveProperty('n');
+  await expect(tv(page)).toHaveAttribute('aria-label', /pickle/i, { timeout: 30_000 });
+  await expect(tv(page)).toHaveAttribute('aria-label', /^The kitchen\. CASE FILE/, { timeout: 60_000 });
 });
