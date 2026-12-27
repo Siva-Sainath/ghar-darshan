@@ -50,3 +50,9 @@ test('said any other way, 105B picks from the same fixed list', () => {
   assert.deepEqual([out.do, out.change], ['change', 'home:village']);
   assert.equal(decide({ words: 'do something different', answer: { action: 'change', sure: 1, change: null }, ...home }).open, 'easy');
 });
+
+test('asking for the simple radio opens it, and the ordinary radio stays as it was', async () => {
+  const { shortcut } = await import('../src/core/decide.js');
+  for (const words of ['simple radio', 'Open the big button radio.', 'easy radio please']) assert.equal(shortcut(words), 'easyradio', words);
+  assert.notEqual(shortcut('turn on the radio'), 'easyradio');
+});

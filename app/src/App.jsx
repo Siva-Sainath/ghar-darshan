@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, lazy, Suspense } from 'react';
 import { decide, shortcut } from './core/decide.js';
 import { changeTo } from './core/changes.js';
 import { looksFor, sexOf } from './art/people.js';
@@ -31,6 +31,8 @@ import { familyOf } from './core/families.js';
 import { askReady, useHome, homeNow, lightLamp, heardCame, inRoom, heardArrivals, heardWaves, wave } from './state/sync.js';
 import { whoIs } from './ui/OnAir.jsx';
 import Arrival from './ui/Arrival.jsx';
+// Fetched only when asked for, so the first load doesn't carry it.
+const EasyRadio = lazy(() => import('./ui/EasyRadio.jsx'));
 import Welcome, { lineFor, speak } from './ui/Welcome.jsx';
 import { listenTo } from './core/needs.js';
 import { lookId } from './ui/looks.js';
@@ -61,6 +63,26 @@ export default function App() {
   const members = membersOf(state);
   const me = members.find(m => m.id === state.viewer);
   const [stage, setStage] = useState('door');
+  // The simple radio lies over everything else. "…/#radio" opens straight onto it.
+  const [easy, setEasy] = useState(() => location.hash === '#radio');
+  function openEasy() {
+    voice.unlock();
+    director.stop();
+    talk.current?.abort();
+    set({ muted: false });
+    setCard(null);
+    setEasy(true);
+  }
+  function closeEasy() {
+    if (location.hash === '#radio') history.replaceState(null, '', location.pathname);
+    setEasy(false);
+  }
+  // The radio ends in a call: the person's own screen, in the house.
+  function callFromEasy(person) {
+    closeEasy();
+    setStage('in');
+    open('person', { person });
+  }
   const entered = stage === 'in';
   const needs = needsOf(state);
   const talk = useRef(null);
@@ -120,6 +142,7 @@ export default function App() {
       director.hold();
       return setHanded({ words: params.words, how: params.how, stamp: Date.now() });
     }
+    if (name === 'easyradio') return openEasy();
     // A screen that isn't built is never opened.
     if (name !== 'react' && !CARDS[name]) return;
     // Something told or missed happens in its own room.
@@ -248,6 +271,8 @@ export default function App() {
     if (out.do === 'comfort') return adjust(words);
     if (out.do === 'change') return changeHome(out, words, how);
     if (out.do === 'home') return goHome();
+    // It greets for itself, so nothing else is said over it.
+    if (out.open === 'easyradio') return openEasy();
     if (out.do === 'go') {
       go(out.room);
       if (out.then) return carryOut(out.then, words, how);
@@ -446,7 +471,7 @@ export default function App() {
   reopen.current = mic;
   useEffect(() => {
     // Not over the news, the radio or a call: it would only hear them.
-    if (!handsFree || !['success', 'error'].includes(voiceState) || ['tv', 'radio', 'see', 'poo', 'person', 'cook'].includes(card?.name)) return;
+    if (easy || !handsFree || !['success', 'error'].includes(voiceState) || ['tv', 'radio', 'see', 'poo', 'person', 'cook'].includes(card?.name)) return;
     let live = true, t = 0;
     Promise.resolve(spoken.current).catch(() => {}).then(() => { if (live) t = setTimeout(() => reopen.current(), 700); });
     return () => { live = false; clearTimeout(t); };
@@ -727,7 +752,8 @@ export default function App() {
       <ul className="sr-only" aria-label="Who is where">
         {!guest && members.map(m => <li key={m.id}>{m.id === state.viewer ? `${m.name} (you)` : m.name}: {around[m.id] && m.id !== state.viewer ? `here now, ${ROOM_NAMES[around[m.id]]}` : now[m.id]?.doing ?? ROOM_DOING[at]}.</li>)}
       </ul>
-      {stage === 'door' && <Arrival boardRef={setCardEl} name={state.greeted.includes(state.viewer) ? me.name : null} onEnter={enter} onNews={() => { voice.cue('ping'); voice.unlock(); welcomed({ room: 'living', then: 'tv', params: { cold: true } }); }} onTalk={() => { voice.cue('ping'); voice.unlock(); setStage('talkin'); }} invite={invite} onFound={setBehind} onJoin={join} onStay={() => { history.replaceState(null, '', location.pathname); setInvite(null); }} />}
+      {easy && <Suspense fallback={null}><EasyRadio state={state} onClose={closeEasy} onCall={callFromEasy} /></Suspense>}
+      {stage === 'door' && !easy && <Arrival onRadio={openEasy} boardRef={setCardEl} name={state.greeted.includes(state.viewer) ? me.name : null} onEnter={enter} onNews={() => { voice.cue('ping'); voice.unlock(); welcomed({ room: 'living', then: 'tv', params: { cold: true } }); }} onTalk={() => { voice.cue('ping'); voice.unlock(); setStage('talkin'); }} invite={invite} onFound={setBehind} onJoin={join} onStay={() => { history.replaceState(null, '', location.pathname); setInvite(null); }} />}
       {stage === 'talkin' && <TalkIn boxRef={setCardEl} known={state.greeted.includes(state.viewer)} onDone={welcomed} onTap={() => setStage('welcome')} />}
       {stage === 'welcome' && <Welcome boxRef={setCardEl} onDone={welcomed} />}
       {entered && (

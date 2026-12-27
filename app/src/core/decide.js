@@ -19,7 +19,7 @@ export const SCREENS = ['rooms', 'poo', 'tv', 'radio', 'see', 'chat', 'everyone'
 
 const BY_CARD = { tv: 'news', radio: 'radio', see: 'quiet', paper: 'newspaper', year: 'year', react: 'react', cook: 'cooking', study: 'advice', person: 'call', everyone: 'who', court: 'activity', decorate: 'decorate', needs: 'comfort', quiet: 'hush' };
 const ASK = {
-  change: 'to change something here', calls: 'to see who is ringing', bigshow: 'the big show', settings: 'your settings', help: 'to hear what you can say', hint: 'a hint', walk: 'to walk to another room', news: 'the family news', radio: 'the radio', quiet: 'the news without sound', newspaper: 'the newspaper', year: 'our year', share: 'to tell the family',
+  change: 'to change something here', calls: 'to see who is ringing', bigshow: 'the big show', settings: 'your settings', help: 'to hear what you can say', hint: 'a hint', walk: 'to walk to another room', news: 'the family news', radio: 'the radio', easyradio: 'the simple radio', quiet: 'the news without sound', newspaper: 'the newspaper', year: 'our year', share: 'to tell the family',
   react: 'to answer the story', gift: 'to leave a gift', support: 'to send some love', cooking: 'help with cooking', advice: 'some advice',
   call: 'to call someone', who: 'to see who is free', tell: 'to tell them something', picture: 'to share a picture', pictures: 'to see the family pictures', prank: 'to play a prank', miss: 'to tell me what you miss', activity: 'to do something together', decorate: 'to decorate', comfort: 'to make this easier', home: 'to go back',
 };
@@ -30,6 +30,7 @@ const SHARE = /^\s*(?:please\s+)?(?:tell|message)\s+(?:everyone|everybody|the fa
 export function shortcut(words) {
   const t = words.trim().toLowerCase().replace(/’/g, "'").replace(/[.!?]+$/, '');
   if (/^(help|help me|what can i (do|say)( here)?|what do i say|what can you do)$/.test(t)) return 'help';
+  if (/\b(simple|easy|big|big button) radio\b/.test(t)) return 'easyradio';
   // "Show me the monkey prank on Rohan" is one of yours to play, not a secret to find.
   if (/\bprank\b/.test(t) && prankIn(t)) return 'prank';
   // Looking for what the house is hiding, as against playing a prank of your own.
@@ -109,6 +110,7 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
     case 'news': return { say: 'Putting on the TV.', open: 'tv', params: named ? { about: named } : {} };
     case 'radio': return { say: 'Turning on the radio.', open: 'radio' };
     case 'almirah': return { say: 'Opening the almirah. Mind the mothballs.', open: 'almirah' };
+    case 'easyradio': return { say: 'Here’s your simple radio.', open: 'easyradio' };
     case 'quiet': return { say: 'The news in big words, with no sound.', open: 'see' };
     case 'private':
     case 'tell': {
