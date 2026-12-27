@@ -1,6 +1,7 @@
 // "Go to the kitchen", "take me to the archive": which room or screen, worked out on the device so it is
 // instant, free and always the same. Pure. Saaras hands us English whatever language was spoken.
 import { beside } from '../iso/rooms.js';
+import { ALMIRAH_WORDS } from './almirah.js';
 
 const ROOMS = {
   living: '(living|drawing|sitting|front) ?room|hall|tv room',
@@ -15,6 +16,7 @@ const SCREENS = {
   radio: 'radio',
   pictures: '(family )?(pictures|photos)',
   chat: '(family )?(updates|chat|messages)',
+  almirah: ALMIRAH_WORDS,
 };
 
 // Politeness and throat-clearing around an order, which change nothing.

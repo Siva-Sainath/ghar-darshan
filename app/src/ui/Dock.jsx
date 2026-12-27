@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Icon from './Icon.jsx';
 
-const PROMPT = { listening: 'Listening. Say what you need.', thinking: 'One moment.', idle: 'Say or type what you need' };
+const PROMPT = { listening: 'Listening. Say what happened, or where to go.', thinking: 'One moment.', idle: 'Say what happened at home, or type it' };
 // For someone who wants it simple: four things, said plainly, each a big button.
 const EASY = [['tv', 'tv', 'Family news'], ['say', 'mic', 'Say something'], ['pictures', 'photo', 'Pictures'], ['everyone', 'phone', 'Call someone']];
 
@@ -29,7 +29,7 @@ export default function Dock({ dockRef, card, feedback, voiceState, heard, onSen
           <label className="sr-only" htmlFor="prompt">Say or type what you need</label>
           <input id="prompt" ref={inputRef} value={text} onChange={e => setText(e.target.value)} placeholder={voiceState === 'idle' || !PROMPT[voiceState] ? (narrow() ? 'Ask me' : PROMPT.idle) : PROMPT[voiceState]} autoComplete="off" enterKeyHint="send" />
           {text.trim() ? <button type="submit" className="btn primary"><Icon name="send" size={24} />Send</button>
-            : <button type="button" className="btn primary" onClick={() => onOpen('say')}><Icon name="heart" size={24} />Tell family</button>}
+            : <button type="button" className="btn tell" onClick={() => onOpen('say')}><Icon name="heart" size={24} />Tell family</button>}
           <button type="button" className="btn" aria-current={card === 'rooms' ? 'page' : undefined} onClick={onRooms}><Icon name="home" size={24} />More</button>
         </form>
       )}
