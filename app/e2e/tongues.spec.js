@@ -42,7 +42,7 @@ const inHindi = (page, device) => speaking(page, 'hi', device);
 const prefs = page => page.evaluate(() => JSON.parse(localStorage.getItem('ghar-darshan-v3')).prefs);
 const pick = page => page.getByRole('button', { name: /, language of the show$/ });
 const list = page => page.getByRole('list', { name: 'Language of the show' });
-const enter = page => button(page, /Watch tonight|Come in/).click();
+const enter = page => button(page, /Watch tonight|Come in|आज की ख़बरें|अंदर आइए/).click();
 // Frames for a person to look at.
 async function frame(page, info, name) {
   if (!process.env.FRAMES) return;
@@ -62,9 +62,9 @@ test('an English viewer downloads none of the Hindi', async ({ page }) => {
 test('the first evening is in Hindi, through their turn to the ending', async ({ page }, info) => {
   test.setTimeout(150_000);
   await inHindi(page);
-  await button(page, /Watch tonight|Come in/).waitFor();
+  await button(page, /Watch tonight|Come in|आज की ख़बरें|अंदर आइए/).waitFor();
   expect(hindiWords(), 'the front door stays light').toEqual([]);
-  await button(page, /Watch tonight|Come in/).click();
+  await button(page, /Watch tonight|Come in|आज की ख़बरें|अंदर आइए/).click();
   await expect(page.locator('.cold-words')).toHaveText(line('cold', 1));
   await frame(page, info, '1-message');
   await expect(words(page)).toContainText(line('teases', 1), { timeout: 15_000 });
@@ -104,7 +104,7 @@ test('the first evening is in Hindi, through their turn to the ending', async ({
 
 test('the longest lines of every language, in the largest text, leave every button on the screen', async ({ page }, info) => {
   await inHindi(page, { big: 2 });
-  await button(page, /Watch tonight|Come in/).click();
+  await button(page, /Watch tonight|Come in|आज की ख़बरें|अंदर आइए/).click();
   await dot(page, 'CASE FILE').click();
   await expect(words(page)).toContainText(line('case', 1), { timeout: 15_000 });
   const sizes = info.project.name === 'phone' ? [[390, 844], [360, 640]] : [[1366, 768]];

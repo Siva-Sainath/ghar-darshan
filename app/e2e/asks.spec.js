@@ -22,7 +22,7 @@ const prism = (page, action) => page.route('**/api/route', r => r.fulfill({ json
 const comeHome = async (page, extra = {}) => {
   await page.addInitScript(x => { if (!localStorage.getItem('ghar-darshan-v3')) localStorage.setItem('ghar-darshan-v3', JSON.stringify({ viewer: 'rahul', greeted: ['rahul'], visited: ['living', 'kitchen', 'chai', 'archive', 'pets'], ...x })); }, extra);
   await page.goto('/');
-  await button(page, /^Come in as/).click();
+  await button(page, /^(Come in as|अंदर आइए)/).click();
   await expect(inside(page)).toBeVisible();
 };
 const type = ask;
@@ -170,7 +170,7 @@ test('no label in any room is cut off at the side', async ({ page }, info) => {
     // A room's things are named the first time you are in it.
     await page.evaluate(() => localStorage.setItem('ghar-darshan-v3', JSON.stringify({ viewer: 'rahul', greeted: ['rahul'], visited: [] })));
     await page.reload();
-    await button(page, /^Come in as/).click();
+    await button(page, /^(Come in as|अंदर आइए)/).click();
     for (const room of ['living room', 'kitchen', 'evening chai', 'memories', 'courtyard']) {
       await type(page, `go to the ${room}`);
       await page.waitForTimeout(700);
