@@ -452,7 +452,7 @@ test('a new family: one link for the group, each says who they are, and news sti
     await p.page.goto(link);
     await expect(p.page.getByText('The Raos. Which one are you?')).toBeVisible();
     expect(p.page.url()).not.toContain('#');
-    await expect(p.page.getByRole('button', { name, exact: true })).toBeVisible();
+    await expect(p.page.locator('.board').getByRole('button', { name, exact: true })).toBeVisible();
   };
   await join(b, 'Meera');
   await join(c, 'Meera');
@@ -462,22 +462,22 @@ test('a new family: one link for the group, each says who they are, and news sti
   await shot(b, info, 'f1-who');
   await accessible(b, '.board');
   await small(b, info, 'f1-who-small');
-  await b.page.getByRole('button', { name: 'Meera', exact: true }).click();
+  await b.page.locator('.board').getByRole('button', { name: 'Meera', exact: true }).click();
   await expect(b.page.locator('#prompt')).toBeVisible();
   expect(b.page.url()).not.toContain('#');
   // C's screen still shows Meera as free; tapping her is turned down kindly, and they pick again.
-  await c.page.getByRole('button', { name: 'Meera', exact: true }).click();
+  await c.page.locator('.board').getByRole('button', { name: 'Meera', exact: true }).click();
   await expect(c.page.getByRole('alert')).toContainText('Someone has just come in as Meera. Pick your own name, or ask Asha for your own link.');
   await expect(c.page.getByText('Meera is already in')).toBeVisible();
   await shot(c, info, 'f1-taken-late');
-  await c.page.getByRole('button', { name: 'Suresh', exact: true }).click();
+  await c.page.locator('.board').getByRole('button', { name: 'Suresh', exact: true }).click();
   await expect(c.page.locator('#prompt')).toBeVisible();
 
   // D sees those two as taken, and takes the last seat.
   await join(d, 'Kavya');
   await expect(d.page.getByText('Meera is already in')).toBeVisible();
   await expect(d.page.getByText('Suresh is already in')).toBeVisible();
-  await expect(d.page.getByRole('button', { name: /^(Asha|Meera|Suresh)/ })).toHaveCount(0);
+  await expect(d.page.locator('.board').getByRole('button', { name: /^(Asha|Meera|Suresh)/ })).toHaveCount(0);
   await shot(d, info, 'f1-taken');
   await accessible(d, '.board');
   await small(d, info, 'f1-taken-small');
@@ -494,10 +494,10 @@ test('a new family: one link for the group, each says who they are, and news sti
   await shot(a, info, 'f1-come-home');
   // Her first tap gets through, but the answer is lost: the seat is still hers, on this phone only.
   d.lose = 'claim';
-  await d.page.getByRole('button', { name: 'Kavya', exact: true }).click();
+  await d.page.locator('.board').getByRole('button', { name: 'Kavya', exact: true }).click();
   await expect(d.page.getByRole('alert')).toContainText('The home didn’t answer.');
   await d.page.reload();
-  await d.page.getByRole('button', { name: 'Kavya', exact: true }).click();
+  await d.page.locator('.board').getByRole('button', { name: 'Kavya', exact: true }).click();
   await expect(d.page.locator('#prompt')).toBeVisible();
   await expect(a.page.getByText('Kavya has come home.')).toBeVisible({ timeout: 12_000 });
 

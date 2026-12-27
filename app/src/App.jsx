@@ -726,7 +726,7 @@ export default function App() {
   return (
     <>
       {/* Behind the full screen TV the room can be neither tabbed to nor read out. */}
-      <Home away={full} focus={focus} guest={Boolean(guest)} city={house.city} dogs={house.id === 'raichand'} aside={entered && card && card.name !== 'tv' && (shown?.left ? 'left' : 'right')} room={at} homeStyle={guest ? guest.home : state.style ?? family.home} cast={guest ? guestCast() : cast} still={state.still || stillWanted()} memories={guest ? guest.memories : memories} intro={intro} label={guest ? guestLabel : labelOf} onPick={spot => (prank && !prank.found ? found() : pick(spot))} homeRef={home} upside={prank?.kind === 'upside' && !prank.found} photos={guest ? NONE : wall} />
+      <Home away={full || Boolean(guest)} focus={focus} guest={Boolean(guest)} city={house.city} dogs={house.id === 'raichand'} aside={entered && card && card.name !== 'tv' && (shown?.left ? 'left' : 'right')} room={at} homeStyle={guest ? guest.home : state.style ?? family.home} cast={guest ? guestCast() : cast} still={state.still || stillWanted()} memories={guest ? guest.memories : memories} intro={intro} label={guest ? guestLabel : labelOf} onPick={spot => (prank && !prank.found ? found() : pick(spot))} homeRef={home} upside={prank?.kind === 'upside' && !prank.found} photos={guest ? NONE : wall} />
       {lamps?.all && !full && at === 'living' && <div className="glow" aria-hidden="true" />}
       <ul className="sr-only" aria-label="Who is where">
         {!guest && members.map(m => <li key={m.id}>{m.id === state.viewer ? `${m.name} (you)` : m.name}: {around[m.id] && m.id !== state.viewer ? `here now, ${ROOM_NAMES[around[m.id]]}` : now[m.id]?.doing ?? ROOM_DOING[at]}.</li>)}

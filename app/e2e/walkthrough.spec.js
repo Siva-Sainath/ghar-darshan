@@ -97,7 +97,10 @@ test('one tap plays three stories to the end, and everything else is still in Se
   await expect(page.locator('.ending .btn.primary')).toHaveCount(1);
   await button(page, /Now you say something/).click();
   await expect(button(page, /Start talking/)).toBeVisible();
+  // Closing goes back to the ending it was opened from, and Back goes to the room.
   await button(page, /^Close/).click();
+  await expect(button(page, /Now you say something/)).toBeVisible();
+  await button(page, /^Back/).click();
   await button(page, /^Settings/).click();
   for (const name of ['Updates', 'Share a picture', 'Left for you', 'Tell one person something', 'What do you miss?', 'Memories', 'Bring your family in']) await expect(button(page, name)).toBeVisible();
 });
