@@ -135,3 +135,10 @@ test('every Raichand story has a large enough photo of its own, credited', () =>
     if (!UNDER_SIZE[s.photo]) assert.ok(Math.max(...sizeOf(s.photo)) >= 1200, `${s.photo} is ${sizeOf(s.photo).join('x')}`);
   }
 });
+
+test('the Raichand stories range over eight topics or more, and none is in more than half of them', () => {
+  const { stories } = familyOf('raichand'), count = {};
+  for (const s of stories) for (const t of s.topics) count[t] = (count[t] ?? 0) + 1;
+  assert.ok(Object.keys(count).length >= 8, Object.keys(count).join());
+  for (const [topic, n] of Object.entries(count)) assert.ok(n <= stories.length / 2, `${topic}: ${n} of ${stories.length}`);
+});
