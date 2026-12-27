@@ -136,10 +136,17 @@ export const specialTonight = s => !s.watched && familyNow(s).key === 'raichand'
 export const startEvening = opts => (specialTonight(state) ? watchBigShow() : director.start(opts));
 export const watchAgain = () => (director.get().special ? watchBigShow() : director.start());
 
-// An evening counts as watched once it is over or left, so the order never changes in the middle of one.
-let seenOne = false;
-const watched = () => { if (seenOne && !state.watched) set({ watched: true }); };
-director.subscribe(() => { const { at } = director.get(); if (at === 'story' || at === 'part') seenOne = true; else if (['signoff', 'idle', 'off'].includes(at)) watched(); });
+// An evening counts as watched once it is over or left, so the order never changes in the middle of one. The big show
+// counts only once its end is reached: whoever closes it or reloads halfway gets it again, and not the short news.
+let seenOne = false, inBig = false;
+const watched = () => { if (seenOne && !inBig && !state.watched) set({ watched: true }); };
+director.subscribe(() => {
+  const { at, special } = director.get();
+  if (at === 'story' || at === 'part') seenOne = true;
+  if (special && (at === 'open' || at === 'part')) inBig = true;
+  else if (at === 'signoff') { inBig = false; watched(); }
+  else if (at === 'idle' || at === 'off') { watched(); inBig = false; if (!state.watched) seenOne = false; }
+});
 globalThis.addEventListener?.('pagehide', watched);
 
 // The family's recorded answers, with the kinds of answer everyone has.

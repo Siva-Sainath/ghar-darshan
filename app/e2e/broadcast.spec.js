@@ -78,17 +78,40 @@ test('a tap, Next, Space or Escape leaves the message for what comes next', asyn
   }
 });
 
-test('the next evening is the short one, and Watch again goes straight to its news', async ({ page }) => {
+test('the big show left halfway is still there next time, and once it has ended the short news is next', async ({ page }) => {
+  const isWatched = () => page.evaluate(() => Boolean(JSON.parse(localStorage.getItem('ghar-device-v1') ?? '{}').watched));
+  const again = async () => {
+    await page.evaluate(() => localStorage.removeItem('ghar-darshan-v3'));
+    await page.reload();
+    await button(page, /Watch tonight/).click();
+  };
   await fromTheDoor(page);
-  // Past the message and into the show, then away.
   await button(page, /^Next/).click();
   await expect(tv(page)).toHaveAttribute('aria-label', /^Ghar Darshan\. TONIGHT\./);
+  // Closed by a reload, and then by Back.
+  await again();
+  expect(await isWatched(), 'after a reload').toBe(false);
+  await expect(page.locator('.dots')).toBeVisible({ timeout: 15_000 });
+  await button(page, /^Back/).click();
+  await again();
+  expect(await isWatched(), 'after Back').toBe(false);
+  await page.getByRole('button', { name: /: CASE CLOSED$/ }).click({ timeout: 15_000 });
+  await expect(async () => {
+    if (!(await page.getByRole('button', { name: 'Watch again' }).isVisible())) await button(page, /^Next/).click({ timeout: 1000 });
+    await expect(page.getByRole('button', { name: 'Watch again' })).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 30_000 });
+  expect(await isWatched(), 'after the end').toBe(true);
+});
+
+test('the next evening is the short one, and Watch again goes straight to its news', async ({ page }) => {
+  // The big show has been seen to its end, and one short evening is watched and left.
+  await pastTheFirst(page);
+  await fromTheDoor(page);
+  await button(page, /^Next/).click();
   await button(page, /^Back/).click();
   // A visitor who has not made themselves at home yet meets the same door again.
   await page.evaluate(() => localStorage.removeItem('ghar-darshan-v3'));
   await page.reload();
-  // Watched once on this device, so the senders take their turns.
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ghar-device-v1')).watched)).toBe(true);
   await button(page, /Watch tonight/).click();
   await expect(page.locator('.cold-words')).toBeVisible();
   await expect(page.locator('.cold-words')).not.toHaveText(FIRST);

@@ -37,7 +37,7 @@ export function createVoice({ isMuted }) {
     player.onended = () => end(done);
     player.onerror = () => end(fail, new Error('audio'));
     player.src = url; player.playbackRate = rate; player.muted = isMuted();
-    if (!held) player.play().catch(e => { clearInterval(watch); fail(e); });
+    if (!held) player.play().catch(e => end(fail, e));
   });
 
   const server = async (text, role, tongue, signal, rate) => {
