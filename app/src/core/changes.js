@@ -50,8 +50,8 @@ const WEAR = '(?:(?:wear|put on)(?: a| the| my)?|(?:make|change|turn)(?: my)? (?
 const PLAIN = [
   ...COLOURS.map(c => [`wear:${c}`, new RegExp(`^${WEAR} ${c}(?: (?:one|clothes|shirt|kurta|dress|colou?r))?$`)]),
   ...Object.entries(FAMILIES).map(([id, name]) => [`family:${id}`, new RegExp(`^(?:(?:show|switch|change|go|take)(?: me| us)?(?: over)?(?: to| into)? )(?:the )?${name.toLowerCase().replace(/^the /, '').replace(/s$/, 's?')}(?: family| house| home)?$`)]),
-  ['view:front', /^((show |give me |use |switch to |change to )?(the )?(front|facing|straight|parallel|flat) view|face the wall)$/],
-  ['view:corner', /^((show |give me |use |switch to |change to )?(the )?(corner|side|lateral|angled|isometric) view|(show |see )?(it )?from the (corner|side))$/],
+  ['view:front', /^((show (me )?|give me |use |switch to |change to )?(the )?(front|facing|straight|parallel|flat) view|face the wall)$/],
+  ['view:corner', /^((show (me )?|give me |use |switch to |change to )?(the )?(corner|side|lateral|angled|isometric) view|(show |see )?(it )?from the (corner|side))$/],
   ['view:other', /^((change|switch|turn)( the)? view|(another|different|other) view)$/],
   ['wear:usual', /^(wear )?(my )?(usual|own) (colou?rs|clothes)$/],
   ['avatar:next', /^((change|switch)( my)? (avatar|character|look)|(give me |show me )?(another|a different|new) (avatar|look|character))$/],
