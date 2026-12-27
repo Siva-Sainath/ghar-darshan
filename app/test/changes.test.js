@@ -15,6 +15,7 @@ test('a change asked for in so many words is understood on the device', () => {
     ['Can you make the words bigger?', 'words:bigger'], ['smaller letters', 'words:smaller'], ['mute', 'sound:off'], ['turn the sound on', 'sound:on'], ['speak slowly', 'pace:slow'],
     ['stop the animations', 'motion:still'], ['big buttons', 'buttons:big'], ['speak in Telugu', 'tongue:te'], ['talk to me in Tamil from now on', 'tongue:ta'], ['tell me the news in Hindi', 'tongue:hi'], ['change it back', 'undo:last'],
     ['wear blue', 'wear:blue'], ['change my kurta to maroon', 'wear:maroon'], ['another avatar', 'avatar:next'], ['show me the Menons', 'family:menon'], ['switch to the Sarafs family', 'family:saraf'],
+    ['corner view', 'view:corner'], ['show me the lateral view', 'view:corner'], ['parallel view', 'view:front'], ['change the view', 'view:other'],
     ['keep listening', 'listen:on'], ['stop listening', 'listen:off'],
   ]) assert.equal(changeIn(words), change, words);
 });

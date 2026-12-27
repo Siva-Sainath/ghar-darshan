@@ -85,6 +85,7 @@ export const JOURNEYS = [
       await t.ask('make it a village house'); await t.sees('Here’s the village house'); t.check(await style() === 'village', 'the house did not change'); await t.shot('village house');
       await t.click('Undo'); await t.sees('Put back the way it was'); t.check(await style() === null, 'undo did not put the house back');
       await t.ask('make the words bigger'); await t.sees('The words are bigger now'); await t.shot('bigger words');
+      await t.ask('corner view'); await t.sees('Seen from the corner'); await t.shot('corner view');
       await t.ask('wear green'); await t.sees('You’re in green now'); await t.shot('in green');
       await t.ask('show me the Menons'); await t.sees('Here are The Menons'); await t.shot('menons');
       await t.click('Undo'); await t.sees('Put back the way it was');

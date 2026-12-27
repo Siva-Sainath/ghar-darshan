@@ -1,7 +1,7 @@
 {
  "actions": {
   "change": {
-   "means": "Change the app itself: the style of the house, bigger or smaller words, stronger colours, sound, speaking speed, things moving, big buttons, your clothes or avatar, which demo family you are in, hands-free listening, the language of the news (\"talk to me in Tamil from now\"), or undoing that"
+   "means": "Change the app itself: the style of the house, the view of the room (front or corner), bigger or smaller words, stronger colours, sound, speaking speed, things moving, big buttons, your clothes or avatar, which demo family you are in, hands-free listening, the language of the news (\"talk to me in Tamil from now\"), or undoing that"
   },
   "settings": {
    "means": "Only open the settings screen, without saying what to change"

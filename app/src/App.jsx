@@ -284,7 +284,7 @@ export default function App() {
   const undone = useRef(null);
   function changeHome(out, words, how) {
     const s = get(), me = s.viewer, needs = needsOf(s), back = out.change === 'undo:last';
-    const made = back ? { say: undone.current ? 'Put back the way it was.' : 'There’s nothing to put back.', house: undone.current?.house } : changeTo(out.change, { style: s.style, own: familyNow().home, big: s.big, family: s.family, look: s.look[me], avatars: AVATARS });
+    const made = back ? { say: undone.current ? 'Put back the way it was.' : 'There’s nothing to put back.', house: undone.current?.house } : changeTo(out.change, { style: s.style, own: familyNow().home, big: s.big, family: s.family, view: s.view ?? 'front', look: s.look[me], avatars: AVATARS });
     if (back && undone.current) {
       if (undone.current.family) moveTo(undone.current.family); else set(undone.current.was);
       undone.current = null;
@@ -293,7 +293,7 @@ export default function App() {
       moveTo(made.family);
     } else if (made.listen !== undefined) setHandsFree(made.listen);
     else if (made.patch || made.pref || made.easy !== undefined || made.look !== undefined) {
-      undone.current = { house: made.house, was: { style: s.style, big: s.big, contrast: s.contrast, muted: s.muted, still: s.still, prefs: s.prefs, needs: s.needs, way: s.way, look: s.look } };
+      undone.current = { house: made.house, was: { style: s.style, big: s.big, contrast: s.contrast, muted: s.muted, still: s.still, prefs: s.prefs, needs: s.needs, way: s.way, look: s.look, view: s.view ?? 'front' } };
       if (made.patch) set(made.patch);
       if (made.pref) set({ prefs: { ...s.prefs, [me]: { ...s.prefs[me], ...made.pref } } });
       if (made.easy !== undefined) applyNeeds({ ...needs, easy: made.easy });
