@@ -154,7 +154,7 @@ walk-path.jpg: Pexels photo 16310791, licence Pexels (free to use), cropped
   https://www.pexels.com/photo/16310791/
 resolutions.jpg: Pexels photo 7699433, licence Pexels (free to use), cropped
   https://www.pexels.com/photo/7699433/
-scooter-key.jpg: Pexels photo 7579401, licence Pexels (free to use)
+scooter-key.jpg: Pexels photo 7579401, licence Pexels (free to use), cropped
   https://www.pexels.com/photo/7579401/
 driving-hands.jpg: Pexels photo 7453893, licence Pexels (free to use), cropped
   https://www.pexels.com/photo/7453893/
