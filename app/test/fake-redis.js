@@ -1,5 +1,5 @@
 // A Redis in memory for the tests of the server.
-import { ADD, SINCE, AGENT, COUNT, CLAIM, WAVE } from '../api/_store.js';
+import { ADD, SINCE, AGENT, COUNT, CLAIM, WAVE, ANSWER } from '../api/_store.js';
 import { SWAP } from '../api/_spend.js';
 
 // A Redis in memory behind a stand-in for fetch, speaking the REST shape. Each script is played here in
@@ -49,6 +49,15 @@ export function fakeRedis(clock = () => 0) {
         expire(waves, 60);
         return 1;
       }
+      if (script === ANSWER) {
+        const [family, log, meta, ids, day] = keys, [who, thing, about, keep, dayKeep] = args;
+        if (live(family) === undefined) return -1;
+        const kept = make(day, () => new Map());
+        if (!kept.has(`a:${who}`)) { kept.set(`a:${who}`, thing); kept.set(`n:${who}`, about); }
+        for (const k of [family, log, meta, ids]) expire(k, Number(keep));
+        expire(day, Number(dayKeep));
+        return 1;
+      }
       if (script === COUNT) {
         const [hour, day] = keys, [perHour, perDay] = args.map(Number);
         if (Number(live(hour) ?? 0) >= perHour || Number(live(day) ?? 0) >= perDay) return 0;
@@ -73,7 +82,7 @@ export function fakeRedis(clock = () => 0) {
         return n;
       }
       if (script === SINCE) {
-        const [family, log, meta, hereKey, waveKey] = keys, [after, budget] = args.map(Number), [, , person, who, room, now] = args;
+        const [family, log, meta, hereKey, waveKey, today, yesterday] = keys, [after, budget] = args.map(Number), [, , person, who, room, now, have, day, before] = args;
         if (live(family) === undefined) return null;
         if (person && !live(meta)?.has(`seat:${person}`)) {
           make(meta, () => new Map()).set(`seat:${person}`, '1');
@@ -98,7 +107,20 @@ export function fakeRedis(clock = () => 0) {
             live(waveKey).delete(pair);
           }
         }
-        return [at - 1, out, ins, here, waves];
+        const answered = [], answers = [];
+        if (who === '1' && person) {
+          let held = 0;
+          for (const [key, name] of [[today, day], [yesterday, before]]) {
+            const kept = live(key) ?? new Map(), mine = kept.has(`a:${person}`);
+            for (const [field, thing] of kept) {
+              const other = /^a:(.+)$/.exec(field)?.[1];
+              if (!other || (other !== person && kept.get(`n:${other}`).includes(`,${person},`))) continue;
+              if (key === today) answered.push(other);
+              if (mine && !have.includes(`,${name}:${other},`) && (!answers.length || held + Buffer.byteLength(thing) <= budget)) { answers.push(thing); held += Buffer.byteLength(thing); }
+            }
+          }
+        }
+        return [at - 1, out, ins, here, waves, answered, answers];
       }
       throw new Error('a script this fake does not know');
     },

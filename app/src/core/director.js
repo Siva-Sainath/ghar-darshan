@@ -116,6 +116,28 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
     await pause(800, signal);
   }
 
+  // "The family answers": one part of the ordinary evening, in their own recordings. A typed one is read out by Tara.
+  async function together(story, signal) {
+    set({ at: 'between', story: null, beat: null, speaker: null, justIn: false });
+    cue('wipe');
+    await pause(600, signal);
+    set({ at: 'story', story, beat: 'anchor', justIn: false, why: 'Your family answered today’s question', line: story.anchor, tape: null, reaction: null, own: null, cold: null });
+    await line(`${story.headline}. ${story.anchor}`, 'tara', null, signal);
+    for (const v of story.voices) {
+      // Asked again each time: somebody may have sat down since it began.
+      if (context().audience.some(id => v.about.includes(id))) continue;
+      const name = context().members.find(m => m.id === v.by)?.name ?? v.by;
+      if (v.clip) {
+        set({ beat: 'voice', speaker: v.by, line: `${name}: ${v.text}` });
+        await say({ clip: v.clip, seconds: v.seconds, text: v.text, role: v.by }, signal);
+        signal.throwIfAborted();
+        set({ speaker: null });
+      } else await line(`${name} says: ${v.text}`, 'tara', null, signal);
+      await pause(700, signal);
+    }
+    await pause(800, signal);
+  }
+
   // One old tape, after the news is over, about someone who was in it. Never straight after a quiet story.
   async function replay(signal) {
     const c = context();
@@ -293,6 +315,15 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
         if (!allowed(item.story)) continue;
         current = urgent ?? item;
         await tell(item.story, item.why, Boolean(urgent?.justIn), signal, short);
+      }
+      const answers = !only && context().extra?.();
+      if (answers && !seen.has(answers.id)) {
+        // Next moves past it; news that breaks in puts it back for afterwards, as it does any story.
+        seen.add(answers.id);
+        current = { story: answers };
+        await together(answers, signal);
+        current = null;
+        if (queue.length) return run(false, signal);
       }
       // The old tape waits for a longer evening.
       if (!only && !short) await replay(signal);

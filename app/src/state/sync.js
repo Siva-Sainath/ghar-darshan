@@ -1,9 +1,10 @@
 // Two phones, one home. Off until someone opens a home; then every new thing is sent once, and what the others
 // send is asked for while the page is in view. What may be read is decided on the server, never here.
 import { useSyncExternalStore } from 'react';
-import { get, subscribe, familyNow, arrive, chooseFamily, watchAs, set, director, storiesOf, membersOf, consentOf, borrowSeat, returnSeat } from './store.js';
+import { get, subscribe, familyNow, arrive, chooseFamily, watchAs, set, director, storiesOf, membersOf, consentOf, borrowSeat, returnSeat, keepAnswers, dropAnswer, offerExtra } from './store.js';
 import { inviteLink, inviteFrom } from '../core/invite.js';
 import { concerned, mayAir } from '../core/bulletin.js';
+import { familyPart } from '../core/daily.js';
 
 const KEY = 'ghar-home-v1', PENDING = 'ghar-key';
 const FAST = 5000, SLOW = 60_000, QUIET = 10 * 60_000;
@@ -44,7 +45,7 @@ function changed() { version += 1; listeners.forEach(f => f()); }
 const watch = f => (listeners.add(f), () => listeners.delete(f));
 export function useHome() {
   useSyncExternalStore(watch, () => version);
-  return { home: homeNow(), notice, ready, mine, around, arrivals, waves };
+  return { home: homeNow(), notice, ready, mine, around, arrivals, waves, today: today?.family === familyNow().key ? today : null };
 }
 export function tellSender(text, gone) { notice = { text, gone, at: Date.now() }; changed(); }
 export const dismiss = () => { notice = null; changed(); };
@@ -142,6 +143,7 @@ function outgoing(s, me) {
     const body = only({ ...n, about: typeof n.about === 'string' ? n.about : undefined, ask: n.ask === true ? true : undefined }, ['id', 'text', 'clip', 'seconds', 'room', 'private', 'about', 'ask']);
     withClip(n.id, n.at, 'note', other(n.to) ? n.to : undefined, body);
   }
+  for (const a of s.daily) if (a.from === me && !a.received) add(`ans:${a.day}`, a.at, { kind: 'answer', body: only({ ...a, id: `ans:${a.day}` }, ['id', 'day', 'text', 'clip', 'seconds', 'means', 'at']) });
   for (const r of s.replies) if (r.from === me && !r.received) add(r.id, r.at, { kind: 'reply', to: r.to, body: only(r, ['id', 'storyId', 'text', 'clip', 'seconds']) });
   for (const r of s.reactions) if (r.from === me && !r.received) add(r.id, undefined, { kind: 'react', body: only(r, ['id', 'storyId', 'kind']) });
   for (const p of s.pranks) {
@@ -224,6 +226,24 @@ export async function wave(to) {
   return { ok: res.status === 200, soon: res.status === 429 };
 }
 
+// ---- the question of the day: which day it is in India, and who has answered. What they said stays on the server
+// until this person has answered too.
+let today = null;
+function heardToday(family, day, answered) {
+  if (today?.family === family && today.day === day && answered.join() === today.answered.join()) return;
+  today = { family, day, answered };
+  changed();
+}
+offerExtra(audience => {
+  const home = homeNow(), s = get();
+  if (!home || home.gone || today?.family !== familyNow().key || s.viewer !== home.as) return null;
+  return familyPart({ answers: s.daily, day: today.day, me: s.viewer, joined: home.in, audience });
+});
+const ANSWER_REFUSED = {
+  sensitive: 'That is theirs to tell, so it stayed with you. You can answer another way.',
+  'too late': 'That was an earlier day’s question, so it stayed with you.',
+};
+
 // News I sent from outside the app. Nobody sees news about themselves, so it is shown from the seat of someone
 // at home who may see it, an elder first. With the set on it breaks in; otherwise the room offers it.
 export function seatFor(story) {
@@ -263,10 +283,21 @@ async function sendNext(family, home) {
     if (thing.body.photo) thing = { ...thing, body: { ...thing.body, photo: await fit(thing.body.photo) } };
   } catch { sent(family, id); return tellSender(SENTENCE['bad media']); }
   const res = await call({ op: 'add', key: home.key, thing });
-  if (res.status === 200) { failures = 0; retryAt = 0; lively = Date.now(); return sent(family, id); }
+  if (res.status === 200) {
+    failures = 0; retryAt = 0; lively = Date.now();
+    // Mine is in, so the others' can be asked for at once.
+    if (thing.kind === 'answer') askedAt = 0;
+    return sent(family, id);
+  }
   if (res.status === 410 || res.error === 'bad key') return over(family);
   if (res.status === 400 || res.status === 413) {
     failures = 0;
+    // A refused answer is taken back off this phone, so that it can be given again. It is not marked as sent.
+    if (thing.kind === 'answer') {
+      patch(family, h => ({ out: h.out.filter(x => x !== id) }));
+      dropAnswer(thing.body.day, home.as);
+      return tellSender(ANSWER_REFUSED[res.error] ?? SENTENCE[res.error] ?? SENTENCE['bad media']);
+    }
     sent(family, id);
     // An answer to something that was never shared is not worth a word.
     if (res.error !== 'no such story') tellSender(SENTENCE[res.error] ?? SENTENCE['bad media']);
@@ -292,11 +323,17 @@ export function keepAsking() { lively = Date.now(); if (!busy) schedule(); }
 async function askSince(family, home) {
   askedAt = Date.now();
   const here = !document.hidden && using() && showsMe() ? room : undefined;
-  const res = await call({ op: 'since', key: home.key, after: home.after, who: true, ...(here && { room: here }) });
+  const have = get().daily.map(a => `${a.day}:${a.from}`);
+  const res = await call({ op: 'since', key: home.key, after: home.after, who: true, ...(here && { room: here }), ...(have.length && { have }) });
   if (res.status === 410 || res.error === 'bad key') return over(family);
   if (res.status !== 200 || familyNow().key !== family) return nobodyHere();
   if (res.in) whoIsIn(family, res.in);
   nowHere(res.here ?? {});
+  if (res.day) heardToday(family, res.day, res.answered ?? []);
+  if (res.answers) {
+    lively = Date.now();
+    keepAnswers(res.answers.map(t => ({ day: t.body.day, from: t.by, text: t.body.text, clip: t.body.clip, seconds: t.body.seconds, means: t.body.means, at: t.at, about: t.about, received: true })));
+  }
   if (res.waves) { waves = [...new Set([...waves, ...res.waves])]; lively = Date.now(); changed(); }
   if (res.things.length) {
     lively = Date.now();
@@ -354,6 +391,9 @@ export async function askAgent(renew = false) {
 // ---- opening and joining
 // Everything already here before the home was opened stays here.
 function begin(family, record) {
+  // Answers belong to the home they were given in.
+  today = null;
+  set({ daily: [] });
   const s = get();
   const seen = Object.fromEntries(familyNow().people.flatMap(p => outgoing(s, p.id)).map(c => [c.id, 1]));
   askedAt = 0; retryAt = 0; failures = 0; lively = Date.now();

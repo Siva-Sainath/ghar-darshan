@@ -1,5 +1,6 @@
 // A Redis database reached over its REST address (Upstash), for the shared home and the credit purse.
 // Vercel Blob allows too few writes a month to hold either of the two.
+import { dayIn, dayBefore } from '../src/core/daily.js';
 
 // One command in, its answer out. null when the database is not set up. Anything that goes wrong throws.
 export function redisFrom(env = process.env, send = (...a) => fetch(...a)) {
@@ -92,7 +93,40 @@ if ARGV[4] == '1' and ARGV[3] ~= '' then
     end
   end
 end
-return { at - 1, out, ins, here, waves }`;
+-- The day's question (today's is KEYS[6], yesterday's KEYS[7]; ARGV[8] and ARGV[9] name the two days). Who has answered
+-- is told at once, but what they said stays here until this person has answered that day too. An answer that names
+-- this person is not theirs to hear, so it is not even counted. ARGV[7] lists the ones the phone already has.
+local answered, answers, size = {}, {}, 0
+if ARGV[4] == '1' and ARGV[3] ~= '' then
+  for k = 6, 7 do
+    local mine = redis.call('HEXISTS', KEYS[k], 'a:' .. ARGV[3]) == 1
+    for _, field in ipairs(redis.call('HKEYS', KEYS[k])) do
+      local who = string.match(field, '^a:(.+)$')
+      if who then
+        local about = redis.call('HGET', KEYS[k], 'n:' .. who) or ','
+        if who == ARGV[3] or not string.find(about, ',' .. ARGV[3] .. ',', 1, true) then
+          if k == 6 then answered[#answered + 1] = who end
+          if mine and not string.find(ARGV[7], ',' .. ARGV[k + 2] .. ':' .. who .. ',', 1, true) then
+            local thing = redis.call('HGET', KEYS[k], field)
+            if #answers == 0 or size + string.len(thing) <= tonumber(ARGV[2]) then
+              answers[#answers + 1] = thing
+              size = size + string.len(thing)
+            end
+          end
+        end
+      end
+    end
+  end
+end
+return { at - 1, out, ins, here, waves, answered, answers }`;
+// An answer is kept once a day for each person, beside the home and for three days. Writing one keeps the home going,
+// as anything sent does. KEYS: the home's four, then the day. ARGV: who, the thing, who it is about, keep, day keep.
+export const ANSWER = `
+if redis.call('EXISTS', KEYS[1]) == 0 then return -1 end
+if redis.call('HSETNX', KEYS[5], 'a:' .. ARGV[1], ARGV[2]) == 1 then redis.call('HSET', KEYS[5], 'n:' .. ARGV[1], ARGV[3]) end
+for i = 1, 4 do redis.call('EXPIRE', KEYS[i], ARGV[4]) end
+redis.call('EXPIRE', KEYS[5], ARGV[5])
+return 1`;
 // One wave every ten seconds from each person. It waits a minute at most. ARGV: 'to|from', the time.
 export const WAVE = `
 if redis.call('EXISTS', KEYS[1]) == 0 then return -1 end
@@ -142,12 +176,15 @@ export const homes = redis => ({
   async taken(home) { return (await redis('HKEYS', keys(home)[2])).filter(f => f.startsWith('seat:')).map(f => f.slice(5)); },
   // 1 when the wave is on its way, 0 when the last one was under ten seconds ago, -1 when the home has expired.
   wave: (home, from, to, now) => redis('EVAL', WAVE, 3, keys(home)[0], `home:${home}:waves`, `home:${home}:waved:${from}`, `${to}|${from}`, now),
+  answer: (home, day, thing) => redis('EVAL', ANSWER, 5, ...keys(home), `home:${home}:answers:${day}`, thing.by, JSON.stringify(thing), `,${thing.about.join(',')},`, KEEP_SECONDS, 3 * 86400),
   // Every thing after a number, a page at a time, not yet filtered: { next, things }. `person` has their seat marked.
   // With `who`, also who is in, who is at home now and in which room (`here`), and who has waved. null when gone.
-  async since(home, after, { person = '', who = false, room = '', now = 0 } = {}) {
-    const got = await redis('EVAL', SINCE, 5, ...keys(home).slice(0, 3), `home:${home}:here`, `home:${home}:waves`, after, PAGE_BYTES, person, who ? '1' : '0', room, now);
+  async since(home, after, { person = '', who = false, room = '', now = 0, have = [] } = {}) {
+    const day = dayIn(now), before = dayBefore(day);
+    const got = await redis('EVAL', SINCE, 7, ...keys(home).slice(0, 3), `home:${home}:here`, `home:${home}:waves`, `home:${home}:answers:${day}`, `home:${home}:answers:${before}`,
+      after, PAGE_BYTES, person, who ? '1' : '0', room, now, `,${have.join(',')},`, day, before);
     if (!got) return null;
-    const [next, things, ins, here = [], waves = []] = got;
-    return { next, things: things.map(t => JSON.parse(t)), ...(who && { in: ins, here: Object.fromEntries(here.flatMap((x, i) => (i % 2 ? [] : [[x, here[i + 1]]]))), waves }) };
+    const [next, things, ins, here = [], waves = [], answered = [], answers = []] = got;
+    return { next, things: things.map(t => JSON.parse(t)), ...(who && { in: ins, here: Object.fromEntries(here.flatMap((x, i) => (i % 2 ? [] : [[x, here[i + 1]]]))), waves, day, answered, answers: answers.map(t => JSON.parse(t)) }) };
   },
 });

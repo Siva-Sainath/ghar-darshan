@@ -8,6 +8,7 @@ import { keyFor, readKey, secretFrom, agentKeyFor, doorFor, readDoor } from './_
 import { inviteLink, readInvite } from '../src/core/invite.js';
 import { FAMILIES, familyOf } from '../src/core/families.js';
 import { check, homePeople, visibleTo, ROOM_IDS } from '../src/core/homelog.js';
+import { dayIn, dayBefore } from '../src/core/daily.js';
 
 const BIGGEST = 250_000;
 // Per visitor and hour. A phone asks `since` every five seconds, and a family may share one address.
@@ -93,6 +94,12 @@ async function add(body, redis, who, now) {
     const sent = await store.wave(who.home, who.person, checked.thing.to, now());
     return sent < 0 ? json({ error: 'gone' }, 410) : sent ? json({ ok: true }) : json({ error: 'resting' }, 429);
   }
+  // An answer to the day's question is kept apart from the news, sealed until the reader has answered too.
+  if (checked.thing.kind === 'answer') {
+    const { day } = checked.thing.body, today = dayIn(now());
+    if (day !== today && day !== dayBefore(today)) return json({ error: 'too late' }, 400);
+    return await store.answer(who.home, day, checked.thing) < 0 ? json({ error: 'gone' }, 410) : json({ ok: true });
+  }
   const n = await store.add(who.home, checked.thing);
   return n < 0 ? json({ error: 'gone' }, 410) : json({ n });
 }
@@ -102,11 +109,14 @@ async function since(body, redis, who, now) {
   if (!Number.isSafeInteger(after) || after < 0) return json({ error: 'bad number' }, 400);
   // Nothing but a known room is taken from the phone about where it is.
   const room = ROOM_IDS.includes(body.room) ? body.room : '';
-  const got = await homes(redis).since(who.home, after, { person: who.person, who: body.who === true, room, now: now() });
+  // Which sealed answers the phone holds already, so that they are not sent every few seconds.
+  const have = Array.isArray(body.have) ? body.have.filter(x => typeof x === 'string' && /^\d{4}-\d\d-\d\d:[\w-]{1,40}$/.test(x)).slice(0, 40) : [];
+  const got = await homes(redis).since(who.home, after, { person: who.person, who: body.who === true, room, now: now(), have });
   if (!got) return json({ error: 'gone' }, 410);
   // `next` passes over what was held back too, and nothing else here says that anything was.
   return json({ next: got.next, things: got.things.filter(t => visibleTo(t, who.person)), ...(got.in && { in: got.in }),
-    ...(got.here && Object.keys(got.here).length && { here: got.here }), ...(got.waves?.length && { waves: got.waves }) });
+    ...(got.here && Object.keys(got.here).length && { here: got.here }), ...(got.waves?.length && { waves: got.waves }),
+    ...(got.day && { day: got.day }), ...(got.answered?.length && { answered: got.answered }), ...(got.answers?.length && { answers: got.answers.filter(t => visibleTo(t, who.person)) }) });
 }
 
 // A key for the same person's own assistant, and the address to give it. `renew` cancels the one before.

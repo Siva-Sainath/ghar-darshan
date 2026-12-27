@@ -2,6 +2,9 @@
 import { useSyncExternalStore } from 'react';
 import { familyOf } from '../core/families.js';
 import { newsFrom, sharedThings, namedIn } from '../core/submissions.js';
+import { peopleIn } from '../core/feed.js';
+import { needsReading } from '../core/tongues.js';
+import { dayBefore } from '../core/daily.js';
 import { createDirector } from '../core/director.js';
 import { inTongue } from '../core/intongue.js';
 import { showTongue } from '../core/showtongues.js';
@@ -26,7 +29,7 @@ const KEY = 'ghar-darshan-v3';
 // The things in the house everyone shares; other tabs on this device see them change.
 const SHARED = 'ghar-shared-v1';
 const MINE = ['viewer', 'seat', 'room', 'sent', 'arrived', 'results', 'yes', 'off', 'prefs', 'silent', 'way', 'heard', 'needs', 'greeted', 'look', 'notify', 'visited', 'noticed', 'asked', 'seenPics', 'held', 'settled'];
-const OURS = ['decor', 'diyas', 'notes', 'gifts', 'reactions', 'memories', 'here', 'recipes', 'sat', 'moti', 'pictures', 'pranks', 'noPranks', 'read', 'eggs', 'replies'];
+const OURS = ['decor', 'diyas', 'notes', 'gifts', 'reactions', 'memories', 'here', 'recipes', 'sat', 'moti', 'pictures', 'pranks', 'noPranks', 'read', 'eggs', 'replies', 'daily'];
 // The Raichands keep the names these were first saved under.
 const under = (key, family) => (family === 'raichand' ? key : `${key}:${family}`);
 
@@ -38,7 +41,7 @@ function load(id, own) {
   const f = familyOf(id, own);
   const start = {
     viewer: f.you, seat: null, room: [], sent: [], arrived: [], results: {}, yes: f.yes, off: [], prefs: {}, silent: [], way: {}, heard: [], needs: {}, greeted: [], look: {}, notify: {}, visited: [], noticed: [], asked: false, seenPics: [], held: [], settled: [],
-    decor: f.decor, diyas: f.diyas, notes: [], gifts: [], reactions: [], memories: [], here: {}, recipes: [], sat: {}, moti: [], pictures: f.pictures ?? [], pranks: f.pranks ?? [], noPranks: [], read: {}, eggs: [], replies: [],
+    decor: f.decor, diyas: f.diyas, notes: [], gifts: [], reactions: [], memories: [], here: {}, recipes: [], sat: {}, moti: [], pictures: f.pictures ?? [], pranks: f.pranks ?? [], noPranks: [], read: {}, eggs: [], replies: [], daily: [],
   };
   const saved = { ...start, ...pick(read(under(KEY, f.key)), MINE), ...pick(read(under(SHARED, f.key)), OURS) };
   return f.people.some(p => p.id === saved.viewer) ? saved : { ...saved, viewer: f.you };
@@ -120,6 +123,9 @@ export const isShe = id => { const sex = familyNow().tree?.[id]?.sex; return sex
 export const ownFor = (thing, to = tongueNow(state)) => ownVoice(thing, to, isShe(thing.by ?? thing.from));
 
 export const voice = createVoice({ isMuted: () => state.muted });
+// What the shared home adds to the evening, if there is one (see sync.js).
+let extraPart = null;
+export const offerExtra = f => { extraPart = f; };
 export const director = createDirector({
   say: voice.say,
   cue: voice.cue,
@@ -127,7 +133,7 @@ export const director = createDirector({
     const stories = storiesOf(state);
     // For the big show: every sample the family has, arrived or not, and what has really been sent lately.
     const samples = familyNow().stories, sent = stories.filter(x => x.sent && Date.now() - (x.at ?? 0) < FRESH);
-    return { audience: audienceOf(state), members: membersOf(state), stories, samples, sent, tapes: familyNow().tapes, state: showState(state), desk: deskNow(familyNow().desk), told: toldFor, own: ownFor, prepare: getReady, silent: state.silent, waits: needsOf(state).waits, answers: story => answersTo(story, state.viewer, answersIn()) };
+    return { audience: audienceOf(state), members: membersOf(state), stories, samples, sent, tapes: familyNow().tapes, state: showState(state), desk: deskNow(familyNow().desk), told: toldFor, own: ownFor, prepare: getReady, silent: state.silent, waits: needsOf(state).waits, answers: story => answersTo(story, state.viewer, answersIn()), extra: () => extraPart?.(audienceOf(state)) };
   },
 });
 
@@ -378,6 +384,29 @@ export const addReply = (storyId, to, said) => set(s => {
   const id = `re:${storyId}:${s.viewer}:${to}`;
   return s.replies.some(r => r.id === id) ? {} : { replies: [...s.replies, { id, storyId, from: s.viewer, to, at: Date.now(), ...said }].slice(-60) };
 });
+// ---- the question of the day. Yesterday's and today's answers are kept: mine, and those the server has let me hear.
+export const keepAnswers = list => set(s => {
+  const next = [...s.daily];
+  for (const a of list) if (!next.some(x => x.day === a.day && x.from === a.from)) next.push(a);
+  const newest = next.map(a => a.day).sort().at(-1);
+  return { daily: next.filter(a => !newest || a.day >= dayBefore(newest)) };
+});
+export const dropAnswer = (day, from) => set(s => ({ daily: s.daily.filter(a => a.day !== day || a.from !== from) }));
+// My answer, by voice or typed. A voice needs its words so that names in it are seen, and words in other letters need
+// their English meaning. Answers { ok } or { ok: false, why }.
+export async function answerToday(day, { text = '', clip, seconds }) {
+  const me = state.viewer, members = membersOf(state), family = familyNow().key;
+  const words = text.trim() || (clip ? (await hearClip(clip)).words : '');
+  if (!words) return { ok: false, why: 'Tara couldn’t write down your words. You can type your answer.' };
+  let means;
+  if (needsReading(words)) {
+    means = (await newsFrom({ id: `ans-${day}`, by: me, text: words, at: Date.now() }, members, { writer: remoteWriter })).story?.means;
+    if (!means) return { ok: false, why: 'Tara couldn’t read this one just now. Please try again.' };
+  }
+  if (familyNow().key !== family || state.viewer !== me) return { ok: false };
+  keepAnswers([{ day, from: me, text: words, clip, seconds, means, at: Date.now(), about: peopleIn(means ?? words, members, me).filter(id => id !== me) }]);
+  return { ok: true };
+}
 // News that came from somebody else's phone, which can be answered.
 export const cameIn = (s, story) => Boolean(story) && (Boolean(story.remote) || s.sent.some(m => m.storyId === story.id && m.remote));
 export const lightDiya = id => set(s => ({ diyas: [...new Set([...s.diyas, id])] }));

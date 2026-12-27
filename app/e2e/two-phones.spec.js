@@ -650,3 +650,71 @@ test('news answered: a laddoo at once, a voice back, and one answer the other wa
   expect([...rahul.errors, ...dadi.errors, ...maa.errors]).toEqual([]);
   for (const p of [rahul, dadi, maa]) await p.context.close();
 });
+
+test('the question of the day: sealed until you answer, then everybody’s, and on the news', async ({ browser }, info) => {
+  test.setTimeout(300_000);
+  const store = redis(), handle = homeApi({ env: ENV, send: store.send });
+  const { rahul, dadi, join } = await twoAtHome(browser, info, handle);
+  await join();
+  const maa = await phone(browser, info, handle);
+  const { keys } = (await rahul.kept()).homes.raichand;
+  await maa.page.goto(inviteLink(info.project.use.baseURL, { family: 'raichand', as: 'nandini', key: keys.nandini }));
+  await maa.click(/^Come in as/);
+  const panel = p => p.page.getByRole('region', { name: 'Today’s question' });
+  const sheet = p => p.page.getByRole('dialog', { name: 'Today’s question' });
+
+  await expect(panel(dadi)).toContainText('Nobody has answered yet.', { timeout: 12_000 });
+  await panel(dadi).getByRole('button', { name: 'Answer' }).click();
+  await sheet(dadi).getByRole('textbox', { name: 'Your answer' }).fill('The radio songs on a Sunday morning.');
+  await sheet(dadi).getByRole('button', { name: 'Send' }).click();
+  await expect(sheet(dadi).getByText('Yours is in. The others hear it once they answer.')).toBeVisible();
+
+  // Rahul is told she has, and his phone has not been sent a word of it.
+  await expect(panel(rahul)).toContainText('Dadi has answered. Answer to hear hers.', { timeout: 20_000 });
+  expect(rahul.answers.join('\n')).not.toContain('Sunday morning');
+  expect(maa.answers.join('\n')).not.toContain('Sunday morning');
+  await shot(rahul, info, 'f2-sealed-room');
+  await panel(rahul).getByRole('button', { name: 'Answer' }).click();
+  await expect(sheet(rahul).getByRole('list', { name: 'Answers you can hear after yours' })).toContainText('Dadi');
+  await accessible(rahul, '.card');
+  await shot(rahul, info, 'f2-sealed-question');
+  await small(rahul, info, 'f2-sealed-small');
+
+  // Maa answers by voice; with no writer to hear it, her words cannot be got, and she is told to type.
+  await panel(maa).getByRole('button', { name: 'Answer' }).click();
+  await sheet(maa).getByRole('button', { name: 'Say it' }).click();
+  await maa.page.waitForTimeout(1500);
+  await sheet(maa).getByRole('button', { name: /^Stop \(/ }).click();
+  await expect(sheet(maa).getByRole('alert')).toContainText('You can type your answer.');
+  await sheet(maa).getByRole('textbox', { name: 'Your answer' }).fill('The pressure cooker, counting whistles.');
+  await sheet(maa).getByRole('button', { name: 'Send' }).click();
+
+  // And Rahul by voice, with the words written down for him.
+  await rahul.context.route('**/api/hear', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ text: 'Old film songs.' }) }));
+  await sheet(rahul).getByRole('button', { name: 'Say it' }).click();
+  await rahul.page.waitForTimeout(1500);
+  await sheet(rahul).getByRole('button', { name: /^Stop \(/ }).click();
+  await expect(sheet(rahul).getByText('Sunday morning', { exact: false })).toBeVisible({ timeout: 20_000 });
+  await expect(sheet(rahul).getByText('counting whistles', { exact: false })).toBeVisible({ timeout: 20_000 });
+  await expect(sheet(rahul).locator('audio')).toHaveCount(1);
+  await accessible(rahul, '.card');
+  await shot(rahul, info, 'f2-answers-open');
+  await sheet(rahul).getByRole('button', { name: 'Close' }).click();
+  await expect(panel(rahul)).toContainText('answered too.');
+
+  // Three have answered, so tonight's news has one more part.
+  await rahul.menu(/^News$/);
+  const on = rahul.page.getByRole('img', { name: /family answers/i });
+  for (let i = 0; i < 20 && !(await on.isVisible()); i++) {
+    await rahul.page.getByRole('button', { name: /^Next/ }).filter({ visible: true }).first().click({ timeout: 5000 }).catch(() => {});
+    await rahul.page.waitForTimeout(900);
+  }
+  await expect(on).toBeVisible({ timeout: 30_000 });
+  await expect(rahul.page.getByRole('group', { name: 'Answer this story' })).toHaveCount(0);
+  // Each in turn: a typed one is read out, his own voice is played.
+  await expect(rahul.page.getByText('Dadi says: The radio songs on a Sunday morning.').filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 });
+  await shot(rahul, info, 'f2-family-answers');
+  await expect(rahul.page.getByText('Rahul: Old film songs.').filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 });
+  expect([...rahul.errors, ...dadi.errors, ...maa.errors]).toEqual([]);
+  for (const p of [rahul, dadi, maa]) await p.context.close();
+});

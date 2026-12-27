@@ -39,7 +39,7 @@ export { mayLeave };
 export const toSend = (items, left = []) => items.map(x => x.story ?? x).filter(mayLeave).slice(0, 3).filter(s => !left.includes(s.id));
 
 export const kickerFor = (story, { tape, justIn } = {}) =>
-  tape ? `FROM THE ALBUM, ${tape.year}` : justIn ? 'JUST IN' : story.prank ? 'PRANK REPORT' : story.picture ? 'PICTURE ROUND' : story.series ? `${story.series.title.toUpperCase()}, PART ${story.series.part}` : story.show === 'tender' ? 'FROM HOME' : 'BREAKING NEWS';
+  tape ? `FROM THE ALBUM, ${tape.year}` : story.voices ? 'TODAY’S QUESTION' : justIn ? 'JUST IN' : story.prank ? 'PRANK REPORT' : story.picture ? 'PICTURE ROUND' : story.series ? `${story.series.title.toUpperCase()}, PART ${story.series.part}` : story.show === 'tender' ? 'FROM HOME' : 'BREAKING NEWS';
 export const gagFor = story => (story && story.show !== 'tender' ? story.gag ?? story.scene?.tag ?? '' : '');
 // The words and picture of one story (or one old tape).
 export function newsOf(story, { tape, justIn, by = '' } = {}) {
@@ -51,7 +51,7 @@ export function newsOf(story, { tape, justIn, by = '' } = {}) {
     by: tape ? '' : by,
     gag: tape ? '' : gagFor(story),
     sample: Boolean(item.sample),
-    show: tape || story.prank || story.picture || story.series ? null : story.show ?? null,
+    show: tape || story.prank || story.picture || story.series || story.voices ? null : story.show ?? null,
   };
 }
 

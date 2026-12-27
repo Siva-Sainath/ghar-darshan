@@ -108,3 +108,70 @@ test('one answer about one story each way: a second is the first again', async (
   assert.deepEqual(await got(ask, 'rahul'), ['Well done', 'Thank you Dadi']);
   assert.deepEqual(await got(ask, 'dadi'), ['Well done', 'Thank you Dadi']);
 });
+
+// ---- the question of the day
+const answer = (day, text, more = {}) => ({ id: `ans:${day}`, kind: 'answer', body: { id: `ans:${day}`, day, text, ...more } });
+const D = '2026-12-27', NEXT = '2026-12-28';
+const read = out => (out.answers ?? []).map(t => `${t.by}: ${t.body.text}`).sort();
+
+test('an answer stays sealed until you have answered that day, and then all of them arrive', async () => {
+  const { ask, add } = await home();
+  assert.equal((await add('dadi', answer(D, 'Kheer, always kheer'))).status, 200);
+  assert.equal((await add('yash', answer(D, 'Aloo paratha'))).status, 200);
+  const sealed = await ask('rahul');
+  assert.deepEqual([sealed.day, sealed.answered.sort(), sealed.answers, sealed.things], [D, ['dadi', 'yash'], undefined, []]);
+  assert.ok(!JSON.stringify(sealed).includes('heer'));
+  // Asking from the very start, or with nothing held, opens nothing.
+  assert.equal((await ask('rahul', { after: 0, have: [] })).answers, undefined);
+  await add('rahul', answer(D, 'Maggi'));
+  assert.deepEqual(read(await ask('rahul')), ['dadi: Kheer, always kheer', 'rahul: Maggi', 'yash: Aloo paratha']);
+  assert.deepEqual(read(await ask('rahul', { have: [`${D}:dadi`, `${D}:rahul`] })), ['yash: Aloo paratha']);
+  assert.equal((await ask('anjali')).answers, undefined);
+});
+
+test('an answer that names somebody is not theirs, not even as a count', async () => {
+  const { ask, add } = await home();
+  await add('yash', answer(D, 'Rohan makes me laugh every single day'));
+  await add('rohan', answer(D, 'My cycle'));
+  const rohan = await ask('rohan');
+  assert.deepEqual([rohan.answered, read(rohan)], [['rohan'], ['rohan: My cycle']]);
+  await add('dadi', answer(D, 'The window'));
+  assert.ok(read(await ask('dadi')).includes('yash: Rohan makes me laugh every single day'));
+  // Big news about somebody else is theirs to tell, here as everywhere.
+  assert.deepEqual(await add('nandini', answer(D, 'Rohan got engaged')), { status: 400, error: 'sensitive' });
+});
+
+test('an answer needs its words, one person answers once, and only for today or yesterday', async () => {
+  const { ask, add, call, door } = await home();
+  const voice = { id: `ans:${D}`, kind: 'answer', body: { id: `ans:${D}`, day: D, clip: 'data:audio/webm;base64,AAAA' } };
+  assert.equal((await add('dadi', voice)).status, 400);
+  assert.equal((await add('dadi', { ...answer(D, 'x'), to: 'rahul' })).status, 400);
+  assert.deepEqual(await add('dadi', answer(D, 'रोज़ खीर')), { status: 400, error: 'unread' });
+  assert.deepEqual(await add('dadi', answer('2026-12-25', 'Old')), { status: 400, error: 'too late' });
+  assert.deepEqual(await add('dadi', answer(NEXT, 'Early')), { status: 400, error: 'too late' });
+  await add('dadi', answer(D, 'First'));
+  await add('dadi', answer(D, 'Second'));
+  assert.deepEqual(read(await ask('dadi')), ['dadi: First']);
+  assert.equal((await call({ op: 'add', key: door, thing: answer(D, 'hi') })).status, 403);
+});
+
+test('across midnight in India, yesterday’s answers still arrive, and today’s start sealed', async () => {
+  // 23:59 in India is 18:29 in London: the home has one day, whatever a phone's own clock says.
+  const { ask, add, wait } = await home(Date.parse('2026-12-27T23:59:00+05:30'));
+  await add('rahul', answer(D, 'Poha'));
+  wait(2 * 60_000);
+  // Dadi answers yesterday's from a card that was still open, and Yash answers today's.
+  assert.equal((await add('dadi', answer(D, 'Upma'))).status, 200);
+  assert.equal((await add('yash', answer(NEXT, 'Idli'))).status, 200);
+  const rahul = await ask('rahul');
+  assert.deepEqual([rahul.day, rahul.answered, read(rahul)], [NEXT, ['yash'], ['dadi: Upma', 'rahul: Poha']]);
+  assert.deepEqual(read(await ask('yash')), ['yash: Idli']);
+});
+
+test('the answers do not fill the news log, and a home with them still ends', async () => {
+  const { ask, add, wait } = await home();
+  await add('dadi', answer(D, 'Kheer'));
+  assert.equal((await ask('dadi')).next, 0);
+  wait(14 * DAY + 1);
+  assert.equal((await ask('dadi')).status, 410);
+});

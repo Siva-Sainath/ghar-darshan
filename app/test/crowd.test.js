@@ -6,6 +6,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { connect } from 'node:net';
 import { homeApi } from '../api/home.js';
 import { familyOf } from '../src/core/families.js';
+import { dayIn } from '../src/core/daily.js';
 
 const PORT = 6411, FAMILIES = 12, LINES = 5;
 const there = spawnSync('redis-server', ['--version']).status === 0;
@@ -118,6 +119,24 @@ test('12 families of 6 phones talk at once: nothing is lost, doubled or heard ne
     for (const p of phones) {
       const who = await ask({ op: 'since', key: p.key, after: p.after, who: true });
       assert.deepEqual(who.in.sort(), phones.filter(q => q.n === p.n).map(q => q.id).sort());
+    }
+
+    // The day's question, in all twelve homes at once. Half of each home answers; the other half sees who has, and
+    // not a word of it. Then they answer, and everybody has all six, and nobody a word from next door.
+    const day = dayIn(), answering = p => ask({ op: 'add', key: p.key, thing: { id: `ans:${day}`, kind: 'answer', body: { id: `ans:${day}`, day, text: `home ${p.n} day from ${p.id}` } } });
+    const peek = p => ask({ op: 'since', key: p.key, after: p.after, who: true });
+    const early = phones.filter(p => mates(p).indexOf(p) < 3), late = phones.filter(p => !early.includes(p));
+    assert.ok((await Promise.all(early.map(answering))).every(a => a.status === 200));
+    for (const [i, out] of (await Promise.all(late.map(peek))).entries()) {
+      const p = late[i];
+      assert.deepEqual(out.answered.sort(), early.filter(q => q.n === p.n).map(q => q.id).sort());
+      assert.equal(out.answers, undefined, `home ${p.n}, ${p.id}: sealed`);
+    }
+    // Answering and asking cross each other: nothing is opened for anyone who has not yet answered.
+    await Promise.all(late.flatMap(p => [answering(p), peek(p).then(out => { if (out.answers) assert.ok(out.answers.some(t => t.by === p.id)); })]));
+    for (const [i, out] of (await Promise.all(phones.map(peek))).entries()) {
+      const p = phones[i];
+      assert.deepEqual(out.answers.map(t => t.body.text).sort(), mates(p).map(q => `home ${p.n} day from ${q.id}`).sort(), `home ${p.n}, ${p.id}: the day`);
     }
 
     for (const p of phones) {

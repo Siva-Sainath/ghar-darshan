@@ -16,6 +16,7 @@ import Card from './ui/Card.jsx';
 import Home from './ui/Home.jsx';
 import TvFull from './ui/TvFull.jsx';
 import Waiting, { MineCame } from './ui/Waiting.jsx';
+import Today, { listed } from './ui/Today.jsx';
 import Ways from './ui/Ways.jsx';
 import PrankShow from './ui/PrankShow.jsx';
 import Secret from './ui/Secret.jsx';
@@ -365,7 +366,6 @@ export default function App() {
   const shared = useHome(), joined = shared.home?.came, around = shared.around;
   useEffect(() => { inRoom(at); }, [at]);
   const quietRoom = entered && !card && director.get().at === 'off';
-  const listed = ids => { const names = ids.map(nameOf); return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]; };
   useEffect(() => {
     if (!quietRoom || !(joined?.length || shared.arrivals.length)) return;
     voice.cue('ping');
@@ -716,6 +716,7 @@ export default function App() {
             <div className="room-notes">
               <MineCame onSee={() => open('tv')} />
               <Waiting state={state} app={app} />
+              <Today app={app} />
             </div>
           )}
           {shown && (card.name !== 'tv' || full) && (

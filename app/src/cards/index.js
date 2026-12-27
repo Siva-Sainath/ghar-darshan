@@ -20,6 +20,7 @@ import Pictures, { NewPicture } from './Pictures.jsx';
 import Prank from './Prank.jsx';
 import Say from './Say.jsx';
 import Answer from './Answer.jsx';
+import Today from './Today.jsx';
 import Invite from './Invite.jsx';
 import PooCall from './PooCall.jsx';
 import Anywhere from './Anywhere.jsx';
@@ -50,6 +51,7 @@ export const CARDS = {
   prank: { title: 'Play a prank', Body: Prank },
   say: { title: 'Tell the family', Body: Say },
   answer: { title: card => `Answer ${nameOf(card.to)}`, small: true, Body: Answer },
+  today: { title: 'Today’s question', small: true, Body: Today },
   invite: { title: 'Bring your family in', Body: Invite },
   anywhere: { title: 'Send news from anywhere', Body: Anywhere },
   moti: { title: 'Moti', small: true, Body: Moti },
