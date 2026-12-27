@@ -48,7 +48,8 @@ export default function OwnFamily({ from, onDone, onBack, onAdd }) {
   function submit(e) {
     e.preventDefault();
     if (onAdd) return busy || send();
-    if (!ready) return setNote('Tell me your own name first.');
+    if (!me.name.trim()) return setNote('Tell me your own name first.');
+    if (!me.sex) return setNote('At home, are you a daughter or a son? Tap one.');
     const list = now.name.trim() ? add() : people;
     if (!list) return;
     if (!list.length) return setNote('Add at least one more person.');

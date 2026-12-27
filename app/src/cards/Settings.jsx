@@ -73,6 +73,14 @@ export default function Settings({ state, app }) {
       <h3>Who I am</h3>
       <div className="choices">{family.people.map(p => <button type="button" key={p.id} className="btn chip" aria-pressed={p.id === state.viewer} onClick={() => watchAs(p.id)}><Face id={p.id} size={32} />{p.name}</button>)}</div>
 
+      <h3>Comfort</h3>
+      <div className="choices">{SIZES.map((label, i) => <button type="button" key={label} className="btn" aria-pressed={state.big === i} onClick={() => set({ big: i })}>{label}</button>)}</div>
+      <div className="choices">
+        <Toggle on={Boolean(needs.easy)} onClick={() => applyNeeds({ ...needs, easy: !needs.easy })}>Four big buttons</Toggle>
+        <Toggle on={state.contrast} onClick={() => set({ contrast: !state.contrast })}>Stronger colours</Toggle>
+        <Toggle on={state.still} onClick={() => set({ still: !state.still })}>Stay still</Toggle>
+      </div>
+
       <h3>Around the house</h3>
       <div className="choices">
         <button type="button" className="btn" onClick={() => app.open('chat')}>Updates</button>
@@ -126,14 +134,6 @@ export default function Settings({ state, app }) {
         <Toggle on={!state.muted} onClick={() => set({ muted: !state.muted })}>Sound</Toggle>
         <Toggle on={slow} onClick={() => set({ prefs: { ...state.prefs, [state.viewer]: { ...state.prefs[state.viewer], pace: slow ? 'normal' : 'slow' } } })}>Speak slowly</Toggle>
         <Toggle on={!state.quiet} onClick={() => set({ quiet: !state.quiet })}>Mention new stories</Toggle>
-      </div>
-
-      <h3>Comfort</h3>
-      <div className="choices">{SIZES.map((label, i) => <button type="button" key={label} className="btn" aria-pressed={state.big === i} onClick={() => set({ big: i })}>{label}</button>)}</div>
-      <div className="choices">
-        <Toggle on={Boolean(needs.easy)} onClick={() => applyNeeds({ ...needs, easy: !needs.easy })}>Four big buttons</Toggle>
-        <Toggle on={state.contrast} onClick={() => set({ contrast: !state.contrast })}>Stronger colours</Toggle>
-        <Toggle on={state.still} onClick={() => set({ still: !state.still })}>Stay still</Toggle>
       </div>
 
       <h3>Tell me when</h3>
