@@ -524,10 +524,11 @@ function round(g, s) {
   const head = (s.wide ? 24 : 18) * px;
   const r = s.wide ? Math.min(high * .15, 92 * px) : Math.min(w * .12, 58 * px);
   const skip = s.wide ? head * 2.4 : r * 2.5;
-  const room = high - skip;
-  const wide = s.wide ? Math.min(w * .4, room * .9 * 1.18) : Math.min(w * .84, room * .66 * 1.08);
-  const tall = s.wide ? wide / 1.18 : wide / 1.08;
-  const spreadX = Math.max(0, (w - wide) / 2 - (s.wide ? r * 2.2 : 14 * px)), spreadY = Math.max(0, (room - tall) / 2 - 10 * px);
+  const room = high - skip, phone = !s.wide && w / px < 600;
+  // On a phone a print is as wide as the screen allows and as tall as the room under Tara, less what its tilt takes.
+  const wide = s.wide ? Math.min(w * .4, room * .9 * 1.18) : phone ? Math.min(w * .86, room * 1.2) : Math.min(w * .84, room * .66 * 1.08);
+  const tall = s.wide ? wide / 1.18 : phone ? Math.min(room - wide * .09 - 4 * px, wide * 1.18) : wide / 1.08;
+  const spreadX = Math.max(0, (w - wide) / 2 - (s.wide ? r * 2.2 : 14 * px)), spreadY = Math.max(0, (room - tall) / 2 - (phone ? wide * .045 : 10 * px));
   const cx = w / 2, cy = top + skip + room / 2;
   const place = i => { const [dx, dy, turn] = LAND[i % LAND.length]; return { x: cx + dx * spreadX * .8, y: cy + dy * spreadY * .8, turn }; };
   const put = (c, i, k, dim) => {
@@ -662,12 +663,16 @@ function weather(g, s) {
     if (sky === 'sun' && (city === 'Delhi' ? delhi : london).night) dayCard = today(g, x, y, r, (s.wide ? 22 : 18) * px);
     SKY[sky](g, x, y, r, still);
   }
+  // Tara stands beside her map, the whole of her in the picture.
+  const tall = s.wide ? high * .66 : Math.min(high * .26, w * .42);
   // Each city's name and its own clock.
   const label = (s.wide ? 24 : 18) * px;
   for (const city of b.cities) {
     const at = dot[city.city], str = `${city.city} ${city.time}`;
     font(g, label, 800);
-    const wide = g.measureText(str).width + label * 2.6, x = Math.max(8 * px, Math.min(w - wide - 8 * px, at.x - wide / 2)), y = at.y + 16 * px;
+    // Upright, Delhi's name stops short of where Tara stands.
+    const wide = g.measureText(str).width + label * 2.6, end = !s.wide && city.city === 'Delhi' ? w - tall * .8 : w - 8 * px;
+    const x = Math.max(8 * px, Math.min(end - wide, at.x - wide / 2)), y = at.y + 16 * px;
     box(g, x, y, wide, label * 1.8, label * .9, b.city === city.city ? MARIGOLD : CREAM);
     if (city.night) { disc(g, x + label, y + label * .9, label * .48, '#3a3f7a'); disc(g, x + label * 1.2, y + label * .72, label * .4, b.city === city.city ? MARIGOLD : CREAM); }
     else disc(g, x + label, y + label * .9, label * .44, '#e8821e');
@@ -695,9 +700,7 @@ function weather(g, s) {
     sample = { x: at.x - wide / 2, y: at.y - tall / 2, w: wide, h: tall };
   }
   tag(g, b.title, (s.wide ? 24 : 12) * px, top, label, MAROON);
-  // Tara stands beside her map.
-  const tall = s.wide ? high * .66 : Math.min(high * .26, w * .42);
-  stand(g, 'tara', s.wide ? w - tall * .42 : w - tall * .28, floor, tall, 82, mood('tara', t, b.talking === 'tara', s.still));
+  stand(g, 'tara', w - tall * .42, floor, tall, 82, mood('tara', t, b.talking === 'tara', s.still));
   bug(g, s, t);
   return { photo: sample, today: dayCard };
 }
