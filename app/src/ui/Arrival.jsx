@@ -10,7 +10,8 @@ import { HomeShare } from '../cards/Invite.jsx';
 export default function Arrival({ name, onEnter, onNews, onTalk, boardRef, invite, onJoin, onStay, onFound, onRadio }) {
   const state = useStore();
   const { ready } = useHome();
-  const tongue = askedTongue(state) === 'hi' ? 'hi' : 'en', words = doorWords[tongue];
+  // Hindi only once it is chosen here: whoever set the show to Hindi inside keeps the door they know.
+  const tongue = state.doorTongue === 'hi' && askedTongue(state) === 'hi' ? 'hi' : 'en', words = doorWords[tongue];
   const [share, setShare] = useState(false);
   useEffect(() => { askReady(); }, []);
   const own = invite?.own, me = own?.people.find(p => p.id === invite.as);
@@ -29,7 +30,7 @@ export default function Arrival({ name, onEnter, onNews, onTalk, boardRef, invit
     <section className="arrival" aria-labelledby="arrival-title" lang={tongue}>
       <div className="board" ref={boardRef}>
         <h1 id="arrival-title">{words.title}</h1>
-        <button type="button" className="btn fine" lang={tongue === 'hi' ? 'en' : 'hi'} onClick={() => chooseDoorTongue(tongue === 'hi' ? 'en' : 'hi')}>{words.other}</button>
+        <button type="button" className="btn fine door-tongue" lang={tongue === 'hi' ? 'en' : 'hi'} onClick={() => chooseDoorTongue(tongue === 'hi' ? 'en' : 'hi')}>{words.other}</button>
         {door ? (
           <WhoAreYou words={words} door={door} onFound={onFound} onIn={() => { setDoor(null); onStay(); onEnter(); }} onLeave={leave} />
         ) : invite ? (
