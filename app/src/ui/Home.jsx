@@ -1,3 +1,4 @@
+import { useStore } from '../state/store.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createHome } from '../iso/home.js';
 import { livingRoomSet } from './OnAir.jsx';
@@ -34,6 +35,7 @@ export default function Home({ away, aside, room, homeStyle, cast, still, memori
   const view = useRef(null), home = useRef(null), dragged = useRef(0);
   const [spots, setSpots] = useState([]);
   const covered = useCovered();
+  const facing = useStore().view ?? 'front';
 
   useLayoutEffect(() => {
     const h = createHome(view.current, { still, onSpots: setSpots });
@@ -41,7 +43,7 @@ export default function Home({ away, aside, room, homeStyle, cast, still, memori
     homeRef.current = h;
     return () => { homeRef.current = null; h.destroy(); };
   }, [still]);
-  useLayoutEffect(() => { home.current.set({ room, home: homeStyle, cast, memories, city }); }, [room, homeStyle, city, JSON.stringify(cast), still, memories]);
+  useLayoutEffect(() => { home.current.set({ room, home: homeStyle, view: facing, cast, memories, city }); }, [room, homeStyle, facing, city, JSON.stringify(cast), still, memories]);
 
   // Real photos for the frames, the floor and the memory doors, loaded once each.
   const wall = photos.join('|'), doors = (memories ?? []).map(m => m.photo).filter(Boolean);

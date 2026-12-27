@@ -1,5 +1,5 @@
 // The home on screen: draws one room, keeps it alive, slides to the next, and tells the page where everything is.
-import { buffer, shade, boxes, mix, noise, rgb, A, Z } from './draw.js';
+import { buffer, shade, boxes, mix, noise, rgb, A, Z, FRONT } from './draw.js';
 import { skyOver } from './sky.js';
 import { HOMES } from './homes.js';
 import { ROOMS, LABELS, ROOM_NAMES, WALK } from './rooms.js';
@@ -39,6 +39,8 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
   const ctx = canvas.getContext('2d'); let view = 0, now = { room: 'living', home: 'modern', cast: [], tv: null }, W, H, S, b, K, base, cast = [], tvPix = [], slide = null, pan = 0, raf = 0, last = 0, dead = false, zoomed = false, fresh = true, resting = false, unpainted = true, screen = null, swingArt = new Map(), seen = new Map(), tvBox = null;
   // On a laptop the whole room is in view; on a phone it is wider than the screen and slides.
   const size = () => { const w = canvas.parentElement.clientWidth || innerWidth, h = canvas.parentElement.clientHeight || innerHeight, tall = h > w; S = (tall ? Math.max(w / 6.3, h / 14.6) : Math.min(w / (2 * SIDE + .6), (h - 16) / (SIDE + UP * Z / A + .75))) / A; W = tall ? Math.ceil((2 * SIDE + 1.6) * A) : Math.ceil(w / S) + 2 * Math.ceil(320 / S); view = Math.ceil(h / S); H = view + (tall ? Math.ceil(view * .24) : 0); canvas.width = W; canvas.height = H; Object.assign(canvas.style, { width: `${W * S}px`, height: `${H * S}px`, touchAction: 'pan-y', transformOrigin: '0 0' }); ctx.imageSmoothingEnabled = false; setPan(pan); return { tall, w, h }; };
+  // Facing the wall, the home runs on past the room to the right, so the screen is filled edge to edge.
+  const fit = () => { if (now.view !== 'front' || framed) return size(); const w = canvas.parentElement.clientWidth || innerWidth, h = canvas.parentElement.clientHeight || innerHeight, tall = h > w, left = -SIDE * FRONT.c, right = (SIDE + 3.2) * FRONT.a; S = tall ? Math.min(w / (5.2 * FRONT.a), h / (UP * Z + SIDE * FRONT.d + 40)) : Math.min(w / (left + right), (h - 16) / (UP * Z + SIDE * FRONT.d * .9)); W = Math.max(Math.ceil(w / S), tall ? Math.ceil(left + right) : 0) + (tall ? 0 : 2 * Math.ceil(120 / S)); view = Math.ceil(h / S); H = view; canvas.width = W; canvas.height = H; Object.assign(canvas.style, { width: `${W * S}px`, height: `${H * S}px`, touchAction: 'pan-y', transformOrigin: '0 0' }); ctx.imageSmoothingEnabled = false; setPan(pan); return { tall, w, h, front: true, mid: (right - left) / 2 }; };
   const limit = () => Math.max(0, (W * S - (canvas.parentElement.clientWidth || innerWidth)) / 2);
   function setPan(p) { const m = limit(); pan = Math.max(-m, Math.min(m, p)); if (!zoomed) canvas.style.transform = `translateX(${-m + pan}px)`; }
 
@@ -66,12 +68,12 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
   const build = () => { pending = null; for (const _ of steps()); };
   function* steps() {
     builtFor = box(); unpainted = true; screen = null;
-    const room_ = size(), { tall, h: h_ } = room_, h = HOMES[now.home] ?? HOMES.modern; swingArt.clear(); if (framed) crop(ctx, room_);
-    const oy = Math.round(UP * Z + (tall ? Math.max(58, h_ * .1) : 10) / S), key = [W, H, oy, now.room, now.home].join(), again = made?.key === key && made.memories === now.memories;
-    if (!again) { b = buffer(W, H, Math.round(W / 2), oy); if (!framed) b.around = SIDE; K = ROOMS[now.room](b, h, SIDE, { memories: now.memories ?? [] }); if (!framed) around(b, K, h, now.room, SIDE); }
+    const room_ = fit(), { tall, h: h_ } = room_, h = HOMES[now.home] ?? HOMES.modern; swingArt.clear(); if (framed) crop(ctx, room_);
+    const oy = Math.round(UP * Z + (tall ? Math.max(58, h_ * .1) : 10) / S), key = [W, H, oy, now.room, now.home, now.view].join(), again = made?.key === key && made.memories === now.memories;
+    if (!again) { b = room_.front ? buffer(W, H, Math.round(W / 2 - room_.mid), oy, FRONT) : buffer(W, H, Math.round(W / 2), oy); if (!framed) b.around = SIDE; K = ROOMS[now.room](b, h, SIDE, { memories: now.memories ?? [] }); if (!framed) around(b, K, h, now.room, SIDE); }
     yield;
     // On a phone, start between the sofa and you, so the family and the TV are both in view.
-    if (fresh) { fresh = false; setPan(!tall ? 0 : (W / 2 - b.at(K.you.x, K.you.y, 0)[0]) * S * (now.room === 'living' ? .4 : 1)); }
+    if (fresh) { fresh = false; setPan(!tall ? 0 : b.front && now.room === 'living' ? (W / 2 - b.at((K.you.x + .6) / 2, 2.2, 0)[0]) * S : (W / 2 - b.at(K.you.x, K.you.y, 0)[0]) * S * (now.room === 'living' ? .4 : 1)); }
     const dusk = now.room === 'chai' || now.room === 'pets';
     if (!again) { const lit = ctx.createImageData(W, H); shade(b, lit, { lights: K.lamps, ambient: { living: .44, archive: .36, kitchen: .5, chai: .56, pets: .66 }[now.room] }); made = { key, memories: now.memories, img: lit }; }
     yield;
@@ -111,7 +113,7 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
   };
   const lightAt = (x, y, z) => { const a = K.outside || now.room === 'chai' ? .72 : .62, l = [a * .98, a * .95, a * 1.06]; for (const q of K.lamps) { const d = Math.hypot(q.x - x, q.y - y, q.z - z); if (d > q.r) continue; const f = q.i * .55 * (1 - d / q.r) ** 1.5, c = q.c ?? [1, .8, .56]; for (let i = 0; i < 3; i++) l[i] += f * c[i]; } return l.map(v => Math.min(1.12, v)); };
   const shadow = (g, x, y, w = 24) => { const [sx, sy] = b.at(x, y, 0), r = g.createRadialGradient(0, 0, 0, 0, 0, w); r.addColorStop(0, 'rgba(18,8,24,.55)'); r.addColorStop(.6, 'rgba(18,8,24,.3)'); r.addColorStop(1, 'rgba(18,8,24,0)'); g.save(); g.translate(Math.round(sx), Math.round(sy)); g.scale(1, .5); g.fillStyle = r; g.fillRect(-w, -w, 2 * w, 2 * w); g.restore(); };
-  function swing(g, { X, Y }, t) { const h = HOMES[now.home], n = still ? 0 : Math.round(Math.sin(t * 1.3) * 4); let a = swingArt.get(n); if (!a) { const [cx, cy] = b.at(X, Y + .85, .8).map(Math.round), x0 = cx - 130, y0 = cy - 130, w2 = 260, h2 = 260, c = buffer(w2, h2, b.ox - x0, b.oy - y0), x = X - .28 + n * .035; c.obj(); c.box(x, Y + .12, .42, .66, 1.5, .07, h.wood); c.obj(); c.soft(x + .04, Y + .16, .49, .58, 1.42, .1, { r: .08, puff: .04 }, (u, v) => mod(v, .24) < .05 ? '#fbf0d6' : h.cushions[1]); c.obj(); c.soft(x + .02, Y + .14, .56, .14, 1.46, .42, { r: .06, puff: .05 }, h.cushions[0]); for (const y of [Y + .16, Y + 1.56]) for (const e of [.05, .6]) { c.obj(); for (let i = 0; i < 40; i++) { const k = i / 40; c.soft(x + e + (X + .03 - x - e) * k, y, .5 + 1.43 * k, .035, .035, .04, {}, i % 2 ? '#f2cf6e' : '#a8762a', { solid: false }); } }
+  function swing(g, { X, Y }, t) { const h = HOMES[now.home], n = still ? 0 : Math.round(Math.sin(t * 1.3) * 4); let a = swingArt.get(n); if (!a) { const [cx, cy] = b.at(X, Y + .85, .8).map(Math.round), x0 = cx - 130, y0 = cy - 130, w2 = 260, h2 = 260, c = buffer(w2, h2, b.ox - x0, b.oy - y0, b.view), x = X - .28 + n * .035; c.obj(); c.box(x, Y + .12, .42, .66, 1.5, .07, h.wood); c.obj(); c.soft(x + .04, Y + .16, .49, .58, 1.42, .1, { r: .08, puff: .04 }, (u, v) => mod(v, .24) < .05 ? '#fbf0d6' : h.cushions[1]); c.obj(); c.soft(x + .02, Y + .14, .56, .14, 1.46, .42, { r: .06, puff: .05 }, h.cushions[0]); for (const y of [Y + .16, Y + 1.56]) for (const e of [.05, .6]) { c.obj(); for (let i = 0; i < 40; i++) { const k = i / 40; c.soft(x + e + (X + .03 - x - e) * k, y, .5 + 1.43 * k, .035, .035, .04, {}, i % 2 ? '#f2cf6e' : '#a8762a', { solid: false }); } }
       c.occ = []; const im = new ImageData(w2, h2); shade(c, im, { lights: K.lamps, sky: () => [0, 0, 0], ambient: .5 }); for (let i = 0; i < c.n; i++) { const px = x0 + i % w2, py = y0 + ((i / w2) | 0); if (!c.id[i] || px < 0 || py < 0 || px >= W || py >= H || c.dep[i] < b.dep[py * W + px]) im.data[i * 4 + 3] = 0; } const t = cv(w2, h2); t.getContext('2d').putImageData(im, 0, 0); a = [t, x0, y0]; swingArt.set(n, a); } g.drawImage(...a); return n * .035; }
 
   // What you point at gets a warm edge.
@@ -157,7 +159,7 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
   // An observer reports once as soon as it starts, so a room is only built again when its box really changed.
   const ro = new ResizeObserver(() => { if (b && box() !== builtFor) { build(); wake(); } }); ro.observe(host); wake();
   return {
-    set(patch) { const next = { ...now, ...patch }, moved = b && next.room !== now.room, redraw = !b || moved || next.home !== now.home || next.memories !== now.memories || next.city !== now.city || next.photos !== now.photos, recast = !redraw && JSON.stringify(next.cast) !== JSON.stringify(now.cast), rebuilt = redraw || recast;
+    set(patch) { const next = { ...now, ...patch }, moved = b && next.room !== now.room, redraw = !b || moved || next.home !== now.home || next.view !== now.view || next.memories !== now.memories || next.city !== now.city || next.photos !== now.photos, recast = !redraw && JSON.stringify(next.cast) !== JSON.stringify(now.cast), rebuilt = redraw || recast;
       // Until the first picture is up there is nothing to repaint: note what is wanted, and start over if the house changed.
       if (!base && !still) { now = next; if (moved) fresh = true; if (redraw) pending = null; wake(); if (moved) onRoom(now.room); return; }
       if (moved && !still) { const old = cv(W, H); old.getContext('2d').drawImage(canvas, 0, 0); slide = { old, t0: performance.now(), dir: [1, 2].includes((WALK.indexOf(next.room) - WALK.indexOf(now.room) + 5) % 5) ? 1 : -1 }; } now = next; unpainted = true; if (moved) fresh = true; if (redraw) build(); else if (recast) { seat(); tell(); } if (still && rebuilt) { paint(ctx, 0); unpainted = false; } else wake(); if (moved) onRoom(now.room); },

@@ -6,10 +6,17 @@ export const rgb = c => { if (Array.isArray(c)) return c; let v = rgbCache.get(c
 export const mix = (a, b, k) => { a = rgb(a); b = rgb(b); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; };
 export const noise = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
 
-export function buffer(W, H, ox, oy) {
-  const n = W * H, b = { W, H, ox, oy, n, col: new Float32Array(n * 3), pos: new Float32Array(n * 3), nor: new Float32Array(n * 3), dep: new Float32Array(n).fill(-1e9), id: new Uint16Array(n), glow: new Float32Array(n), occ: [], next: 1, names: {} };
-  const at = (x, y, z) => [ox + (x - y) * A, oy + (x + y) * B - z * Z];
-  const near = (x, y, z) => (x + y) * .612 + z * .5;
+// `view` is how the floor lies on the screen: one metre along x goes (a, b) pixels, one along y goes (c, d).
+export const CORNER = { a: A, b: B, c: -A, d: B };
+// Facing the back wall, with the side wall going off a little to the left.
+export const FRONT = { a: A * 1.35, b: 0, c: -A * .55, d: A * .75 };
+export function buffer(W, H, ox, oy, view = CORNER) {
+  const n = W * H, b = { W, H, ox, oy, view, front: view !== CORNER, n, col: new Float32Array(n * 3), pos: new Float32Array(n * 3), nor: new Float32Array(n * 3), dep: new Float32Array(n).fill(-1e9), id: new Uint16Array(n), glow: new Float32Array(n), occ: [], next: 1, names: {} };
+  const { a: va, b: vb, c: vc, d: vd } = view, det = va * vd - vc * vb;
+  const at = (x, y, z) => [ox + x * va + y * vc, oy + x * vb + y * vd - z * Z];
+  // Which point of the floor, at height z, is under a pixel.
+  const under = (px, py, z) => { const u = px + .5 - ox, v = py + .5 - oy + z * Z; return [(u * vd - v * vc) / det, (v * va - u * vb) / det]; };
+  const near = view === CORNER ? (x, y, z) => (x + y) * .612 + z * .5 : (x, y, z) => y * .612 + z * .5;
   let id = 1;
   const put = (px, py, x, y, z, nx, ny, nz, c, glow = 0) => {
     if (px < 0 || py < 0 || px >= W || py >= H || !c) return; const i = py * W + px, d = near(x, y, z); if (d < b.dep[i] - 1e-4) return;
@@ -20,19 +27,19 @@ export function buffer(W, H, ox, oy) {
   Object.assign(b, {
     at, near, obj(name) { id = ++b.next; if (name) b.names[id] = name; return id; },
     top(x0, y0, w, d, z, m, glow) { const [a, e, c, f] = bounds([at(x0, y0, z), at(x0 + w, y0, z), at(x0, y0 + d, z), at(x0 + w, y0 + d, z)]);
-      for (let py = c; py <= f; py++) for (let px = a; px <= e; px++) { const p = (px + .5 - ox) / A, q = (py + .5 - oy + z * Z) / B, x = (p + q) / 2, y = (q - p) / 2; if (x >= x0 && x < x0 + w && y >= y0 && y < y0 + d) put(px, py, x, y, z, 0, 0, 1, paint(m, x - x0, y - y0, 't'), glow); } },
+      for (let py = c; py <= f; py++) for (let px = a; px <= e; px++) { const [x, y] = under(px, py, z); if (x >= x0 && x < x0 + w && y >= y0 && y < y0 + d) put(px, py, x, y, z, 0, 0, 1, paint(m, x - x0, y - y0, 't'), glow); } },
     // A flat face looking along +x (its own left-right is y).
     sideX(x, y0, d, z0, h, m, glow) { const [a, e, c, f] = bounds([at(x, y0, z0), at(x, y0 + d, z0), at(x, y0, z0 + h), at(x, y0 + d, z0 + h)]);
-      for (let px = a; px <= e; px++) { const y = x - (px + .5 - ox) / A; if (y < y0 || y >= y0 + d) continue; for (let py = c; py <= f; py++) { const z = (oy + (x + y) * B - py - .5) / Z; if (z >= z0 && z < z0 + h) put(px, py, x, y, z, 1, 0, 0, paint(m, y - y0, z - z0, 'x'), glow); } } },
+      if (!vc) return; for (let px = a; px <= e; px++) { const y = (px + .5 - ox - x * va) / vc; if (y < y0 || y >= y0 + d) continue; for (let py = c; py <= f; py++) { const z = (oy + x * vb + y * vd - py - .5) / Z; if (z >= z0 && z < z0 + h) put(px, py, x, y, z, 1, 0, 0, paint(m, y - y0, z - z0, 'x'), glow); } } },
     sideY(y, x0, w, z0, h, m, glow) { const [a, e, c, f] = bounds([at(x0, y, z0), at(x0 + w, y, z0), at(x0, y, z0 + h), at(x0 + w, y, z0 + h)]);
-      for (let px = a; px <= e; px++) { const x = y + (px + .5 - ox) / A; if (x < x0 || x >= x0 + w) continue; for (let py = c; py <= f; py++) { const z = (oy + (x + y) * B - py - .5) / Z; if (z >= z0 && z < z0 + h) put(px, py, x, y, z, 0, 1, 0, paint(m, x - x0, z - z0, 'y'), glow); } } },
+      for (let px = a; px <= e; px++) { const x = (px + .5 - ox - y * vc) / va; if (x < x0 || x >= x0 + w) continue; for (let py = c; py <= f; py++) { const z = (oy + x * vb + y * vd - py - .5) / Z; if (z >= z0 && z < z0 + h) put(px, py, x, y, z, 0, 1, 0, paint(m, x - x0, z - z0, 'y'), glow); } } },
     box(x, y, z, w, d, h, m, { solid = true, glow } = {}) { b.top(x, y, w, d, z + h, m, glow); b.sideX(x + w, y, d, z, h, m, glow); b.sideY(y + d, x, w, z, h, m, glow); if (solid) b.occ.push([x, y, z, x + w, y + d, z + h]); },
     // Anything soft or round: thin slices of a rounded footprint. `inset(t)` shapes it from bottom (0) to top (1).
     soft(x, y, z, w, d, h, { r = Math.min(w, d) / 2, inset, puff = 0 } = {}, m, { solid = true, glow } = {}) {
       const cx = x + w / 2, cy = y + d / 2, steps = Math.max(1, Math.round(h * Z)); const ins = inset ?? (t => puff ? puff * (1 - Math.sqrt(Math.max(0, 1 - Math.max(0, (t - .55) / .45) ** 2))) + (t < .12 ? puff * .3 : 0) : 0);
       for (let s = 0; s <= steps; s++) { const t = s / steps, zz = z + h * t, i = ins(t), hw = w / 2 - i, hd = d / 2 - i; if (hw <= .01 || hd <= .01) continue; const rr = Math.min(r, hw, hd), slope = (ins(Math.min(1, t + .06)) - i) / (.06 * h), last = s === steps, inner = -.05 - Math.abs(ins(Math.min(1, t + .1)) - i) * 2;
         const [a, e, c, f] = bounds([at(cx - hw, cy - hd, zz), at(cx + hw, cy - hd, zz), at(cx - hw, cy + hd, zz), at(cx + hw, cy + hd, zz)]);
-        for (let py = c; py <= f; py++) for (let px = a; px <= e; px++) { const p = (px + .5 - ox) / A, q = (py + .5 - oy + zz * Z) / B, X = (p + q) / 2 - cx, Y = (q - p) / 2 - cy, qx = Math.abs(X) - hw + rr, qy = Math.abs(Y) - hd + rr; const dist = (qx > 0 && qy > 0 ? Math.sqrt(qx * qx + qy * qy) : Math.max(qx, qy)) - rr; if (dist > 0 || (!last && dist < inner)) continue;
+        for (let py = c; py <= f; py++) for (let px = a; px <= e; px++) { const [ux, uy] = under(px, py, zz), X = ux - cx, Y = uy - cy, qx = Math.abs(X) - hw + rr, qy = Math.abs(Y) - hd + rr; const dist = (qx > 0 && qy > 0 ? Math.sqrt(qx * qx + qy * qy) : Math.max(qx, qy)) - rr; if (dist > 0 || (!last && dist < inner)) continue;
           if (px < 0 || py < 0 || px >= W || py >= H || near(cx + X, cy + Y, zz) < b.dep[py * W + px] - 1e-4) continue;
           let nx, ny, nz = Math.max(0, slope); if (last && dist < -.035) { nx = ny = 0; nz = 1; } else if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy); nx = qx / l * Math.sign(X); ny = qy / l * Math.sign(Y); } else if (qx > qy) { nx = Math.sign(X); ny = 0; } else { nx = 0; ny = Math.sign(Y); }
           if (last && !nz) nz = 1; const l = Math.hypot(nx, ny, nz); put(px, py, cx + X, cy + Y, zz, nx / l, ny / l, nz / l, paint(m, X, Y, last && nz === 1 ? 't' : 's', t, nx, ny), glow); } }

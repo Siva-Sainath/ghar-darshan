@@ -8,7 +8,7 @@ export function around(b, K, h, room, R) {
   const { box, soft, top, sideX, sideY, obj } = b, { lamps, live } = K, solids = b.occ.length;
   const yard = room === 'pets', open = yard || room === 'chai', END = R + 8, wood = h.wood, dark = '#2a1622';
   // Where a point of the picture is on the ground, so things behind the walls can be put where they will be seen.
-  const spot = (dx, dy) => [(dy / 24 + dx / 48) / 2, (dy / 24 - dx / 48) / 2];
+  const spot = (dx, dy) => b.front ? [R * .6 + dx / 62, -2.4 + Math.min(0, dy) / 110] : [(dy / 24 + dx / 48) / 2, (dy / 24 - dx / 48) / 2];
   // Metres along a wall (p) and out from it (d), for either wall.
   const slab = (wall, p, d, z, w, deep, hh, m, o) => wall === 'x' ? box(d, p, z, deep, w, hh, m, o) : box(p, d, z, w, deep, hh, m, o);
   const face = (wall, p, w, z, hh, m, out = .04, glow) => wall === 'x' ? sideX(out, p, w, z, hh, m, glow) : sideY(out, p, w, z, hh, m, glow);
@@ -17,7 +17,7 @@ export function around(b, K, h, room, R) {
   const lamp = (wall, p, d, z, r = 2.6, i = .55) => { const [x, y] = at(wall, p, d); lamps.push({ x, y, z, r, i, shadow: false }); };
 
   // ---- the ground under everything, up to where the sky begins
-  const back = -(Math.min(b.oy - 60, 100) + 24) / 24;
+  const back = -(Math.min(b.oy - 60, 100) + 24) / 24, front = b.front;
   const grass = (x, y) => { const n = noise(Math.floor(x * 11), Math.floor(y * 11)); return n > .97 ? '#ffd9a0' : n > .84 ? '#54783f' : mix('#3f6038', '#4b6d3d', noise(Math.floor(x), Math.floor(y))); };
   // In front, the floor of the room simply carries on; behind the walls is the garden.
   const floor = typeof K.floor === 'function' ? K.floor : () => K.floor;
@@ -33,7 +33,7 @@ export function around(b, K, h, room, R) {
     pines: (x, y) => noise(Math.floor(x * 1.6), Math.floor(y * 1.6)) > .82 ? speck(x, y, '#8d8a90', '#a5a2a8') : speck(x, y, '#2f4e40', '#3f6048', 6),
     desert: (x, y) => mix(speck(x, y, '#d9a870', '#c99660', 10), '#e8c08a', Math.sin((x - y) * 2.2 + Math.sin(x + y)) > .8 ? .6 : 0),
   };
-  obj(); top(-12, -12, 40, 40, 0, (u, v) => { const x = u - 12, y = v - 12; if (x + y < back) return null; if (x >= -TH && x < R && y >= -TH && y < R) return null;
+  obj(); top(-12, -12, 40, 40, 0, (u, v) => { const x = u - 12, y = v - 12; if (front ? y < -5.4 : x + y < back) return null; if (x >= -TH && x < R && y >= -TH && y < R) return null;
     if (x < -TH || y < -TH) return (GROUND[setting] ?? GROUND.garden)(x, y);
     return floor(x, y); });
 
@@ -139,13 +139,19 @@ export function around(b, K, h, room, R) {
     for (let i = 0; i < 2; i++) { obj(); soft(3.6 + i * .2, R + .35, 0, .13, .3, .06, { r: .06, puff: .02 }, '#c9405f', { solid: false }); }
   };
   things();
+  function cooler(x, y) { obj(); box(x, y, .08, .8, .6, .95, (u, v, f) => u < .06 || u > (f === 'x' ? .54 : .74) || v > .86 || v < .1 ? '#c9d2d6' : mod(v, .11) < .04 ? '#5a7a86' : '#8fb0bb', { solid: false }); obj(); for (const [a, c] of [[.05, .05], [.65, .05], [.05, .45], [.65, .45]]) box(x + a, y + c, 0, .1, .1, .08, '#241c28', { solid: false }); }
+  function sewing(x, y) { K.table(x, y, 1.0, .55, .52, .08); obj(); box(x + .22, y + .16, .52, .56, .2, .08, '#1f1a26', { solid: false }); box(x + .66, y + .18, .6, .12, .16, .26, '#1f1a26', { solid: false }); box(x + .24, y + .18, .82, .54, .16, .11, (u, v) => Math.abs(v - .05) < .02 ? '#e7bd55' : '#1f1a26', { solid: false }); box(x + .26, y + .2, .62, .06, .1, .2, '#2b2534', { solid: false }); obj(); top(x + .03, y + .2, .3, .32, .525, (u, v) => mod(u + v, .12) < .05 ? '#f3e6c4' : h.cushions[0]); }
+  function toys(x, y) { obj(); box(x, y, 0, .75, .5, .34, (u, v) => mod(u, .25) < .03 || v > .28 ? mix(wood, dark, .2) : mix(wood, '#c78a58', .35), { solid: false }); obj(); for (let i = 0; i < 6; i++) box(x + .08 + noise(i, 3) * .5, y + .06 + noise(i, 5) * .28, .3 + noise(i, 7) * .08, .14, .14, .14, BOOKS[i], { solid: false }); obj(); for (let i = 0; i < 4; i++) { const tx = x + .95 + i * .34; box(tx, y + .2, .06, .28, .2, .16, BOOKS[(i + 1) % 7], { solid: false }); box(tx + .02, y + .22, 0, .07, .16, .07, '#241c28', { solid: false }); box(tx + .2, y + .22, 0, .07, .16, .07, '#241c28', { solid: false }); } }
+  // Facing the wall, everything is placed by where it stands in the house.
+  if (front) {
+    if (!open) { cooler(R + 1.7, 3.4); sewing(R + .8, 5.6); toys(1.2, R + .7); }
+    else { K.plant(R + 1.2, 1.2, 0, 1.3, '#4c8a49', '#c4623a', 10); K.plant(R + 2.6, 3.2, 0, 1.1, '#6aa552', '#e0a030', 9); }
+  } else {
   // At the front, placed by where they show on the screen: a cooler, the sewing machine, a toy box.
-  const cooler = (dx, dy) => { const [x, y] = spot(dx, dy); obj(); box(x, y, .08, .8, .6, .95, (u, v, f) => u < .06 || u > (f === 'x' ? .54 : .74) || v > .86 || v < .1 ? '#c9d2d6' : mod(v, .11) < .04 ? '#5a7a86' : '#8fb0bb', { solid: false }); obj(); for (const [a, c] of [[.05, .05], [.65, .05], [.05, .45], [.65, .45]]) box(x + a, y + c, 0, .1, .1, .08, '#241c28', { solid: false }); };
-  const sewing = (dx, dy) => { const [x, y] = spot(dx, dy); K.table(x, y, 1.0, .55, .52, .08); obj(); box(x + .22, y + .16, .52, .56, .2, .08, '#1f1a26', { solid: false }); box(x + .66, y + .18, .6, .12, .16, .26, '#1f1a26', { solid: false }); box(x + .24, y + .18, .82, .54, .16, .11, (u, v) => Math.abs(v - .05) < .02 ? '#e7bd55' : '#1f1a26', { solid: false }); box(x + .26, y + .2, .62, .06, .1, .2, '#2b2534', { solid: false }); obj(); top(x + .03, y + .2, .3, .32, .525, (u, v) => mod(u + v, .12) < .05 ? '#f3e6c4' : h.cushions[0]); };
-  const toys = (dx, dy) => { const [x, y] = spot(dx, dy); obj(); box(x, y, 0, .75, .5, .34, (u, v) => mod(u, .25) < .03 || v > .28 ? mix(wood, dark, .2) : mix(wood, '#c78a58', .35), { solid: false }); obj(); for (let i = 0; i < 6; i++) box(x + .08 + noise(i, 3) * .5, y + .06 + noise(i, 5) * .28, .3 + noise(i, 7) * .08, .14, .14, .14, BOOKS[i], { solid: false }); obj(); for (let i = 0; i < 4; i++) { const tx = x + .95 + i * .34; box(tx, y + .2, .06, .28, .2, .16, BOOKS[(i + 1) % 7], { solid: false }); box(tx + .02, y + .22, 0, .07, .16, .07, '#241c28', { solid: false }); box(tx + .2, y + .22, 0, .07, .16, .07, '#241c28', { solid: false }); } };
-  if (!open) { cooler(-480, 322); sewing(420, 345); toys(-260, 372); }
+  if (!open) { cooler(...spot(-480, 322)); sewing(...spot(420, 345)); toys(...spot(-260, 372)); }
+  }
   // a garden wall's worth of flowers close behind the house
-  obj(); for (let i = 0; i < 150; i++) { const dx = -590 + noise(i, 61) * 1180, dy = -150 + noise(i, 62) * 190; if (dy > Math.abs(dx) / 2 - 172) continue; const [x, y] = spot(dx, dy), big = .14 + noise(i, 63) * .2; soft(x, y, 0, big, big, big * .9, { puff: big * .3 }, i % 5 ? '#3f6e48' : '#4f8150', { solid: false }); if (i % 3 === 0) soft(x + big * .35, y + big * .35, big * .85, .07, .07, .06, {}, ['#f0961e', '#e8517a', '#fff0c4'][i % 9 / 3 | 0], { solid: false }); }
+  obj(); for (let i = 0; i < (front ? 0 : 150); i++) { const dx = -590 + noise(i, 61) * 1180, dy = -150 + noise(i, 62) * 190; if (dy > Math.abs(dx) / 2 - 172) continue; const [x, y] = spot(dx, dy), big = .14 + noise(i, 63) * .2; soft(x, y, 0, big, big, big * .9, { puff: big * .3 }, i % 5 ? '#3f6e48' : '#4f8150', { solid: false }); if (i % 3 === 0) soft(x + big * .35, y + big * .35, big * .85, .07, .07, .06, {}, ['#f0961e', '#e8517a', '#fff0c4'][i % 9 / 3 | 0], { solid: false }); }
 
   // ---- behind the walls: the garden, the neighbours and the tank on the roof next door
   const tree = (dx, dy, s) => { const [x, y] = spot(dx, dy); obj(); soft(x - .14, y - .14, 0, .28, .28, 2.2 * s, {}, '#4a2c24', { solid: false }); obj(); for (const [a, e, z, r, c] of [[0, 0, 2.3, 1.0, '#2f5a42'], [.7, -.4, 1.9, .7, '#3a6a46'], [-.5, .6, 2.0, .75, '#2a4f3e'], [.1, .1, 3.0, .66, '#48784a'], [-.7, -.2, 2.6, .55, '#3f6e48']]) soft(x + (a - r) * s, y + (e - r) * s, z * s, 2 * r * s, 2 * r * s, r * 1.3 * s, { puff: r * .55 * s }, (u, v) => noise(Math.floor(u * 9), Math.floor(v * 9)) > .8 ? mix(c, '#ffd48a', .24) : c, { solid: false }); };

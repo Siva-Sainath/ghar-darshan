@@ -78,6 +78,9 @@ export default function Settings({ state, app }) {
       <h3>How I look</h3>
       <Avatars />
 
+      <h3>View</h3>
+      <div className="choices">{[['front', 'Facing the wall'], ['corner', 'From the corner']].map(([id, name]) => <button type="button" key={id} className="btn" aria-pressed={(state.view ?? 'front') === id} onClick={() => set({ view: id })}>{name}</button>)}</div>
+
       <h3>Home style</h3>
       <HomePicker value={state.style ?? family.home} onPick={id => set({ style: id })} />
 
