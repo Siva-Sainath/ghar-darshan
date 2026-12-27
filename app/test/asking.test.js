@@ -5,6 +5,7 @@ import { homeApi } from '../api/home.js';
 import { redisFor, realRedis, HAS_REDIS } from './redis.js';
 import { gap, asking, heardFrom, TOGETHER, ALONE, SLOW } from '../src/core/asking.js';
 import { dayIn } from '../src/core/daily.js';
+import { eventsNow } from '../src/core/homeevents.js';
 
 const ENV = { KV_REST_API_URL: 'https://redis.example', KV_REST_API_TOKEN: 't', HOME_SECRET: 'x'.repeat(43) };
 const START = Date.parse('2026-12-27T10:00:00+05:30'), TODAY = dayIn(START);
@@ -45,6 +46,8 @@ test('a phone that has heard everything is told so, for one command', async () =
 // Everything somebody else should see, and what shows it.
 const CHANGES = {
   'a story': { do: s => s.add('dadi', story('s1', 'I made dal today.')), seen: got => got.things.some(t => t.id === 's1') },
+  // It travels with its story, so the house on every phone draws it from the same words.
+  'something that happened at home': { do: s => s.add('dadi', story('s2', 'The dog tore the sofa.')), seen: got => eventsNow(got.things.map(t => ({ ...t.body, by: t.by, at: t.at })), { now: START })[0]?.kind === 'sofa' },
   'a seat taken': { do: s => s.call({ op: 'claim', door: s.door, as: 'yash', token: 'y'.repeat(32) }), seen: got => got.in.includes('yash') },
   'a wave': { do: s => s.add('dadi', wave('w1', 'rahul')), seen: got => got.waves?.includes('dadi') },
   'an answer': { do: s => s.add('dadi', answer('Kheer')), seen: got => got.answered?.includes('dadi') },
