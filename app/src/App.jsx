@@ -97,8 +97,9 @@ export default function App() {
     return () => clearTimeout(t);
   }, [entered, at]);
 
-  // Into the television: the living room first, then closer until the picture is the screen.
-  const watching = entered && card?.name === 'tv';
+  // Into the television: the living room first, then closer until the picture is the screen. A card opened over the
+  // news carries `back`, where it was opened from, so the set stays on behind it.
+  const watching = entered && (card?.name === 'tv' || Boolean(card?.back));
   useEffect(() => {
     if (!watching) { setFull(false); home.current?.zoom(false); return; }
     let live = true;
@@ -138,7 +139,9 @@ export default function App() {
     if (name === 'react') return setCard(c => ({ ...(c?.name === 'tv' ? c : { name: 'tv' }), kind: params.kind, stamp: Date.now() }));
     if (name === 'tv' && at !== 'living') { moved.current = true; setAt('living'); }
     if (name === 'tv' && params.big) { voice.unlock(); watchBigShow(); }
-    setCard({ name, ...params, kind: undefined });
+    // Opened over the news, it closes back to where it was. A card that belongs to a room takes you there instead.
+    const overTv = full && name !== 'tv' && name !== 'compose' && !ROOM_OF[name];
+    setCard(c => ({ name, ...params, kind: undefined, back: overTv ? c : undefined }));
   }
   // Through a door, into another room.
   function go(room) {
@@ -153,10 +156,10 @@ export default function App() {
     setAt('living');
     say('We’re home. What would you like?');
   }
-  // Back to the room you were in.
+  // Back to where it was opened from: over the news, or the room you were in.
   function close() {
     director.stop();
-    setCard(null);
+    setCard(c => (c?.back ? { ...c.back, resumed: true } : null));
     say('');
   }
 
@@ -166,6 +169,7 @@ export default function App() {
   // Back from the news, the next cousin has a prank ready. The first is Poo’s: too many Motis.
   function leaveTv() {
     close();
+    setCard(null);
     say('Back in the living room. Try saying “go to the kitchen” or “give me a hint”.');
     const s = get();
     if (familyNow().id !== 'raichand' || needsOf(s).easy || s.noPranks.includes(s.viewer) || waitingPrank(s.pranks, s.viewer, at, s.noPranks)) return;
@@ -714,7 +718,7 @@ export default function App() {
       {stage === 'welcome' && <Welcome boxRef={setCardEl} onDone={welcomed} />}
       {entered && (
         <>
-          {full ? <TvFull state={state} app={app} handed={handed} cold={card?.cold} mark={mark} more={more} onMore={() => setMore(m => !m)} onMark={throwIt} onBack={leaveTv} onTell={() => open('say')} onAnywhere={() => open('anywhere')} onPaper={() => open('paper')} onCall={person => open('person', { person })} onSound={() => set({ muted: !state.muted })}
+          {full ? <TvFull state={state} app={app} handed={handed} cold={card?.cold} under={Boolean(card?.back)} mark={mark} more={more} onMore={() => setMore(m => !m)} onMark={throwIt} onBack={leaveTv} onTell={() => open('say')} onAnywhere={() => open('anywhere')} onPaper={() => open('paper')} onCall={person => open('person', { person })} onSound={() => set({ muted: !state.muted })}
             onMic={mic} voiceState={voiceState} heard={heard} feedback={feedback} />
             : <TopBar barRef={topRef} family={family} muted={state.muted} onSound={() => set({ muted: !state.muted })} onOpen={open} onSecret={() => { const egg = tapSecret('sign', family.id, state.viewer); if (egg) reveal(egg); }} />}
           {came.length > 0 && (
@@ -731,7 +735,7 @@ export default function App() {
             </div>
           )}
           {shown && (card.name !== 'tv' || full) && (
-            <Card key={card.name + (card.person ?? '') + (card.id ?? '')} folded={card.name === 'tv' && !more} title={typeof shown.title === 'function' ? shown.title(card) : shown.title} line={shown.line} wide={shown.wide} small={shown.small} left={shown.left} onHome={close} cardRef={setCardEl}>
+            <Card key={card.name + (card.person ?? '') + (card.id ?? '')} over={Boolean(card.back)} folded={card.name === 'tv' && !more} title={typeof shown.title === 'function' ? shown.title(card) : shown.title} line={shown.line} wide={shown.wide} small={shown.small} left={shown.left} onHome={close} cardRef={setCardEl}>
               {shown.Body && <shown.Body state={state} app={app} card={card} />}
             </Card>
           )}

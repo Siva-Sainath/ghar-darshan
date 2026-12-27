@@ -100,7 +100,8 @@ export default function Tv({ state, app, card }) {
   const show = useShow();
   const [said, setSaid] = useState('');
   useEffect(() => { setSaid(''); }, [show.story?.id]);
-  useEffect(() => { if (director.get().at === 'off') startEvening({ cold: card.cold }); }, []);
+  // Back from a card opened over the news, the ending is still up: the evening does not begin again.
+  useEffect(() => { if (director.get().at === 'off' && !card.resumed) startEvening({ cold: card.cold }); }, []);
 
   const items = tonight(state);
   const { story, tape } = show;

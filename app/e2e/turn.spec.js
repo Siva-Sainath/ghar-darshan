@@ -260,6 +260,21 @@ test('the ending calls Papa, shows what Dadi saw from her seat, and gives your o
   expect((await mine(page)).viewer).toBe('rahul');
 });
 
+test('whatever is opened from the big show’s ending closes back to it', async ({ page }, info) => {
+  await start(page);
+  await dot(page, 'Goodnight').click();
+  const ending = page.locator('.ending'), buttons = ['Call Papa', 'See what Dadi saw', 'Tell your own news', 'Watch again', 'Send it on'];
+  await expect(ending.getByRole('button')).toContainText(buttons, { timeout: 20_000 });
+  for (const name of ['Call Papa', 'Tell your own news']) {
+    await ending.getByRole('button', { name }).click();
+    await expect(page.locator('.card')).toBeVisible();
+    await frame(page, info, `over-${name.split(' ')[0]}`);
+    await page.locator('.card .card-head').getByRole('button', { name: 'Close' }).click();
+    await expect(page.locator('.card:not(.folded)')).toHaveCount(0);
+    await expect(ending.getByRole('button')).toContainText(buttons);
+  }
+});
+
 test('a reload while looking from Dadi’s seat comes back as yourself', async ({ page }) => {
   await start(page);
   await dot(page, 'Goodnight').click();
