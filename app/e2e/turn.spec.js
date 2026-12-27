@@ -284,7 +284,7 @@ async function shared(page) {
     await route.fulfill({ status: res.status, contentType: 'application/json', body: text });
   });
   // What the page a scanned code opens sends.
-  it.fromPhone = async text => (await news(new Request('http://localhost:5199/api/news', { method: 'POST', headers: { authorization: `Bearer ${it.phone}`, 'content-type': 'application/json' }, body: JSON.stringify({ text, via: 'phone' }) }))).json();
+  it.fromPhone = async text => (await news(new Request('http://localhost:5199/api/news', { method: 'POST', headers: { authorization: `Bearer ${it.phone}`, 'content-type': 'application/json' }, body: JSON.stringify({ text, via: 'other' }) }))).json();
   it.add = async (person, thing) => (await api(JSON.stringify({ op: 'add', key: it.keys[person], thing }))).json();
   return it;
 }
