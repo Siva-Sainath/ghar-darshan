@@ -162,5 +162,57 @@ puppies.jpg: Pexels photo 3198012, licence Pexels (free to use)
   https://www.pexels.com/photo/3198012/
 dance-feet.jpg: Pexels photo 35512407, licence Pexels (free to use)
   https://www.pexels.com/photo/35512407/
+file/exam-paper.jpg: StockSnap photo HB4IJY3TPI by Matt Moloney, licence CC0 (public domain)
+  https://stocksnap.io/photo/laptop-working-HB4IJY3TPI
+file/exam-writing.jpg: StockSnap photo Y2P39NGLLO by Startup Stock Photos, licence CC0 (public domain)
+  https://stocksnap.io/photo/writing-drawing-Y2P39NGLLO
+file/office-typing.jpg: "Day 9 - May 21, 2012" by Sonia Belviso, licence BY 2.0, cropped
+  https://www.flickr.com/photos/62604802@N08/7243965740
+file/laptop-hands.jpg: "Hands Typing on Laptop Keyboard" by Image Catalog, licence CC0 (public domain)
+  https://www.flickr.com/photos/132795455@N08/21713977623
+file/salary-rupees.jpg: "Indian Rupees" by Monito - Money Transfer Comparison, licence BY 2.0
+  https://www.flickr.com/photos/151023674@N04/32190943222
+file/phone-new.jpg: StockSnap photo 1FFGX7HQDE by Design by Matt, licence CC0 (public domain)
+  https://stocksnap.io/photo/phone-hand-1FFGX7HQDE
+file/phone-texting.jpg: StockSnap photo ZHOZC6LFHJ by Kristin Hardwick, licence CC0 (public domain), cropped
+  https://stocksnap.io/photo/browsing-smartphone-ZHOZC6LFHJ
+file/car-key.jpg: StockSnap photo F2QIF4C8DI by Negative Space, licence CC0 (public domain), cropped
+  https://stocksnap.io/photo/guy-man-F2QIF4C8DI
+file/car-road.jpg: StockSnap photo 3MSAAUGOMN by Vintage Film Pics, licence CC0 (public domain)
+  https://stocksnap.io/photo/highway-car-3MSAAUGOMN
+file/bike-parked.jpg: "Royal Enfield Interceptor 650" by Dave_S., licence BY 2.0
+  https://www.flickr.com/photos/93398075@N00/52463312565
+file/bike-handlebar.jpg: StockSnap photo IXSY2HT0TJ by Tim Sullivan, licence CC0 (public domain), cropped
+  https://stocksnap.io/photo/vintage-motocycle-IXSY2HT0TJ
+file/cycle-blue-wall.jpg: "Bundi street scene" by Chris, licence BY 2.0, cropped
+  https://www.flickr.com/photos/63138333@N00/2460919960
+file/cycle-old-wall.jpg: "Bicycle" by angela z jamison, licence BY 2.0
+  https://www.flickr.com/photos/58163275@N00/24705374863
+file/train-backwater.jpg: "Indian Railway" by Navaneeth Kishor, licence BY 2.0, cropped
+  https://www.flickr.com/photos/31798490@N08/38876843180
+file/train-yard.jpg: "Shornur_Stn" by arunpnair, licence BY-SA 2.0
+  https://www.flickr.com/photos/12248747@N06/14737407479
+file/plane-wing.jpg: "Golden Hour" by Kev Cook, licence BY 4.0, cropped
+  https://www.flickr.com/photos/58628800@N05/42156428880
+file/airport-lounge.jpg: StockSnap photo CTIWBOSEN7 by Matt Moloney, licence CC0 (public domain)
+  https://stocksnap.io/photo/airport-terminal-CTIWBOSEN7
+file/hotel-room.jpg: StockSnap photo XVTMPEYKEE by Travel Adventures, licence CC0 (public domain)
+  https://stocksnap.io/photo/hotel-bed-XVTMPEYKEE
+file/beach-sunset.jpg: "Palolem Beach, Goa, India" by Dan Searle, licence BY-SA 2.0
+  https://www.flickr.com/photos/33241056@N00/3837384016
+file/beach-day.jpg: "Palolem Beach, Goa" by Mikhail Esteves, licence BY 2.0
+  https://www.flickr.com/photos/44124329962@N01/85563898
+file/hills-tea.jpg: "Beauty of Munnar" by Vinoth Chandar, licence BY 2.0
+  https://www.flickr.com/photos/44345361@N06/14087951419
+file/traffic-evening.jpg: StockSnap photo 0B2NQBESQI by FOCA Stock, licence CC0 (public domain)
+  https://stocksnap.io/photo/city-street-0B2NQBESQI
+file/scooter-new-garland.jpg: "New motor bike" by Joegoauk Goa, licence BY-SA 2.0, cropped
+  https://www.flickr.com/photos/95914901@N08/22025996206
+file/bus-inside.jpg: StockSnap photo OYVLHTN5GU by Burst, licence CC0 (public domain)
+  https://stocksnap.io/photo/bus-internal-OYVLHTN5GU
+file/bus-red.jpg: "bus_panning2" by Thejas Panarkandy, licence BY 2.0
+  https://www.flickr.com/photos/52985555@N00/2400214347
+file/classroom.jpg: "school classroom with desks" by EU-Ukraine Cooperation, licence BY-SA 2.0
+  https://www.flickr.com/photos/149400054@N04/31140743965
 
 small/: smaller copies of the photos above with the same name, under the same licences.
