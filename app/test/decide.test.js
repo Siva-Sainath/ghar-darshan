@@ -99,7 +99,15 @@ test('what was left for you is asked for by voice, with no server', () => {
   assert.strictEqual(shortcut('I left my notes on the bus'), null);
 });
 
-test('an assistant is connected by asking, with no server', () => {
-  for (const words of ['Connect my assistant.', 'send news from Claude', 'Send news from my assistant', 'please connect Claude', 'let my AI assistant send news']) assert.strictEqual(shortcut(words), 'anywhere', words);
+// Each of these once turned on the TV: they have the word "news" in them, or nothing a matcher knew.
+for (const said of ['Send news from my assistant.', 'Connect my assistant.', 'Let Claude send news.']) {
+  test(`“${said}” opens the way in for an assistant, not the TV`, () => {
+    assert.strictEqual(shortcut(said), 'anywhere');
+    assert.strictEqual(decide({ words: said, members: [], viewer: 'rahul' }).open, 'anywhere');
+  });
+}
+
+test('an assistant is connected in other words too, and news about one is not an order', () => {
+  for (const words of ['send news from Claude', 'please connect Claude', 'let my AI assistant send news']) assert.strictEqual(shortcut(words), 'anywhere', words);
   assert.strictEqual(shortcut('Claude sent news about the dog'), null);
 });
