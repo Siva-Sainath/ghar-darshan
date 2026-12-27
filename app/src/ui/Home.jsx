@@ -33,7 +33,7 @@ function useCovered() {
 }
 
 // The room that fills the screen, with a real button over everything in it that can be tapped.
-export default function Home({ away, aside, room, homeStyle, cast, still, memories, intro, label, onPick, homeRef, upside, photos = [], city, focus }) {
+export default function Home({ away, aside, room, homeStyle, cast, still, memories, intro, label, onPick, homeRef, upside, photos = [], city, focus, dogs }) {
   const view = useRef(null), home = useRef(null), dragged = useRef(0);
   const [spots, setSpots] = useState([]);
   const covered = useCovered();
@@ -46,7 +46,7 @@ export default function Home({ away, aside, room, homeStyle, cast, still, memori
     homeRef.current = h;
     return () => { homeRef.current = null; h.destroy(); };
   }, [still]);
-  useLayoutEffect(() => { home.current.set({ room, home: homeStyle, view: facing, moved, cast, memories, city }); }, [room, homeStyle, facing, moved, city, JSON.stringify(cast), still, memories]);
+  useLayoutEffect(() => { home.current.set({ room, home: homeStyle, view: facing, moved, cast, memories, city, dogs }); }, [room, homeStyle, facing, moved, city, dogs, JSON.stringify(cast), still, memories]);
 
   // Real photos for the frames, the floor and the memory doors, loaded once each.
   const wall = photos.join('|'), doors = (memories ?? []).map(m => m.photo).filter(Boolean);

@@ -20,6 +20,8 @@ export const QUIRKS = {
   'q-top': 'A wooden top. It still spins, if you still can.',
   'q-kite': 'Last January’s kite. The tree won.',
   'q-chappal': 'One chappal. Moti knows where the other one is.',
+  'q-sheru': 'Sheru. Guards the house from the postman and nobody else.',
+  'q-laddoo': 'Laddoo, the youngest. Named after what he ate first.',
 };
 export function quirks(b, K, h, room) {
   const { box, soft, top, sideX, sideY, obj } = b;
