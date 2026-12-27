@@ -44,7 +44,8 @@ function meant(to, people) {
 
 async function add(store, home, thing, people) {
   const checked = check(thing, people);
-  if (checked.ok && await store.add(home, checked.thing) < 0) throw new Error('gone');
+  // Below 0 the home is gone, or somebody was just added: either way nothing was written and the sender tries again.
+  if (checked.ok && await store.add(home, checked.thing, people.length) < 0) throw new Error('not kept');
   return checked;
 }
 
@@ -91,7 +92,7 @@ async function decide({ store, record, people, sender, home, text, via, to, name
     const checked = check({ id: `in-${name}`, kind: 'story', by, at, body: { ...story, via } }, people);
     // The check reads past characters nobody can see, so it may find big news the newsroom missed.
     if (checked.ok && !checked.thing.body.sensitive) {
-      if (await store.add(home, checked.thing) < 0) throw new Error('gone');
+      if (await store.add(home, checked.thing, people.length) < 0) throw new Error('not kept');
       return { status: 'on air', headline: story.headline, why: WHY.air };
     }
     why = checked.ok ? 'sensitive' : checked.why;

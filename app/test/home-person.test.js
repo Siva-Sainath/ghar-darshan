@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { homeApi } from '../api/home.js';
 import { newsApi } from '../api/_news.js';
 import { fakeRedis } from './fake-redis.js';
+import { ADD, ANSWER } from '../api/_store.js';
 import { readKey } from '../api/_key.js';
 import { customFamily, familyOf } from '../src/core/families.js';
 import { readInvite, inviteLink } from '../src/core/invite.js';
@@ -14,7 +15,7 @@ const NANI = { name: 'Lakshmi', is: 'nani', call: 'Nani', city: 'Kochi' };
 
 async function raos(own = RAOS) {
   let now = 1_700_000_000_000;
-  const redis = fakeRedis(() => now), handle = homeApi({ env: ENV, send: redis.fetch, now: () => now });
+  const redis = fakeRedis(() => now), handle = homeApi({ env: ENV, send: (...a) => redis.fetch(...a), now: () => now });
   const call = async body => {
     const res = await handle(new Request('https://ghar.example/api/home', { method: 'POST', body: JSON.stringify(body) }));
     return { status: res.status, ...(await res.json()) };
@@ -52,18 +53,26 @@ test('a grandparent added later changes nobody else, even where it would have mo
   for (const id of Object.keys(before.of)) assert.deepEqual(after.of[id], before.of[id], id);
 });
 
-test('only whoever started the home is handed the new key, and any member may add', async () => {
-  const { add } = await raos();
-  const got = await add('p1');
-  assert.equal(got.status, 200);
-  assert.equal(got.key, undefined);
+test('only whoever started the home may add, and anybody else can ask who that was', async () => {
+  const { add, since, keys, redis } = await raos();
+  const family = () => redis.data.get(`home:${keys['own-me'].split('.')[0]}`);
+  const was = family();
+  for (const who of ['p1', 'p2']) {
+    const got = await add(who);
+    assert.equal(got.status, 403);
+    assert.match(got.error, /started/);
+    assert.equal(got.key, undefined);
+  }
+  assert.equal(family(), was);
+  assert.equal((await since(keys.p1, { whose: true })).from, 'own-me');
+  assert.equal((await since(keys.p1)).from, undefined);
 });
 
 test('other phones are sent the new family once they are behind, and the starter the new key too', async () => {
   const { add, since, keys } = await raos();
   const before = await since(keys.p2, { knows: 3 });
   assert.equal(before.own, undefined);
-  await add('p1');
+  await add('own-me');
   const p2 = await since(keys.p2, { knows: 3 });
   assert.equal(p2.own.people.at(-1).name, 'Lakshmi');
   assert.equal(p2.keys, undefined);
@@ -103,7 +112,7 @@ test('twelve people is the most', async () => {
 
 test('two phones adding at once are both kept', async () => {
   const { add, since, keys } = await raos();
-  const [a, b] = await Promise.all([add('own-me'), add('p1', { name: 'Kavya', is: 'sister' })]);
+  const [a, b] = await Promise.all([add('own-me'), add('own-me', { name: 'Kavya', is: 'sister' })]);
   assert.equal(a.status, 200);
   assert.equal(b.status, 200);
   assert.notEqual(a.id, b.id);
@@ -137,22 +146,52 @@ test('the new person counts from when they are added: nothing earlier reaches th
   assert.deepEqual((await res.json()).news.map(n => n.headline), ['Dinner is at eight']);
 });
 
-test('an answer to the day’s question given before they came stays from them', async () => {
-  const { add, since, call, keys, wait } = await raos();
+test('an answer to the day’s question given before they came stays from them, and so does who gave it', async () => {
+  const { add, since, call, keys } = await raos();
   const day = (await since(keys.p1, { who: true })).day;
-  const answer = (key, text) => call({ op: 'add', key, thing: { id: `ans:${day}`, kind: 'answer', body: { day, text }, at: 1_700_000_000_000 } });
+  const answer = (key, text) => call({ op: 'add', key, thing: { id: `ans:${day}`, kind: 'answer', body: { day, text } } });
   await answer(keys.p1, 'Calling Nani was the best part');
-  wait(1000);
   const got = await add('own-me');
-  wait(1000);
-  await call({ op: 'add', key: got.key, thing: { id: `ans:${day}`, kind: 'answer', body: { day, text: 'The cake' }, at: 1_700_000_002_000 } });
+  await answer(keys.p2, 'The garden');
+  const before = await since(got.key, { who: true });
+  assert.deepEqual(before.answered, ['p2']);
+  await answer(got.key, 'The cake');
   const theirs = await since(got.key, { who: true });
-  assert.deepEqual(theirs.answers?.map(t => t.by), ['p3']);
+  assert.deepEqual(theirs.answered.sort(), ['p2', 'p3']);
+  assert.deepEqual(theirs.answers.map(t => t.by).sort(), ['p2', 'p3']);
+  // Everybody else still sees that they answered.
+  assert.deepEqual((await since(keys.p2, { who: true })).answered.sort(), ['p1', 'p2', 'p3']);
+});
+
+// News that was being checked while the person was added: checked against the family without them, saved after.
+test('news checked against the family as it was is checked again, so it never reaches the newcomer', async () => {
+  for (const thing of [{ id: 'late', kind: 'note', body: { text: 'Lakshmi will love this cake' } }, { id: 'late', kind: 'answer', body: { text: 'Lakshmi will love this cake' } }]) {
+    const { add, since, call, keys, redis } = await raos();
+    const day = (await since(keys.p1, { who: true })).day;
+    if (thing.kind === 'answer') thing.body.day = day;
+    // Hold the write until the person has been added.
+    const real = redis.fetch.bind(redis);
+    let added = null;
+    redis.fetch = async (url, init) => {
+      const [name, script] = JSON.parse(init.body);
+      if (!added && name === 'EVAL' && script === (thing.kind === 'answer' ? ANSWER : ADD)) added = await add('own-me');
+      return real(url, init);
+    };
+    assert.equal((await call({ op: 'add', key: keys.p1, thing })).status, 200);
+    assert.equal(added.status, 200);
+    await call({ op: 'add', key: added.key, thing: { id: 'mine', kind: 'answer', body: { day, text: 'Tea' } } });
+    const theirs = await since(added.key, { who: true });
+    assert.ok(!JSON.stringify([theirs.things, theirs.answers]).includes('cake'), thing.kind);
+    assert.ok(!theirs.answered.includes('p1'), thing.kind);
+    // It was kept, for the others, with the newcomer named in it.
+    const others = await since(keys.p2, { who: true });
+    assert.ok(thing.kind === 'answer' ? others.answered.includes('p1') : others.things.some(t => t.id === 'late' && t.about.includes('p3')), thing.kind);
+  }
 });
 
 test('the family link lets the new person pick their own name, and keeps no notes of ours', async () => {
   const { add, call, door } = await raos();
-  await add('p1');
+  await add('own-me');
   const seats = await call({ op: 'seats', door });
   assert.deepEqual(seats.seats.find(s => s.id === 'p3'), { id: 'p3', taken: false });
   const got = await call({ op: 'claim', door, as: 'p3', token: 't'.repeat(24) });

@@ -417,6 +417,13 @@ test('someone added after the home is shared turns up on the other phone, and jo
   await b.click(/^Settings/);
   const who = p => p.page.locator('.card').getByRole('button', { name: /^Lakshmi$/ });
   await expect(who(b)).toHaveCount(0);
+  // Only Asha, who started the home, can add: Meera is told to ask her.
+  const ask = b.page.getByText('To add someone, ask Asha.');
+  await expect(ask).toBeVisible({ timeout: 12_000 });
+  await expect(b.button(/^Add someone to/)).toHaveCount(0);
+  await ask.scrollIntoViewIfNeeded();
+  await shot(b, info, 'n1-settings-meera-ask');
+  await accessible(b, '.card');
   await a.click(/^Close/);
   await a.click(/^Settings/);
   await a.click(/^Add someone to The Raos/);

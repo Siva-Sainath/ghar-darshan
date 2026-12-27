@@ -64,6 +64,9 @@ export default function Settings({ state, app }) {
   };
 
   const shared = isShared();
+  // In a shared home only whoever started it may add somebody: their phone holds everyone's key, or is them.
+  const starter = Boolean(home?.keys) || Boolean(home?.from && home.from === home.as);
+  const started = family.people.find(p => p.id === home?.from)?.name;
   if (own) return <OwnFamily from={own === 'more' ? state.own : undefined} onAdd={own === 'more' && shared ? add : undefined} onDone={entry => move('own', entry)} onBack={() => setOwn(false)} />;
   return (
     <>
@@ -102,8 +105,10 @@ export default function Settings({ state, app }) {
         {state.own && <button type="button" className="btn" aria-pressed={state.family === 'own'} onClick={() => move('own')}>{state.own.name}</button>}
         <button type="button" className="btn" onClick={() => setOwn(true)}>Make your own</button>
       </div>
-      {added && <p className="announce" role="status">{added} is added. {home?.keys ? `Send ${added} the family link or their own link: Bring your family in, below.` : `Ask whoever started this home to send ${added} a link.`}</p>}
-      {state.family === 'own' && (family.people.length < MOST_PEOPLE
+      {added && <p className="announce" role="status">{added} is added. Send {added} the family link or their own link: Bring your family in, below.</p>}
+      {state.family === 'own' && (shared && !starter
+        ? <p className="note">To add someone, ask {started ?? 'whoever started this home'}.</p>
+        : family.people.length < MOST_PEOPLE
         ? <button type="button" className="btn" onClick={() => { setAdded(''); setOwn('more'); }}>Add someone to {family.name}</button>
         : <p className="note">This home is full. {MOST_PEOPLE} people is the most.</p>)}
 

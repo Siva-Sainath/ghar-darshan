@@ -75,6 +75,15 @@ async function answeredBy(store, home, record, storyId, person) {
 }
 
 async function add(body, redis, who, now, library) {
+  // Once more if somebody was added while it was being checked.
+  for (let go = 0; go < 3; go++) {
+    const out = await addOnce(body, redis, who, now, library);
+    if (out) return out;
+  }
+  return json({ error: 'resting' }, 503);
+}
+// null when the family grew meanwhile.
+async function addOnce(body, redis, who, now, library) {
   const store = homes(redis), record = await store.family(who.home);
   if (!record) return json({ error: 'gone' }, 410);
   if (!body.thing || typeof body.thing !== 'object' || Array.isArray(body.thing)) return json({ error: 'bad thing' }, 400);
@@ -89,7 +98,8 @@ async function add(body, redis, who, now, library) {
     }
   } else if (thing.kind === 'story') known = written(record, thing.body?.id) ?? undefined; // a sample line: who it is about is already written down
   // `by` comes last, so whatever the phone said is written over.
-  const checked = check({ ...thing, by: who.person }, homePeople(record), known);
+  const people = homePeople(record);
+  const checked = check({ ...thing, by: who.person }, people, known);
   if (!checked.ok) return json({ error: checked.why }, checked.why === 'too big' ? 413 : 400);
   // A wave is not news: it is not kept, only handed to the one person when their phone next asks.
   if (checked.thing.kind === 'wave') {
@@ -100,14 +110,15 @@ async function add(body, redis, who, now, library) {
   if (checked.thing.kind === 'answer') {
     const { day } = checked.thing.body, today = dayIn(now());
     if (day !== today && day !== dayBefore(today)) return json({ error: 'too late' }, 400);
-    return await store.answer(who.home, day, checked.thing) < 0 ? json({ error: 'gone' }, 410) : json({ ok: true });
+    const kept = await store.answer(who.home, day, checked.thing, people.length);
+    return kept === -2 ? null : kept < 0 ? json({ error: 'gone' }, 410) : json({ ok: true });
   }
-  const n = await store.add(who.home, checked.thing);
-  return n < 0 ? json({ error: 'gone' }, 410) : json({ n });
+  const n = await store.add(who.home, checked.thing, people.length);
+  return n === -2 ? null : n < 0 ? json({ error: 'gone' }, 410) : json({ n });
 }
 
-// One more person in a typed-in family, added by anybody in it. Only whoever started the home is handed their key:
-// anyone else could use it to read, as somebody made up, what is kept from them.
+// One more person in a typed-in family. Only whoever started the home may: anyone else could make somebody up, take
+// that seat and read what is kept from themselves.
 async function person(body, redis, who, now, secret) {
   const store = homes(redis);
   // Read, then written only if nobody else has written meanwhile; if they have, read again.
@@ -116,6 +127,7 @@ async function person(body, redis, who, now, secret) {
     if (!was) break;
     const record = JSON.parse(was);
     if (!record.own) return json({ error: 'no such family' }, 400);
+    if (who.person !== record.from) return json({ error: 'Only whoever started this home can add someone.' }, 403);
     const grown = addTo(record.own, body.person);
     if (grown.why) return json({ error: grown.why }, 400);
     const clean = familyFrom({ own: grown.told });
@@ -123,7 +135,7 @@ async function person(body, redis, who, now, secret) {
     const id = grown.told.people.at(-1).id;
     const wrote = await store.grow(who.home, was, { ...record, ...clean }, id, now());
     if (wrote < 0) break;
-    if (wrote) return json({ id, own: clean.own, ...(who.person === record.from && { key: keyFor(who.home, id, secret) }) });
+    if (wrote) return json({ id, own: clean.own, key: keyFor(who.home, id, secret) });
     if (go === 4) return json({ error: 'resting' }, 503);
   }
   return json({ error: 'gone' }, 410);
@@ -145,8 +157,10 @@ async function since(body, redis, who, now, secret) {
     const record = await homes(redis).family(who.home);
     if (record?.own) grown = { own: record.own, ...(who.person === record.from && { keys: Object.fromEntries(record.own.people.slice(body.knows - 1).map(p => [p.id, keyFor(who.home, p.id, secret)])) }) };
   }
+  // A phone that doesn't know who started the home asks once.
+  const from = body.whose === true ? (await homes(redis).family(who.home))?.from : undefined;
   // `next` passes over what was held back too, and nothing else here says that anything was.
-  return json({ next: got.next, things: got.things.filter(t => visibleTo(t, who.person)), ...grown, ...(got.in && { in: got.in }),
+  return json({ next: got.next, things: got.things.filter(t => visibleTo(t, who.person)), ...grown, ...(from && { from }), ...(got.in && { in: got.in }),
     ...(got.here && Object.keys(got.here).length && { here: got.here }), ...(got.waves?.length && { waves: got.waves }),
     ...(got.day && { day: got.day }), ...(got.lamps?.length && { lamps: got.lamps }), ...(got.answered?.length && { answered: got.answered }), ...(got.answers?.length && { answers: got.answers.filter(t => visibleTo(t, who.person)) }) });
 }

@@ -329,7 +329,7 @@ export async function addPerson(person) {
   const family = familyNow().key, home = homeNow();
   const res = await call({ op: 'person', key: home.key, person });
   if (res.status === 410 || res.error === 'bad key') { over(family); return { ok: false, why: 'This shared home has ended.' }; }
-  if (res.status !== 200) return { ok: false, why: res.status === 400 ? res.error : 'That didn’t go through. Please try again.' };
+  if (res.status !== 200) return { ok: false, why: res.status === 400 || res.status === 403 ? res.error : 'That didn’t go through. Please try again.' };
   grow(family, { own: res.own, keys: res.key && { [res.id]: res.key } });
   lively = Date.now();
   return { ok: true };
@@ -355,11 +355,12 @@ async function askSince(family, home) {
   const have = get().daily.map(a => `${a.day}:${a.from}`);
   // How many of the family this phone has, or has keys for, so that it is told of anyone added.
   const knows = familyNow().id === 'own' ? Math.min(familyNow().people.length, home.keys ? Object.keys(home.keys).length : Infinity) : undefined;
-  const res = await call({ op: 'since', key: home.key, after: home.after, who: true, ...(knows && { knows }), ...(here && { room: here }), ...(have.length && { have }), ...(get().lamp && { lamp: get().lamp }) });
+  const res = await call({ op: 'since', key: home.key, after: home.after, who: true, ...(knows && { knows }), ...(knows && !home.keys && !home.from && { whose: true }), ...(here && { room: here }), ...(have.length && { have }), ...(get().lamp && { lamp: get().lamp }) });
   if (res.status === 410 || res.error === 'bad key') return over(family);
   if (res.status !== 200 || familyNow().key !== family) return nobodyHere();
   // Before anything else, so that news from somebody new has their name on it.
   if (res.own) grow(family, res);
+  if (res.from) { patch(family, () => ({ from: res.from })); changed(); }
   if (res.in) whoIsIn(family, res.in);
   nowHere(res.here ?? {});
   if (res.day) heardToday(family, res.day, res.answered ?? [], res.lamps ?? []);
