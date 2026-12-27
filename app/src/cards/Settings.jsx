@@ -57,7 +57,7 @@ export default function Settings({ state, app }) {
   };
 
   const shared = isShared();
-  if (own) return <OwnFamily onDone={entry => move('own', entry)} onBack={() => setOwn(false)} />;
+  if (own) return <OwnFamily from={own === 'more' ? state.own : undefined} onDone={entry => move('own', entry)} onBack={() => setOwn(false)} />;
   return (
     <>
       <h3>Who I am</h3>
@@ -95,6 +95,9 @@ export default function Settings({ state, app }) {
         {state.own && <button type="button" className="btn" aria-pressed={state.family === 'own'} onClick={() => move('own')}>{state.own.name}</button>}
         <button type="button" className="btn" onClick={() => setOwn(true)}>Make your own</button>
       </div>
+      {state.family === 'own' && (shared
+        ? <p className="note">This home is shared with other phones, so nobody can be added to it yet.</p>
+        : <button type="button" className="btn" onClick={() => setOwn('more')}>Add someone to {family.name}</button>)}
 
       {shared && (
         <>
