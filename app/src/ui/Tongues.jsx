@@ -23,7 +23,7 @@ export default function Tongues({ state }) {
   if (ready.length < 2) return null;
   return (
     <div className="tongue-pick" ref={box}>
-      <button type="button" className="btn" ref={button} aria-expanded={open} aria-label={`${TONGUES[now].own}, language of the show`} onClick={() => setOpen(!open)}><span lang={htmlLang(now)}>{TONGUES[now].own}</span></button>
+      <button type="button" className="btn" ref={button} aria-expanded={open} aria-label={`${TONGUES[now].own}, language of the show`} onClick={() => setOpen(!open)}><span lang={htmlLang(now)}>{TONGUES[now].own}</span><span aria-hidden="true">▾</span></button>
       {open && (
         <ul className="tongue-list" aria-label="Language of the show">
           {ready.map(t => <li key={t}><button type="button" className="btn" aria-current={t === now ? 'true' : undefined} aria-label={t === 'en' ? 'English' : `${TONGUES[t].own}, ${TONGUES[t].name}`}
