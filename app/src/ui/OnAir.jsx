@@ -201,13 +201,15 @@ export function Caption({ state, style, more, onMore, onTell, note }) {
   const { story, tape } = show;
   const onAir = ['story', 'replay'].includes(show.at) && story;
   const idle = show.at === 'idle' || show.at === 'off';
-  const teller = show.speaker && (PRESENTERS[show.speaker]?.name ?? nameOf(show.speaker));
+  // In the big show a line stays on screen for a breath after it is said, and still says whose it was.
+  const who = show.speaker ?? (show.at === 'part' ? show.part.beats[show.beat]?.by : null);
+  const teller = who && (PRESENTERS[who]?.name ?? nameOf(who));
   return (
     <div className={show.at === 'cold' ? 'caption cold-open' : 'caption'} style={style}>
       <div className="caption-words">
         {onAir && !tape && story.video && <h3>{story.headline}</h3>}
         {onAir && !tape && needsOf(state).whoIsWho && story.by !== 'desk' && <p className="who"><Face id={story.by} size={32} />From {whoIs(state, story.by)}</p>}
-        <p className="speaker">{show.part && familyNow(state).sprites[show.speaker] && <Face id={show.speaker} size={32} />}{teller ?? 'Ghar Darshan'} <Bars on={Boolean(show.speaker)} /></p>
+        <p className="speaker">{show.part && familyNow(state).sprites[who] && <Face id={who} size={32} />}{teller ?? 'Ghar Darshan'} <Bars on={Boolean(show.speaker)} /></p>
         {idle ? <p>Watch it again, or call someone who made you smile.</p> : show.line !== story?.headline && <p className={show.at === 'part' && show.part.quiet ? 'sr-only' : undefined}>{show.line}</p>}
         {note && <p className="means" role="status">{note}</p>}
         {onAir && show.beat === 'voice' && show.own && <p className="means">{nameOf(story.by)}’s own voice, put into {TONGUES[show.own].name} by Sarvam.</p>}
