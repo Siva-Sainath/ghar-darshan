@@ -7,7 +7,7 @@ import archive from '../data/archive.json' with { type: 'json' };
 import reactions from '../data/reactions.json' with { type: 'json' };
 import shared from '../data/shared.json' with { type: 'json' };
 import { TOPICS, topicsOf } from './topics.js';
-import { relation, treeFrom, RELATIONS } from './kin.js';
+import { relation, treeFrom, whose, RELATIONS } from './kin.js';
 
 export const FAMILIES = list.families;
 export const CITIES = { Delhi: 330, Mumbai: 330, Jaipur: 330, Amritsar: 330, Bengaluru: 330, Kochi: 330, Dubai: 240, London: 0, Toronto: -300 };
@@ -113,18 +113,43 @@ const theRaichands = tree => ({
   cooks: { ...listed('cook'), any: ['nandini', 'dadi'] }, advisers: { ...listed('advice'), any: ['yash', 'nandini'] },
 });
 
+// The most a typed-in family may be, you included.
+export const MOST_PEOPLE = 12;
+// Everyone's age counts from the eldest here.
+// With grandchildren and nobody older, you are the grandparent.
+function eldest(people) {
+  const ages = [0, ...people.map(p => RELATIONS[p.is].age)], low = Math.min(...ages), high = Math.max(...ages);
+  return low === 0 && high >= 1 ? (high >= 2 ? 0 : -1) : -2;
+}
+const plainName = v => v.normalize('NFKC').trim().toLowerCase();
+
+// One more person in a typed-in family, by the form's own checks: { told } with them at the end, or { why } in plain words.
+export function addTo(told, person) {
+  const text = v => (typeof v === 'string' ? v.trim().slice(0, 20) : '');
+  const name = text(person?.name), is = person?.is, people = told.people;
+  if (!name) return { why: 'What’s their name?' };
+  if (typeof is !== 'string' || !Object.hasOwn(RELATIONS, is)) return { why: `What is ${name} to you?` };
+  if (people.length + 1 >= MOST_PEOPLE) return { why: `This home is full. ${MOST_PEOPLE} people is the most.` };
+  if ([told.you.name, ...people.map(p => p.name)].some(n => plainName(n) === plainName(name))) return { why: `There is already a ${name} at home. Use a name that tells them apart.` };
+  if (RELATIONS[is].one && people.some(p => p.is === is)) return { why: 'Somebody is that already.' };
+  const choices = whose(is, people);
+  const id = `p${1 + Math.max(0, ...people.map(p => Number(p.id.slice(1)) || 0))}`;
+  const added = { id, name, is, of: choices.some(c => c.id === person.of) ? person.of : choices[0]?.id,
+    sex: person.sex === 'f' || person.sex === 'm' ? person.sex : undefined, city: CITIES[person.city] === undefined ? told.city : person.city, call: text(person.call) };
+  // Ages keep counting from where they did, so nobody already here grows older or looks different.
+  return { told: { ...told, base: told.base ?? eldest(people), people: [...people, added] } };
+}
+
 // A family the person typed in: { name, home, city, you: { name, sex, city }, people: [{ id, name, is, of, sex, city, call }] }.
-export function customFamily({ fid, name, home: style, city, you, people }) {
+export function customFamily({ fid, name, home: style, city, you, people, base }) {
   city = CITIES[city] === undefined ? 'Delhi' : city; style = ['modern', 'south', 'north', 'joint', 'village', 'chawl', 'hills', 'assam'].includes(style) ? style : 'modern';
   const me = { id: 'own-me', name: you.name.trim().slice(0, 20), role: 'you', city: CITIES[you.city] === undefined ? city : you.city, is: '' };
   const named = people.filter(p => p.name?.trim() && RELATIONS[p.is]);
-  // Everyone's age counts from the eldest here.
-  // With grandchildren and nobody older, you are the grandparent.
-  const ages = [0, ...named.map(p => RELATIONS[p.is].age)], low = Math.min(...ages), high = Math.max(...ages), first = low === 0 && high >= 1 ? (high >= 2 ? 0 : -1) : -2, gen = age => Math.max(0, Math.min(3, age - first));
+  const first = base ?? eldest(named), gen = age => Math.max(0, Math.min(3, age - first));
   const tree = treeFrom({ id: me.id, sex: you.sex }, named);
   const rest = named.map(p => ({ id: p.id, name: p.name.trim().slice(0, 20), role: relation(tree, me.id, p.id)?.short ?? 'like family', city: CITIES[p.city] === undefined ? city : p.city, call: p.call?.trim().slice(0, 20) || undefined, gen: gen(RELATIONS[p.is].age), is: '' }));
   // `told` is what was typed, so an invitation can carry it.
-  const told = { name, home: style, city, you, people: named.map(({ id, name, is, of, sex, city, call }) => ({ id, name, is, of, sex, city, call })) };
+  const told = { name, home: style, city, you, people: named.map(({ id, name, is, of, sex, city, call }) => ({ id, name, is, of, sex, city, call })), ...(base !== undefined && { base }) };
   return { id: 'own', fid: fid || Math.random().toString(36).slice(2, 10), told, custom: true, name: name?.trim().slice(0, 40) || 'Our family', home: style, city, you: me.id, tree, people: [{ ...me, gen: gen(0) }, ...rest], stories: [] };
 }
 

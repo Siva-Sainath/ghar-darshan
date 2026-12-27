@@ -45,6 +45,16 @@ local got = redis.call('HSETNX', KEYS[2], ARGV[1], ARGV[2])
 redis.call('PEXPIRE', KEYS[2], redis.call('PTTL', KEYS[1]))
 if got == 0 and ARGV[2] ~= '1' and redis.call('HGET', KEYS[2], ARGV[1]) == ARGV[2] then return 1 end
 return got`;
+// One more person in the home. ARGV[1] is the family as it was read: if it has changed since, nothing is written and the
+// caller reads again, so two phones adding at once are both kept. The new person counts from here: beside the counts are
+// kept the number and time they came at, and how many the family is now. ARGV: was, now, who, time, how many.
+export const GROW = `
+if redis.call('EXISTS', KEYS[1]) == 0 then return -1 end
+if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end
+redis.call('SET', KEYS[1], ARGV[2], 'KEEPTTL')
+redis.call('HSET', KEYS[2], 'from:' .. ARGV[3], redis.call('HGET', KEYS[2], 'n') or '0', 'at:' .. ARGV[3], ARGV[4], 'people', ARGV[5])
+redis.call('PEXPIRE', KEYS[2], redis.call('PTTL', KEYS[1]))
+return 1`;
 // Things are numbered from 1 for ever, so a number stays right after old ones are trimmed away.
 export const SINCE = `
 if redis.call('EXISTS', KEYS[1]) == 0 then return false end
@@ -52,7 +62,9 @@ if redis.call('EXISTS', KEYS[1]) == 0 then return false end
 if ARGV[3] ~= '' and redis.call('HSETNX', KEYS[3], 'seat:' .. ARGV[3], 1) == 1 then redis.call('PEXPIRE', KEYS[3], redis.call('PTTL', KEYS[1])) end
 local n = tonumber(redis.call('HGET', KEYS[3], 'n') or '0')
 local first = n - redis.call('LLEN', KEYS[2]) + 1
-local after = math.min(tonumber(ARGV[1]), n)
+-- Someone added later is sent nothing from before they came.
+local joined = tonumber(redis.call('HGET', KEYS[3], 'from:' .. ARGV[3]) or '0')
+local after = math.min(math.max(tonumber(ARGV[1]), joined), n)
 local at = math.max(after + 1, first)
 local out, size = {}, 0
 while at <= n do
@@ -125,7 +137,7 @@ if ARGV[4] == '1' and ARGV[3] ~= '' then
   if ARGV[10] == '1' and redis.call('SADD', KEYS[8], ARGV[3]) == 1 then redis.call('PEXPIRE', KEYS[8], math.min(172800000, redis.call('PTTL', KEYS[1]))) end
   lamps = redis.call('SMEMBERS', KEYS[8])
 end
-return { at - 1, out, ins, here, waves, answered, answers, lamps }`;
+return { at - 1, out, ins, here, waves, answered, answers, lamps, redis.call('HGET', KEYS[3], 'people'), redis.call('HGET', KEYS[3], 'at:' .. ARGV[3]) }`;
 // An answer is kept once a day for each person, beside the home and for three days. Writing one keeps the home going,
 // as anything sent does. KEYS: the home's four, then the day. ARGV: who, the thing, who it is about, keep, day keep.
 export const ANSWER = `
@@ -162,6 +174,11 @@ const keys = home => [`home:${home}`, `home:${home}:log`, `home:${home}:meta`, `
 export const homes = redis => ({
   open: (home, record) => redis('SET', keys(home)[0], JSON.stringify(record), 'EX', KEEP_SECONDS),
   async family(home) { const got = await redis('GET', keys(home)[0]); return got ? JSON.parse(got) : null; },
+  // The family as it is kept, for changing it: 1 when written, 0 when it changed meanwhile, -1 when the home has expired.
+  familyText: home => redis('GET', keys(home)[0]),
+  grow: (home, was, record, person, now) => redis('EVAL', GROW, 2, keys(home)[0], keys(home)[2], was, JSON.stringify(record), person, now, record.own.people.length + 1),
+  // The number a person added later came at; 0 for those who were there from the start.
+  async joined(home, person) { return Number(await redis('HGET', keys(home)[2], `from:${person}`) ?? 0); },
   // What a story or picture was, for whoever answers it: { by, to, about }.
   async answered(home, id) { const got = await redis('HGET', keys(home)[3], `ref:${id}`); return got ? JSON.parse(got) : null; },
   // The thing's number, or -1 when the home has expired. The same id from the same person is kept once.
@@ -191,7 +208,7 @@ export const homes = redis => ({
     const got = await redis('EVAL', SINCE, 8, ...keys(home).slice(0, 3), `home:${home}:here`, `home:${home}:waves`, `home:${home}:answers:${day}`, `home:${home}:answers:${before}`, `home:${home}:lamps:${day}`,
       after, PAGE_BYTES, person, who ? '1' : '0', room, now, `,${have.join(',')},`, day, before, lamp === day ? '1' : '0');
     if (!got) return null;
-    const [next, things, ins, here = [], waves = [], answered = [], answers = [], lamps = []] = got;
-    return { next, things: things.map(t => JSON.parse(t)), ...(who && { in: ins, here: Object.fromEntries(here.flatMap((x, i) => (i % 2 ? [] : [[x, here[i + 1]]]))), waves, day, answered, answers: answers.map(t => JSON.parse(t)), lamps }) };
+    const [next, things, ins, here = [], waves = [], answered = [], answers = [], lamps = [], people, at] = got;
+    return { next, things: things.map(t => JSON.parse(t)), people: Number(people ?? 0), ...(who && { in: ins, here: Object.fromEntries(here.flatMap((x, i) => (i % 2 ? [] : [[x, here[i + 1]]]))), waves, day, answered, answers: answers.map(t => JSON.parse(t)).filter(t => !at || t.at >= Number(at)), lamps }) };
   },
 });

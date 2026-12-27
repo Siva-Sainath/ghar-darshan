@@ -49,9 +49,9 @@ async function add(store, home, thing, people) {
 }
 
 // Everything written down for the home, oldest first.
-async function logged(store, home) {
+async function logged(store, home, from = 0) {
   const things = [];
-  for (let after = 0; ;) {
+  for (let after = from; ;) {
     const page = await store.since(home, after);
     if (!page) throw new Error('gone');
     things.push(...page.things);
@@ -150,7 +150,7 @@ export async function familyNews(redis, who, now = Date.now()) {
   const store = homes(redis), record = await store.family(who.home);
   if (!record) throw new Error('gone');
   const people = homePeople(record), name = id => people.find(p => p.id === id)?.name ?? 'Family';
-  const things = await logged(store, who.home);
+  const things = await logged(store, who.home, await store.joined(who.home, who.person));
   const family = record.family ? familyOf(record.family) : null;
   const samples = new Set(family?.stories.map(s => s.id));
   const item = (headline, by, when, ask, sample) => ({ headline, from: name(by), when, ask: ask || `Call ${name(by)} and ask about it.`, ...(sample && { sample: true }) });

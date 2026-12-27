@@ -18,7 +18,7 @@ export function readInvite(hash) {
     if (x.own) {
       const o = x.own, text = v => (typeof v === 'string' ? v.slice(0, 40) : '');
       if (!text(o.you?.name).trim() || !Array.isArray(o.people)) return null;
-      const own = customFamily({ fid: text(x.f).replace(/\W/g, ''), name: text(o.name), home: text(o.home), city: text(o.city), you: { name: text(o.you.name), sex: o.you.sex === 'f' ? 'f' : 'm', city: text(o.you.city) },
+      const own = customFamily({ fid: text(x.f).replace(/\W/g, ''), name: text(o.name), home: text(o.home), city: text(o.city), you: { name: text(o.you.name), sex: o.you.sex === 'f' ? 'f' : 'm', city: text(o.you.city) }, base: [-2, -1, 0].includes(o.base) ? o.base : undefined,
         people: o.people.slice(0, 12).map((p, i) => ({ id: /^p\d+$/.test(p.id) ? p.id : `p${i}`, name: text(p.name), is: text(p.is), of: /^(p\d+|~[a-z]+)$/.test(p.of) ? p.of : undefined, sex: p.sex === 'f' ? 'f' : p.sex === 'm' ? 'm' : undefined, city: text(p.city), call: text(p.call) })) });
       return { family: 'own', own, as: own.people.some(p => p.id === as) ? as : own.you, talk, ...door };
     }

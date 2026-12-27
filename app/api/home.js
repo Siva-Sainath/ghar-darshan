@@ -1,4 +1,4 @@
-// The shared home, so two phones can be in one family. { op: 'open' | 'add' | 'since' | 'agent' | 'seats' | 'claim', ... }
+// The shared home, so two phones can be in one family. { op: 'open' | 'add' | 'since' | 'person' | 'agent' | 'seats' | 'claim', ... }
 // Who you are comes from your key alone, and what you may read is decided here, never on the phone.
 import { createHash, randomBytes } from 'node:crypto';
 import { guard } from './_guard.js';
@@ -6,14 +6,14 @@ import { json } from './_sarvam.js';
 import { redisFrom, homes, KEEP_SECONDS } from './_store.js';
 import { keyFor, readKey, secretFrom, agentKeyFor, doorFor, readDoor } from './_key.js';
 import { inviteLink, readInvite } from '../src/core/invite.js';
-import { FAMILIES, familyOf } from '../src/core/families.js';
+import { FAMILIES, familyOf, addTo } from '../src/core/families.js';
 import { check, homePeople, visibleTo, ROOM_IDS } from '../src/core/homelog.js';
 import { dayIn, dayBefore } from '../src/core/daily.js';
 import { fileLibrary, onlyKnown } from '../src/core/filephoto.js';
 
 const BIGGEST = 250_000;
 // Per visitor and hour. A phone asks `since` every five seconds, and a family may share one address.
-const OFTEN = { open: 5, add: 300, since: 10_000, ready: 600, agent: 30, seats: 120, claim: 20 };
+const OFTEN = { open: 5, add: 300, since: 10_000, person: 40, ready: 600, agent: 30, seats: 120, claim: 20 };
 
 // The family is cleaned by the same rules as an invitation link, because it is made into one and read back.
 function familyFrom({ family, own }) {
@@ -106,7 +106,30 @@ async function add(body, redis, who, now, library) {
   return n < 0 ? json({ error: 'gone' }, 410) : json({ n });
 }
 
-async function since(body, redis, who, now) {
+// One more person in a typed-in family, added by anybody in it. Only whoever started the home is handed their key:
+// anyone else could use it to read, as somebody made up, what is kept from them.
+async function person(body, redis, who, now, secret) {
+  const store = homes(redis);
+  // Read, then written only if nobody else has written meanwhile; if they have, read again.
+  for (let go = 0; go < 5; go++) {
+    const was = await store.familyText(who.home);
+    if (!was) break;
+    const record = JSON.parse(was);
+    if (!record.own) return json({ error: 'no such family' }, 400);
+    const grown = addTo(record.own, body.person);
+    if (grown.why) return json({ error: grown.why }, 400);
+    const clean = familyFrom({ own: grown.told });
+    if (!clean) return json({ error: 'no such family' }, 400);
+    const id = grown.told.people.at(-1).id;
+    const wrote = await store.grow(who.home, was, { ...record, ...clean }, id, now());
+    if (wrote < 0) break;
+    if (wrote) return json({ id, own: clean.own, ...(who.person === record.from && { key: keyFor(who.home, id, secret) }) });
+    if (go === 4) return json({ error: 'resting' }, 503);
+  }
+  return json({ error: 'gone' }, 410);
+}
+
+async function since(body, redis, who, now, secret) {
   const after = body.after ?? 0;
   if (!Number.isSafeInteger(after) || after < 0) return json({ error: 'bad number' }, 400);
   // Nothing but a known room is taken from the phone about where it is.
@@ -115,8 +138,15 @@ async function since(body, redis, who, now) {
   const have = Array.isArray(body.have) ? body.have.filter(x => typeof x === 'string' && /^\d{4}-\d\d-\d\d:[\w-]{1,40}$/.test(x)).slice(0, 40) : [];
   const got = await homes(redis).since(who.home, after, { person: who.person, who: body.who === true, room, now: now(), have, lamp: typeof body.lamp === 'string' ? body.lamp : '' });
   if (!got) return json({ error: 'gone' }, 410);
+  // A phone that knows of fewer people than there are now is sent the family again, and whoever started the home is
+  // sent the keys they are short of. `knows` is how many it has.
+  let grown;
+  if (Number.isSafeInteger(body.knows) && body.knows > 0 && got.people > body.knows) {
+    const record = await homes(redis).family(who.home);
+    if (record?.own) grown = { own: record.own, ...(who.person === record.from && { keys: Object.fromEntries(record.own.people.slice(body.knows - 1).map(p => [p.id, keyFor(who.home, p.id, secret)])) }) };
+  }
   // `next` passes over what was held back too, and nothing else here says that anything was.
-  return json({ next: got.next, things: got.things.filter(t => visibleTo(t, who.person)), ...(got.in && { in: got.in }),
+  return json({ next: got.next, things: got.things.filter(t => visibleTo(t, who.person)), ...grown, ...(got.in && { in: got.in }),
     ...(got.here && Object.keys(got.here).length && { here: got.here }), ...(got.waves?.length && { waves: got.waves }),
     ...(got.day && { day: got.day }), ...(got.lamps?.length && { lamps: got.lamps }), ...(got.answered?.length && { answered: got.answered }), ...(got.answers?.length && { answers: got.answers.filter(t => visibleTo(t, who.person)) }) });
 }
@@ -149,7 +179,8 @@ export const homeApi = ({ env = process.env, send, now = Date.now, library = fil
     const atDoor = op === 'seats' || op === 'claim';
     const who = atDoor ? readDoor(body.door, secret) : readKey(body.key, secret);
     if (!who) return json({ error: 'bad key' }, 403);
-    if (op === 'add' || op === 'since') return await { add, since }[op](body, redis, who, now, library);
+    if (op === 'add') return await add(body, redis, who, now, library);
+    if (op === 'since' || op === 'person') return await { since, person }[op](body, redis, who, now, secret);
     return await { agent, seats, claim }[op](body, redis, who, request, secret);
   } catch { return json({ error: 'resting' }, 503); }
 };

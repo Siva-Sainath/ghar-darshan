@@ -1,5 +1,5 @@
 // A Redis in memory for the tests of the server.
-import { ADD, SINCE, AGENT, COUNT, CLAIM, WAVE, ANSWER } from '../api/_store.js';
+import { ADD, SINCE, AGENT, COUNT, CLAIM, WAVE, ANSWER, GROW } from '../api/_store.js';
 import { SWAP } from '../api/_spend.js';
 
 // A Redis in memory behind a stand-in for fetch, speaking the REST shape. Each script is played here in
@@ -23,6 +23,16 @@ export function fakeRedis(clock = () => 0) {
     HKEYS: k => [...(live(k)?.keys() ?? [])],
     EVAL(script, count, ...rest) {
       const keys = rest.slice(0, count), args = rest.slice(count).map(String);
+      if (script === GROW) {
+        const [family, meta] = keys, [was, next, who, at, people] = args;
+        if (live(family) === undefined) return -1;
+        if (data.get(family) !== was) return 0;
+        data.set(family, next);
+        const kept = make(meta, () => new Map());
+        kept.set(`from:${who}`, kept.get('n') ?? '0').set(`at:${who}`, at).set('people', people);
+        if (ends.has(family)) ends.set(meta, ends.get(family));
+        return 1;
+      }
       if (script === AGENT) {
         const [family, meta] = keys, [field, renew] = args;
         if (live(family) === undefined) return -1;
@@ -90,7 +100,8 @@ export function fakeRedis(clock = () => 0) {
         }
         const ins = who === '1' ? run.HKEYS(meta).filter(f => f.startsWith('seat:')).map(f => f.slice(5)) : [];
         const n = Number(live(meta)?.get('n') ?? 0), list = live(log) ?? [], first = n - list.length + 1, out = [];
-        let at = Math.max(Math.min(after, n) + 1, first), size = 0;
+        const joined = Number(live(meta)?.get(`from:${person}`) ?? 0);
+        let at = Math.max(Math.min(Math.max(after, joined), n) + 1, first), size = 0;
         for (; at <= n; at++) {
           const thing = list[at - first];
           if (out.length && size + Buffer.byteLength(thing) > budget) break;
@@ -125,7 +136,7 @@ export function fakeRedis(clock = () => 0) {
           if (lit === '1' && !live(lampKey)?.has(person)) { make(lampKey, () => new Set()).add(person); expire(lampKey, Math.min(172800, ends.has(family) ? (ends.get(family) - clock()) / 1000 : 172800)); }
           lamps = [...(live(lampKey) ?? [])];
         }
-        return [at - 1, out, ins, here, waves, answered, answers, lamps];
+        return [at - 1, out, ins, here, waves, answered, answers, lamps, live(meta)?.get('people') ?? null, live(meta)?.get(`at:${person}`) ?? null];
       }
       throw new Error('a script this fake does not know');
     },
