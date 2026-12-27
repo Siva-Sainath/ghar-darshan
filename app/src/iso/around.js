@@ -88,18 +88,39 @@ export function around(b, K, h, room, R) {
 
   const fridge = (wall, p) => { obj(); slab(wall, p, .04, 0, .85, .65, 1.75, (u, v, f) => f !== wall ? '#b9c4ca' : Math.abs(v - 1.15) < .02 ? '#7f8f98' : Math.abs(u - .7) < .03 && (Math.abs(v - 1.4) < .16 || Math.abs(v - .8) < .2) ? '#5a6a74' : Math.hypot(u - .25, v - 1.45) < .07 ? '#e8517a' : Math.hypot(u - .42, v - 1.3) < .06 ? '#f0b030' : '#dfe7ea', { solid: false }); };
   const aquarium = (wall, p) => { obj(); slab(wall, p, .08, 0, 1.3, .5, .7, wood, { solid: false }); obj(); slab(wall, p + .05, .12, .7, 1.2, .42, .65, (u, v, f) => { if (v > .6 || v < .05 || u < .03) return '#2a2a34'; const fish = (a, b) => ((u - a) / .09) ** 2 + ((v - b) / .045) ** 2 < 1; return fish(.3, .42) || fish(.8, .25) ? '#f0961e' : fish(.62, .48) ? '#e8517a' : v < .16 ? '#c9a869' : mod(u + v * 2, .5) < .04 && v < .3 ? '#4f8f52' : '#3f8fb0'; }, { solid: false }); lamp(wall, p + .65, .7, 1.2, 1.8, .45); };
+  // The one thing on the wall that says where this home is from. `w` metres wide, standing at `p` along the wall.
+  const SIGNATURE = {
+    jaipur: (u, v) => { const x = u - .8, arch = 1.05 + .42 * Math.sqrt(Math.max(0, 1 - (x / .62) ** 2)) + .05 * Math.abs(Math.sin(x * 16)); if (Math.abs(x) > .75 || v > arch + .14) return null; if (v < .12 || v > arch || Math.abs(x) > .62) return '#fbe9d8'; if (v < .5) return mod(u, .16) < .05 ? '#fbe9d8' : '#b4485a'; return (mod(u + v, .2) < .045 || mod(u - v, .2) < .045) ? '#fbe9d8' : '#3d2a52'; },
+    delhi: (u, v) => { if (u < .06 || u > 1.54) return v % .1 < .05 ? '#f0c25a' : null; const d = Math.abs(mod(u, .36) - .18) + Math.abs(mod(v, .36) - .18); return v < .1 || v > 1.3 ? '#f0b030' : d < .06 ? '#fbf0d6' : d < .12 ? '#e8517a' : d < .17 ? '#f0961e' : '#8a1f34'; },
+    mumbai: (u, v) => { if (u < .05 || u > 1.55 || v < .05 || v > 1.35) return '#2a2028'; if (Math.hypot(u - 1.1, v - .95) < .25) return '#e8a23a'; if (v < .55 + .18 * Math.sin(u * 3)) return '#1f4a63'; return v < .8 + .1 * Math.sin(u * 5) ? '#c4604a' : '#f1e9da'; },
+    modern: (u, v) => { if (u < .05 || u > 1.55 || v < .05 || v > 1.35) return '#4a3428'; return Math.hypot(u - .55, v - .75) < .34 ? '#c4604a' : Math.abs(u - 1.05) < .22 && v < .95 && v > .25 ? '#3f6f78' : '#efe6d4'; },
+    south: (u, v) => { const e = Math.min(u, 1.6 - u, v, 1.4 - v); if (e < .09) return '#6d3b22'; if (e < .15) return '#e7c26a'; const d = Math.hypot((u - .8) * 1.1, v - .9); if (d < .17) return '#e8b23a'; if (d < .25) return '#a72f3c'; return Math.hypot(u - .8, v - .1) < .55 ? '#2e7a54' : '#c4602f'; },
+    goa: (u, v) => { for (const [a, c, r] of [[.42, .92, .34], [1.1, 1.05, .25], [1.0, .42, .29]]) { const d = Math.hypot(u - a, v - c); if (d < r) return d > r - .06 ? '#2b4f8c' : d < r * .28 ? '#2b4f8c' : d < r * .6 && mod(Math.atan2(v - c, u - a), .8) < .35 ? '#3f6fb5' : '#f6f3ea'; } return null; },
+    kolkata: (u, v) => { const x = mod(u, .54), y = mod(v, .66); if (x < .08 || y < .08 || u > 1.62 || v > 1.32) return null; const d = Math.hypot(x - .31, y - .37); return x < .13 || x > .49 || y < .13 || y > .61 ? '#8a3f2a' : d < .07 ? '#e08a5a' : d < .15 && mod(Math.atan2(y - .37, x - .31), 1.05) < .5 ? '#d9764a' : '#b4573a'; },
+    village: (u, v) => { if (u < .05 || u > 1.55 || v < .05 || v > 1.35) return '#f6ead2'; for (const [a, c] of [[.3, .5], [.62, .55], [.94, .5], [1.26, .55]]) { const x = u - a, y = v - c; if (Math.hypot(x, y - .34) < .07 || (Math.abs(x) < (.3 - Math.abs(y)) * .5 && Math.abs(y) < .26) || (y < -.2 && y > -.38 && Math.abs(Math.abs(x) - .06) < .025)) return '#fbf1da'; } return Math.hypot(u - .8, v - 1.12) < .11 ? '#fbf1da' : '#8c3b26'; },
+    hills: (u, v) => { if (v > 1.3) return '#4a2c1e'; if (v < .1) return mod(u, .09) < .045 ? '#8e2f3a' : null; return mod(v, .36) < .09 ? '#e08a3a' : mod(v, .36) < .13 ? '#f2dfba' : Math.abs(mod(u, .2) - .1) + Math.abs(mod(v, .36) - .24) < .06 ? '#f2dfba' : '#8e2f3a'; },
+    assam: (u, v) => { const d = Math.hypot(u - .8, v - .72); if (d > .66) return null; const a = Math.atan2(v - .72, u - .8); return d < .1 ? '#c4342e' : d < .2 ? '#4f7d3a' : d > .6 ? '#c4342e' : d > .4 && d < .5 ? (mod(a, .52) < .26 ? '#c4342e' : '#f6efe0') : mod(a, .39) < .05 ? '#a8844a' : '#e4c688'; },
+  };
+  const signature = (wall, p) => { const paint = SIGNATURE[h.key]; if (!paint) { frames(wall, p); return; } obj(); face(wall, p, 1.64, .95, 1.55, paint, .05); lamp(wall, p + .8, .9, 2.4, 2.2, .55);
+    // a brass plate each side of it
+    for (const q of [p - .42, p + 1.76]) { obj(); face(wall, q, .34, 1.72, .34, (u, v) => { const d = Math.hypot(u - .17, v - .17); return d > .17 ? null : d > .13 || d < .045 ? '#f0c25a' : mod(Math.atan2(v - .17, u - .17), .8) < .3 ? '#e7b84a' : '#b9832c'; }, .05); } };
+  // A tall brass lamp with its flame, and a wide brass bowl of water and flowers.
+  const samai = (x, y) => { K.brass(x, y, 0, .2, .12); obj(); soft(x - .035, y - .035, .1, .07, .07, .8, {}, '#cf952f', { solid: false }); K.brass(x, y, .88, .14, .1); K.diya(x, y, .98); };
+  const urli = (x, y, z) => { obj(); soft(x - .34, y - .34, z, .68, .68, .17, { inset: t => .1 * (1 - t) }, (u, v, f) => { if (f !== 't') return '#b9832c'; const d = Math.hypot(u, v); return d > .27 ? '#f0c25a' : '#3f7d8a'; }, { solid: false }); obj(); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = .06 + .15 * noise(i, 4); soft(x + Math.cos(a) * r - .05, y + Math.sin(a) * r - .05, z + .15, .1, .1, .05, { r: .05 }, ['#f0961e', '#fff0c4', '#e8517a'][i % 3], { solid: false }); } };
+
   // ---- what stands where, different in each room
   const L = R + .45;
   const set = {
-    living: () => { cupboard('x', L, 1.6); frames('x', L + 1.85); diwan('x', L + 1.75, 2.1); window_('x', L + 4.4); trunk('x', L + 6.2);
-      mandir('y', L); calendar('y', L + 1.2, 1.4); shelves('y', L + 1.95, 1.6); shoerack('y', L + 1.9); bicycle('y', L + 3.8); K.clock('y', L + 3.9, 1.6, undefined, 8, .24); window_('y', L + 5.6); },
-    kitchen: () => { shelves('x', L, 1.8); sacks('x', L + .2); cupboard('x', L + 2.2, 1.4, 1.8); window_('x', L + 4.1); pots('x', L + 4.2); calendar('x', L + 6, 1.3);
-      shelves('y', L + .1, 1.7); pots('y', L); window_('y', L + 2.2); sacks('y', L + 2.4); cupboard('y', L + 4.1, 1.5); shelves('y', L + 5.9, 1.4); },
-    archive: () => { cupboard('x', L, 1.7); trunk('x', L + 2); frames('x', L + 1.95); shelves('x', L + 3.9, 1.6); window_('x', L + 5.8);
-      shelves('y', L, 1.6); trunk('y', L + .3); cupboard('y', L + 1.9, 1.5); frames('y', L + 3.6); diwan('y', L + 3.6, 2); trunk('y', L + 6); },
-    chai: () => { window_('x', L + .3, 1.6); calendar('x', L + 2.2); diwan('x', L + 2.8, 2); shoerack('x', L + 1.1); window_('x', L + 5.4); },
-    bedroom: () => { cupboard('x', L, 1.6); window_('x', L + 2.2); trunk('x', L + 4.2); frames('y', L); shelves('y', L + 2.0, 1.6); cupboard('y', L + 4.0, 1.5); window_('y', L + 6); },
-    pets: () => { pots('x', L + .2); bicycle('x', L + 2.2); sacks('x', L + 4.4); pots('y', L + 3.4); },
+    living: () => { cupboard('x', L + .2, 1.6); diwan('x', L + 2.6, 2.1); window_('x', L + 5.2);
+      signature('y', L + .5); diwan('y', L + .3, 2.0); mandir('y', L + 3.0); window_('y', L + 5.2); },
+    kitchen: () => { sacks('x', L + .2); cupboard('x', L + 2.2, 1.4, 1.8); window_('x', L + 4.6);
+      shelves('y', L + .3, 1.8); pots('y', L + .3); window_('y', L + 3.0); },
+    archive: () => { cupboard('x', L + .2, 1.7); trunk('x', L + 2.8); window_('x', L + 5);
+      frames('y', L + .5); trunk('y', L + .4); cupboard('y', L + 2.8, 1.5); },
+    bedroom: () => { cupboard('x', L + .2, 1.6); window_('x', L + 2.8);
+      signature('y', L + .5); trunk('y', L + .7); window_('y', L + 3.2); },
+    chai: () => { window_('x', L + .3, 1.6); diwan('x', L + 2.8, 2); window_('x', L + 5.4); },
+    pets: () => { pots('x', L + .2); bicycle('x', L + 2.6); },
   };
   // The big house: marble columns along the walls, the family portrait, a staircase going up, and a red carpet.
   const column = (wall, p) => { obj(); round(wall, p - .04, .02, 0, .42, .42, .26, { r: .05 }, () => '#8e2238'); obj(); round(wall, p + .03, .09, .26, .28, .28, HT - .5, { r: .14 }, (u, v, f, t, nx) => nx > .25 && nx < .7 ? '#fffaf0' : mod(Math.atan2(v, u), .7) < .18 ? '#d9ccb4' : '#f1e8d6'); obj(); round(wall, p - .05, 0, HT - .26, .44, .44, .26, { r: .06 }, (u, v, f, t) => t > .5 ? '#f0c25a' : '#c99a3c'); };
@@ -109,15 +130,19 @@ export function around(b, K, h, room, R) {
   const runner = () => { obj(); top(R + .02, 3.0, 6.5, 1.5, .012, (u, v) => { const e = Math.min(v, 1.5 - v); return e < .07 ? '#e9b948' : e < .2 ? '#6f1830' : e < .24 ? '#e9b948' : mod(u, .8) < .05 ? '#8e2238' : '#a8283e'; }); };
   // The living room says most about the home, so each kind furnishes it its own way.
   const LIVING = {
-    towers: () => { aquarium('x', L + .1); diwan('x', L + 1.75, 2.1); window_('x', L + 4.4, 2.2); fridge('y', L + .1); mandir('y', L + 1.3); shelves('y', L + 2.6, 1.6); frames('y', L + 4.4); window_('y', L + 6.1, 2); },
-    fields: () => { sacks('x', L); window_('x', L + 1.7, 1.1); diwan('x', L + 3.1, 2.1); pots('x', L + 5.6); mandir('y', L); pots('y', L + 1.3); window_('y', L + 3, 1.1); sacks('y', L + 4.4); bicycle('y', L + 5.8); },
-    lane: () => { trunk('x', L); diwan('x', L + 1.45, 2.1); window_('x', L + 4.1); fridge('x', L + 6.2); mandir('y', L); cupboard('y', L + 1.3, 1.4); calendar('y', L + 2.95, 1.4); shoerack('y', L + 3.6); window_('y', L + 5.4); },
-    pines: () => { trunk('x', L); window_('x', L + 1.5, 2); diwan('x', L + 4, 2.1); mandir('y', L); shelves('y', L + 1.3, 1.6); trunk('y', L + 1.6); window_('y', L + 3.6, 2); cupboard('y', L + 6, 1.4); },
+    towers: () => { aquarium('x', L + .3); diwan('x', L + 2.4, 2.1); window_('x', L + 5.2, 2);
+      signature('y', L + .5); shelves('y', L + 2.7, 1.5); window_('y', L + 4.9, 2); },
+    fields: () => { sacks('x', L + .2); window_('x', L + 2.2, 1.1); diwan('x', L + 4, 2.1);
+      signature('y', L + .5); pots('y', L + 2.6); mandir('y', L + 4.2); },
+    lane: () => { trunk('x', L + .2); diwan('x', L + 2, 2.1); window_('x', L + 5);
+      signature('y', L + .5); diwan('y', L + .3, 2.0); mandir('y', L + 3.0); },
+    pines: () => { trunk('x', L + .2); window_('x', L + 2, 2); diwan('x', L + 4.8, 2.1);
+      signature('y', L + .5); trunk('y', L + .7); window_('y', L + 3.2, 2); },
   };
   if (!open && LIVING[setting]) set.living = LIVING[setting];
   if (h.grand && !open) {
-    set.living = () => { portrait('x', L + .35); urn('x', L + 2.55); diwan('x', L + 3.15, 2.1); window_('x', L + 5.7);
-      mandir('y', L + .15); stairs('y', L + 1.35); portrait('y', L + 4.1, 1.5); };
+    set.living = () => { portrait('x', L + .35); diwan('x', L + 3.15, 2.1); window_('x', L + 5.7);
+      portrait('y', L + .5, 1.6); mandir('y', L + 2.8); stairs('y', L + 4.3); };
     for (const wall of ['x', 'y']) for (const p of [R + .05, R + 3.2, R + 6.3]) if (!(wall === 'y' && room === 'living' && p === R + 3.2)) column(wall, p);
     runner();
   }
@@ -129,28 +154,16 @@ export function around(b, K, h, room, R) {
   const things = () => {
     if (open) { for (const [x, y, s, c] of [[1.0, R + 1.0, 1.1, '#4c8a49'], [.7, R + 3.4, 1.35, '#5b9a4b'], [R + 1.0, 1.0, 1.0, '#6aa552'], [R + 3.2, .7, 1.3, '#4c8a49'], [R + 5.6, .8, 1.1, '#5b9a4b']]) K.plant(x, y, 0, s, c, '#c4623a', 10);
       K.washing(R + 2.6, .4, 4.2, 1.7); obj(); for (const x of [.4, 4.3]) box(x, R + 2.6, 0, .07, .07, 1.75, '#4a3444', { solid: false }); K.tulsi(R + 1.6, 2.4, 0); return; }
-    K.rug(1.5, R + .9, 2.6, 1.9, h.rug); K.rug(R + .9, 1.4, 1.9, 2.6, h.rug);
-    K.table(2.15, R + 1.35, 1.1, .8, .4, .3); K.cup(2.5, R + 1.7, .41, undefined, false); obj(); soft(2.75, R + 1.55, .41, .3, .3, .22, { r: .1 }, (u, v, f, t) => mod(t, .33) < .05 ? '#6f7c80' : '#d6dee2', { solid: false });
-    // a school bag, a bat and ball, newspapers: somebody was just here
-    obj(); soft(4.6, R + .6, 0, .5, .34, .55, { r: .14, inset: t => t > .7 ? (t - .7) * .3 : 0 }, (u, v, f, t) => Math.abs(t - .4) < .05 ? '#f0c25a' : '#3e62a8', { solid: false });
-    obj(); for (let i = 0; i < 14; i++) soft(4.0 + i * .075, R + 1.9 + i * .02, 0, .14, .1, .05, { r: .04 }, i < 4 ? '#3b2418' : '#d6a468', { solid: false }); obj(); soft(5.0, R + 2.4, 0, .17, .17, .15, { r: .085, puff: .04 }, '#c4382e', { solid: false });
-    obj(); for (let i = 0; i < 4; i++) box(R + 1.4 + i * .03, 4.4 - i * .02, i * .025, .7, .5, .022, (u, v, f) => f === 't' && mod(v, .09) < .03 && u > .06 && u < .64 ? '#6b5a50' : '#ece4d2', { solid: false });
-    K.plant(.6, R + .9, 0, 1.2, '#4c8a49', '#c4623a', 10); K.plant(R + .8, .8, 0, 1.3, '#5b9a4b', '#2f6f78', 11); K.plant(.6, R + 5.2, 0, 1.3, '#5b9a4b', '#8d8279', 10); K.plant(R + 5.2, .7, 0, 1.1, '#6aa552', '#e0a030', 9);
-    K.lamp(R + 3.3, 2.2, .6); K.chair(R + 2.2, 3.0, h.cushions[1], 1); K.table(R + 3.1, 3.0, .7, .7, .5, .3); K.cup(R + 3.4, 3.35, .51, undefined, true);
-    for (let i = 0; i < 2; i++) { obj(); soft(3.6 + i * .2, R + .35, 0, .13, .3, .06, { r: .06, puff: .02 }, '#c9405f', { solid: false }); }
+    // Beside the room: one rug, one low table with the brass bowl, a lamp at its side and a plant in the corner.
+    K.rug(R + .6, 1.7, 2.4, 2.2, h.rug); K.table(R + 1.3, 2.35, 1.0, 1.0, .36, .3); urli(R + 1.8, 2.85, .36);
+    if (h.kin !== 'flat') samai(R + 3.3, 1.0); else K.lamp(R + 3.3, 1.0, .7);
+    K.plant(R + 3.4, 4.2, 0, 1.25, '#5b9a4b', h.kin === 'flat' ? '#e8e4da' : '#b9832c', 11);
+    // In front: the way in, with flowers drawn at it where that is the custom, and two plants to frame it.
+    K.plant(.6, R + 1.0, 0, 1.25, '#4c8a49', '#c4623a', 10); K.plant(R - .2, R + 1.3, 0, 1.1, '#6aa552', '#c4623a', 9);
+    K.rug(2.6, R + 1.1, 2.8, 1.3, h.rug);
+    for (let i = 0; i < 3; i++) for (const k of [0, .14]) { obj(); soft(5.9 + i * .34 + k, R + .5, 0, .11, .27, .07, { r: .05, puff: .02 }, ['#7a4a2c', '#c9405f', '#34407f'][i], { solid: false }); }
   };
   things();
-  function cooler(x, y) { obj(); box(x, y, .08, .8, .6, .95, (u, v, f) => u < .06 || u > (f === 'x' ? .54 : .74) || v > .86 || v < .1 ? '#c9d2d6' : mod(v, .11) < .04 ? '#5a7a86' : '#8fb0bb', { solid: false }); obj(); for (const [a, c] of [[.05, .05], [.65, .05], [.05, .45], [.65, .45]]) box(x + a, y + c, 0, .1, .1, .08, '#241c28', { solid: false }); }
-  function sewing(x, y) { K.table(x, y, 1.0, .55, .52, .08); obj(); box(x + .22, y + .16, .52, .56, .2, .08, '#1f1a26', { solid: false }); box(x + .66, y + .18, .6, .12, .16, .26, '#1f1a26', { solid: false }); box(x + .24, y + .18, .82, .54, .16, .11, (u, v) => Math.abs(v - .05) < .02 ? '#e7bd55' : '#1f1a26', { solid: false }); box(x + .26, y + .2, .62, .06, .1, .2, '#2b2534', { solid: false }); obj(); top(x + .03, y + .2, .3, .32, .525, (u, v) => mod(u + v, .12) < .05 ? '#f3e6c4' : h.cushions[0]); }
-  function toys(x, y) { obj(); box(x, y, 0, .75, .5, .34, (u, v) => mod(u, .25) < .03 || v > .28 ? mix(wood, dark, .2) : mix(wood, '#c78a58', .35), { solid: false }); obj(); for (let i = 0; i < 6; i++) box(x + .08 + noise(i, 3) * .5, y + .06 + noise(i, 5) * .28, .3 + noise(i, 7) * .08, .14, .14, .14, BOOKS[i], { solid: false }); obj(); for (let i = 0; i < 4; i++) { const tx = x + .95 + i * .34; box(tx, y + .2, .06, .28, .2, .16, BOOKS[(i + 1) % 7], { solid: false }); box(tx + .02, y + .22, 0, .07, .16, .07, '#241c28', { solid: false }); box(tx + .2, y + .22, 0, .07, .16, .07, '#241c28', { solid: false }); } }
-  // Facing the wall, everything is placed by where it stands in the house.
-  if (front) {
-    if (!open) { cooler(R + 1.7, 3.4); sewing(R + .8, 5.6); toys(1.2, R + .7); }
-    else { K.plant(R + 1.2, 1.2, 0, 1.3, '#4c8a49', '#c4623a', 10); K.plant(R + 2.6, 3.2, 0, 1.1, '#6aa552', '#e0a030', 9); }
-  } else {
-  // At the front, placed by where they show on the screen: a cooler, the sewing machine, a toy box.
-  if (!open) { cooler(...spot(-480, 322)); sewing(...spot(420, 345)); toys(...spot(-260, 372)); }
-  }
   // a garden wall's worth of flowers close behind the house
   obj(); for (let i = 0; i < (front ? 0 : 150); i++) { const dx = -590 + noise(i, 61) * 1180, dy = -150 + noise(i, 62) * 190; if (dy > Math.abs(dx) / 2 - 172) continue; const [x, y] = spot(dx, dy), big = .14 + noise(i, 63) * .2; soft(x, y, 0, big, big, big * .9, { puff: big * .3 }, i % 5 ? '#3f6e48' : '#4f8150', { solid: false }); if (i % 3 === 0) soft(x + big * .35, y + big * .35, big * .85, .07, .07, .06, {}, ['#f0961e', '#e8517a', '#fff0c4'][i % 9 / 3 | 0], { solid: false }); }
 

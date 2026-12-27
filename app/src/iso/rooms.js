@@ -60,7 +60,7 @@ function living(b, h, R) {
   for (let i = 0; i < (h.many ? 7 : 3); i++) for (const k of [0, .14]) { obj('shoes'); soft(6.9 + (i % 4) * .3 + k, 1.0 + Math.floor(i / 4) * .42, 0, .11, .27, .07, { r: .05, puff: .02 }, ['#7a4a2c', '#c9405f', '#34407f', '#e8b23a', '#4f7d3a', '#f0e2c4', '#5a3526'][i], { solid: false }); }
   K.marigolds('x', win.at - .1, win.w + .2);
   lamps.push({ x: 3.2, y: 1.5, z: 1.4, r: 4.6, i: .62, c: [.5, .74, 1.12], shadow: false }, { x: 3.4, y: 3.2, z: 3.1, r: 10, i: .74 }, { x: .5, y: 5.8, z: 1.7, r: 3.2, i: .42, shadow: false }, { x: 3.2, y: .7, z: 1.5, r: 2.2, i: .38, shadow: false }, { x: 6.4, y: 6.2, z: 2.8, r: 8, i: .5, shadow: false });
-  K.seats = [...seats, { x: 2.35, y: 3.85, pose: 'sit' }, { x: 1.55, y: 5.45, dir: 'right' }, { x: 3.9, y: 5.4 }, { x: 6.7, y: 1.6 }, { x: 2.7, y: 6.3, dir: 'right' }]; K.you = { x: 5.3, y: 2.05 }; K.dog = { x: 3.75, y: 4.05 }; quirks(b, K, h, 'living'); return K;
+  K.seats = [...seats, { x: 2.35, y: 3.85, pose: 'sit' }, { x: 1.55, y: 5.45, dir: 'right' }, { x: 3.9, y: 5.4 }, { x: 6.7, y: 1.6 }, { x: 2.7, y: 6.3, dir: 'right' }]; K.you = { x: 4.7, y: 3.45 }; K.dog = { x: 3.75, y: 4.05 }; quirks(b, K, h, 'living'); return K;
 }
 const kolam = (b, kx, ky, s = .9) => { b.obj(); b.top(kx - s, ky - s, 2 * s, 2 * s, .006, (u, v) => { const x = (u - s) / s, y = (v - s) / s, r = Math.hypot(x, y), p = Math.abs(Math.cos(Math.atan2(y, x) * 4)) ** .6; return r < .14 ? '#ffc648' : r < .2 ? '#fff6e2' : r < .2 + .3 * p ? '#e8517a' : r < .3 + .32 * p ? '#fff6e2' : r < .4 + .46 * p ? '#f0961e' : r < .5 + .5 * p ? '#fff6e2' : null; }); };
 
@@ -96,6 +96,7 @@ function chai(b, h, R) {
   else { chatai(b, 1.45, 1.25, 3.6, 2.9, h); K.chair(1.75, 1.6, h.cushions[0], 1, 'chair'); K.chair(1.75, 3.05, h.cushions[1], 1, 'chair'); K.table(2.95, 2.05, .95, .95, .42, .4); }
   K.cup(3.2, 2.35, .425, 'cups'); K.cup(3.55, 2.65, .425, 'cups', true, '#3e62a8'); obj('cups'); soft(3.45, 2.2, .425, .22, .22, .2, { inset: t => t > .7 ? .05 : .01 }, (u, v, f, t) => t > .85 ? '#8a5430' : '#d6dee2', { solid: false }); obj(); soft(3.12, 2.62, .425, .24, .24, .04, { inset: t => .04 * (1 - t) }, (u, v, f) => f === 't' ? (noise(Math.floor(u * 20), Math.floor(v * 20)) > .5 ? '#e8b05a' : '#b87333') : '#f4efe4', { solid: false });
   });
+  obj(); box(1.0, 6.2, 0, 1.7, 1.2, .14, (u, v, f) => f === 't' ? (Math.min(u, 1.7 - u, v, 1.2 - v) < .1 ? h.rug[1] : mod(u, .3) < .05 ? h.rug[2] : h.rug[0]) : h.rug[0]); for (const [x, y, c] of [[1.05, 6.25, h.cushions[1]], [1.05, 6.85, h.cushions[2]]]) { obj(); soft(x, y, .14, .34, .52, .34, { r: .12, puff: .09 }, c, { solid: false }); } K.round(5.2, 6.7, .8, [h.rug[0], h.rug[1], h.rug[2], h.rug[3]]); K.brass(5.2, 6.7, .02, .2, .42);
   K.tulsi(5.7, 1.0, 0); K.plant(.55, 7.35, 0, 1.4, '#5b9a4b', '#2f6f78', 12); K.plant(.6, .7, 0, 1.25, '#4c8a49', '#c4623a', 10); K.plant(6.9, .55, 0, 1.0, '#6aa552', '#e0a030', 9); 
   K.diya(5.45, 1.45, 0); K.lamp(.5, 3.55, .5);
   // a cane swing chair near the front
@@ -242,7 +243,7 @@ function bedroom(b, h, R) {
   K.door('x', 6.6, 'living'); K.plant(.6, 3.5, 0, 1.0, '#5b9a4b', '#c4623a', 9); K.plant(6.9, .5, 0, 1.1, '#4c8a49', '#e8dcc4', 10);
   for (const [x, c] of [[4.6, '#c9405f'], [4.95, '#34407f']]) for (const k of [0, .14]) { obj(); soft(x + k, 3.7, 0, .11, .27, .07, { r: .05, puff: .02 }, c, { solid: false }); }
   lamps.push({ x: 3.4, y: 3.2, z: 3.0, r: 9.5, i: .7 }, { x: .5, y: 5.2, z: 1.7, r: 3.4, i: .4, shadow: false }, { x: 6.6, y: 2.4, z: 2.0, r: 4, i: .45, shadow: false }, { x: 5.8, y: 6.0, z: 2.8, r: 7, i: .35, shadow: false });
-  K.seats = [{ x: 3.3, y: 2.7, z: hz + .1, pose: 'sit' }, { x: 6.9, y: 2.55, z: .42, pose: 'sit' }, { x: 2.2, y: 4.4, pose: 'sit' }, { x: 4.9, y: 3.0 }, { x: 1.4, y: 5.6, dir: 'right' }]; K.you = { x: 4.4, y: 4.3 }; K.dog = { x: 3.0, y: 4.8 }; for (const [q, [dx, dy]] of [[K.seats[0], bedAt], [K.seats[1], deskAt]]) { q.x += dx; q.y += dy; } return K;
+  K.seats = [{ x: 3.3, y: 2.7, z: hz + .1, pose: 'sit' }, { x: 6.9, y: 2.55, z: .42, pose: 'sit' }, { x: 2.2, y: 4.4, pose: 'sit' }, { x: 4.9, y: 3.0 }, { x: 1.4, y: 5.9, dir: 'right' }]; K.you = { x: 1.45, y: 4.5 }; K.dog = { x: 3.0, y: 4.8 }; for (const [q, [dx, dy]] of [[K.seats[0], bedAt], [K.seats[1], deskAt]]) { q.x += dx; q.y += dy; } return K;
 }
 QUIRKS.shoes = 'Count the chappals and you’ll know who’s home.';
 QUIRKS['q-razai'] = 'The razai has seen four winters and every cousin’s sleepover.';
