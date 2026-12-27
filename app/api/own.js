@@ -25,17 +25,20 @@ export async function POST(request) {
   if (agreed !== true) return json({ error: 'only with a yes from the person speaking' }, 403);
   const sound = /^data:audio\/wav;base64,([A-Za-z0-9+/=]+)$/.exec(typeof clip === 'string' ? clip : '')?.[1];
   if (!sound || sound.length > 900_000 || typeof text !== 'string' || !text.trim() || text.length > 600 || !TONGUES[to]) return json({ error: 'a short recording and its words, please' }, 400);
-  let said = null;
+  let said = null, why = 'no words';
   // The whole request has 45 seconds, and the voice still has to be made, so no new attempt starts late.
   const began = Date.now();
   for (let go = 0; go < 3 && !said && Date.now() - began < 14_000; go++) {
     const out = (await chat(RULES(TONGUES[to].name, text), `${typeof she === 'boolean' ? `The speaker is a ${she ? 'woman' : 'man'}.\n` : ''}They said: ${text.trim()}`, { said: { type: 'string' } }, 600))?.said?.trim().replace(/^(.{12,}?)\s+\1$/s, '$1');
     // The same numbers, in the right letters, or not at all.
-    if (out && out.length <= 900 && !out.includes('/') && (to === 'en' ? plainEnglish(out) : wellWritten(out, to)) && digitsIn(text).every(n => digitsIn(out).includes(n))
-      // Someone who has not seen the first answer compares the two. Nothing is put in anyone's mouth.
-      && (await chat(CHECK, `A: ${text.trim()}\nB: ${out}`, { extra: { type: 'string' }, missing: { type: 'string' }, wrong: { type: 'boolean' } }, 200))?.wrong === false) said = out;
+    if (!out) continue;
+    if (!(out.length <= 900 && !out.includes('/') && (to === 'en' ? plainEnglish(out) : wellWritten(out, to)) && digitsIn(text).every(n => digitsIn(out).includes(n)))) { why = 'letters or numbers'; continue; }
+    // Someone who has not seen the first answer compares the two. Nothing is put in anyone's mouth.
+    const check = await chat(CHECK, `A: ${text.trim()}\nB: ${out}`, { extra: { type: 'string' }, missing: { type: 'string' }, wrong: { type: 'boolean' } }, 200);
+    if (check?.wrong === false) said = out;
+    else why = check ? 'changed the meaning' : 'could not be checked';
   }
-  if (!said) return json({ error: 'could not say it truthfully' }, 502);
+  if (!said) return json({ error: 'could not say it truthfully', why }, 502);
   const form = new FormData();
   form.set('ref_audio', new Blob([Buffer.from(sound, 'base64')], { type: 'audio/wav' }), 'said.wav');
   form.set('text', said);

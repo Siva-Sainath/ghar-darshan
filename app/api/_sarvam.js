@@ -34,5 +34,7 @@ export async function chat(system, user, shape, size = 400) {
   const schema = { type: 'object', properties: shape, required: Object.keys(shape), additionalProperties: false };
   const { data } = await completions({ model: 'sarvam-105b-conversations', temperature: 0.2, max_tokens: size, response_format: { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema } },
       messages: [{ role: 'system', content: system }, { role: 'user', content: user }] });
-  try { return JSON.parse(data.choices[0].message.content); } catch { return null; }
+  // The object only, whatever it comes wrapped in (a code fence, a word before it).
+  try { const said = data.choices[0].message.content; return JSON.parse(said.slice(said.indexOf('{'), said.lastIndexOf('}') + 1)); }
+  catch { if (data) console.warn('105B gave no usable object', data.choices?.[0]?.finish_reason); return null; }
 }
