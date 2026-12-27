@@ -356,6 +356,13 @@ test('a photograph that arrives late is still shown on the call', async ({ page 
   }), { timeout: 15_000 }).toBeGreaterThan(20);
 });
 
+test('once the show has started, a lost connection leaves no empty frames', async ({ page }) => {
+  const fetched = new Set();
+  page.on('response', r => r.url().includes('/photos/') && fetched.add(r.url().split('/').pop()));
+  await start(page);
+  await expect.poll(() => ['newspaper.jpg', 'dhaniya.jpg', 'station.jpg', 'sweet-hands.jpg', 'letters.jpg'].filter(f => !fetched.has(f)), { timeout: 20_000 }).toEqual([]);
+});
+
 test('behind the TV nothing in the room takes the keyboard', async ({ page }) => {
   await start(page);
   await expect(page.locator('main.stage')).toHaveAttribute('inert', '');

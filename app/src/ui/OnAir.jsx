@@ -119,6 +119,14 @@ export function Picture({ state, mark, style, foot = 0, side = 0, head = 0 }) {
   // A part of the big show has a screen of its own.
   const part = show.part ? partFrame(show) : null;
   useEffect(() => { for (const b of [show.part?.story, ...(show.part?.beats ?? [])]) if (b?.photo) cachedImage(photoSrc(b.photo)); }, [show.part?.id]);
+  // Every photograph of the big show is fetched as it starts, so a lost connection leaves no empty frames.
+  useEffect(() => {
+    if (!show.special) return;
+    import('../data/special.json').then(m => {
+      const beats = m.default.parts.flatMap(p => [...p.beats, ...(p.instead?.beats ?? [])]), told = m.default.parts.map(p => familyNow().stories.find(s => s.id === p.story));
+      for (const x of [...beats, ...told]) if (x?.photo) cachedImage(photoSrc(x.photo));
+    }, () => {});
+  }, [show.special]);
   // Tonight's photos are fetched before they are needed.
   useEffect(() => { for (const x of tonight(state)) if (x.story.photo) cachedImage(photoSrc(x.story.photo)); }, [state]);
   // The story that flew in from the cold open lets its headline wait for the message to land.
