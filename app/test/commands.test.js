@@ -30,3 +30,10 @@ test('who and where come from the brain when the words do not name them, and two
 test('who is ringing opens the calls, without asking the server', () => {
   assert.equal(decide({ words: 'Who is ringing?', ...home }).open, 'poo');
 });
+
+test('a second action is dropped when only one thing was asked, and a message keeps its words', () => {
+  assert.equal(believe({ do: 'who', then: 'pictures' }, people, 'what has my brother been up to').then, null);
+  assert.equal(believe({ do: 'walk', then: 'call' }, people, 'show me the kitchen and then ring dad').then.action, 'call');
+  const tell = decide({ words: 'tell mum I reached the office', answer: { action: 'tell', sure: 1, person: 'nandini' }, ...home });
+  assert.deepEqual([tell.open, tell.params.words], ['say', 'I reached the office']);
+});

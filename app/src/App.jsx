@@ -191,7 +191,7 @@ export default function App() {
     // Plain orders in English are obeyed at once. The rest goes to Sarvam 105B, which also answers in your language.
     // Words marked private never leave the device.
     const short = shortcut(words);
-    const answer = short && (tongue === 'en' || short === 'private') ? null : await askAction(words, { ...homeFor(membersOf(get()), get().viewer), said: quoted });
+    const answer = short && (tongue === 'en' || short === 'private') ? null : await askAction(words, { ...homeFor(membersOf(get()), get().viewer), said: quoted, tongue });
     if (n !== asked.current) return;
     const onAir = card?.name === 'tv' && ['story', 'replay'].includes(director.get().at);
     carryOut(decide({ words, answer, members: membersOf(get()), viewer: get().viewer, cooks: familyNow().cooks, advisers: familyNow().advisers, onAir, room: at, family: familyNow().id, found: get().eggs }), words, { spoken: Boolean(heard), quoted, tongue, reply: answer?.reply });

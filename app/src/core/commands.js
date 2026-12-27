@@ -12,7 +12,7 @@ export const peopleFrom = list => (Array.isArray(list) ? list.slice(0, 20) : [])
   id: short(p?.id, 40), name: short(p?.name, 40), role: short(p?.role, 40), calls: (Array.isArray(p?.calls) ? p.calls : []).slice(0, 6).map(c => short(c, 20)).filter(Boolean),
 })).filter(p => /^[\w-]+$/.test(p.id) && p.name);
 
-export function brief({ people, speaker }) {
+export function brief({ people, speaker, language = 'English' }) {
   const who = people.map(p => `${p.id}: ${p.name}${p.role ? `, ${p.role}` : ''}${p.calls.length ? `, the speaker calls them ${p.calls.join(' or ')}` : ''}`).join('\n');
   const means = Object.entries(data.actions).map(([k, v]) => `${k}: ${v.means}`).join('\n');
   return `You run a voice-first family home app. ${speaker ? `${speaker} is speaking.` : 'A family member is speaking.'} Turn what they said into what the home should do.
@@ -21,10 +21,10 @@ ${who}
 Actions:
 ${means}
 do: the one action they want. unclear if you cannot tell, cannot if the home can't do it.
-then: a second action only if they asked for two things, otherwise none.
+then: none, unless they asked for two different things joined by words like "and then".
 person: the id of the family member they mean, by name or by what they call them; none if nobody. then_person: the same for the second action.
 room: the room for walk, otherwise none. reaction: the reaction for react, otherwise none.
-reply: one short warm sentence, at most 15 words, saying what you are doing. Write it in the language they spoke, in its own script. Never invent family news, never give medical or money advice, never claim anything was sent.`;
+reply: one short warm sentence, at most 15 words, saying what you are doing. Write it in ${language}, in its own script, whatever the names in this list look like. Never invent family news, never give medical or money advice, never claim anything was sent.`;
 }
 
 export function shape(people) {
@@ -32,8 +32,11 @@ export function shape(people) {
   return { do: one(ACTIONS), then: one([...ACTIONS, 'none']), person: one(ids), then_person: one(ids), room: one([...ROOMS, 'none']), reaction: one([...REACTIONS, 'none']), reply: { type: 'string' } };
 }
 
+// A second action is only taken when the words really ask for two things.
+const TWO = /\b(and|then|also|after that)\b|,/i;
+
 // Only what is on the home's own lists gets through.
-export function believe(out, people) {
+export function believe(out, people, said = '') {
   if (!out || !ACTIONS.includes(out.do)) return null;
   const person = id => (people.some(p => p.id === id) ? id : null);
   const step = (action, id) => ({ action, person: person(id) });
@@ -41,7 +44,7 @@ export function believe(out, people) {
     ...step(out.do, out.person), sure: 1,
     room: ROOMS.includes(out.room) ? out.room : null,
     reaction: REACTIONS.includes(out.reaction) ? out.reaction : null,
-    then: ACTIONS.includes(out.then) && !['unclear', 'cannot', out.do].includes(out.then) ? step(out.then, out.then_person) : null,
+    then: TWO.test(said) && ACTIONS.includes(out.then) && !['unclear', 'cannot', out.do].includes(out.then) ? step(out.then, out.then_person) : null,
     reply: short(out.reply, 160),
   };
 }

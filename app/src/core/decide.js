@@ -93,6 +93,9 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
     case 'private':
     case 'tell': {
       const id = findTell(words);
+      // "Tell mum I reached safely" already has its words: only who hears them is left to choose.
+      const message = !id && /^(?:please )?(?:tell|message|let) (?:my )?\S+ (?:know )?(?:that )?((?:i|we)\b.+)$/i.exec(words.trim())?.[1];
+      if (message) return asking(message);
       if (!id) return { say: 'What would you like to tell them?', open: 'tell' };
       return { say: compose('tell', id).private ? 'This goes to one person only, never the TV.' : 'Here it is. Change it if you like.', open: 'compose', params: { type: 'tell', id, person: named } };
     }
