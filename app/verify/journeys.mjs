@@ -303,7 +303,8 @@ export const JOURNEYS = [
       // The room's own hotspots sit under the dock, the side chips or an open card by design, so they are not counted.
       const covered = () => t.page.evaluate(() => {
         const out = [];
-        const shown = el => { const s = getComputedStyle(el); return s.visibility !== 'hidden' && s.display !== 'none' && s.opacity !== '0' && !el.closest('.sr-only, [inert]'); };
+        // What a shut drawer holds is not on the screen.
+        const shown = el => { const s = getComputedStyle(el); return el.checkVisibility() && s.visibility !== 'hidden' && s.display !== 'none' && s.opacity !== '0' && !el.closest('.sr-only, [inert]'); };
         const clipped = (el, pt) => { for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { if (/(auto|hidden|scroll)/.test(getComputedStyle(p).overflowY + getComputedStyle(p).overflowX)) { const r = p.getBoundingClientRect(); if (pt.x < r.left || pt.x > r.right || pt.y < r.top || pt.y > r.bottom) return true; } } return false; };
         const name = el => (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40);
         for (const el of document.querySelectorAll('button, a[href], input:not([type=file]):not([type=checkbox]), select, textarea, summary')) {
@@ -319,7 +320,7 @@ export const JOURNEYS = [
           const r = card.getBoundingClientRect();
           if (r.top < 0 || r.bottom > innerHeight || r.right > innerWidth + 1) out.push(`a card sits outside the window (${Math.round(r.top)} to ${Math.round(r.bottom)})`);
           const body = card.querySelector('.card-body');
-          const last = body && [...body.querySelectorAll('button, a[href], input, select, textarea, label.btn')].filter(shown).at(-1);
+          const last = body && [...body.querySelectorAll('button, a[href], input, select, textarea, summary, label.btn')].filter(shown).at(-1);
           if (!body || !last) continue;
           const before = body.scrollTop;
           body.scrollTop = body.scrollHeight;
@@ -335,6 +336,7 @@ export const JOURNEYS = [
         more: async () => t.click(/^More$/),
         settings: async () => t.page.getByRole('button', { name: /^Settings$/ }).first().click(),
         say: async () => t.page.getByRole('button', { name: /^Tell family$/ }).first().click(),
+        'settings drawer': async () => { await states.settings(); await t.page.locator('summary', { hasText: 'Start again' }).click(); },
         memories: async () => { await toMemories(t); },
         album: async () => { await toMemories(t); await t.click(/Yash and the sea/); },
         hang: async () => { await toMemories(t); await t.click(/Yash and the sea/); await t.page.locator('article.album > button.btn', { hasText: 'Hang a new memory' }).click(); },

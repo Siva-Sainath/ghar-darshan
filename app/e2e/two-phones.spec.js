@@ -419,7 +419,7 @@ test('someone added after the home is shared turns up on the other phone, and jo
   // Meera is in the middle of Settings while Asha adds her.
   await b.click(/^Close/);
   await b.click(/^Settings/);
-  const who = p => p.page.locator('.card').getByRole('button', { name: /^Lakshmi$/ });
+  const who = p => p.page.locator('.card').getByRole('option', { name: /^Lakshmi$/ });
   await expect(who(b)).toHaveCount(0);
   // Only Asha, who started the home, can add: Meera is told to ask her.
   const ask = b.page.getByText('To add someone, ask Asha.');
@@ -449,7 +449,7 @@ test('someone added after the home is shared turns up on the other phone, and jo
   await small(a, info, 'n1-settings-asha-small');
 
   // No reload: Meera's Settings, still open, has her.
-  await expect(who(b)).toBeVisible({ timeout: 12_000 });
+  await expect(who(b)).toHaveCount(1, { timeout: 12_000 });
   await shot(b, info, 'n1-settings-meera');
   const fid = Object.keys((await b.kept()).homes)[0];
   expect((await b.page.evaluate(k => JSON.parse(localStorage.getItem(`ghar-darshan-v3:${k}`)), fid)).viewer).toBe('p1');

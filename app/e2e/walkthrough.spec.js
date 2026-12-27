@@ -109,7 +109,7 @@ test('one tap plays three stories to the end, Settings is short, and everything 
   const sections = settings.locator('details.section');
   await expect(sections.locator('summary')).toHaveText(['How I look', 'The house', 'Family', 'Tell me when', 'Easier to see and hear', 'Start again']);
   await expect(sections.locator('button:visible')).toHaveCount(0);
-  expect(await settings.locator('button:visible, select:visible, input:visible, summary:visible').count()).toBeLessThanOrEqual(14);
+  expect(await settings.locator('button:visible, select:visible, input:visible, summary:visible').count()).toBeLessThanOrEqual(15);
   // One open at a time.
   await sections.getByText('The house').click();
   await expect(settings.getByRole('button', { name: 'Move the furniture' })).toBeVisible();

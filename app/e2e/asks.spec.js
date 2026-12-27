@@ -231,5 +231,5 @@ test('a new family starts with two, says the rest can come later, and they can',
   const names = () => page.evaluate(() => { const own = JSON.parse(localStorage.getItem('ghar-device-v1')).own; return [own.fid, own.people.map(p => `${p.id} ${p.name}`)]; });
   const [, people] = await names();
   expect(people).toEqual(['own-me Asha', 'p1 Meera', 'p2 Suresh']);
-  await expect(page.locator('.card').getByRole('button', { name: 'Suresh', exact: true })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Who I am' }).getByRole('option', { name: 'Suresh', exact: true })).toHaveCount(1);
 });
