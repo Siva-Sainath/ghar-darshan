@@ -35,7 +35,7 @@ function behind(b, w, h) {
 }
 
 // `framed` is for a small still picture whose box never moves: nothing outside the box is ever seen.
-export function createHome(canvas, { still = false, framed = false, onSpots = () => {}, onRoom = () => {} } = {}) {
+export function createHome(canvas, { still = false, framed = false, onSpots = () => {}, onPieces = () => {}, onRoom = () => {} } = {}) {
   const ctx = canvas.getContext('2d'); let view = 0, now = { room: 'living', home: 'modern', cast: [], tv: null }, W, H, S, b, K, base, cast = [], tvPix = [], slide = null, pan = 0, raf = 0, last = 0, dead = false, zoomed = false, fresh = true, resting = false, unpainted = true, screen = null, swingArt = new Map(), seen = new Map(), tvBox = null;
   // On a laptop the whole room is in view; on a phone it is wider than the screen and slides.
   const size = () => { const w = canvas.parentElement.clientWidth || innerWidth, h = canvas.parentElement.clientHeight || innerHeight, tall = h > w; S = (tall ? Math.max(w / 6.3, h / 14.6) : Math.min(w / (2 * SIDE + .6), (h - 16) / (SIDE + UP * Z / A + .75))) / A; W = tall ? Math.ceil((2 * SIDE + 1.6) * A) : Math.ceil(w / S) + 2 * Math.ceil(320 / S); view = Math.ceil(h / S); H = view + (tall ? Math.ceil(view * .24) : 0); canvas.width = W; canvas.height = H; Object.assign(canvas.style, { width: `${W * S}px`, height: `${H * S}px`, touchAction: 'pan-y', transformOrigin: '0 0' }); ctx.imageSmoothingEnabled = false; setPan(pan); return { tall, w, h }; };
@@ -69,13 +69,13 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
   function* steps() {
     builtFor = box(); unpainted = true; screen = null;
     const room_ = fit(), { tall, h: h_ } = room_, h = HOMES[now.home] ?? HOMES.modern; swingArt.clear(); if (framed) crop(ctx, room_);
-    const oy = Math.round(UP * Z + (tall ? Math.max(58, h_ * .1) : 10) / S), key = [W, H, oy, now.room, now.home, now.view].join(), again = made?.key === key && made.memories === now.memories;
-    if (!again) { b = room_.front ? buffer(W, H, Math.round(W / 2 - room_.mid), oy, FRONT) : buffer(W, H, Math.round(W / 2), oy); if (!framed) b.around = SIDE; K = ROOMS[now.room](b, h, SIDE, { memories: now.memories ?? [] }); if (!framed) around(b, K, h, now.room, SIDE); }
+    const oy = Math.round(UP * Z + (tall ? Math.max(58, h_ * .1) : 10) / S), key = [W, H, oy, now.room, now.home, now.view, JSON.stringify(now.moved?.[now.room] ?? 0)].join(), again = made?.key === key && made.memories === now.memories;
+    if (!again) { b = room_.front ? buffer(W, H, Math.round(W / 2 - room_.mid), oy, FRONT) : buffer(W, H, Math.round(W / 2), oy); if (!framed) b.around = SIDE; b.moved = now.moved?.[now.room]; K = ROOMS[now.room](b, h, SIDE, { memories: now.memories ?? [] }); if (!framed) around(b, K, h, now.room, SIDE); }
     yield;
     // On a phone, start between the sofa and you, so the family and the TV are both in view.
     if (fresh) { fresh = false; setPan(!tall ? 0 : b.front && now.room === 'living' ? (W / 2 - b.at((K.you.x + .6) / 2, 2.2, 0)[0]) * S : (W / 2 - b.at(K.you.x, K.you.y, 0)[0]) * S * (now.room === 'living' ? .4 : 1)); }
     const dusk = now.room === 'chai' || now.room === 'pets';
-    if (!again) { const lit = ctx.createImageData(W, H); shade(b, lit, { lights: K.lamps, ambient: { living: .44, archive: .36, kitchen: .5, chai: .56, pets: .66 }[now.room] }); made = { key, memories: now.memories, img: lit }; }
+    if (!again) { const lit = ctx.createImageData(W, H); shade(b, lit, { lights: K.lamps, ambient: { living: .44, archive: .36, kitchen: .5, chai: .56, pets: .66, bedroom: .42 }[now.room] }); made = { key, memories: now.memories, img: lit }; }
     yield;
     const img = new ImageData(new Uint8ClampedArray(made.img.data), W, H);
     // Real family photos, in the frames on the wall.
@@ -98,7 +98,9 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
   // Only the part inside the box is ever painted on a framed picture.
   const crop = (g, { w, h }) => { g.beginPath(); g.rect(Math.floor(limit() / S) - 2, 0, Math.ceil(w / S) + 4, Math.ceil(h / S) + 2); g.clip(); };
   const toCss = (x, y, w, h) => ({ x: x * S - limit() + pan, y: y * S, w: w * S, h: h * S });
-  function tell() { if (!b || zoomed || framed) return onSpots([]); const found = Object.entries(boxes(b)).filter(([, q]) => q[2] - q[0] > 2), list = (glints = found.filter(([id]) => !id.startsWith('door-')).map(([, q]) => [Math.round(q[0] * .3 + q[2] * .7), Math.round(q[1] * .75 + q[3] * .25)]), found).map(([id, [x0, y0, x1, y1]]) => { const door = id.startsWith('door-'), m = now.memories?.find(q => q.id === id); return { id, kind: door ? 'door' : 'thing', label: door ? `Go to ${ROOM_NAMES[id.slice(5)]}` : m ? `${m.title}, ${m.year}` : LABELS[id] ?? (id.startsWith('m-new') ? 'Add a memory' : id), ...toCss(x0, y0, x1 - x0 + 1, y1 - y0 + 1) }; });
+  // Where each movable thing is on the screen, and how far one metre along the floor goes from there.
+  const pieces = () => onPieces((K.pieces ?? []).map(p => { const [x, y] = b.at(...p.at), v = b.view; return { ...p, ...toCss(x, y, 0, 0), ex: [v.a * S, v.b * S], ey: [v.c * S, v.d * S] }; }));
+  function tell() { if (!b || zoomed || framed) return onSpots([]); pieces(); const found = Object.entries(boxes(b)).filter(([, q]) => q[2] - q[0] > 2), list = (glints = found.filter(([id]) => !id.startsWith('door-')).map(([, q]) => [Math.round(q[0] * .3 + q[2] * .7), Math.round(q[1] * .75 + q[3] * .25)]), found).map(([id, [x0, y0, x1, y1]]) => { const door = id.startsWith('door-'), m = now.memories?.find(q => q.id === id); return { id, kind: door ? 'door' : 'thing', label: door ? `Go to ${ROOM_NAMES[id.slice(5)]}` : m ? `${m.title}, ${m.year}` : LABELS[id] ?? (id.startsWith('m-new') ? 'Add a memory' : id), ...toCss(x0, y0, x1 - x0 + 1, y1 - y0 + 1) }; });
     for (const p of cast) { const [x, y] = b.at(p.x, p.y, p.z ?? 0); const tall = tallness(p.id, p.pose) * 2; list.push({ id: p.member ?? p.id, you: p.you, kind: 'person', label: p.label ?? p.name ?? p.id, ...toCss(x - 24, y - tall, 48, tall + 2) }); } if (K.dog && (K.dog.big || now.room === 'living')) { const [x, y] = b.at(K.dog.x, K.dog.y, 0); list.push({ id: 'moti', kind: 'thing', label: LABELS.moti, ...toCss(x - 30, y - (K.dog.big ? 72 : 44), 60, K.dog.big ? 76 : 48) }); } onSpots(list); }
 
   // A person in the room: hidden behind what stands in front, and lit by the same lamps.
@@ -159,10 +161,10 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
   // An observer reports once as soon as it starts, so a room is only built again when its box really changed.
   const ro = new ResizeObserver(() => { if (b && box() !== builtFor) { build(); wake(); } }); ro.observe(host); wake();
   return {
-    set(patch) { const next = { ...now, ...patch }, moved = b && next.room !== now.room, redraw = !b || moved || next.home !== now.home || next.view !== now.view || next.memories !== now.memories || next.city !== now.city || next.photos !== now.photos, recast = !redraw && JSON.stringify(next.cast) !== JSON.stringify(now.cast), rebuilt = redraw || recast;
+    set(patch) { const next = { ...now, ...patch }, moved = b && next.room !== now.room, redraw = !b || moved || next.home !== now.home || next.view !== now.view || JSON.stringify(next.moved) !== JSON.stringify(now.moved) || next.memories !== now.memories || next.city !== now.city || next.photos !== now.photos, recast = !redraw && JSON.stringify(next.cast) !== JSON.stringify(now.cast), rebuilt = redraw || recast;
       // Until the first picture is up there is nothing to repaint: note what is wanted, and start over if the house changed.
       if (!base && !still) { now = next; if (moved) fresh = true; if (redraw) pending = null; wake(); if (moved) onRoom(now.room); return; }
-      if (moved && !still) { const old = cv(W, H); old.getContext('2d').drawImage(canvas, 0, 0); slide = { old, t0: performance.now(), dir: [1, 2].includes((WALK.indexOf(next.room) - WALK.indexOf(now.room) + 5) % 5) ? 1 : -1 }; } now = next; unpainted = true; if (moved) fresh = true; if (redraw) build(); else if (recast) { seat(); tell(); } if (still && rebuilt) { paint(ctx, 0); unpainted = false; } else wake(); if (moved) onRoom(now.room); },
+      if (moved && !still) { const old = cv(W, H); old.getContext('2d').drawImage(canvas, 0, 0); slide = { old, t0: performance.now(), dir: (WALK.indexOf(next.room) - WALK.indexOf(now.room) + WALK.length) % WALK.length <= WALK.length / 2 ? 1 : -1 }; } now = next; unpainted = true; if (moved) fresh = true; if (redraw) build(); else if (recast) { seat(); tell(); } if (still && rebuilt) { paint(ctx, 0); unpainted = false; } else wake(); if (moved) onRoom(now.room); },
     rest(on) { resting = on; if (!on) { unpainted = true; wake(); } },
     hover(id) { hot = id; if (still && base) paint(ctx, 0); },
     // Into the television, until it is all there is; the page then shows the picture itself.

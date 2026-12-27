@@ -53,6 +53,16 @@ export function kit(b, h, R) {
   // round string lights along an edge
   K.bulbs = pts => pts.forEach(([x, y, z], i) => { obj(); soft(x - .04, y - .04, z, .12, .12, .13, {}, i % 2 ? '#ffe9a8' : '#ffc96a', { solid: false, glow: 1 }); if (i % 4 === 0) lamps.push({ x, y, z, r: 2.2, i: .3, shadow: false }); });
   K.chair = (x, y, c, face = 1, name) => { obj(name); for (const [a, e] of [[0, 0], [.52, 0], [0, .52], [.52, .52]]) box(x + a, y + e, 0, .07, .07, .4, '#3b2418'); obj(name); soft(x - .02, y - .02, .38, .63, .63, .1, { r: .1, puff: .03 }, c); obj(name); if (face) soft(x - .02, y - .02, .46, .12, .63, .55, { r: .05, puff: .03 }, (u, v) => mod(v, .16) < .05 ? mix(h.wood, '#000000', .3) : h.wood); else soft(x - .02, y - .02, .46, .63, .12, .55, { r: .05, puff: .03 }, (u, v) => mod(u, .16) < .05 ? mix(h.wood, '#000000', .3) : h.wood); };
+  // Furniture that can be moved: what `draw` draws is shifted by where it was last put, with its lamps and flames.
+  K.pieces = [];
+  K.piece = (id, label, [x, y, z], [x0, x1, y0, y1], draw) => {
+    const [mx, my] = b.moved?.[id] ?? [0, 0], dx = Math.max(x0, Math.min(x1, mx)), dy = Math.max(y0, Math.min(y1, my)), from = [lamps.length, live.length];
+    b.dx += dx; b.dy += dy; draw(); b.dx -= dx; b.dy -= dy;
+    for (const l of lamps.slice(from[0])) { l.x += dx; l.y += dy; }
+    for (const l of live.slice(from[1])) { for (const at of [l.flame, l.steam]) if (at) { at[0] += dx; at[1] += dy; } if (l.swing) { l.swing.X += dx; l.swing.Y += dy; } }
+    K.pieces.push({ id, label, at: [x + dx, y + dy, z], dx, dy, lim: [x0, x1, y0, y1] });
+    return [dx, dy];
+  };
   K.at = b.at; return K;
 }
 export { mix, noise, rgb };

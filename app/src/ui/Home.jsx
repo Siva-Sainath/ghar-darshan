@@ -1,4 +1,6 @@
 import { useStore } from '../state/store.js';
+import Arrange from './Arrange.jsx';
+import { firstView } from '../iso/draw.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createHome } from '../iso/home.js';
 import { livingRoomSet } from './OnAir.jsx';
@@ -35,15 +37,16 @@ export default function Home({ away, aside, room, homeStyle, cast, still, memori
   const view = useRef(null), home = useRef(null), dragged = useRef(0);
   const [spots, setSpots] = useState([]);
   const covered = useCovered();
-  const facing = useStore().view ?? 'front';
+  const { view: chosenView, moved, arranging } = useStore(), facing = chosenView ?? firstView();
+  const [pieces, setPieces] = useState([]);
 
   useLayoutEffect(() => {
-    const h = createHome(view.current, { still, onSpots: setSpots });
+    const h = createHome(view.current, { still, onSpots: setSpots, onPieces: setPieces });
     home.current = h;
     homeRef.current = h;
     return () => { homeRef.current = null; h.destroy(); };
   }, [still]);
-  useLayoutEffect(() => { home.current.set({ room, home: homeStyle, view: facing, cast, memories, city }); }, [room, homeStyle, facing, city, JSON.stringify(cast), still, memories]);
+  useLayoutEffect(() => { home.current.set({ room, home: homeStyle, view: facing, moved, cast, memories, city }); }, [room, homeStyle, facing, moved, city, JSON.stringify(cast), still, memories]);
 
   // Real photos for the frames, the floor and the memory doors, loaded once each.
   const wall = photos.join('|'), doors = (memories ?? []).map(m => m.photo).filter(Boolean);
@@ -105,6 +108,7 @@ export default function Home({ away, aside, room, homeStyle, cast, still, memori
           <span className="tag">{label(s)}</span>
         </button>
       ))}
+      {arranging && !away && <Arrange room={room} pieces={pieces} />}
     </main>
   );
 }

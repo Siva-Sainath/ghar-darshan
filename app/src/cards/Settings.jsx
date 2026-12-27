@@ -4,6 +4,7 @@ import { set, get, chooseFamily, watchAs, familyNow, applyNeeds, needsOf, reset 
 import { FAMILIES } from '../core/families.js';
 import { HARD, hardIn } from '../core/welcome.js';
 import { listenTo } from '../core/needs.js';
+import { firstView } from '../iso/draw.js';
 import HomePicker from '../ui/HomePicker.jsx';
 import { WALK, ROOM_NAMES } from '../iso/rooms.js';
 import { kindsOn, ask, permission } from '../state/notifying.js';
@@ -79,7 +80,9 @@ export default function Settings({ state, app }) {
       <Avatars />
 
       <h3>View</h3>
-      <div className="choices">{[['front', 'Facing the wall'], ['corner', 'From the corner']].map(([id, name]) => <button type="button" key={id} className="btn" aria-pressed={(state.view ?? 'front') === id} onClick={() => set({ view: id })}>{name}</button>)}</div>
+      <div className="choices">{[['front', 'Facing the wall'], ['corner', 'From the corner']].map(([id, name]) => <button type="button" key={id} className="btn" aria-pressed={(state.view ?? firstView()) === id} onClick={() => set({ view: id })}>{name}</button>)}</div>
+
+      <button type="button" className="btn" onClick={() => { set({ arranging: true }); app.go(app.room); }}>Move the furniture</button>
 
       <h3>Home style</h3>
       <HomePicker value={state.style ?? family.home} onPick={id => set({ style: id })} />

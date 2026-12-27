@@ -55,4 +55,6 @@ export const HOMES = {
   kolkata: { label: 'Old Kolkata house', words: ['kolkata', 'calcutta', 'bengali', 'bengali house'], setting: 'lane', wallX: '#eccb72', wallY: '#e4c066', art: shutters, floor: bordered, feature: 'calm', wood: '#4a2c1e', sofa: '#5a3524', sofaLite: '#f3ead2', cushions: ['#1f6a50', '#c4342e', '#f3ead2'], outside: 'lane', rug: ['#f3ead2', '#a32f28', '#1f4a38', '#e3a53a'], table: '#4a2c1e', curtain: '#1f6a50', led: false, seat: 'charpai', shelf: true, fan: true },
   jaipur: { label: 'Rajasthani house', words: ['rajasthan', 'rajasthani', 'jaipur', 'pink city', 'marwari house'], setting: 'desert', wallX: '#d97f7a', wallY: '#cf726f', art: sprigs, eave: '#a8483a', floor: marble('#f4e9da', '#d9b9a0'), feature: 'arches', arch: '#1f5f7a', wood: '#7a3f2a', sofa: '#1f5f7a', sofaLite: '#e9b948', cushions: ['#e8517a', '#f6e3b4', '#2f8a6a'], outside: 'forts', rug: ['#a8283e', '#f6e3b4', '#1f5f7a', '#e9b948'], table: '#7a3f2a', curtain: '#e9b948', led: false, seat: 'charpai', shelf: true },
 };
-for (const k in HOMES) HOMES[k].key = k;
+// How the other rooms are laid out: a flat, a family house, or a home where people sit on the floor.
+const KIN = { modern: 'flat', mumbai: 'flat', delhi: 'flat', goa: 'flat', village: 'floor', hills: 'floor', assam: 'floor', chawl: 'floor' };
+for (const k in HOMES) Object.assign(HOMES[k], { key: k, kin: KIN[k] ?? 'house' });

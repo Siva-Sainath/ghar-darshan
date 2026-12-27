@@ -18,7 +18,7 @@ import { ownVoice } from '../voice/own.js';
 
 // This device: which family, and how the screen behaves.
 const DEVICE = 'ghar-device-v1';
-const DEVICE_KEYS = ['family', 'own', 'muted', 'quiet', 'big', 'contrast', 'still', 'style', 'watched'];
+const DEVICE_KEYS = ['family', 'own', 'muted', 'quiet', 'big', 'contrast', 'still', 'style', 'view', 'moved', 'watched'];
 // Yours alone, and kept apart for each family.
 const KEY = 'ghar-darshan-v3';
 // The things in the house everyone shares; other tabs on this device see them change.
@@ -30,7 +30,7 @@ const under = (key, family) => (family === 'raichand' ? key : `${key}:${family}`
 
 const read = key => { try { return JSON.parse(localStorage.getItem(key)) ?? {}; } catch { return {}; } };
 const pick = (from, keys) => Object.fromEntries(keys.filter(k => k in from).map(k => [k, from[k]]));
-const device = () => ({ family: 'raichand', own: null, muted: false, quiet: false, big: 0, contrast: false, still: false, style: null, watched: false, ...pick(read(DEVICE), DEVICE_KEYS) });
+const device = () => ({ family: 'raichand', own: null, muted: false, quiet: false, big: 0, contrast: false, still: false, style: null, view: undefined, watched: false, ...pick(read(DEVICE), DEVICE_KEYS) });
 // Everything kept for one family: sample beginnings, then what was saved.
 function load(id, own) {
   const f = familyOf(id, own);

@@ -19,7 +19,7 @@ export const clockFor = (city, now = new Date()) => {
   return { city, offset, time: `${part.hour}:${part.minute}` };
 };
 
-export const ROOM_DOING = { living: 'In the living room', chai: 'On the chai balcony', kitchen: 'In the kitchen', archive: 'Looking at old memories', pets: 'Out in the courtyard' };
+export const ROOM_DOING = { living: 'In the living room', chai: 'On the chai balcony', kitchen: 'In the kitchen', archive: 'Looking at old memories', pets: 'Out in the courtyard', bedroom: 'Lying down for a bit' };
 // Who a typed-in person looks like until they pick for themselves, by age and sex.
 const BORROW = { f0: ['dadi', 'lata', 'maaji', 'ammamma'], m0: ['babuji', 'joseph', 'raghavan'], f1: ['leela', 'nandini', 'sunita', 'ila', 'zoya'], m1: ['raghavan', 'yash', 'harish', 'joseph', 'vinod'], f2: ['tara', 'mira', 'anjali', 'ayesha', 'poo', 'meenu', 'zoya'], m2: ['dev', 'rohan', 'arjun', 'imran', 'kabir', 'harpreet'], f3: ['guddi'], m3: ['chintu', 'golu', 'krish'] };
 

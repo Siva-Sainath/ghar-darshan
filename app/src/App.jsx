@@ -21,6 +21,7 @@ import Secret from './ui/Secret.jsx';
 import { wordSecret, tapSecret, secretsFor, foundCount, nextPrank } from './core/eggs.js';
 import TalkIn from './ui/TalkIn.jsx';
 import { ROOM_NAMES, beside, QUIRKS } from './iso/rooms.js';
+import { firstView } from './iso/draw.js';
 import { picturesFor, waitingPrank, prankNews, newFor, makePrank, PRANKS } from './core/share.js';
 import { readInvite } from './core/invite.js';
 import { whoIs } from './ui/OnAir.jsx';
@@ -49,7 +50,7 @@ const HEARING = {
 // The things that open a screen, and the room each room's screens belong to.
 const OPENS = { tv: 'tv', radio: 'radio', phone: 'picture', photos: 'pictures', clock: 'everyone', stove: 'cook', cups: 'chai', chair: 'chai', voicenote: 'chai', moti: 'moti', bowl: 'moti', ball: 'moti', petphoto: 'moti' };
 const ROOM_OF = { cook: 'kitchen', jar: 'kitchen', chai: 'chai', memory: 'archive', moti: 'pets' };
-const HERE = { living: 'Living room. Tap the TV for the news.', chai: 'Evening chai. Sit a while, or pour a cup.', kitchen: 'Kitchen. Look in the jars, or cook something.', archive: 'Memories. Tap a year to go back.', pets: 'Moti’s courtyard. He’s been waiting.' };
+const HERE = { bedroom: 'Bedroom. Quiet, someone may be napping.', living: 'Living room. Tap the TV for the news.', chai: 'Evening chai. Sit a while, or pour a cup.', kitchen: 'Kitchen. Look in the jars, or cook something.', archive: 'Memories. Tap a year to go back.', pets: 'Moti’s courtyard. He’s been waiting.' };
 const tidy = words => words.replace(/[.!?]+$/, '');
 const stillWanted = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -284,7 +285,7 @@ export default function App() {
   const undone = useRef(null);
   function changeHome(out, words, how) {
     const s = get(), me = s.viewer, needs = needsOf(s), back = out.change === 'undo:last';
-    const made = back ? { say: undone.current ? 'Put back the way it was.' : 'There’s nothing to put back.', house: undone.current?.house } : changeTo(out.change, { style: s.style, own: familyNow().home, big: s.big, family: s.family, view: s.view ?? 'front', look: s.look[me], avatars: AVATARS });
+    const made = back ? { say: undone.current ? 'Put back the way it was.' : 'There’s nothing to put back.', house: undone.current?.house } : changeTo(out.change, { style: s.style, own: familyNow().home, big: s.big, family: s.family, view: s.view ?? firstView(), look: s.look[me], avatars: AVATARS });
     if (back && undone.current) {
       if (undone.current.family) moveTo(undone.current.family); else set(undone.current.was);
       undone.current = null;
@@ -293,7 +294,7 @@ export default function App() {
       moveTo(made.family);
     } else if (made.listen !== undefined) setHandsFree(made.listen);
     else if (made.patch || made.pref || made.easy !== undefined || made.look !== undefined) {
-      undone.current = { house: made.house, was: { style: s.style, big: s.big, contrast: s.contrast, muted: s.muted, still: s.still, prefs: s.prefs, needs: s.needs, way: s.way, look: s.look, view: s.view ?? 'front' } };
+      undone.current = { house: made.house, was: { style: s.style, big: s.big, contrast: s.contrast, muted: s.muted, still: s.still, prefs: s.prefs, needs: s.needs, way: s.way, look: s.look, view: s.view ?? firstView() } };
       if (made.patch) set(made.patch);
       if (made.pref) set({ prefs: { ...s.prefs, [me]: { ...s.prefs[me], ...made.pref } } });
       if (made.easy !== undefined) applyNeeds({ ...needs, easy: made.easy });

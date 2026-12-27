@@ -98,6 +98,7 @@ export function around(b, K, h, room, R) {
     archive: () => { cupboard('x', L, 1.7); trunk('x', L + 2); frames('x', L + 1.95); shelves('x', L + 3.9, 1.6); window_('x', L + 5.8);
       shelves('y', L, 1.6); trunk('y', L + .3); cupboard('y', L + 1.9, 1.5); frames('y', L + 3.6); diwan('y', L + 3.6, 2); trunk('y', L + 6); },
     chai: () => { window_('x', L + .3, 1.6); calendar('x', L + 2.2); diwan('x', L + 2.8, 2); shoerack('x', L + 1.1); window_('x', L + 5.4); },
+    bedroom: () => { cupboard('x', L, 1.6); window_('x', L + 2.2); trunk('x', L + 4.2); frames('y', L); shelves('y', L + 2.0, 1.6); cupboard('y', L + 4.0, 1.5); window_('y', L + 6); },
     pets: () => { pots('x', L + .2); bicycle('x', L + 2.2); sacks('x', L + 4.4); pots('y', L + 3.4); },
   };
   // The big house: marble columns along the walls, the family portrait, a staircase going up, and a red carpet.

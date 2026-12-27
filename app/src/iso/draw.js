@@ -10,8 +10,11 @@ export const noise = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 437
 export const CORNER = { a: A, b: B, c: -A, d: B };
 // Facing the back wall, with the side wall going off a little to the left.
 export const FRONT = { a: A * 1.35, b: 0, c: -A * .55, d: A * .75 };
+// A wide screen opens facing the wall. A tall one opens from the corner, where everything in a room can be reached.
+export const firstView = () => (globalThis.innerHeight > globalThis.innerWidth ? 'corner' : 'front');
+
 export function buffer(W, H, ox, oy, view = CORNER) {
-  const n = W * H, b = { W, H, ox, oy, view, front: view !== CORNER, n, col: new Float32Array(n * 3), pos: new Float32Array(n * 3), nor: new Float32Array(n * 3), dep: new Float32Array(n).fill(-1e9), id: new Uint16Array(n), glow: new Float32Array(n), occ: [], next: 1, names: {} };
+  const n = W * H, b = { W, H, ox, oy, view, front: view !== CORNER, n, col: new Float32Array(n * 3), pos: new Float32Array(n * 3), nor: new Float32Array(n * 3), dep: new Float32Array(n).fill(-1e9), id: new Uint16Array(n), glow: new Float32Array(n), occ: [], next: 1, names: {}, dx: 0, dy: 0 };
   const { a: va, b: vb, c: vc, d: vd } = view, det = va * vd - vc * vb;
   const at = (x, y, z) => [ox + x * va + y * vc, oy + x * vb + y * vd - z * Z];
   // Which point of the floor, at height z, is under a pixel.
@@ -26,17 +29,17 @@ export function buffer(W, H, ox, oy, view = CORNER) {
   const bounds = pts => { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); return [Math.max(0, Math.floor(Math.min(...xs))), Math.min(W - 1, Math.ceil(Math.max(...xs))), Math.max(0, Math.floor(Math.min(...ys))), Math.min(H - 1, Math.ceil(Math.max(...ys)))]; };
   Object.assign(b, {
     at, near, obj(name) { id = ++b.next; if (name) b.names[id] = name; return id; },
-    top(x0, y0, w, d, z, m, glow) { const [a, e, c, f] = bounds([at(x0, y0, z), at(x0 + w, y0, z), at(x0, y0 + d, z), at(x0 + w, y0 + d, z)]);
+    top(x0, y0, w, d, z, m, glow) { x0 += b.dx; y0 += b.dy; const [a, e, c, f] = bounds([at(x0, y0, z), at(x0 + w, y0, z), at(x0, y0 + d, z), at(x0 + w, y0 + d, z)]);
       for (let py = c; py <= f; py++) for (let px = a; px <= e; px++) { const [x, y] = under(px, py, z); if (x >= x0 && x < x0 + w && y >= y0 && y < y0 + d) put(px, py, x, y, z, 0, 0, 1, paint(m, x - x0, y - y0, 't'), glow); } },
     // A flat face looking along +x (its own left-right is y).
-    sideX(x, y0, d, z0, h, m, glow) { const [a, e, c, f] = bounds([at(x, y0, z0), at(x, y0 + d, z0), at(x, y0, z0 + h), at(x, y0 + d, z0 + h)]);
+    sideX(x, y0, d, z0, h, m, glow) { x += b.dx; y0 += b.dy; const [a, e, c, f] = bounds([at(x, y0, z0), at(x, y0 + d, z0), at(x, y0, z0 + h), at(x, y0 + d, z0 + h)]);
       if (!vc) return; for (let px = a; px <= e; px++) { const y = (px + .5 - ox - x * va) / vc; if (y < y0 || y >= y0 + d) continue; for (let py = c; py <= f; py++) { const z = (oy + x * vb + y * vd - py - .5) / Z; if (z >= z0 && z < z0 + h) put(px, py, x, y, z, 1, 0, 0, paint(m, y - y0, z - z0, 'x'), glow); } } },
-    sideY(y, x0, w, z0, h, m, glow) { const [a, e, c, f] = bounds([at(x0, y, z0), at(x0 + w, y, z0), at(x0, y, z0 + h), at(x0 + w, y, z0 + h)]);
+    sideY(y, x0, w, z0, h, m, glow) { y += b.dy; x0 += b.dx; const [a, e, c, f] = bounds([at(x0, y, z0), at(x0 + w, y, z0), at(x0, y, z0 + h), at(x0 + w, y, z0 + h)]);
       for (let px = a; px <= e; px++) { const x = (px + .5 - ox - y * vc) / va; if (x < x0 || x >= x0 + w) continue; for (let py = c; py <= f; py++) { const z = (oy + x * vb + y * vd - py - .5) / Z; if (z >= z0 && z < z0 + h) put(px, py, x, y, z, 0, 1, 0, paint(m, x - x0, z - z0, 'y'), glow); } } },
-    box(x, y, z, w, d, h, m, { solid = true, glow } = {}) { b.top(x, y, w, d, z + h, m, glow); b.sideX(x + w, y, d, z, h, m, glow); b.sideY(y + d, x, w, z, h, m, glow); if (solid) b.occ.push([x, y, z, x + w, y + d, z + h]); },
+    box(x, y, z, w, d, h, m, { solid = true, glow } = {}) { b.top(x, y, w, d, z + h, m, glow); b.sideX(x + w, y, d, z, h, m, glow); b.sideY(y + d, x, w, z, h, m, glow); if (solid) b.occ.push([x + b.dx, y + b.dy, z, x + b.dx + w, y + b.dy + d, z + h]); },
     // Anything soft or round: thin slices of a rounded footprint. `inset(t)` shapes it from bottom (0) to top (1).
     soft(x, y, z, w, d, h, { r = Math.min(w, d) / 2, inset, puff = 0 } = {}, m, { solid = true, glow } = {}) {
-      const cx = x + w / 2, cy = y + d / 2, steps = Math.max(1, Math.round(h * Z)); const ins = inset ?? (t => puff ? puff * (1 - Math.sqrt(Math.max(0, 1 - Math.max(0, (t - .55) / .45) ** 2))) + (t < .12 ? puff * .3 : 0) : 0);
+      x += b.dx; y += b.dy; const cx = x + w / 2, cy = y + d / 2, steps = Math.max(1, Math.round(h * Z)); const ins = inset ?? (t => puff ? puff * (1 - Math.sqrt(Math.max(0, 1 - Math.max(0, (t - .55) / .45) ** 2))) + (t < .12 ? puff * .3 : 0) : 0);
       for (let s = 0; s <= steps; s++) { const t = s / steps, zz = z + h * t, i = ins(t), hw = w / 2 - i, hd = d / 2 - i; if (hw <= .01 || hd <= .01) continue; const rr = Math.min(r, hw, hd), slope = (ins(Math.min(1, t + .06)) - i) / (.06 * h), last = s === steps, inner = -.05 - Math.abs(ins(Math.min(1, t + .1)) - i) * 2;
         const [a, e, c, f] = bounds([at(cx - hw, cy - hd, zz), at(cx + hw, cy - hd, zz), at(cx - hw, cy + hd, zz), at(cx + hw, cy + hd, zz)]);
         for (let py = c; py <= f; py++) for (let px = a; px <= e; px++) { const [ux, uy] = under(px, py, zz), X = ux - cx, Y = uy - cy, qx = Math.abs(X) - hw + rr, qy = Math.abs(Y) - hd + rr; const dist = (qx > 0 && qy > 0 ? Math.sqrt(qx * qx + qy * qy) : Math.max(qx, qy)) - rr; if (dist > 0 || (!last && dist < inner)) continue;
