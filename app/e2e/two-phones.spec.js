@@ -554,7 +554,7 @@ test('two at home see each other, and wave', async ({ browser }, info) => {
   const { rahul, dadi, join } = await twoAtHome(browser, info, handle, { reducedMotion: 'no-preference' });
   // Nobody else yet: nothing is said about nobody being here.
   await expect(rahul.button(/here now/)).toHaveCount(0);
-  await expect(rahul.page.getByText(/just came home|nobody/i)).toHaveCount(0);
+  await expect(rahul.page.getByText(/just came home|nobody (is )?here/i)).toHaveCount(0);
   await join();
   await expect(rahul.button('Dadi, here now')).toBeVisible({ timeout: 12_000 });
   await expect(rahul.page.getByText('Dadi just came home.')).toBeVisible();
@@ -621,6 +621,8 @@ test('news answered: a laddoo at once, a voice back, and one answer the other wa
   // Dadi answers over the news, in her own voice.
   await dadi.click('Answer them');
   await expect(dadi.page.getByRole('dialog', { name: 'Answer Rahul' })).toBeVisible();
+  await dadi.page.waitForTimeout(1200);
+  await shot(dadi, info, 'f2-answer-on-tv');
   await dadi.click(/^Say it/);
   await dadi.page.waitForTimeout(1600);
   await dadi.click(/^Stop \(/);

@@ -21,3 +21,6 @@
 .home-note { position: fixed; z-index: 30; top: 76px; left: 50%; translate: -50% 0; width: min(440px, calc(100vw - 24px)); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 14px 16px; text-align: center; font-size: var(--fs); color: var(--on-surface); background: var(--surface); border-radius: var(--radius-m); box-shadow: var(--lift-3); }
 .home-note p { margin: 0; flex: 1 1 100%; }
 .home-sheet .card { z-index: 29; }
+/* The TV styles its own header and buttons; a card opened over it keeps the card's. */
+.tvfull .home-sheet header { position: static; }
+.tvfull .home-sheet .card-head .btn { color: var(--maroon); background: var(--surface); box-shadow: inset 0 0 0 1px rgb(125 31 43 / .25); }
