@@ -33,7 +33,8 @@ export function shape(people) {
 }
 
 // A second action is only taken when the words really ask for two things.
-const TWO = /\b(and|then|also|after that)\b|,/i;
+// "and" alone is not enough: "pictures of mum and dad" is one request. It has to lead into something to do.
+const TWO = /\b(and then|then|after that|and also)\b|(\band|,)\s+(call|ring|phone|show|open|go|take|play|put|tell|send|read|turn|find|see|watch|make|start)\b/i;
 
 // Only what is on the home's own lists gets through.
 export function believe(out, people, said = '') {

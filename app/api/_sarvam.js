@@ -29,12 +29,22 @@ export async function completions(body) {
   return first.error?.status === 502 ? ask('/v1/chat/completions') : first;
 }
 
+// The object only, whatever it comes wrapped in (a code fence, a word before it, a stray brace).
+export function objectIn(said) {
+  if (typeof said !== 'string') return null;
+  const end = said.lastIndexOf('}') + 1;
+  for (let at = said.indexOf('{'); at >= 0 && at < end; at = said.indexOf('{', at + 1)) {
+    try { return JSON.parse(said.slice(at, end)); } catch { /* try from the next brace */ }
+  }
+  return null;
+}
+
 // One question to Sarvam 105B, answered as a small object of the shape asked for. Null when it can't.
 export async function chat(system, user, shape, size = 400) {
   const schema = { type: 'object', properties: shape, required: Object.keys(shape), additionalProperties: false };
   const { data } = await completions({ model: 'sarvam-105b-conversations', temperature: 0.2, max_tokens: size, response_format: { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema } },
       messages: [{ role: 'system', content: system }, { role: 'user', content: user }] });
-  // The object only, whatever it comes wrapped in (a code fence, a word before it).
-  try { const said = data.choices[0].message.content; return JSON.parse(said.slice(said.indexOf('{'), said.lastIndexOf('}') + 1)); }
-  catch { if (data) console.warn('105B gave no usable object', data.choices?.[0]?.finish_reason); return null; }
+  const found = objectIn(data?.choices?.[0]?.message?.content);
+  if (!found && data) console.warn('105B gave no usable object', data.choices?.[0]?.finish_reason);
+  return found;
 }

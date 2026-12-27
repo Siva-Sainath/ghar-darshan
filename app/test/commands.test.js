@@ -37,3 +37,11 @@ test('a second action is dropped when only one thing was asked, and a message ke
   const tell = decide({ words: 'tell mum I reached the office', answer: { action: 'tell', sure: 1, person: 'nandini' }, ...home });
   assert.deepEqual([tell.open, tell.params.words], ['say', 'I reached the office']);
 });
+
+test('“mum and dad” is one request, and a stray brace does not lose 105B’s answer', async () => {
+  assert.equal(believe({ do: 'pictures', then: 'call' }, people, 'show pictures of mum and dad').then, null);
+  assert.equal(believe({ do: 'walk', then: 'call' }, people, 'go to the kitchen and call Dadi').then.action, 'call');
+  const { objectIn } = await import('../api/_sarvam.js');
+  assert.deepEqual(objectIn('a { b ```json\n{"do":"news"}\n```'), { do: 'news' });
+  assert.equal(objectIn('no object here'), null);
+});
