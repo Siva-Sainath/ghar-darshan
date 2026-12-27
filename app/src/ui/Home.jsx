@@ -1,5 +1,6 @@
 import { useStore, storiesOf, membersOf, consentOf } from '../state/store.js';
-import { eventsNow } from '../core/homeevents.js';
+import { eventsNow, EVENTS } from '../core/homeevents.js';
+import { ROOM_NAMES } from '../iso/rooms.js';
 import { blocked } from '../core/bulletin.js';
 import Arrange from './Arrange.jsx';
 import { firstView } from '../iso/draw.js';
@@ -53,6 +54,18 @@ export default function Home({ away, aside, room, homeStyle, cast, still, memori
     homeRef.current = h;
     return () => { homeRef.current = null; h.destroy(); };
   }, [still]);
+  // When something new happens at home, the house says so once, so nobody misses the torn sofa.
+  const seenEvents = useRef(null), [news, setNews] = useState(null);
+  useEffect(() => {
+    const kinds = events.map(e => e.kind), before = seenEvents.current;
+    seenEvents.current = kinds;
+    const fresh = before && events.find(e => !before.includes(e.kind));
+    if (!fresh || still) return;
+    const where = fresh.room === 'all' ? 'all over the house' : fresh.room === room ? 'right here' : `in the ${ROOM_NAMES[fresh.room]?.toLowerCase() ?? 'house'}`;
+    setNews(`${EVENTS[fresh.kind].label}, ${where}. The house shows what the family tells it.`);
+    const t = setTimeout(() => setNews(null), 7000);
+    return () => clearTimeout(t);
+  }, [JSON.stringify(events)]);
   useLayoutEffect(() => { home.current.set({ room, home: homeStyle, view: facing, moved, cast, memories, city, dogs, events }); }, [room, homeStyle, facing, moved, city, dogs, JSON.stringify(cast), still, memories, JSON.stringify(events)]);
 
   // Real photos for the frames, the floor and the memory doors, loaded once each.
@@ -106,6 +119,7 @@ export default function Home({ away, aside, room, homeStyle, cast, still, memori
     return { transform: `translate(${cx - x * k}px, ${Math.min(0, Math.max(h * (tall ? 1.2 : 1) * (1 - k) - (tall ? h * .2 : 0), cy - y * k))}px) scale(${k})` };
   }, [near?.id, aside]);
   return (
+    <>
     <main className={`stage${aside ? ` aside ${aside}` : ''}${upside ? ' upside' : ''}`} style={camera} onPointerDown={down} aria-label="The home" inert={away}>
       <canvas ref={view} aria-hidden="true" />
       {[...spots].sort((a, b) => a.x - b.x).map(s => (
@@ -117,5 +131,7 @@ export default function Home({ away, aside, room, homeStyle, cast, still, memori
       ))}
       {arranging && !away && <Arrange room={room} pieces={pieces} onLook={x => home.current?.look(x)} />}
     </main>
+    {news && !away && <p className="happened" role="status">{news}</p>}
+    </>
   );
 }
