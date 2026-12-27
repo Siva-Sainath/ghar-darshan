@@ -55,11 +55,13 @@ function Lamps() {
   );
 }
 
-// Folded away for as long as this page is open, so that the room can be seen.
-let folded = false;
+// Folded away for as long as this page is open, so that the room can be seen. On a phone it starts folded: whoever
+// has just come home stands behind it.
+let folded = null;
+const startsOpen = () => (folded === null ? matchMedia('(min-width: 760px)').matches : !folded);
 
 export default function Today({ app }) {
-  const today = useToday(), [open, setOpen] = useState(!folded);
+  const today = useToday(), [open, setOpen] = useState(startsOpen);
   if (!today) return null;
   const { question, mine, others, answers } = today, heard = answers.filter(a => a !== mine);
   return (
@@ -68,6 +70,7 @@ export default function Today({ app }) {
         <h3 id="today-title">Today’s question</h3>
         <button type="button" className="btn fold" aria-expanded={open} onClick={() => { folded = open; setOpen(!open); }}>{open ? 'Hide' : 'Show'}</button>
       </div>
+      {!open && !mine && <p className="waiting-why">{sealed(others)}</p>}
       {open && <>
       {!mine && <p className="waiting-words">{question}</p>}
       <p className="waiting-why">{!mine ? sealed(others) : heard.length ? `${listed(heard.map(a => a.from))} answered too.` : 'Yours is in. Nobody else has answered yet.'}</p>

@@ -653,6 +653,14 @@ test('news answered: a laddoo at once, a voice back, and one answer the other wa
   for (const p of [rahul, dadi, maa]) await p.context.close();
 });
 
+// On a phone the panel starts folded, so that whoever has just come in is not behind it.
+const unfold = async (p, info) => {
+  const panel = p.page.getByRole('region', { name: 'Today’s question' });
+  await expect(panel).toBeVisible({ timeout: 12_000 });
+  if (info.project.name === 'phone') await panel.getByRole('button', { name: 'Show' }).click();
+  await expect(panel.getByRole('button', { name: 'Hide' })).toBeVisible();
+};
+
 test('the question of the day: sealed until you answer, then everybody’s, and on the news', async ({ browser }, info) => {
   test.setTimeout(300_000);
   const store = redis(), handle = homeApi({ env: ENV, send: store.send });
@@ -666,6 +674,7 @@ test('the question of the day: sealed until you answer, then everybody’s, and 
   const sheet = p => p.page.getByRole('dialog', { name: 'Today’s question' });
 
   await expect(panel(dadi)).toContainText('Nobody has answered yet.', { timeout: 12_000 });
+  await unfold(dadi, info);
   await panel(dadi).getByRole('button', { name: 'Answer' }).click();
   await sheet(dadi).getByRole('textbox', { name: 'Your answer' }).fill('The radio songs on a Sunday morning.');
   await sheet(dadi).getByRole('button', { name: 'Send' }).click();
@@ -676,6 +685,7 @@ test('the question of the day: sealed until you answer, then everybody’s, and 
   expect(rahul.answers.join('\n')).not.toContain('Sunday morning');
   expect(maa.answers.join('\n')).not.toContain('Sunday morning');
   await shot(rahul, info, 'f2-sealed-room');
+  await unfold(rahul, info);
   await panel(rahul).getByRole('button', { name: 'Answer' }).click();
   await expect(sheet(rahul).getByRole('list', { name: 'Answers you can hear after yours' })).toContainText('Dadi');
   await accessible(rahul, '.card');
@@ -683,6 +693,7 @@ test('the question of the day: sealed until you answer, then everybody’s, and 
   await small(rahul, info, 'f2-sealed-small');
 
   // Maa answers by voice; with no writer to hear it, her words cannot be got, and she is told to type.
+  await unfold(maa, info);
   await panel(maa).getByRole('button', { name: 'Answer' }).click();
   await sheet(maa).getByRole('button', { name: 'Say it' }).click();
   await maa.page.waitForTimeout(1500);
@@ -728,9 +739,10 @@ test('lamps together: one each, and the house glows when all are lit', async ({ 
   const panel = p => p.page.getByRole('region', { name: 'Today’s question' });
   const shelf = p => p.page.getByRole('list', { name: 'Lamps today' });
   // Alone, there is no shelf to be empty.
-  await expect(panel(rahul)).toBeVisible({ timeout: 12_000 });
+  await unfold(rahul, info);
   await expect(shelf(rahul)).toHaveCount(0);
   await join();
+  await unfold(dadi, info);
   await expect(shelf(rahul)).toBeVisible({ timeout: 15_000 });
   await expect(rahul.page.locator('.glow')).toHaveCount(0);
   await panel(dadi).getByRole('button', { name: 'Light your lamp' }).click();
