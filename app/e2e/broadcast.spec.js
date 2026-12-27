@@ -197,7 +197,7 @@ test('their photograph fills the picture while Tara tells it, and nothing covers
     const where = `${width}x${height}`;
     await page.setViewportSize({ width, height });
     await page.goto('/');
-    await page.evaluate(() => localStorage.clear());
+    await page.evaluate(() => { localStorage.clear(); localStorage.setItem('ghar-device-v1', JSON.stringify({ watched: true })); });
     await page.reload();
     await fromTheDoor(page);
     await button(page, /^Next/).click();
