@@ -16,7 +16,8 @@ export function voiceFor(role, tongue, data = cast) {
     return typeof named === 'string' && role !== 'model' ? named : data.tara;
   }
   const lang = own(data.tongues, tongue) ?? {};
-  return own(lang, own(data.slots, role)) ?? own(lang, 'tara') ?? other.voice;
+  // A person may have a voice of their own in a language; otherwise their kind of person does.
+  return own(lang, role) ?? own(lang, own(data.slots, role)) ?? own(lang, 'tara') ?? other.voice;
 }
 
 export async function POST(request) {
