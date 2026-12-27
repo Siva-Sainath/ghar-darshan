@@ -24,7 +24,11 @@
    "marks",
    "interview",
    "writing",
-   "exam"
+   "exam",
+   "percent",
+   "percentage",
+   "board exam",
+   "boards"
   ],
   "subject": "a hand writing on a sheet of paper",
   "home": true
@@ -35,11 +39,13 @@
   "small": "file/small/office-typing.jpg",
   "tags": [
    "office",
-   "work",
    "job",
    "typing",
    "computer",
-   "promotion"
+   "promotion",
+   "new job",
+   "promoted",
+   "at work"
   ],
   "subject": "hands typing on a laptop at a desk",
   "home": true
@@ -211,7 +217,8 @@
    "airplane",
    "flying",
    "travel",
-   "abroad"
+   "abroad",
+   "landed"
   ],
   "subject": "an aeroplane wing above the clouds",
   "home": false
@@ -470,7 +477,11 @@
    "new house",
    "new home",
    "moved in",
-   "keys"
+   "keys",
+   "moved into",
+   "new flat",
+   "new apartment",
+   "new place"
   ],
   "subject": "keys in the lock of an open door",
   "home": true
@@ -484,7 +495,9 @@
    "key",
    "lost keys",
    "found keys",
-   "keychain"
+   "keychain",
+   "my keys",
+   "house keys"
   ],
   "subject": "a bunch of keys on a white table",
   "home": true
@@ -583,10 +596,12 @@
   "small": "file/small/summer-sun.jpg",
   "tags": [
    "heat",
-   "summer",
    "heatwave",
    "sun",
-   "garmi"
+   "garmi",
+   "summer heat",
+   "so hot",
+   "too hot"
   ],
   "subject": "a hot orange sun",
   "home": false
@@ -602,7 +617,12 @@
    "blackout",
    "candle",
    "load shedding",
-   "no light"
+   "no light",
+   "power went",
+   "power gone",
+   "power is gone",
+   "light went",
+   "current went"
   ],
   "subject": "candles burning in the dark",
   "home": true
@@ -1244,7 +1264,8 @@
    "kitten",
    "billi",
    "pet",
-   "kitty"
+   "kitty",
+   "kittens"
   ],
   "subject": "a tabby cat looking up",
   "home": true
