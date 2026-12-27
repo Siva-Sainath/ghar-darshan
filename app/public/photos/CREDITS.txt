@@ -268,5 +268,47 @@ file/plumber-wrench.jpg: "Plumbing Pipe Wrench Plumber Edited 2020" by Tool Dude
   https://www.flickr.com/photos/188454520@N02/49917730697
 file/broken-glass.jpg: "broken glass" by davetoaster, licence BY 2.0
   https://www.flickr.com/photos/92221315@N00/3539819391
+file/gym-kit.jpg: StockSnap photo TDRGG50ZRR by Healthy Living, licence CC0 (public domain)
+  https://stocksnap.io/photo/fitness-weights-TDRGG50ZRR
+file/gym-dumbbells.jpg: "Dumbbells" by Wilson Bilkovich, licence BY-SA 2.0
+  https://www.flickr.com/photos/27504933@N00/2849545766
+file/run-laces.jpg: StockSnap photo 645GI8G1W4 by JESHOOTS.com, licence CC0 (public domain)
+  https://stocksnap.io/photo/running-shoes-645GI8G1W4
+file/run-stretch.jpg: StockSnap photo WPBAJMIYIC by Healthy Living, licence CC0 (public domain)
+  https://stocksnap.io/photo/woman-stretch-WPBAJMIYIC
+file/yoga-mat.jpg: "Yoga" by KitAy, licence BY 2.0
+  https://www.flickr.com/photos/97632390@N00/1817124430
+file/cricket-bat.jpg: "Cricket" by Andy Rogers, licence BY-SA 2.0, cropped
+  https://www.flickr.com/photos/23765024@N05/9610970937
+file/football-kick.jpg: StockSnap photo GTFM0PQUJ4 by Markus Spiske, licence CC0 (public domain)
+  https://stocksnap.io/photo/people-man-GTFM0PQUJ4
+file/chess-move.jpg: StockSnap photo DWOHZLHHIP by JESHOOTS.com, licence CC0 (public domain)
+  https://stocksnap.io/photo/man-playing-DWOHZLHHIP
+file/carrom-strike.jpg: "SAS_3927" by sasastro, licence BY 2.0, cropped
+  https://www.flickr.com/photos/14642507@N08/53068100857
+file/painting-colours.jpg: StockSnap photo B8VXWIYJAZ by Nick Collins, licence CC0 (public domain)
+  https://stocksnap.io/photo/watercolours-paint-B8VXWIYJAZ
+file/music-headphones.jpg: StockSnap photo KKOQ2ZWHO1 by FOCA Stock, licence CC0 (public domain)
+  https://stocksnap.io/photo/headphones-desk-KKOQ2ZWHO1
+file/guitar-hands.jpg: "guitar playing hands" by Ginny, licence BY-SA 2.0
+  https://www.flickr.com/photos/78011127@N00/3726630322
+file/dance-ghungroo.jpg: "rhythmic moves" by Pabak Sarkar, licence BY 2.0
+  https://www.flickr.com/photos/122393034@N04/13973992868
+file/movie-popcorn.jpg: "Popcorn" by eddie welker, licence BY 2.0
+  https://www.flickr.com/photos/72923429@N00/4137738962
+file/books-stack.jpg: StockSnap photo ZMINJHNLV1 by Suzy Hazelwood, licence CC0 (public domain)
+  https://stocksnap.io/photo/books-oldbooks-ZMINJHNLV1
+file/homework-diary.jpg: StockSnap photo J74OWTFVLP by Kristin Hardwick, licence CC0 (public domain)
+  https://stocksnap.io/photo/writing-hand-J74OWTFVLP
+file/shoes-new.jpg: StockSnap photo ZMX5OHO8MG by Nordwood Themes, licence CC0 (public domain), cropped
+  https://stocksnap.io/photo/man-holding-ZMX5OHO8MG
+file/haircut-scissors.jpg: StockSnap photo S7UEWWIRTD by Matt Moloney, licence CC0 (public domain), cropped
+  https://stocksnap.io/photo/hairdresser-cut-S7UEWWIRTD
+file/barber-tools.jpg: StockSnap photo GZP9ZEQPFL by Nick Demou, licence CC0 (public domain)
+  https://stocksnap.io/photo/barbershop-brush-GZP9ZEQPFL
+file/tailor-machine.jpg: "Street tailor in Bangalore, India - 1" by OXLAEY.com, licence BY 2.0
+  https://www.flickr.com/photos/97185651@N08/15343920184
+file/shopping-bags.jpg: StockSnap photo R33KBON2SV by Porapak Apichodilok, licence CC0 (public domain), cropped
+  https://stocksnap.io/photo/people-girl-R33KBON2SV
 
 small/: smaller copies of the photos above with the same name, under the same licences.
