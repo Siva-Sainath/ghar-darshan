@@ -19,7 +19,7 @@ export default function PooCall({ state, app, card }) {
   if (call) return <Call key={call.id} call={call} state={state} app={app} back={() => setWho(null)} />;
   return (
     <div className="say">
-      <p className="by">Made-up calls. Each voice is Sarvam’s, and each caller is an AI helper.</p>
+      <p className="by">Made-up calls from the Raichands, in Sarvam AI voices.</p>
       <div className="people">
         {CALLS.map(c => (
           <button type="button" key={c.id} className="btn person-row" onClick={() => { voice.unlock(); setWho(c.id); }}>
@@ -140,7 +140,7 @@ function Call({ call, state, app, back }) {
       <Face id={call.from} size={120} />
       {s.at === 'ringing' && <>
         <p className="huge-text" role="status"><b>{name} is ringing {nameOf(call.to)}…</b></p>
-        <p className="by">{name} here is an AI helper with a Sarvam voice. The family is made up.</p>
+        <p className="by">{name}’s voice here is Sarvam AI. The family is made up.</p>
         <div className="say-main"><button type="button" className="btn primary big" onClick={answer}><Icon name="phone" size={24} />{mine ? 'Answer' : `Answer as ${nameOf(call.to)}`}</button></div>
       </>}
       {s.at === 'stopped' && <p className="huge-text" role="status">Call ended. Nothing was sent.</p>}

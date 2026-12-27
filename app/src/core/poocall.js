@@ -1,6 +1,6 @@
 // Someone rings (Poo to begin with; calls.js has the others). What happens next is decided here, with no sound and no network, so every turn can be tested.
 export const LINES = {
-  hello: 'Dadi! It’s Poo, ringing from London. Not the real Poo, only your family’s AI helper doing her drama. So, what happened at home today?',
+  hello: 'Dadi! It’s Poo, ringing from London, AI voice and full drama. So, what happened at home today?',
   again: 'Hello? Dadi? I can’t hear you, and I look too good to shout. What happened at home today?',
   more: 'Oh my God. And then what happened?',
   who: 'Fabulous. Now tell me, who should hear this?',
