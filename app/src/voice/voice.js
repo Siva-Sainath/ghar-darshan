@@ -21,13 +21,23 @@ export function createVoice({ isMuted }) {
     signal.addEventListener('abort', () => { clearTimeout(t); done(); }, { once: true });
   });
 
+  // The browser can stop a line by itself: a call comes in, or the file never arrives. After STUCK seconds in
+  // which nothing moved while the page was being looked at, the line is given up, so the show can never stick.
+  const STUCK = 8;
   const file = (url, signal, rate) => new Promise((done, fail) => {
-    const stop = () => { player.pause(); done(); };
-    signal.addEventListener('abort', stop, { once: true });
-    player.onended = () => done();
-    player.onerror = () => fail(new Error('audio'));
-    player.src = url; player.playbackRate = rate;
-    if (!held) player.play().catch(fail);
+    let at = -1, still = 0;
+    const end = (f, x) => { clearInterval(watch); globalThis.document?.removeEventListener('visibilitychange', back); f(x); };
+    const back = () => { if (!document.hidden && !held && player.paused && !player.ended) player.play().catch(() => {}); };
+    const watch = setInterval(() => {
+      if (held || globalThis.document?.hidden || player.currentTime !== at) { at = player.currentTime; still = 0; return; }
+      if (++still >= STUCK) { player.pause(); end(fail, new Error('stuck')); }
+    }, 1000);
+    globalThis.document?.addEventListener('visibilitychange', back);
+    signal.addEventListener('abort', () => { player.pause(); end(done); }, { once: true });
+    player.onended = () => end(done);
+    player.onerror = () => end(fail, new Error('audio'));
+    player.src = url; player.playbackRate = rate; player.muted = isMuted();
+    if (!held) player.play().catch(e => { clearInterval(watch); fail(e); });
   });
 
   const server = async (text, role, tongue, signal, rate) => {
@@ -66,5 +76,8 @@ export function createVoice({ isMuted }) {
     if (player?.src && !player.ended) player.play().catch(() => {});
   };
 
-  return { say, unlock, hold, release, cue: name => { if (ctx && !isMuted()) sounds(name); }, get analyser() { return analyser; } };
+  // Sound off or on in the middle of a line: the line carries on, silently or not.
+  const hush = () => { if (player) player.muted = isMuted(); };
+
+  return { say, unlock, hold, release, hush, cue: name => { if (ctx && !isMuted()) sounds(name); }, get analyser() { return analyser; } };
 }

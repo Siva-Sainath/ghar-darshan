@@ -50,6 +50,7 @@ export const get = () => state;
 export function set(patch) {
   const next = typeof patch === 'function' ? patch(state) : patch;
   state = { ...state, ...next };
+  if ('muted' in next) voice.hush();
   let kept = true;
   const has = keys => Object.keys(next).some(k => keys.includes(k));
   try {
