@@ -426,3 +426,7 @@ body { background: #120d26; }
 .voice-row .btn { min-height: 60px; }
 /* The question keeps no rule of its own inside a drawer. */
 .section .before { padding-top: 0; border: 0; }
+/* The rest of what can be said about a picture, out of the way. */
+.shot-more summary { display: inline-flex; list-style: none; }
+.shot-more summary::-webkit-details-marker { display: none; }
+.shot-more[open] summary { margin-bottom: 10px; }

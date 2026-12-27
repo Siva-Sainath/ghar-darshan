@@ -50,7 +50,7 @@ export const CARDS = {
   cook: { title: 'Help me cook', small: true, left: true, Body: Cook },
   chai: { title: 'Evening chai', small: true, Body: Chai },
   memory: { title: card => { const m = memoryOf(familyNow(), card.id); return m ? `${m.title}, ${m.year}` : 'A family memory'; }, small: true, Body: Memory },
-  pictures: { title: 'Family pictures', Body: Pictures },
+  pictures: { title: 'Family pictures', line: 'Say: share a picture', Body: Pictures },
   picture: { title: card => (card.about === 'moti' ? 'News about Moti' : 'Share a picture'), small: true, Body: NewPicture },
   prank: { title: 'Play a prank', Body: Prank },
   say: { title: 'Tell the family', Body: Say },

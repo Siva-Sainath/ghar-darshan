@@ -29,6 +29,7 @@ export function Shot({ p, state, app }) {
     const how = await shareFile(await postcard({ photo: photoSrc(p.photo), words: p.words, by: nameOf(p.from), family: family.name }), p.words);
     setNote(how === 'saved' ? 'Saved to your downloads. You can send it from there.' : '');
   }
+  const answers = kinds => kinds.map(k => <button type="button" key={k} className="btn small" aria-pressed={said.some(x => x.from === state.viewer && x.kind === k)} onClick={() => { answerPicture(p.id, k); voice.cue(k === 'more' ? 'ping' : k); }}>{SAY[k][0]}</button>);
   return (
     <figure className="shot">
       {p.photo && <img src={photoSrc(p.photo)} alt={p.words || `A picture from ${nameOf(p.from)}`} loading="lazy" />}
@@ -40,12 +41,15 @@ export function Shot({ p, state, app }) {
       </figcaption>
       {mine && p.heardBy?.length > 0 && <p className="said">{p.heardBy.map(nameOf).join(' and ')} listened to you.</p>}
       {said.length > 0 && <p className="said">{said.map(x => <span key={x.from}><Face id={x.from} size={24} />{x.from === state.viewer ? 'You' : nameOf(x.from)}: {SAY[x.kind]?.[0] ?? x.kind}</span>)}</p>}
-      <div className="choices">
-        {!mine && Object.entries(SAY).map(([k, [label]]) => <button type="button" key={k} className="btn small" aria-pressed={said.some(x => x.from === state.viewer && x.kind === k)} onClick={() => { answerPicture(p.id, k); voice.cue(k === 'more' ? 'ping' : k); }}>{label}</button>)}
-        {!mine && app && <button type="button" className="btn small" onClick={() => app.open('person', { person: p.from })}>Call {nameOf(p.from)}</button>}
-        {p.photo && <button type="button" className="btn small" onClick={out}>Send it on</button>}
-        {mine && <button type="button" className="btn small" onClick={() => removePicture(p.id)}>Take it down</button>}
-      </div>
+      {!mine && <div className="choices">{answers(['love', 'laugh'])}{app && <button type="button" className="btn small" onClick={() => app.open('person', { person: p.from })}>Call {nameOf(p.from)}</button>}</div>}
+      <details className="shot-more">
+        <summary className="btn small" aria-label={`More for the picture from ${mine ? 'you' : nameOf(p.from)}`}>More</summary>
+        <div className="choices">
+          {!mine && answers(['proud', 'more'])}
+          {p.photo && <button type="button" className="btn small" onClick={out}>Send it on</button>}
+          {mine && <button type="button" className="btn small" onClick={() => removePicture(p.id)}>Take it down</button>}
+        </div>
+      </details>
       {note && <p className="note" role="status">{note}</p>}
     </figure>
   );
@@ -57,7 +61,6 @@ export default function Pictures({ state, app }) {
   return (
     <>
       <button type="button" className="btn primary big" onClick={() => app.open('picture')}><Icon name="photo" size={24} />Share a picture</button>
-      <button type="button" className="btn" onClick={() => app.open('say')}><Icon name="mic" size={24} />Say something instead</button>
       {list.length ? list.map(p => <Shot key={p.id} p={p} state={state} app={app} />) : <p>The wall is empty. Even a photo of your lunch is a good start.</p>}
     </>
   );
