@@ -1088,6 +1088,259 @@
    "gag": "NEW ADDRESS",
    "photo": "kite-stuck.jpg",
    "sample": true
+  },
+  {
+   "id": "spelling",
+   "by": "krish",
+   "people": [
+    "krish"
+   ],
+   "topics": [
+    "school",
+    "wins"
+   ],
+   "show": "topper",
+   "source": "Second in the spelling contest. I lost on “necessary”. It was not necessary.",
+   "headline": "Krish comes second in the spelling contest",
+   "anchor": "Krish came second in his school spelling contest! He lost on one word. The word was, necessary.",
+   "sidekick": "He says it was not necessary. I agree with him completely!",
+   "ask": "Ask him to spell necessary.",
+   "scene": {
+    "title": "Second place",
+    "sub": "Spelling contest",
+    "tag": "One word"
+   },
+   "audio": {
+    "anchor": "spelling-1-26deed",
+    "sidekick": "spelling-2-dcf0fc"
+   },
+   "gag": "NOT NECESSARY",
+   "photo": "spelling-letters.jpg",
+   "sample": true
+  },
+  {
+   "id": "salary",
+   "by": "rohan",
+   "people": [
+    "rohan",
+    "nandini"
+   ],
+   "topics": [
+    "money",
+    "wins"
+   ],
+   "show": "board",
+   "source": "First salary came. Called Mummy before I checked the balance.",
+   "headline": "Rohan gets his first salary",
+   "anchor": "Rohan got his very first salary! And he called Nandini before he checked the balance.",
+   "sidekick": "Attention please. A first salary has arrived. The phone call arrived first.",
+   "ask": "Ask him what he will buy.",
+   "scene": {
+    "title": "Arrivals",
+    "rows": [
+     [
+      "Arrived",
+      "First salary"
+     ],
+     [
+      "First call",
+      "Mummy"
+     ],
+     [
+      "Balance",
+      "Not checked"
+     ]
+    ]
+   },
+   "audio": {
+    "anchor": "salary-1-0358c6",
+    "sidekick": "salary-2-1d9b1c"
+   },
+   "gag": "CALLED HOME FIRST",
+   "photo": "salary-notes.jpg",
+   "sample": true
+  },
+  {
+   "id": "walk",
+   "by": "dadi",
+   "people": [
+    "dadi"
+   ],
+   "topics": [
+    "health",
+    "wins"
+   ],
+   "show": "card",
+   "source": "Walked to the temple and back. The stick stayed at home.",
+   "headline": "Dadi walks to the temple and back",
+   "anchor": "Dadi walked to the temple and back today, all by herself. Her stick stayed at home.",
+   "sidekick": "The stick had a day off! It has earned one!",
+   "ask": "Ask her who she met on the way.",
+   "scene": {
+    "title": "Shabash!",
+    "sub": "To the temple and back"
+   },
+   "audio": {
+    "anchor": "walk-1-bffec4",
+    "sidekick": "walk-2-31282b"
+   },
+   "gag": "STICK ON LEAVE",
+   "photo": "walk-path.jpg",
+   "sample": true
+  },
+  {
+   "id": "resolutions",
+   "by": "nandini",
+   "people": [
+    "nandini"
+   ],
+   "topics": [
+    "celebrations"
+   ],
+   "show": "card",
+   "source": "Wrote everybody’s New Year resolutions. Nobody asked me to.",
+   "headline": "Nandini writes everyone’s New Year resolutions",
+   "anchor": "The New Year is nearly here. And Nandini has written a resolution for everyone at home. Nobody asked her to.",
+   "sidekick": "Mine says, talk less. I have already broken it!",
+   "ask": "Ask her what yours is.",
+   "scene": {
+    "title": "New Year",
+    "sub": "One for everyone"
+   },
+   "audio": {
+    "anchor": "resolutions-1-79d1de",
+    "sidekick": "resolutions-2-7cd0c1"
+   },
+   "gag": "YOURS IS READY",
+   "photo": "resolutions.jpg",
+   "sample": true
+  },
+  {
+   "id": "scooter",
+   "by": "yash",
+   "people": [
+    "yash"
+   ],
+   "topics": [
+    "memories"
+   ],
+   "show": "tender",
+   "source": "Found the key of my first scooter. The scooter went in 1991. The key still shines.",
+   "headline": "Yash found the key of his first scooter",
+   "anchor": "Yash found the key of his very first scooter. The scooter is long gone. But he has kept the key shining.",
+   "sidekick": "Ask him where he used to ride it. He’ll have a story.",
+   "ask": "Ask him where he used to ride it.",
+   "scene": {
+    "title": "From home",
+    "sub": "One old key"
+   },
+   "audio": {
+    "anchor": "scooter-1-243148",
+    "sidekick": "scooter-2-d1c557"
+   },
+   "gag": "STILL SHINING",
+   "photo": "scooter-key.jpg",
+   "sample": true
+  },
+  {
+   "id": "driving",
+   "by": "nandini",
+   "people": [
+    "nandini",
+    "rohan"
+   ],
+   "topics": [
+    "wins"
+   ],
+   "show": "truck",
+   "source": "Reversed the car today. Hit nothing. Rohan’s flowerpot would not believe it.",
+   "headline": "Nandini is learning to drive",
+   "anchor": "Nandini is learning to drive! Today she reversed the car, and she hit nothing at all.",
+   "sidekick": "Nothing at all! The flowerpots may come out now!",
+   "ask": "Ask her for a lift.",
+   "scene": {
+    "title": "Learner",
+    "sub": "Reverse gear",
+    "tag": "Hit nothing"
+   },
+   "audio": {
+    "anchor": "driving-1-c6f397",
+    "sidekick": "driving-2-97dfc3"
+   },
+   "gag": "FLOWERPOTS SAFE",
+   "photo": "driving-hands.jpg",
+   "sample": true
+  },
+  {
+   "id": "puppies",
+   "by": "krish",
+   "people": [
+    "krish"
+   ],
+   "topics": [
+    "celebrations"
+   ],
+   "show": "card",
+   "source": "The street dog had four puppies. I named them. All four are Rocket.",
+   "headline": "Four puppies on our street, all named Rocket",
+   "anchor": "There are four new puppies on our street! Krish has named them all. And all four are called Rocket.",
+   "sidekick": "Rocket! Come here! No, not you. The other Rocket!",
+   "ask": "Ask him which Rocket is the fastest.",
+   "scene": {
+    "title": "Welcome",
+    "sub": "Four Rockets"
+   },
+   "audio": {
+    "anchor": "puppies-1-6187ba",
+    "sidekick": "puppies-2-b4b344"
+   },
+   "gag": "ROCKET x 4",
+   "photo": "puppies.jpg",
+   "sample": true
+  },
+  {
+   "id": "dance",
+   "by": "poo",
+   "people": [
+    "poo"
+   ],
+   "topics": [
+    "wins",
+    "celebrations"
+   ],
+   "show": "style",
+   "source": "Taught a whole class to dance today. Twelve people. Zero rhythm. Full marks for clothes.",
+   "headline": "Poo teaches her first dance class",
+   "anchor": "Poo taught her first dance class! Twelve people came. She says nobody had rhythm, but everybody looked wonderful.",
+   "sidekick": "Zero rhythm. Full marks for clothes. That is a very good class, darling.",
+   "ask": "Ask her for one step.",
+   "scene": {
+    "a": "Clothes",
+    "b": "Rhythm",
+    "score": "10 – 0",
+    "rows": [
+     [
+      "People",
+      "12"
+     ],
+     [
+      "Rhythm",
+      "0"
+     ],
+     [
+      "Clothes",
+      "Full marks"
+     ]
+    ],
+    "tag": "First class"
+   },
+   "audio": {
+    "anchor": "dance-1-233b37",
+    "sidekick": "dance-2-40570c"
+   },
+   "gag": "FULL MARKS, CLOTHES",
+   "photo": "dance-feet.jpg",
+   "sample": true
   }
  ],
  "tapes": [

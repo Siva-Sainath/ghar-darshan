@@ -146,5 +146,21 @@ fan.jpg: Pexels photo 39496419, licence Pexels (free to use)
   https://www.pexels.com/photo/39496419/
 kite-stuck.jpg: "דולפינים" by zeevveez, licence BY 2.0
   https://www.flickr.com/photos/zeevveez/6525927711
+spelling-letters.jpg: Pexels photo 7334320, licence Pexels (free to use)
+  https://www.pexels.com/photo/7334320/
+salary-notes.jpg: Pexels photo 33813215, licence Pexels (free to use)
+  https://www.pexels.com/photo/33813215/
+walk-path.jpg: Pexels photo 16310791, licence Pexels (free to use), cropped
+  https://www.pexels.com/photo/16310791/
+resolutions.jpg: Pexels photo 7699433, licence Pexels (free to use), cropped
+  https://www.pexels.com/photo/7699433/
+scooter-key.jpg: Pexels photo 7579401, licence Pexels (free to use)
+  https://www.pexels.com/photo/7579401/
+driving-hands.jpg: Pexels photo 7453893, licence Pexels (free to use), cropped
+  https://www.pexels.com/photo/7453893/
+puppies.jpg: Pexels photo 3198012, licence Pexels (free to use)
+  https://www.pexels.com/photo/3198012/
+dance-feet.jpg: Pexels photo 35512407, licence Pexels (free to use)
+  https://www.pexels.com/photo/35512407/
 
 small/: smaller copies of the photos above with the same name, under the same licences.
