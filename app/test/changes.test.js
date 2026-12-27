@@ -43,6 +43,8 @@ test('the change is worked out from how things are now', () => {
 test('said any other way, 105B picks from the same fixed list', () => {
   assert.ok(shape([]).change.enum.includes('home:assam'));
   assert.equal(believe({ do: 'change', change: 'delete:everything' }, []).change, null);
+  assert.equal(believe({ do: 'radio', change: 'listen:on' }, []).action, 'change');
+  assert.equal(believe({ do: 'quiet', change: 'sound:off' }, []).action, 'quiet');
   const out = decide({ words: 'I would love to live somewhere like my grandfather’s farm', answer: { action: 'change', sure: 1, change: 'home:village' }, ...home });
   assert.deepEqual([out.do, out.change], ['change', 'home:village']);
   assert.equal(decide({ words: 'do something different', answer: { action: 'change', sure: 1, change: null }, ...home }).open, 'easy');

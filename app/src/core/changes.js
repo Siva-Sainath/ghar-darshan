@@ -13,6 +13,7 @@ const CALLED = {
 const namesOf = id => [...new Set([HOMES[id].label.toLowerCase(), ...(CALLED[id] ?? []), ...(HOMES[id].words ?? [])])];
 
 const FAMILIES = Object.fromEntries(families.families.map(f => [f.id, f.name]));
+const CITIES = Object.fromEntries(families.families.map(f => [f.id, f.city]));
 const COLOURS = ['blue', 'maroon', 'green', 'mustard'];
 
 const FIXED = {
@@ -26,7 +27,7 @@ const FIXED = {
 export const MEANINGS = {
   ...Object.fromEntries(Object.keys(HOMES).map(id => [`home:${id}`, `make the house a ${HOMES[id].label}`])),
   ...Object.fromEntries(Object.entries(TONGUES).map(([id, t]) => [`tongue:${id}`, `tell the news in ${t.name}`])),
-  ...Object.fromEntries(Object.entries(FAMILIES).map(([id, name]) => [`family:${id}`, `step into another demo family, ${name}`])),
+  ...Object.fromEntries(Object.entries(FAMILIES).map(([id, name]) => [`family:${id}`, `step into another demo family, ${name} of ${CITIES[id]}`])),
   ...FIXED,
 };
 export const CHANGES = Object.keys(MEANINGS);

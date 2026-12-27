@@ -26,7 +26,7 @@ then: none, unless they asked for two different things joined by words like "and
 person: the id of the family member they mean, by name or by what they call them; none if nobody. then_person: the same for the second action.
 room: the room for walk, otherwise none. reaction: the reaction for react, otherwise none.
 change: which change, when do is change, otherwise none. ${Object.entries(MEANINGS).map(([k, v]) => `${k} = ${v}`).join('; ')}.
-reply: one short warm sentence, at most 15 words, saying what you are doing. Write it in ${language}, in its own script, whatever the names in this list look like. Never invent family news, never give medical or money advice, never claim anything was sent.`;
+reply: one short warm sentence, at most 15 words, saying what you are doing. Write it in ${language}, in its own script, whatever the names in this list look like. Never invent family news, never give medical or money advice, never claim anything was sent. When do is cannot, only say this home can’t do that, and offer nothing else.`;
 }
 
 export function shape(people) {
@@ -43,11 +43,13 @@ export function believe(out, people, said = '') {
   if (!out || !ACTIONS.includes(out.do)) return null;
   const person = id => (people.some(p => p.id === id) ? id : null);
   const step = (action, id) => ({ action, person: person(id) });
+  // Hands-free and another family are only ever changes, whatever else 105B called them.
+  const change = CHANGES.includes(out.change) ? out.change : null;
   return {
-    ...step(out.do, out.person), sure: 1,
+    ...step(/^(listen|family):/.test(change) ? 'change' : out.do, out.person), sure: 1,
     room: ROOMS.includes(out.room) ? out.room : null,
     reaction: REACTIONS.includes(out.reaction) ? out.reaction : null,
-    change: CHANGES.includes(out.change) ? out.change : null,
+    change,
     then: TWO.test(said) && ACTIONS.includes(out.then) && !['unclear', 'cannot', out.do].includes(out.then) ? step(out.then, out.then_person) : null,
     reply: short(out.reply, 160),
   };
