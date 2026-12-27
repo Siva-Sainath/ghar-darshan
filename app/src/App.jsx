@@ -20,6 +20,7 @@ import Today, { listed, useLamps } from './ui/Today.jsx';
 import Ways from './ui/Ways.jsx';
 import PrankShow from './ui/PrankShow.jsx';
 import RoomThing from './ui/RoomThing.jsx';
+import { ROOM_PRANKS } from './iso/cousins.js';
 import Secret from './ui/Secret.jsx';
 import { wordSecret, tapSecret, secretsFor, foundCount, nextPrank } from './core/eggs.js';
 import TalkIn from './ui/TalkIn.jsx';
@@ -688,6 +689,7 @@ export default function App() {
     }
     const egg = tapSecret(spot.id, family.id, state.viewer);
     if (egg) return reveal(egg);
+    if (ROOM_PRANKS.includes(spot.id.slice(2)) && prank && !prank.found) return found();
     if (QUIRKS[spot.id]) { voice.cue('ping'); return say(QUIRKS[spot.id]); }
     if (OPENS[spot.id]) return open(OPENS[spot.id]);
     if (spot.id.startsWith('jar-')) return open('jar', { id: spot.id.slice(4) });
@@ -709,6 +711,9 @@ export default function App() {
   const waiting = entered && !card && !prank && !state.quiet ? waitingPrank(state.pranks, state.viewer, at, state.noPranks) : null;
   useEffect(() => { if (!waiting) return; const t = setTimeout(() => { voice.cue('ping'); setPrank(waiting); }, 2600); return () => clearTimeout(t); }, [waiting?.id]);
   useEffect(() => { setPrank(null); }, [state.viewer]);
+  // The ones that happen to the room itself end by themselves.
+  const roomPrank = prank && !prank.found && ROOM_PRANKS.includes(prank.kind) ? prank.kind : null;
+  useEffect(() => { if (!roomPrank) return; const t = setTimeout(found, 11_000); return () => clearTimeout(t); }, [prank?.id, roomPrank]);
   // The cousins' own pranks own up after a while, so nobody is left with nine dogs over the house.
   useEffect(() => { if (!prank || prank.found || card || full || !prank.id.startsWith('hello-')) return; const t = setTimeout(found, 9000); return () => clearTimeout(t); }, [prank?.id, prank?.found, Boolean(card), full]);
   function found() { markPrank(prank.id, { found: Date.now(), open: true }); setPrank({ ...prank, found: Date.now() }); voice.cue('laugh'); }
@@ -747,7 +752,7 @@ export default function App() {
   return (
     <>
       {/* Behind the full screen TV the room can be neither tabbed to nor read out. */}
-      <Home away={full || Boolean(guest)} focus={focus} guest={Boolean(guest)} city={house.city} dogs={house.id === 'raichand'} aside={entered && card && card.name !== 'tv' && (shown?.left ? 'left' : 'right')} room={at} homeStyle={guest ? guest.home : state.style ?? family.home} cast={guest ? guestCast() : cast} still={state.still || stillWanted()} memories={guest ? guest.memories : memories} intro={intro} label={guest ? guestLabel : labelOf} onPick={spot => (prank && !prank.found ? found() : pick(spot))} homeRef={home} upside={prank?.kind === 'upside' && !prank.found} photos={guest ? NONE : wall} />
+      <Home away={full || Boolean(guest)} focus={focus} guest={Boolean(guest)} city={house.city} dogs={house.id === 'raichand'} prank={guest ? null : roomPrank} aside={entered && card && card.name !== 'tv' && (shown?.left ? 'left' : 'right')} room={at} homeStyle={guest ? guest.home : state.style ?? family.home} cast={guest ? guestCast() : cast} still={state.still || stillWanted()} memories={guest ? guest.memories : memories} intro={intro} label={guest ? guestLabel : labelOf} onPick={spot => (prank && !prank.found ? found() : pick(spot))} homeRef={home} upside={prank?.kind === 'upside' && !prank.found} photos={guest ? NONE : wall} />
       {lamps?.all && !full && at === 'living' && <div className="glow" aria-hidden="true" />}
       <ul className="sr-only" aria-label="Who is where">
         {!guest && members.map(m => <li key={m.id}>{m.id === state.viewer ? `${m.name} (you)` : m.name}: {around[m.id] && m.id !== state.viewer ? `here now, ${ROOM_NAMES[around[m.id]]}` : now[m.id]?.doing ?? ROOM_DOING[at]}.</li>)}

@@ -1,5 +1,6 @@
 // The six rooms. Each builds itself with the kit and says where people sit or stand.
 import { ceiling } from './ceiling.js';
+import { cousins } from './cousins.js';
 import { kit, mix, noise, mod, HT, TH } from './kit.js';
 import { quirks, QUIRKS } from './quirks.js';
 export { QUIRKS };
@@ -261,7 +262,7 @@ function bedroom(b, h, R) {
 QUIRKS.shoes = 'Count the chappals and you’ll know who’s home.';
 QUIRKS['q-razai'] = 'The razai has seen four winters and every cousin’s sleepover.';
 // Indoors, every room is finished at the top as well. The balcony and the courtyard are open to the sky.
-const indoors = (room, fn) => (b, h, R, more) => { const K = fn(b, h, R, more); ceiling(b, K, h, room, R); return K; };
+const indoors = (room, fn) => (b, h, R, more) => { const K = fn(b, h, R, more); ceiling(b, K, h, room, R); if (more?.prank) cousins(b, room, more.prank); return K; };
 export const ROOMS = { living: indoors('living', living), chai, kitchen: indoors('kitchen', kitchen), archive: indoors('archive', archive), pets, bedroom: indoors('bedroom', bedroom) };
 // The rooms in a row, the way you walk through them. After the last comes the first.
 export const WALK = ['pets', 'kitchen', 'living', 'chai', 'archive', 'bedroom'];

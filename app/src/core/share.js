@@ -29,6 +29,9 @@ export const PRANKS = {
   monkey: { name: 'Monkey business', does: 'A monkey runs off with their glasses.', reveal: 'He only wanted a banana. Your glasses are on your head.' },
   chappal: { name: 'Flying chappal', does: 'It comes straight at them. It never misses.', reveal: 'Thrown with love. It always is.' },
   rishta: { name: 'Rishta aunty', does: 'The doorbell. Sharma aunty has brought a proposal.', reveal: 'Relax. Aunty only wanted a bowl of sugar.' },
+  holi: { name: 'Holi ambush', does: 'Colour all over their living room.', room: 'living', reveal: 'It washes off. Mostly.' },
+  cow: { name: 'A cow walks in', does: 'She stands in the middle of their living room.', room: 'living', reveal: 'She has gone, after eating the newspaper.' },
+  slippers: { name: 'Slipper flood', does: 'Every chappal in India, on their floor.', room: 'living', reveal: 'Now find your own pair.' },
 };
 export function makePrank({ id, from, to, kind, words = '', hindi, at, noPranks = [] }) {
   if (!PRANKS[kind] || !from || !to || from === to || noPranks.includes(to) || refusalFor(words)) return null;
