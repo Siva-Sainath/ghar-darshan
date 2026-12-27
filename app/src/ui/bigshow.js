@@ -14,7 +14,7 @@ const settle = v => 1 + 2.7 * (clamp(v) - 1) ** 3 + 1.7 * (clamp(v) - 1) ** 2;
 const HOSTS = { tara: 'Tara', bunty: 'Bunty' };
 
 // ---- painted once ----
-const layers = new Map();
+const layers = new Map(), MOST = 24e6;
 // `ready` is false while a picture or a typeface is still on its way, and the layer is painted again next time.
 function layer(key, w, h, draw) {
   let hit = layers.get(key);
@@ -26,7 +26,13 @@ function layer(key, w, h, draw) {
   draw(g);
   if (document.fonts.status === 'loaded') {
     layers.set(key, c);
-    while (layers.size > 14) layers.delete(layers.keys().next().value);
+    let held = 0;
+    for (const x of layers.values()) held += x.width * x.height;
+    for (const [old, x] of layers) {
+      if (held <= MOST || old === key) break;
+      layers.delete(old);
+      held -= x.width * x.height;
+    }
   }
   return c;
 }
@@ -175,22 +181,30 @@ function liveDot(g, x, y, size, t) {
 }
 
 // A rubber stamp, or a score card: slams in and stays.
+function stampArt(words, size) {
+  const score = /^\d+\/\d+$/.test(words);
+  const measure = document.createElement('canvas').getContext('2d');
+  font(measure, size, 900);
+  const wide = measure.measureText(words).width + size, high = size * 1.55, r = wide * .62;
+  const across = (score ? 2 * r : wide) + size, down = (score ? 2 * r : high) + size;
+  return layer(`stamp ${words} ${Math.round(size)}`, across, down, g => {
+    g.translate(across / 2, down / 2);
+    if (score) {
+      shadowed(g, size * .4, size * .15, () => { g.fillStyle = CREAM; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); });
+      g.fillStyle = MARIGOLD; g.beginPath(); g.arc(0, 0, r * .88, 0, 7); g.fill();
+      text(g, words, 0, size * .06, size, MAROON, { weight: 900, align: 'center' });
+    } else {
+      shadowed(g, size * .3, size * .12, () => box(g, -wide / 2, -high / 2, wide, high, size * .2, CREAM));
+      g.strokeStyle = RED; g.lineWidth = size * .1; g.strokeRect(-wide / 2 + size * .14, -high / 2 + size * .14, wide - size * .28, high - size * .28);
+      text(g, words, 0, size * .06, size, RED, { weight: 900, align: 'center' });
+    }
+  });
+}
 function stamp(g, words, x, y, size, k) {
   if (k <= 0) return;
-  const score = /^\d+\/\d+$/.test(words), scale = 1 + 1.4 * (1 - settle(k));
-  g.save(); g.translate(x, y); g.rotate(score ? .12 : -.14); g.scale(scale, scale); g.globalAlpha = clamp(k * 3);
-  font(g, size, 900);
-  const wide = g.measureText(words).width + size, high = size * 1.55;
-  if (score) {
-    const r = wide * .62;
-    shadowed(g, size * .4, size * .15, () => { g.fillStyle = CREAM; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); });
-    g.fillStyle = MARIGOLD; g.beginPath(); g.arc(0, 0, r * .88, 0, 7); g.fill();
-    text(g, words, 0, size * .06, size, MAROON, { weight: 900, align: 'center' });
-  } else {
-    shadowed(g, size * .3, size * .12, () => box(g, -wide / 2, -high / 2, wide, high, size * .2, CREAM));
-    g.strokeStyle = RED; g.lineWidth = size * .1; g.strokeRect(-wide / 2 + size * .14, -high / 2 + size * .14, wide - size * .28, high - size * .28);
-    text(g, words, 0, size * .06, size, RED, { weight: 900, align: 'center' });
-  }
+  const art = stampArt(words, size), scale = 1 + 1.4 * (1 - settle(k));
+  g.save(); g.translate(x, y); g.rotate(/^\d/.test(words) && words.includes('/') ? .12 : -.14); g.scale(scale, scale); g.globalAlpha = clamp(k * 3);
+  g.drawImage(art, -art.width / 2, -art.height / 2);
   g.restore();
 }
 const stampNow = (s, after) => clamp((s.f.beatT - (s.f.big.stamp.fresh ? after : 0)) / .35);
@@ -283,10 +297,9 @@ function live(g, s) {
 
   const talking = b.talking === who.id, programme = programmeFor(b.show);
   const size = (s.wide ? 26 : 18) * px;
-  const over = layer(`field-top ${b.id} ${w}x${s.h} ${b.title}`, w, s.h, c => {
+  const x = (s.wide ? 24 : 12) * px;
+  const over = layer(`field-top ${b.id} ${w}x${s.h} ${b.title}`, w, top + size * 4, c => {
     shade(c, 0, 0, w, top + size * 4, 'rgba(20,12,40,.72)', 'rgba(20,12,40,0)');
-    shade(c, 0, floor - high * .34, w, high * .34, 'rgba(20,12,40,0)', 'rgba(20,12,40,.82)');
-    const x = (s.wide ? 24 : 12) * px;
     let y = top;
     const first = tag(c, '      LIVE', x, y, size, RED);
     c.fillStyle = CREAM; c.beginPath(); c.arc(x + size, y + size * .88, size * .26, 0, 7); c.fill();
@@ -295,6 +308,8 @@ function live(g, s) {
     tag(c, b.title, x, y, size * .9, programme?.accent, programme?.ink);
   });
   g.drawImage(over, 0, 0);
+  const under = layer(`field-under ${w}x${Math.round(high)}`, w, high * .34, c => shade(c, 0, 0, w, high * .34, 'rgba(20,12,40,0)', 'rgba(20,12,40,.82)'));
+  g.drawImage(under, 0, Math.round(floor - high * .34));
 
   // The reporter, from the waist up, with the channel's microphone.
   const tall = Math.min(high * (s.wide ? .86 : .6), w * (s.wide ? .5 : 1) * .92), rows = 82;
@@ -327,7 +342,13 @@ function live(g, s) {
 function microphone(g, x, y, unit, id) {
   // Sprite rows are counted from the top of the cut, which starts just above the hair.
   const size = LOOK[id].size ?? 0, neck = size * 2 + 9 + 40 - (size * 2 + 3);
+  const art = layer(`mic ${id} ${Math.round(unit * 100)}`, unit * 26, unit * 44, c => microphoneArt(c, unit, id));
   g.save(); g.translate(x + 9 * unit, y + (neck + 15) * unit); g.rotate(-.22);
+  g.drawImage(art, -13 * unit, -27 * unit);
+  g.restore();
+}
+function microphoneArt(g, unit, id) {
+  g.translate(13 * unit, 27 * unit);
   const rect = (dx, dy, ww, hh, fill, r = 0) => box(g, dx * unit, dy * unit, ww * unit, hh * unit, r * unit, fill);
   shadowed(g, unit * 3, unit, () => rect(-2, -9, 4, 19, '#4a4258', 1.6));
   rect(-6, -10, 12, 9, MARIGOLD, 1.2);
@@ -339,7 +360,6 @@ function microphone(g, x, y, unit, id) {
   g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.arc(-2.4 * unit, -17.6 * unit, 1.3 * unit, 0, 7); g.fill();
   // Their fingers.
   for (let k = 0; k < 3; k++) rect(-4, .6 + k * 2.6, 8, 2.3, LOOK[id].skin, 1.1);
-  g.restore();
 }
 // He is sitting right behind me.
 function behind(g, s, x, floor, tall) {
@@ -348,12 +368,17 @@ function behind(g, s, x, floor, tall) {
   stand(g, id, x, floor - high * .14 + lift, high, 82, { pose: 'stand', frame: 0 });
   // His newspaper, held up to just under his eyes: it has been read all day.
   const top = floor - high * 1.14 + lift + unit * 39, wide = unit * 52, left = x - wide * .48;
+  const paper = layer(`paper ${Math.round(unit * 100)}`, wide * 1.3, unit * 56, c => newspaper(c, wide, unit));
   g.save(); g.translate(left + wide / 2, top); g.rotate(.05);
+  g.drawImage(paper, -paper.width / 2, -unit * 4);
+  g.restore();
+}
+function newspaper(g, wide, unit) {
+  g.translate(wide * .65, unit * 4);
   shadowed(g, unit * 3, unit, () => { g.fillStyle = '#efe6d2'; g.fillRect(-wide / 2, 0, wide, unit * 46); });
   text(g, 'THE TIMES', 0, unit * 5.5, unit * 6.4, '#241c20', { weight: 900, align: 'center' });
   g.fillStyle = '#3a3034'; g.fillRect(-wide * .44, unit * 10, wide * .88, unit * .7);
   for (let col = 0; col < 2; col++) for (let row = 0; row < 11; row++) g.fillRect(-wide * .44 + col * wide * .47, unit * (13 + row * 2.8), wide * (.4 - (row % 3) * .03), unit * 1);
-  g.restore();
 }
 
 // ---- the teases ----
@@ -494,10 +519,7 @@ function printArt(s, print, wide, high) {
 const LAND = [[-1, -.8, -.085], [1, -.25, .065], [-.75, .5, -.045], [.45, .85, .038]];
 function round(g, s) {
   const { w, f, px, top, bottom } = s, b = f.big, high = bottom - top;
-  const art = layer(`table ${w}x${s.h}`, w, s.h, c => { table(c, w, bottom); c.fillStyle = NIGHT; c.fillRect(0, bottom, w, s.h - bottom); });
-  g.drawImage(art, 0, 0);
   const head = (s.wide ? 24 : 18) * px;
-  tag(g, b.title, (s.wide ? 24 : 12) * px, top, head, MAROON);
   const r = s.wide ? Math.min(high * .15, 92 * px) : Math.min(w * .12, 58 * px);
   const skip = s.wide ? head * 2.4 : r * 2.5;
   const room = high - skip;
@@ -505,19 +527,26 @@ function round(g, s) {
   const tall = s.wide ? wide / 1.18 : wide / 1.08;
   const spreadX = Math.max(0, (w - wide) / 2 - (s.wide ? r * 2.2 : 14 * px)), spreadY = Math.max(0, (room - tall) / 2 - 10 * px);
   const cx = w / 2, cy = top + skip + room / 2;
-  let photo;
-  b.prints.forEach((print, i) => {
-    const [dx, dy, turn] = LAND[i % LAND.length], newest = i === b.prints.length - 1;
-    const k = !newest || s.still ? 1 : out(f.beatT / .42);
-    const x = cx + dx * spreadX * .8, y = cy + dy * spreadY * .8;
-    const sheet = printArt(s, print, wide, tall);
-    g.save(); g.translate(Math.round(x), Math.round(y - (1 - k) * high * .5)); g.rotate(turn + (1 - k) * .4); g.scale(1 + (1 - k) * .3, 1 + (1 - k) * .3);
-    g.drawImage(sheet, -sheet.width / 2, -sheet.height / 2);
+  const place = i => { const [dx, dy, turn] = LAND[i % LAND.length]; return { x: cx + dx * spreadX * .8, y: cy + dy * spreadY * .8, turn }; };
+  const put = (c, i, k, dim) => {
+    const { x, y, turn } = place(i), sheet = printArt(s, b.prints[i], wide, tall);
+    c.save(); c.translate(Math.round(x), Math.round(y - (1 - k) * high * .5)); c.rotate(turn + (1 - k) * .4); c.scale(1 + (1 - k) * .3, 1 + (1 - k) * .3);
+    c.drawImage(sheet, -sheet.width / 2, -sheet.height / 2);
     // The older prints are dimmed, so the eye goes to the one being told.
-    if (!newest) { g.fillStyle = 'rgba(30,12,10,.34)'; g.fillRect(-wide / 2, -tall / 2, wide, tall); }
-    g.restore();
-    if (newest) photo = { x: x - wide / 2, y: y - tall / 2, w: wide, h: tall };
+    if (dim) { c.fillStyle = 'rgba(30,12,10,.34)'; c.fillRect(-wide / 2, -tall / 2, wide, tall); }
+    c.restore();
+  };
+  // The table with the first `n` prints lying on it, the last of them bright if `lit`.
+  const pile = (n, lit) => layer(`table ${w}x${s.h} ${n} ${lit} ${b.prints.slice(0, n).map(p => `${p.photo}${Boolean(img(p.photo))}`)}`, w, s.h, c => {
+    table(c, w, bottom);
+    for (let i = 0; i < n; i++) put(c, i, 1, !(lit && i === n - 1));
+    c.fillStyle = NIGHT; c.fillRect(0, bottom, w, s.h - bottom);
+    tag(c, b.title, (s.wide ? 24 : 12) * px, top, head, MAROON);
   });
+  const count = b.prints.length, k = s.still ? 1 : out(f.beatT / .42);
+  g.drawImage(k < 1 ? pile(count - 1, false) : pile(count, true), 0, 0);
+  if (k < 1) put(g, count - 1, k, false);
+  const last = place(count - 1), photo = { x: last.x - wide / 2, y: last.y - tall / 2, w: wide, h: tall };
   // Tara at the edge of the table.
   window_(g, w - r * 1.5, s.wide ? bottom - r * 1.5 : top + r * 1.15, r, s.t, b.talking === 'tara', s.still);
   bug(g, s, s.t);
