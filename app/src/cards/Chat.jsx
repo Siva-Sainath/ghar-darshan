@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { send, post, updatesOf, storyFor, membersOf, sayYes, keepOff, whoIs, borrowSeat, director, nameOf, familyNow, audienceOf } from '../state/store.js';
+import { cameIn, send, post, updatesOf, storyFor, membersOf, sayYes, keepOff, whoIs, borrowSeat, director, nameOf, familyNow, audienceOf } from '../state/store.js';
 import { isShared } from '../state/sync.js';
 import { concerned, blocked, mayAir } from '../core/bulletin.js';
 import { consentOf } from '../state/store.js';
@@ -150,6 +150,7 @@ export default function Chat({ state, app }) {
                 {m.clip && <audio controls src={m.clip} />}
                 {m.text && <p>{m.text}</p>}
                 {story && <button type="button" className="tv-tag" aria-expanded={why === m.id} onClick={() => setWhy(why === m.id ? null : m.id)}><Icon name="tv" size={24} />On the family TV</button>}
+                {story && m.by !== state.viewer && isShared() && cameIn(state, story) && <button type="button" className="btn small" onClick={() => app.open('answer', { story: story.id, to: m.by })}>Answer them</button>}
                 {why === m.id && <ul className="why">{reasons(m).map((r, i) => <li key={i}>{r}</li>)}</ul>}
               </div>
             </li>

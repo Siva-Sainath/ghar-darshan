@@ -26,7 +26,7 @@ const KEY = 'ghar-darshan-v3';
 // The things in the house everyone shares; other tabs on this device see them change.
 const SHARED = 'ghar-shared-v1';
 const MINE = ['viewer', 'seat', 'room', 'sent', 'arrived', 'results', 'yes', 'off', 'prefs', 'silent', 'way', 'heard', 'needs', 'greeted', 'look', 'notify', 'visited', 'noticed', 'asked', 'seenPics', 'held', 'settled'];
-const OURS = ['decor', 'diyas', 'notes', 'gifts', 'reactions', 'memories', 'here', 'recipes', 'sat', 'moti', 'pictures', 'pranks', 'noPranks', 'read', 'eggs'];
+const OURS = ['decor', 'diyas', 'notes', 'gifts', 'reactions', 'memories', 'here', 'recipes', 'sat', 'moti', 'pictures', 'pranks', 'noPranks', 'read', 'eggs', 'replies'];
 // The Raichands keep the names these were first saved under.
 const under = (key, family) => (family === 'raichand' ? key : `${key}:${family}`);
 
@@ -38,7 +38,7 @@ function load(id, own) {
   const f = familyOf(id, own);
   const start = {
     viewer: f.you, seat: null, room: [], sent: [], arrived: [], results: {}, yes: f.yes, off: [], prefs: {}, silent: [], way: {}, heard: [], needs: {}, greeted: [], look: {}, notify: {}, visited: [], noticed: [], asked: false, seenPics: [], held: [], settled: [],
-    decor: f.decor, diyas: f.diyas, notes: [], gifts: [], reactions: [], memories: [], here: {}, recipes: [], sat: {}, moti: [], pictures: f.pictures ?? [], pranks: f.pranks ?? [], noPranks: [], read: {}, eggs: [],
+    decor: f.decor, diyas: f.diyas, notes: [], gifts: [], reactions: [], memories: [], here: {}, recipes: [], sat: {}, moti: [], pictures: f.pictures ?? [], pranks: f.pranks ?? [], noPranks: [], read: {}, eggs: [], replies: [],
   };
   const saved = { ...start, ...pick(read(under(KEY, f.key)), MINE), ...pick(read(under(SHARED, f.key)), OURS) };
   return f.people.some(p => p.id === saved.viewer) ? saved : { ...saved, viewer: f.you };
@@ -308,7 +308,7 @@ export function arrive(things, me) {
   const name = id => family.people.find(p => p.id === id)?.name ?? 'Family';
   const mark = { received: true, remote: true };
   set(s => {
-    let { pictures, sent, results, read, notes, reactions: answers, pranks, yes, arrived, held, settled } = s;
+    let { pictures, sent, results, read, notes, reactions: answers, pranks, yes, arrived, held, settled, replies } = s;
     // Pictures first, so a story in the same page finds the picture it was made from.
     for (const t of [...things].sort((a, b) => (b.kind === 'picture') - (a.kind === 'picture'))) {
       const b = t.body, by = t.by, own = String(b.id ?? t.id).replace(/^m-/, '');
@@ -346,6 +346,9 @@ export function arrive(things, me) {
         held = keepWaiting(held, settled, t, me);
       } else if (t.kind === 'note') {
         notes = put(notes, { id: b.id ?? t.id, at: t.at, from: by, to: t.to ?? 'all', text: b.text ?? '', clip: b.clip, seconds: b.seconds, room: b.room, private: b.private, thanked: false, about: b.about, ask: b.ask, ...mark });
+      } else if (t.kind === 'reply' && t.to) {
+        // An answer from one person to one other. It is theirs to hear, and never goes on a TV.
+        if (!replies.some(r => r.id === t.id && r.from === by)) replies = [...replies, { id: t.id, storyId: b.storyId, from: by, to: t.to, text: b.text ?? '', clip: b.clip, seconds: b.seconds, at: t.at, ...mark }].slice(-60);
       } else if (t.kind === 'react') {
         const picture = pictures.find(p => p.id === b.storyId || `m-${p.id}` === b.storyId);
         if (picture && (b.kind === 'heard' || PICTURE_ANSWERS.includes(b.kind))) {
@@ -363,13 +366,20 @@ export function arrive(things, me) {
       }
     }
     pictures = [...pictures].sort((a, b) => b.at - a.at).slice(0, KEEP_PICTURES);
-    return { pictures, sent, results, read, notes, reactions: answers, pranks, yes, arrived, held };
+    return { pictures, sent, results, read, notes, reactions: answers, pranks, yes, arrived, held, replies };
   });
   return fresh;
 }
 // The sender has chosen what to do with something that was waiting: it never comes back.
 export const settle = id => set(s => chosen(s.held, s.settled, id));
 export const addNote = note => set(s => ({ notes: [...s.notes, { id: stamp(), at: Date.now(), from: s.viewer, ...note }] }));
+// One answer each way about one story: the id says which, so it can only be sent once.
+export const addReply = (storyId, to, said) => set(s => {
+  const id = `re:${storyId}:${s.viewer}:${to}`;
+  return s.replies.some(r => r.id === id) ? {} : { replies: [...s.replies, { id, storyId, from: s.viewer, to, at: Date.now(), ...said }].slice(-60) };
+});
+// News that came from somebody else's phone, which can be answered.
+export const cameIn = (s, story) => Boolean(story) && (Boolean(story.remote) || s.sent.some(m => m.storyId === story.id && m.remote));
 export const lightDiya = id => set(s => ({ diyas: [...new Set([...s.diyas, id])] }));
 // A thank you goes back the same way, to the one person.
 export function thankNote(note) {

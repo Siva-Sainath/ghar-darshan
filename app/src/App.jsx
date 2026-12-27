@@ -597,16 +597,36 @@ export default function App() {
     });
   }, [state.viewer, card, entered]);
 
-  // Someone sent love, or a chappal, for your news.
-  const sentYou = entered && !card && !state.quiet ? answersForYou(storiesOf(state), state.reactions, state.viewer, state.heard) : null;
+  // Somebody has answered your news, with words or their own voice. Not said over the big show.
+  const inShow = () => director.get().special && !['off', 'idle'].includes(director.get().at);
+  const replied = state.replies.filter(r => r.received && r.to === state.viewer && !state.heard.includes(r.id)).at(-1);
+  useEffect(() => {
+    if (!replied || !entered || inShow() || (card && card.name !== 'tv')) return;
+    set({ heard: [...get().heard, ...state.replies.filter(r => r.received && r.to === state.viewer && r.storyId === replied.storyId && r.from === replied.from).map(r => r.id)] });
+    voice.cue('ping');
+    say(`${nameOf(replied.from)} answered you.`, {
+      label: replied.clip ? 'Hear it' : 'Read it',
+      run: () => {
+        open('answer', { story: replied.storyId, to: replied.from });
+        if (!replied.clip) return;
+        voice.unlock();
+        talk.current?.abort(); talk.current = new AbortController();
+        voice.say({ clip: replied.clip, seconds: replied.seconds, text: replied.text, role: replied.from }, talk.current.signal);
+      },
+    });
+  }, [replied?.id, entered, card?.name]);
+
+  // Someone sent love, or a chappal, for your news. From another phone it is said at once, even over the news.
+  const forYou = entered && !state.quiet ? answersForYou(storiesOf(state), state.reactions, state.viewer, state.heard) : null;
+  const sentYou = forYou && (!card || (forYou.last.remote && card.name === 'tv' && !inShow())) ? forYou : null;
   useEffect(() => {
     if (!sentYou) return;
     const t = setTimeout(() => {
       const { last, story, others, ids } = sentYou;
       set({ heard: [...get().heard, ...ids] });
       voice.cue(last.kind);
-      say(`${nameOf(last.from)}${others ? ` and ${others} more` : ''} ${reactions.did[last.kind]} your news: ${story.headline}`, { label: `Call ${nameOf(last.from)}`, run: () => open('person', { person: last.from }) });
-    }, 3500);
+      say(`${nameOf(last.from)}${others ? ` and ${others} more` : ''} ${(last.remote && !others && reactions.toYou[last.kind]) || reactions.did[last.kind]} your news: ${story.headline}`, { label: `Call ${nameOf(last.from)}`, run: () => open('person', { person: last.from }) });
+    }, sentYou.last.remote ? 300 : 3500);
     return () => clearTimeout(t);
   }, [sentYou?.last.id]);
 

@@ -116,6 +116,8 @@ export function check(thing, people, known) {
   // A wave is from one person to one other.
   if (kind === 'wave' && (!member(to) || to === by)) return no('bad thing');
   if (kept.private && !to) return no('bad thing');
+  // An answer to one person goes to the teller, or to somebody who can see the story: never to the one it hides from.
+  if (kind === 'reply' && to && target && to !== target.by && !visibleTo({ by: target.by, to: target.to, about: target.about, kind: 'story' }, to)) return no('no such story');
 
   // Who it is about: what the phone says, joined with everyone its words name. A phone can add to this, never take away.
   if (thing.about !== undefined && !Array.isArray(thing.about)) return no('bad thing');

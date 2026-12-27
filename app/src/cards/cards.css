@@ -141,3 +141,11 @@
 .ending .btn.main { width: min(460px, 100%); min-height: 58px; font-size: 22px; }
 .ending-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .ending-more .btn { min-height: 46px; padding: 2px 14px; font-size: 16px; }
+
+.answers { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.answers li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; background: rgb(255 255 255 / .6); border-radius: 18px; }
+.answers li > div { display: grid; gap: 6px; flex: 1; min-width: 0; }
+.answers p { margin: 0; overflow-wrap: anywhere; }
+.answers audio { width: 100%; height: 44px; }
+.answer { display: flex; flex-direction: column; gap: 12px; }
+.answer > * { flex: none; }

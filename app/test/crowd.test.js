@@ -104,6 +104,16 @@ test('12 families of 6 phones talk at once: nothing is lost, doubled or heard ne
       assert.deepEqual(out.waves, mates(p).filter(q => next(q) === p).map(q => q.id));
     }
 
+    // Everybody tells one thing and answers the one before them. An answer reaches the two of them and nobody else.
+    const before = p => mates(p)[(mates(p).indexOf(p) + 5) % 6];
+    await Promise.all(phones.map(p => ask({ op: 'add', key: p.key, thing: { id: `news-${p.id}`, kind: 'story', body: { id: `news-${p.id}`, headline: 'The tulsi has new leaves', anchor: 'The tulsi has new leaves' } } })));
+    const answered = await Promise.all(phones.map(p => { const to = before(p).id; return ask({ op: 'add', key: p.key, thing: { id: `re-${to}`, kind: 'reply', to, body: { id: `re-${to}`, storyId: `news-${to}`, text: `home ${p.n} answer from ${p.id}` } } }); }));
+    assert.ok(answered.every(a => a.status === 200), JSON.stringify(answered.find(a => a.status !== 200)));
+    for (const p of phones) {
+      const out = await ask({ op: 'since', key: p.key, after: p.after });
+      assert.deepEqual(out.things.filter(t => t.kind === 'reply').map(t => t.body.text).sort(), [p, next(p)].map(q => `home ${p.n} answer from ${q.id}`).sort(), `home ${p.n}, ${p.id}: answers`);
+    }
+
     // Each home knows its own six are in, and only its own.
     for (const p of phones) {
       const who = await ask({ op: 'since', key: p.key, after: p.after, who: true });

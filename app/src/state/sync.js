@@ -142,6 +142,7 @@ function outgoing(s, me) {
     const body = only({ ...n, about: typeof n.about === 'string' ? n.about : undefined, ask: n.ask === true ? true : undefined }, ['id', 'text', 'clip', 'seconds', 'room', 'private', 'about', 'ask']);
     withClip(n.id, n.at, 'note', other(n.to) ? n.to : undefined, body);
   }
+  for (const r of s.replies) if (r.from === me && !r.received) add(r.id, r.at, { kind: 'reply', to: r.to, body: only(r, ['id', 'storyId', 'text', 'clip', 'seconds']) });
   for (const r of s.reactions) if (r.from === me && !r.received) add(r.id, undefined, { kind: 'react', body: only(r, ['id', 'storyId', 'kind']) });
   for (const p of s.pranks) {
     if (samples.has(p.id) || p.id.startsWith('hello-')) continue;

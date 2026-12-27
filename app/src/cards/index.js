@@ -19,6 +19,7 @@ import Moti from './Moti.jsx';
 import Pictures, { NewPicture } from './Pictures.jsx';
 import Prank from './Prank.jsx';
 import Say from './Say.jsx';
+import Answer from './Answer.jsx';
 import Invite from './Invite.jsx';
 import PooCall from './PooCall.jsx';
 import Anywhere from './Anywhere.jsx';
@@ -48,6 +49,7 @@ export const CARDS = {
   picture: { title: card => (card.about === 'moti' ? 'News about Moti' : 'Share a picture'), small: true, Body: NewPicture },
   prank: { title: 'Play a prank', Body: Prank },
   say: { title: 'Tell the family', Body: Say },
+  answer: { title: card => `Answer ${nameOf(card.to)}`, small: true, Body: Answer },
   invite: { title: 'Bring your family in', Body: Invite },
   anywhere: { title: 'Send news from anywhere', Body: Anywhere },
   moti: { title: 'Moti', small: true, Body: Moti },

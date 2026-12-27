@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { useShow } from './OnAir.jsx';
-import { react, voice, answersIn, nameOf } from '../state/store.js';
+import { react, voice, answersIn, nameOf, cameIn } from '../state/store.js';
+import { isShared } from '../state/sync.js';
+import Icon from './Icon.jsx';
 import { quickKinds, whoAnswered } from '../core/family.js';
 import reactions from '../data/reactions.json';
 import Face from './Face.jsx';
 import Sticker from './Sticker.jsx';
 
 // One tap while a story plays: the thing flies up the screen, and it is kept for the person whose news it is.
-export default function Cheers({ state, mark, onMark }) {
+export default function Cheers({ state, mark, onMark, onAnswer }) {
   const show = useShow(), { story } = show;
   const [flying, setFlying] = useState([]);
   const count = useRef(0), shown = useRef(null);
@@ -39,6 +41,10 @@ export default function Cheers({ state, mark, onMark }) {
               </button>
             );
           })}
+          {/* Somebody at another phone told this, so there is a person to answer. */}
+          {isShared() && story.by !== state.viewer && cameIn(state, story) && (
+            <button type="button" aria-label="Answer them" onClick={() => onAnswer(story)}><Icon name="mic" size={30} /><span>Answer</span></button>
+          )}
         </div>
       )}
     </>

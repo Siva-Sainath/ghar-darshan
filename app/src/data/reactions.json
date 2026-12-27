@@ -32,6 +32,11 @@
   "tease": "joked about it",
   "fuss": "said, eat first!"
  },
+ "toYou": {
+  "love": "sent you love for",
+  "proud": "sent you a laddoo for",
+  "hug": "sent you a hug for"
+ },
  "did": {
   "love": "sent love for",
   "laugh": "laughed at",

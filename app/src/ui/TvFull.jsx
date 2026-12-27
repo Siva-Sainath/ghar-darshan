@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Picture, Caption, useShow } from './OnAir.jsx';
-import { director, voice, get, set, borrowSeat, returnSeat, storiesOf, membersOf, consentOf, familyNow, nameOf, watchAgain, watchBigShow, askedTongue } from '../state/store.js';
+import { director, voice, get, set, borrowSeat, returnSeat, storiesOf, membersOf, consentOf, familyNow, nameOf, watchAgain, watchBigShow, askedTongue, cameIn } from '../state/store.js';
 import { endingFor, PEEK } from '../core/ending.js';
 import { readDraft } from '../state/saying.js';
 import YourTurn from './YourTurn.jsx';
@@ -14,7 +14,9 @@ import { htmlLang, showTongue } from '../core/showtongues.js';
 import { TONGUES } from '../core/tongues.js';
 import ColdOpen from './ColdOpen.jsx';
 import { TUNE_MS } from '../core/coldopen.js';
-import { useHome, askReady } from '../state/sync.js';
+import { useHome, askReady, isShared } from '../state/sync.js';
+import Card from './Card.jsx';
+import Answer from '../cards/Answer.jsx';
 import '../tv.css';
 import '../cards/cards.css';
 
@@ -65,6 +67,16 @@ export default function TvFull({ state, app, handed, cold, mark, onMark, more, o
     director.play(aired, { last: true });
   }
   const say = <button type="button" className={elder ? 'btn small' : 'btn primary main'} onClick={onTell}><Icon name="mic" size={24} />Now you say something</button>;
+  // Answering somebody over the news: the broadcast waits where it is, and carries on when the panel is closed.
+  const [answering, setAnswering] = useState(null);
+  useEffect(() => {
+    if (!answering) return;
+    voice.hold();
+    return () => voice.release();
+  }, [answering]);
+  const answer = story => setAnswering({ story: story.id, to: story.by });
+  const answerAired = aired && isShared() && aired.by !== state.viewer && cameIn(state, aired)
+    ? <button type="button" className="btn small" onClick={() => answer(aired)}>Answer {nameOf(aired.by)}</button> : null;
   const words = useRef(null), [foot, setFoot] = useState(0);
   useLayoutEffect(() => {
     const watch = new ResizeObserver(() => setFoot(words.current?.offsetHeight ?? 0));
@@ -113,10 +125,11 @@ export default function TvFull({ state, app, handed, cold, mark, onMark, more, o
       <Picture state={state} mark={mark} foot={foot} side={innerWidth < 760 ? 82 : 110} head={innerHeight <= 500 ? 56 : 72} />
       <ColdOpen state={state} />
       <TuneIn key={tuned} ms={cold && !tuned ? TUNE_MS : undefined} />
-      <Cheers state={state} mark={mark} onMark={onMark} />
+      <Cheers state={state} mark={mark} onMark={onMark} onAnswer={answer} />
       {/* What Next leads to, for someone who cannot see the dots. */}
       <p className="sr-only" id="up-next" aria-live="polite">{!over && show.outline ? `Next: ${onward}` : ''}</p>
       {show.turn && <YourTurn state={state} app={app} handed={handed} />}
+      {answering && <div className="home-sheet"><Card title={`Answer ${nameOf(answering.to)}`} onHome={() => setAnswering(null)}><Answer state={state} card={answering} /></Card></div>}
       <div className="tvwords" ref={words}>
         {!over && <Dots show={show} />}
         {ending ? (
@@ -136,6 +149,7 @@ export default function TvFull({ state, app, handed, cold, mark, onMark, more, o
             {elder ? <button type="button" className="btn primary main" onClick={retune}>Hear it as {elder.name}</button> : say}
             <div className="ending-more">
               {elder && say}
+              {answerAired}
               <button type="button" className="btn small" onClick={watchAgain}><Icon name="play" size={24} />Watch again</button>
               <button type="button" className="btn small" onClick={onPaper}>Read the paper</button>
               {call && <button type="button" className="btn small" onClick={() => onCall(call)}><Icon name="phone" size={24} />Call {nameOf(call)}</button>}

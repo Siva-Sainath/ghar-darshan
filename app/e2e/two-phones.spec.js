@@ -594,3 +594,59 @@ test('two at home see each other, and wave', async ({ browser }, info) => {
   expect([...rahul.errors, ...dadi.errors]).toEqual([]);
   for (const p of [rahul, dadi]) await p.context.close();
 });
+
+test('news answered: a laddoo at once, a voice back, and one answer the other way', async ({ browser }, info) => {
+  test.setTimeout(240_000);
+  const store = redis(), handle = homeApi({ env: ENV, send: store.send });
+  const { rahul, dadi, join } = await twoAtHome(browser, info, handle);
+  await join();
+  const maa = await phone(browser, info, handle);
+  const { keys } = (await rahul.kept()).homes.raichand;
+  await maa.page.goto(inviteLink(info.project.use.baseURL, { family: 'raichand', as: 'nandini', key: keys.nandini }));
+  await maa.click(/^Come in as/);
+  await dadi.menu(/^News$/);
+  await expect(dadi.page.getByRole('group', { name: 'Answer this story' })).toBeVisible({ timeout: 45_000 });
+  // Nothing sample can be answered: there is nobody at another phone who told it.
+  await expect(dadi.button('Answer them')).toHaveCount(0);
+
+  await rahul.settings(/^Updates/);
+  await say(rahul, 'I finished my first marathon today.', store);
+  await rahul.click(/^Close/);
+  await expect(dadi.button('Answer them')).toBeVisible({ timeout: 20_000 });
+  await dadi.click(/^Laddoo/);
+  await expect(rahul.page.getByText(/Dadi sent you a laddoo for your news/)).toBeVisible({ timeout: 8000 });
+  await expect(rahul.button(/^Call Dadi/)).toBeVisible();
+  await shot(rahul, info, 'f2-laddoo');
+
+  // Dadi answers over the news, in her own voice.
+  await dadi.click('Answer them');
+  await expect(dadi.page.getByRole('dialog', { name: 'Answer Rahul' })).toBeVisible();
+  await dadi.click(/^Say it/);
+  await dadi.page.waitForTimeout(1600);
+  await dadi.click(/^Stop \(/);
+  await expect(dadi.page.getByText('Sent. Only Rahul gets your answer.')).toBeVisible();
+  await dadi.page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  await expect(rahul.page.getByText('Dadi answered you.')).toBeVisible({ timeout: 12_000 });
+  await rahul.click(/^Hear it/);
+  const sheet = rahul.page.getByRole('dialog', { name: 'Answer Dadi' });
+  await expect(sheet).toContainText('About this news');
+  await expect(sheet.locator('audio')).toHaveAttribute('src', /^data:audio\//);
+  await accessible(rahul, '.card');
+  await shot(rahul, info, 'f2-voice-reply');
+
+  // And may answer back, once.
+  await sheet.getByRole('textbox', { name: 'Your answer' }).fill('Thank you, Dadi.');
+  await sheet.getByRole('button', { name: 'Send' }).click();
+  await expect(sheet.getByText('Sent. Only Dadi gets your answer.')).toBeVisible();
+  await expect(sheet.getByRole('textbox')).toHaveCount(0);
+  await expect(dadi.page.getByText('Rahul answered you.').first()).toBeVisible({ timeout: 20_000 });
+  await dadi.click(/^Read it/);
+  await expect(dadi.page.getByRole('dialog', { name: 'Answer Rahul' })).toContainText('Thank you, Dadi.');
+  await expect(dadi.page.getByRole('dialog').getByRole('textbox')).toHaveCount(0);
+
+  // Maa was there all along and got neither answer.
+  await expect.poll(() => maa.answers.join('\n').includes('marathon'), { timeout: 15_000 }).toBe(true);
+  expect(maa.answers.join('\n')).not.toContain('"reply"');
+  expect([...rahul.errors, ...dadi.errors, ...maa.errors]).toEqual([]);
+  for (const p of [rahul, dadi, maa]) await p.context.close();
+});
