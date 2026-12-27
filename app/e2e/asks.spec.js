@@ -1,6 +1,7 @@
 // What the family gets is only ever what was chosen, and every screen fits and speaks plainly.
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
+import { inviteLink } from '../src/core/invite.js';
 
 const button = (page, name) => page.getByRole('button', { name }).first();
 const BLOOD = 'my blood test came back and the doctor says I have diabetes';
@@ -188,4 +189,12 @@ test('asked to remind, it says it can’t, and offers a call or a calendar file'
   const [download] = await Promise.all([page.waitForEvent('download'), card.getByRole('link', { name: 'Add to my calendar' }).click()]);
   expect(download.suggestedFilename()).toBe('call-dadi.ics');
   expect(readFileSync(await download.path(), 'utf8')).toContain('SUMMARY:Call Dadi');
+});
+
+test('somebody invited sees their own family’s house behind the welcome, not the Raichands’', async ({ page }) => {
+  const told = { name: 'The Sharmas', home: 'mumbai', city: 'Pune', you: { name: 'Asha', sex: 'f', city: 'Pune' }, people: [{ id: 'p1', name: 'Ramesh', is: 'father', sex: 'm', city: 'Delhi' }, { id: 'p2', name: 'Sunita', is: 'mother', sex: 'f', city: 'Delhi' }] };
+  await page.goto('/' + inviteLink('', { family: 'own', own: { fid: 'abc', told }, as: 'p1' }).slice(1));
+  await expect(page.getByText('Ramesh, your family is here. The Sharmas.')).toBeVisible();
+  await expect(page.locator('.spot.person .tag').filter({ hasText: 'Sunita' })).toHaveCount(1);
+  await expect(page.locator('.spot.person .tag').filter({ hasText: /^(Yash|Anjali|Dadi)$/ })).toHaveCount(0);
 });

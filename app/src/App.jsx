@@ -26,6 +26,7 @@ import { ROOM_NAMES, beside, QUIRKS } from './iso/rooms.js';
 import { firstView } from './iso/draw.js';
 import { picturesFor, waitingPrank, prankNews, newFor, makePrank, PRANKS } from './core/share.js';
 import { readInvite } from './core/invite.js';
+import { familyOf } from './core/families.js';
 import { askReady, useHome, homeNow, lightLamp, heardCame, inRoom, heardArrivals, heardWaves, wave } from './state/sync.js';
 import { whoIs } from './ui/OnAir.jsx';
 import Arrival from './ui/Arrival.jsx';
@@ -54,6 +55,7 @@ const HEARING = {
 const OPENS = { tv: 'tv', radio: 'radio', phone: 'picture', photos: 'pictures', clock: 'everyone', stove: 'cook', cups: 'chai', chair: 'chai', voicenote: 'chai', moti: 'moti', bowl: 'moti', ball: 'moti', petphoto: 'moti' };
 const ROOM_OF = { cook: 'kitchen', jar: 'kitchen', chai: 'chai', memory: 'archive', moti: 'pets' };
 const HERE = { bedroom: 'Bedroom. Quiet, someone may be napping.', living: 'Living room. Tap the TV for the news.', chai: 'Evening chai. Sit a while, or pour a cup.', kitchen: 'Kitchen. Look in the jars, or cook something.', archive: 'Memories. Tap a year to go back.', pets: 'Moti’s courtyard. He’s been waiting.' };
+const NONE = [];
 const tidy = words => words.replace(/[.!?]+$/, '');
 const stillWanted = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -423,6 +425,8 @@ export default function App() {
     voice.cue('ping'); voice.unlock();
     setStage(aloud ? 'talkin' : 'welcome');
   }
+  // What the family's one link led to, once the server has said.
+  const [behind, setBehind] = useState(null);
   function enter() {
     // A door bell, then in.
     voice.cue('ping');
@@ -699,6 +703,14 @@ export default function App() {
     return () => clearTimeout(t);
   }, [freshId]);
 
+  // Somebody invited sees their own family's house behind the welcome: its people, its rooms, and nothing of this one's.
+  const visit = stage === 'door' ? behind ?? invite : null;
+  const house = visit ? familyOf(visit.family, visit.own) : family, guest = house.key === family.key ? null : house;
+  const guestCast = () => {
+    const there = whereabouts(guest, guest.people), as = behind ? null : visit.as;
+    return guest.cast(as).map(({ id, member, you }) => ({ id, member, room: there[member]?.room, you, name: guest.people.find(p => p.id === member).name }));
+  };
+  const guestLabel = spot => (spot.kind !== 'person' ? spot.label : !behind && spot.id === visit.as ? 'You' : guest.people.find(p => p.id === spot.id)?.name ?? spot.label);
   const shown = card && CARDS[card.name];
   const app = { open, hear, home: goHome, go, room: at, say, card, fly, chatOpened, closeMore: () => setMore(false), mark: throwIt, taken: () => setHanded(null) };
 
@@ -708,12 +720,12 @@ export default function App() {
   return (
     <>
       {/* Behind the full screen TV the room can be neither tabbed to nor read out. */}
-      <Home away={full} focus={focus} city={family.city} dogs={state.family === 'raichand'} aside={entered && card && card.name !== 'tv' && (shown?.left ? 'left' : 'right')} room={at} homeStyle={state.style ?? family.home} cast={cast} still={state.still || stillWanted()} memories={memories} intro={intro} label={labelOf} onPick={spot => (prank && !prank.found ? found() : pick(spot))} homeRef={home} upside={prank?.kind === 'upside' && !prank.found} photos={wall} />
+      <Home away={full} focus={focus} guest={Boolean(guest)} city={house.city} dogs={house.id === 'raichand'} aside={entered && card && card.name !== 'tv' && (shown?.left ? 'left' : 'right')} room={at} homeStyle={guest ? guest.home : state.style ?? family.home} cast={guest ? guestCast() : cast} still={state.still || stillWanted()} memories={guest ? guest.memories : memories} intro={intro} label={guest ? guestLabel : labelOf} onPick={spot => (prank && !prank.found ? found() : pick(spot))} homeRef={home} upside={prank?.kind === 'upside' && !prank.found} photos={guest ? NONE : wall} />
       {lamps?.all && !full && at === 'living' && <div className="glow" aria-hidden="true" />}
       <ul className="sr-only" aria-label="Who is where">
-        {members.map(m => <li key={m.id}>{m.id === state.viewer ? `${m.name} (you)` : m.name}: {around[m.id] && m.id !== state.viewer ? `here now, ${ROOM_NAMES[around[m.id]]}` : now[m.id]?.doing ?? ROOM_DOING[at]}.</li>)}
+        {!guest && members.map(m => <li key={m.id}>{m.id === state.viewer ? `${m.name} (you)` : m.name}: {around[m.id] && m.id !== state.viewer ? `here now, ${ROOM_NAMES[around[m.id]]}` : now[m.id]?.doing ?? ROOM_DOING[at]}.</li>)}
       </ul>
-      {stage === 'door' && <Arrival boardRef={setCardEl} name={state.greeted.includes(state.viewer) ? me.name : null} onEnter={enter} onNews={() => { voice.cue('ping'); voice.unlock(); welcomed({ room: 'living', then: 'tv', params: { cold: true } }); }} onTalk={() => { voice.cue('ping'); voice.unlock(); setStage('talkin'); }} invite={invite} onJoin={join} onStay={() => { history.replaceState(null, '', location.pathname); setInvite(null); }} />}
+      {stage === 'door' && <Arrival boardRef={setCardEl} name={state.greeted.includes(state.viewer) ? me.name : null} onEnter={enter} onNews={() => { voice.cue('ping'); voice.unlock(); welcomed({ room: 'living', then: 'tv', params: { cold: true } }); }} onTalk={() => { voice.cue('ping'); voice.unlock(); setStage('talkin'); }} invite={invite} onFound={setBehind} onJoin={join} onStay={() => { history.replaceState(null, '', location.pathname); setInvite(null); }} />}
       {stage === 'talkin' && <TalkIn boxRef={setCardEl} known={state.greeted.includes(state.viewer)} onDone={welcomed} onTap={() => setStage('welcome')} />}
       {stage === 'welcome' && <Welcome boxRef={setCardEl} onDone={welcomed} />}
       {entered && (

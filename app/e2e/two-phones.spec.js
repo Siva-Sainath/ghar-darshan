@@ -453,6 +453,9 @@ test('a new family: one link for the group, each says who they are, and news sti
   };
   await join(b, 'Meera');
   await join(c, 'Meera');
+  // Their own house stands behind the question, with nobody from the sample one in it.
+  await expect(b.page.locator('.spot.person .tag').filter({ hasText: /^(Asha|Meera|Suresh|Kavya)$/ }).first()).toBeAttached();
+  await expect(b.page.locator('.spot.person .tag').filter({ hasText: /^(Yash|Anjali|Dadi)$/ })).toHaveCount(0);
   await shot(b, info, 'f1-who');
   await accessible(b, '.board');
   await small(b, info, 'f1-who-small');

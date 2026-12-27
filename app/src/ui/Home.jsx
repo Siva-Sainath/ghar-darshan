@@ -33,7 +33,7 @@ function useCovered() {
 }
 
 // The room that fills the screen, with a real button over everything in it that can be tapped.
-export default function Home({ away, aside, room, homeStyle, cast, still, memories, intro, label, onPick, homeRef, upside, photos = [], city, focus, dogs }) {
+export default function Home({ away, aside, room, homeStyle, cast, still, memories, intro, label, onPick, homeRef, upside, photos = [], city, focus, dogs, guest }) {
   const view = useRef(null), home = useRef(null), dragged = useRef(0);
   const [spots, setSpots] = useState([]);
   const covered = useCovered();
@@ -58,7 +58,7 @@ export default function Home({ away, aside, room, homeStyle, cast, still, memori
   }, [wall, doors.join('|'), still]);
 
   // What is on the news is on the set in the living room too. Under a full screen neither is drawn.
-  useEffect(() => { home.current.rest(covered); return covered ? undefined : livingRoomSet(home, still); }, [still, covered]);
+  useEffect(() => { home.current.rest(covered); return covered ? undefined : livingRoomSet(home, still, guest); }, [still, covered, guest]);
 
   // A drag moves the view on a phone; letting go over a button must not count as a tap.
   const down = e => {
