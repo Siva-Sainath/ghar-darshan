@@ -227,7 +227,8 @@ function phone(g, s) {
   const face = s.wide ? { x: card.x, y: card.y, w: card.w, h: card.h * .63 } : card;
   const big = Math.max(18 * px, Math.min(46 * px, side.w * (s.wide ? .1 : .2)));
   const title = programmeFor(b.show);
-  const art = layer(`phone ${b.id} ${b.photo} ${w}x${s.h} ${theirs}`, w, s.h, c => {
+  // Painted again once the photograph has arrived, or a slow one would never be seen.
+  const art = layer(`phone ${b.id} ${b.photo} ${w}x${s.h} ${theirs} ${Boolean(img(b.photo ?? f.big.photos[0]))}`, w, s.h, c => {
     haveli(c, w, s.h, s.unit, s.head + 2 * px);
     // The photograph, large, in a cream mount.
     shadowed(c, 18 * px, 8 * px, () => box(c, photo.x, photo.y, photo.w, photo.h, 14 * px, CREAM));
