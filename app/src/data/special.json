@@ -31,7 +31,8 @@
       "krish",
       "yash"
      ],
-     "audio": "big-teases-1-6d380f"
+     "audio": "big-teases-1-6d380f",
+     "title": "Laddoos, missing"
     },
     {
      "by": "tara",
@@ -40,7 +41,8 @@
      "people": [
       "poo"
      ],
-     "audio": "big-teases-2-a4d0ec"
+     "audio": "big-teases-2-a4d0ec",
+     "title": "Fourteen lehengas"
     },
     {
      "by": "tara",
@@ -49,7 +51,8 @@
      "people": [
       "anjali"
      ],
-     "audio": "big-teases-3-481a17"
+     "audio": "big-teases-3-481a17",
+     "title": "Ten kilometres"
     },
     {
      "by": "tara",
@@ -58,7 +61,8 @@
      "people": [
       "dadi"
      ],
-     "audio": "big-teases-4-63c902"
+     "audio": "big-teases-4-63c902",
+     "title": "Dada’s letters"
     },
     {
      "by": "tara",
@@ -99,7 +103,8 @@
     {
      "by": "krish",
      "text": "I can’t say. He’s sitting right behind me.",
-     "audio": "big-case-4-b24bad"
+     "audio": "big-case-4-b24bad",
+     "behind": "yash"
     }
    ]
   },
@@ -177,7 +182,11 @@
     {
      "by": "poo",
      "text": "Seven out of ten. I’d give it more, but I’m not in it.",
-     "audio": "big-wardrobe-4-973698"
+     "audio": "big-wardrobe-4-973698",
+     "stamp": {
+      "words": "7/10",
+      "after": 1
+     }
     }
    ]
   },
@@ -216,7 +225,8 @@
       "dadi"
      ],
      "city": "Delhi",
-     "audio": "big-weather-2-d48b67"
+     "audio": "big-weather-2-d48b67",
+     "sky": "sun"
     },
     {
      "by": "tara",
@@ -226,7 +236,8 @@
       "krish"
      ],
      "city": "Delhi",
-     "audio": "big-weather-3-021d13"
+     "audio": "big-weather-3-021d13",
+     "sky": "wind"
     },
     {
      "by": "tara",
@@ -236,7 +247,8 @@
       "rohan"
      ],
      "city": "London",
-     "audio": "big-weather-4-3d8423"
+     "audio": "big-weather-4-3d8423",
+     "sky": "rain"
     }
    ]
   },
@@ -255,7 +267,11 @@
      "text": "Ten kilometres! TEN! And she did it in one piece!",
      "photo": "marathon.jpg",
      "joke": true,
-     "audio": "big-sport-1-7c52ed"
+     "audio": "big-sport-1-7c52ed",
+     "stamp": {
+      "words": "10 KM!",
+      "after": 0.3
+     }
     },
     {
      "by": "anjali",
@@ -311,7 +327,8 @@
      "people": [
       "nandini"
      ],
-     "audio": "big-round-1-99cae4"
+     "audio": "big-round-1-99cae4",
+     "title": "Four dabbas, still out"
     },
     {
      "by": "tara",
@@ -320,7 +337,8 @@
      "people": [
       "rohan"
      ],
-     "audio": "big-round-2-89f94c"
+     "audio": "big-round-2-89f94c",
+     "title": "The fan, reversed"
     },
     {
      "by": "tara",
@@ -329,7 +347,8 @@
      "people": [
       "nandini"
      ],
-     "audio": "big-round-3-606a6d"
+     "audio": "big-round-3-606a6d",
+     "title": "Kheer, under guard"
     },
     {
      "by": "tara",
@@ -338,7 +357,8 @@
      "people": [
       "yash"
      ],
-     "audio": "big-round-4-7e9106"
+     "audio": "big-round-4-7e9106",
+     "title": "Read. All of it."
     }
    ]
   },
@@ -420,7 +440,11 @@
       "by": "krish",
       "text": "Dadu has packed nine laddoos in a box, for Papa, in London. On the form he wrote, machine parts.",
       "photo": "laddoo-box.jpg",
-      "audio": "big-secret-1-520bc1"
+      "audio": "big-secret-1-520bc1",
+      "stamp": {
+       "words": "MACHINE PARTS",
+       "after": 4.5
+      }
      },
      {
       "by": "tara",
