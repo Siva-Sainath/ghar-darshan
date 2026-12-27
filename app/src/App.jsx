@@ -7,7 +7,7 @@ import { allMemories } from './core/memories.js';
 import { askAction, homeFor } from './voice/ask.js';
 import { phraseIn } from './voice/phrase.js';
 import { mayAir } from './core/bulletin.js';
-import { listen } from './voice/listen.js';
+import { listen, HEARING } from './voice/listen.js';
 import { useStore, get, set, membersOf, audienceOf, consentOf, storiesOf, messagesOf, storyFor, tonight, receive, nameOf, applyNeeds, needsOf, director, voice, familyNow, watchAgain, watchBigShow, chooseTongue, lightDiya, markPrank, chooseFamily, watchAs, returnSeat, canAir } from './state/store.js';
 import { readDraft } from './state/saying.js';
 import TopBar from './ui/TopBar.jsx';
@@ -46,11 +46,6 @@ import { whereabouts } from './core/now.js';
 import { ROOM_DOING } from './core/families.js';
 import { viaWords, capital } from './core/message.js';
 
-const HEARING = {
-  silent: 'I didn’t hear anything. Tap Speak and try again.',
-  server: 'I couldn’t catch that just now. Could you type it?',
-  mic: 'I couldn’t hear the mic here. Could you type it?',
-};
 // The things that open a screen, and the room each room's screens belong to.
 const OPENS = { tv: 'tv', radio: 'radio', phone: 'picture', photos: 'pictures', clock: 'everyone', stove: 'cook', cups: 'chai', chair: 'chai', voicenote: 'chai', moti: 'moti', bowl: 'moti', ball: 'moti', petphoto: 'moti' };
 const ROOM_OF = { cook: 'kitchen', jar: 'kitchen', chai: 'chai', memory: 'archive', moti: 'pets' };

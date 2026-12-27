@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { listen } from '../voice/listen.js';
+import { listen, HEARING } from '../voice/listen.js';
 import { voice } from '../state/store.js';
 import Icon from './Icon.jsx';
 
@@ -21,7 +21,7 @@ export default function TalkRow({ label, onWords, onStart, speakOnly }) {
     stop.current = listen({
       onInterim: setText,
       onWords: words => { setHearing(false); done(words); },
-      onFail: () => { setHearing(false); setFailed(true); setNote('I couldn’t hear the mic here. You can type instead.'); },
+      onFail: why => { setHearing(false); setFailed(why !== 'silent'); setNote(HEARING[why] ?? HEARING.mic); },
       onLevel: () => {},
     });
   }

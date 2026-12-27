@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
+import { HEARING, whyNot } from '../voice/listen.js';
+import { audioSession } from '../voice/session.js';
 
 // A voice note of up to 30 seconds, kept on this device.
 export default function Recorder({ onDone, onFail, label = 'Voice note', main, auto }) {
   const [secs, setSecs] = useState(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState('');
   const rec = useRef(null), timer = useRef(0);
   // The microphone can be slow to answer, and by then this may be gone or asked twice.
   const gone = useRef(false), asking = useRef(false);
@@ -18,7 +20,8 @@ export default function Recorder({ onDone, onFail, label = 'Voice note', main, a
   async function start() {
     if (asking.current) return;
     asking.current = true;
-    setFailed(false);
+    setFailed('');
+    audioSession('play-and-record');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (gone.current) return stream.getTracks().forEach(t => t.stop());
@@ -28,6 +31,7 @@ export default function Recorder({ onDone, onFail, label = 'Voice note', main, a
       r.ondataavailable = e => parts.push(e.data);
       r.onstop = () => {
         stream.getTracks().forEach(t => t.stop());
+        audioSession('playback');
         setSecs(null);
         const reader = new FileReader();
         reader.onload = () => gone.current || onDone({ clip: reader.result, seconds: Math.max(1, n) });
@@ -38,7 +42,7 @@ export default function Recorder({ onDone, onFail, label = 'Voice note', main, a
       setSecs(0);
       // Sarvam takes 30 seconds at most, and a clip runs a little over its count.
       timer.current = setInterval(() => { n += 1; setSecs(n); if (n >= 29) stop(); }, 1000);
-    } catch { if (!gone.current) { setFailed(true); onFail?.(); } }
+    } catch (error) { audioSession('playback'); if (!gone.current) { setFailed(whyNot(error)); onFail?.(); } }
     finally { asking.current = false; }
   }
 
@@ -47,7 +51,7 @@ export default function Recorder({ onDone, onFail, label = 'Voice note', main, a
       <button type="button" className={`btn${main ? ' primary' : ''}${secs === null ? '' : ' recording'}`} onClick={secs === null ? start : stop}>
         <Icon name="mic" size={24} />{secs === null ? label : `Stop (${secs} s)`}
       </button>
-      {failed && <p className="note">The microphone did not work here. You can type instead.</p>}
+      {failed && <p className="note">{HEARING[failed]}</p>}
     </>
   );
 }

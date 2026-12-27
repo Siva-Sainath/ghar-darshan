@@ -5,7 +5,7 @@ import { CALLS, callOf } from '../core/calls.js';
 import RECORDED from '../data/callaudio.json';
 import { suggest, outgoing } from '../core/audience.js';
 import { checkPicture } from '../core/share.js';
-import { listen } from '../voice/listen.js';
+import { listen, HEARING } from '../voice/listen.js';
 import { liveSettings, liveCall } from '../voice/call.js';
 import Face from '../ui/Face.jsx';
 import Icon from '../ui/Icon.jsx';
@@ -64,7 +64,7 @@ function Call({ call, state, app, back }) {
       onInterim: setNote, onLevel: () => {},
       onWords: (meaning, heard) => send({ type: 'heard', text: heard?.said ?? meaning, meaning }),
       // With no microphone or no server, she waits for typed words.
-      onFail: why => (why === 'silent' ? send({ type: 'silent' }) : setNote('I can’t hear you here. Type it instead.')),
+      onFail: why => (why === 'silent' ? send({ type: 'silent' }) : setNote(HEARING[why] ?? HEARING.mic)),
     });
     hang.current = () => stop.cancel();
     return () => stop.cancel();

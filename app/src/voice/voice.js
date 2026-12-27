@@ -2,9 +2,13 @@
 // be had, the words stay on screen for as long as they take to read. The browser's own robot voice is never used. Sound that goes through Web Audio is also measured, for the TV's sound bars.
 import { createSounds } from './sounds.js';
 import { soundOf } from './speech.js';
+import { audioSession } from './session.js';
+
+// A moment of nothing. An iPhone lets an <audio> element speak later only if it was first played inside a tap.
+const QUIET = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
 
 export function createVoice({ isMuted }) {
-  let ctx = null, analyser = null, player = null, sounds = null, held = false;
+  let ctx = null, analyser = null, player = null, sounds = null, held = false, primed = false;
   const unlock = () => {
     if (!ctx) {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -13,7 +17,12 @@ export function createVoice({ isMuted }) {
       ctx.createMediaElementSource(player).connect(analyser).connect(ctx.destination);
       sounds = createSounds(() => ctx);
     }
+    audioSession('playback');
     ctx.resume();
+    if (!primed && (!player.src || player.src === QUIET)) {
+      player.src = QUIET;
+      Promise.resolve(player.play?.()).then(() => { primed = true; }, () => {});
+    }
   };
 
   const silent = (text, signal, pace, least = 2600) => new Promise(done => {
@@ -57,6 +66,8 @@ export function createVoice({ isMuted }) {
       return silent('', signal, pace, (seconds ?? 0) * 1000);
     }
     if (isMuted() || !ctx) return silent(text, signal, pace);
+    // A phone call or a locked screen can leave it asleep.
+    if (ctx.state && ctx.state !== 'running') ctx.resume?.();
     const rate = pace === 'slow' ? .85 : 1;
     const tries = [
       audio && (() => file(`/audio/${audio}.mp3`, signal, rate)),
