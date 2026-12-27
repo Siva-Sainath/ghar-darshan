@@ -78,6 +78,9 @@ test('your turn asks over the picture, and typed words go to everyone, onto the 
   await ways.getByRole('button', { name: 'Send to everyone' }).click();
   await expect(tv(page)).toHaveAttribute('aria-label', /^JUST IN\. From Rahul/, { timeout: 15_000 });
   await expect(page.getByText(/Your own news, so this is .+’s TV\./)).toBeVisible();
+  // It is said with the words, not over the picture and their message.
+  await expect(page.locator('.tvwords .caption-words')).toContainText('Your own news, so this is');
+  await expect(page.locator('.tvheard p')).toHaveCount(0);
   expect((await mine(page)).seat).toBe('rahul');
   await frame(page, info, 'turn-on-air');
   // Once it has been told you are yourself again, and the show goes on where it was.
@@ -268,6 +271,73 @@ test('the big show is asked for from the news and by name', async ({ page }) => 
   await page.locator('#prompt').fill('poora samachar');
   await button(page, /^Send$/).click();
   await expect(dot(page, 'YOUR TURN')).toBeVisible({ timeout: 15_000 });
+});
+
+// ---- what a fresh pair of eyes found
+const boxesOf = async page => JSON.parse(await tv(page).getAttribute('data-boxes'));
+const apart = (a, b) => a.x + a.w <= b.x + 1 || b.x + b.w <= a.x + 1 || a.y + a.h <= b.y + 1 || b.y + b.h <= a.y + 1;
+
+test('just in shows the hands large, with the stamp clear of them and of her face', async ({ page }, info) => {
+  await start(page);
+  await dot(page, 'JUST IN').click();
+  await expect(tv(page)).toHaveAttribute('aria-label', /^JUST IN\. Poo is engaged!\. Poo wrote: He asked\. I said yes!!\. Poo said we may tell you\. Sample photo$/, { timeout: 15_000 });
+  await expect.poll(async () => Boolean((await boxesOf(page)).stamp)).toBe(true);
+  const { photo, person, stamp } = await boxesOf(page), canvas = await tv(page).boundingBox();
+  expect(photo.w, 'the photograph is large').toBeGreaterThan(canvas.width * (info.project.name === 'phone' ? .8 : .45));
+  expect(apart(stamp, photo), 'stamp on the hands').toBe(true);
+  expect(apart(stamp, person), 'stamp on her face').toBe(true);
+  expect(apart(photo, person)).toBe(true);
+  await frame(page, info, 'just-in');
+});
+
+test('the channel mark never lies under the buttons along the top', async ({ page }, info) => {
+  await page.addInitScript(() => localStorage.setItem('ghar-device-v1', JSON.stringify({ watched: true })));
+  await page.goto('/');
+  await button(page, /Watch tonight/).click();
+  await expect.poll(async () => Boolean((await boxesOf(page)).headline), { timeout: 30_000 }).toBe(true);
+  const { mark } = await boxesOf(page);
+  if (info.project.name === 'phone') return expect(mark, 'no room for it beside the buttons').toBeUndefined();
+  for (const b of await page.locator('.tvfull header .btn').all()) {
+    const r = await b.boundingBox();
+    expect(apart(mark, { x: r.x, y: r.y, w: r.width, h: r.height })).toBe(true);
+  }
+});
+
+test('at night in Delhi the sun is on a card that says Today', async ({ page }) => {
+  await start(page);
+  await dot(page, 'FAMILY WEATHER').click();
+  await expect(tv(page)).toHaveAttribute('aria-label', /FAMILY WEATHER/, { timeout: 15_000 });
+  await expect.poll(async () => Boolean((await boxesOf(page)).today), { timeout: 20_000 }).toBe(true);
+  const { today } = await boxesOf(page), canvas = await tv(page).boundingBox();
+  expect(today.x >= 0 && today.x + today.w <= canvas.width, JSON.stringify(today)).toBe(true);
+});
+
+test('a finger has 44 pixels to hit a dot on a phone', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone');
+  await start(page);
+  expect((await dot(page, 'YOUR TURN').boundingBox()).height).toBeGreaterThanOrEqual(44);
+});
+
+test('the buttons of your turn stay readable under a pointer', async ({ page }) => {
+  await myTurn(page);
+  for (const name of ['Type it', 'Later']) {
+    await panel(page).getByRole('button', { name, exact: true }).hover();
+    await page.waitForTimeout(300);
+    await accessible(page, '.yourturn', `hovering ${name}`);
+  }
+  await panel(page).locator('.ready-lines .btn').first().hover();
+  await page.waitForTimeout(300);
+  await accessible(page, '.yourturn', 'hovering a line');
+});
+
+test('every screen of the show passes the accessibility checks', async ({ page }) => {
+  test.setTimeout(150_000);
+  await start(page);
+  for (const title of ['TONIGHT', 'CASE FILE', 'ON THE LINE', 'WARDROBE WATCH', 'FAMILY WEATHER', 'SPORT', 'JUST IN', 'PICTURE ROUND', 'FROM HOME', 'CASE CLOSED']) {
+    await dot(page, title).click();
+    await page.waitForTimeout(2200);
+    await accessible(page, '.tvfull', title);
+  }
 });
 
 // ---- a shared home: news from another phone, and your own from yours
