@@ -1,7 +1,7 @@
 // Two phones, one home. Off until someone opens a home; then every new thing is sent once, and what the others
 // send is asked for while the page is in view. What may be read is decided on the server, never here.
 import { useSyncExternalStore } from 'react';
-import { get, subscribe, familyNow, arrive, chooseFamily, watchAs, set, director, storiesOf, membersOf, consentOf, borrowSeat } from './store.js';
+import { get, subscribe, familyNow, arrive, chooseFamily, watchAs, set, director, storiesOf, membersOf, consentOf, borrowSeat, returnSeat } from './store.js';
 import { inviteLink } from '../core/invite.js';
 import { concerned, mayAir } from '../core/bulletin.js';
 
@@ -200,7 +200,9 @@ export function showMine(story) {
   changed();
   if (!seat) return;
   borrowSeat(seat.id);
-  director.play(story, { justIn: true });
+  // In the middle of the big show, you get your seat back once it has been told.
+  const { at, special } = director.get();
+  director.play(story, { justIn: true, ...(special && !['off', 'idle', 'signoff'].includes(at) && { after: returnSeat }) });
 }
 
 function over(family) {

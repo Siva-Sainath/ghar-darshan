@@ -205,7 +205,7 @@ export function Caption({ state, style, more, onMore, onTell }) {
         {idle
           ? <>{onTell && <button type="button" className="btn primary" onClick={onTell}><Icon name="mic" size={24} />Now tell them something</button>}
             <button type="button" className={onTell ? 'btn' : 'btn primary'} onClick={watchAgain}><Icon name="play" size={24} />Watch again</button></>
-          : <><button type="button" className="btn primary" onClick={() => director.skip()}><Icon name="next" size={24} />Next</button>
+          : <><button type="button" className="btn primary" aria-describedby="up-next" onClick={() => director.skip()}><Icon name="next" size={24} />Next</button>
             <button type="button" className="btn" onClick={() => director.stop()}><Icon name="stop" size={24} />Stop</button></>}
         <button type="button" className="btn more" aria-expanded={more} onClick={onMore}>{more ? 'Close' : 'Answer or send'}</button>
       </div>

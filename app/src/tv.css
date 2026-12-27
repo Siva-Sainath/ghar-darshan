@@ -134,3 +134,36 @@
   .ending-more:has(.from-phone) .btn { min-height: 44px; padding: 2px 12px; font-size: 15px; }
   .ending-more:has(.from-phone) .icon { display: none; }
 }
+
+/* The big show: the dots that show where we are, and your turn, over the picture. */
+.dots { display: flex; justify-content: center; padding: 0 8px; }
+.dots button { flex: 0 1 34px; min-width: 24px; height: 28px; display: grid; place-items: center; padding: 0; background: none; border: 0; cursor: pointer; }
+.dots button::before { content: ''; width: 10px; height: 10px; border-radius: 999px; background: rgb(251 241 218 / .42); }
+.dots button:hover::before { background: var(--on-stage); }
+.dots button[aria-current]::before { width: 20px; background: var(--accent); }
+.dots button:focus-visible { outline: 3px solid var(--accent); outline-offset: -2px; border-radius: 8px; }
+/* Hung from the top, so nothing in it moves under a finger when the words below grow or shrink. */
+.yourturn { position: absolute; z-index: 3; left: 0; right: 0; top: 80px; margin: 0 auto; width: min(600px, calc(100% - 16px)); max-height: calc(100% - var(--foot, 112px) - 88px); overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 20px 24px 22px; font-size: var(--fs); line-height: 1.35; color: var(--on-surface); background: var(--surface); border-radius: var(--radius-l); box-shadow: inset 0 0 0 3px var(--brand), inset 0 0 0 5px var(--gold), var(--lift-3); animation: card-in .3s both; }
+.yourturn:focus-visible { outline: 3px solid var(--accent); }
+.yourturn > * { flex: none; }
+.turn-head { min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.turn-head h2 { margin: 0; font-size: calc(var(--fs) * 1.45); line-height: 1.15; color: var(--brand); }
+.yourturn .huge-text { margin: 0; }
+.yourturn .btn { color: #3b1c1c; background: linear-gradient(#fffaf0, var(--paper2)); box-shadow: inset 0 0 0 1.5px rgb(201 140 40 / .7), 0 2px 6px rgb(40 20 30 / .18); backdrop-filter: none; }
+.yourturn .btn.primary { color: #3f1420; background: linear-gradient(#ffd56e, #f2a93b); box-shadow: inset 0 0 0 2px #8e2238, inset 0 0 0 4px #ffe7a8, 0 4px 14px rgb(245 166 60 / .4); }
+.yourturn .btn[aria-pressed='true'] { color: #3b1c1c; background: var(--marigold-light); box-shadow: inset 0 0 0 3px var(--terracotta-dark); }
+.turn-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.turn-ways .btn { min-width: 0; text-align: center; }
+.turn-ways .btn:not(.big) { font-size: 18px; }
+.ring { position: relative; flex: none; width: 52px; height: 52px; display: grid; place-items: center; }
+.ring svg { position: absolute; inset: 0; rotate: -90deg; }
+.ring circle { fill: none; stroke-width: 5; stroke: rgb(125 31 43 / .18); }
+.ring circle.run { stroke: var(--brand); stroke-dasharray: 100; animation: ring-run linear forwards; }
+@keyframes ring-run { to { stroke-dashoffset: 100; } }
+:root[data-still] .ring circle.run { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ring circle.run, .yourturn { animation: none; } }
+@media (max-width: 759px) {
+  .yourturn { top: 62px; max-height: calc(100% - var(--foot, 176px) - 68px); padding: 16px 16px 18px; }
+}
+/* The second large choice at the end of the big show. */
+.tvfull .ending .btn.main.second { min-height: 56px; }

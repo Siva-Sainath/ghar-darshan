@@ -1,6 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Picture, Caption, useShow } from './OnAir.jsx';
-import { director, voice, get, set, borrowSeat, storiesOf, membersOf, consentOf, familyNow, nameOf, watchAgain } from '../state/store.js';
+import { director, voice, get, set, borrowSeat, returnSeat, storiesOf, membersOf, consentOf, familyNow, nameOf, watchAgain, watchBigShow } from '../state/store.js';
+import { endingFor, PEEK } from '../core/ending.js';
+import { readDraft } from '../state/saying.js';
+import YourTurn from './YourTurn.jsx';
+import Dots from './Dots.jsx';
 import { hearAs } from '../core/episode.js';
 import Cheers from './Cheers.jsx';
 import Icon from './Icon.jsx';
@@ -12,12 +16,12 @@ import '../tv.css';
 import '../cards/cards.css';
 
 // The view has gone into the television: the news fills the whole screen, and the words are said along the bottom.
-export default function TvFull({ state, cold, mark, onMark, more, onMore, onBack, onSound, onTell, onAnywhere, onPaper, onCall, onMic, voiceState, heard, feedback }) {
+export default function TvFull({ state, app, handed, cold, mark, onMark, more, onMore, onBack, onSound, onTell, onAnywhere, onPaper, onCall, onMic, voiceState, heard, feedback }) {
   const show = useShow();
   const { ready } = useHome();
   useEffect(() => { askReady(); }, []);
-  // News from my own phone, seen from someone else's seat.
-  const borrowed = state.seat && show.story?.via && show.story.by === state.seat;
+  // Your own news, seen from someone else's seat.
+  const borrowed = state.seat && show.story?.by === state.seat;
   // The news is over once Tara signs off, or somebody stops it. Before it has begun is not "over".
   const begun = useRef(false), last = useRef(null), [tuned, setTuned] = useState(0);
   if (show.at !== 'off') begun.current = true;
@@ -26,6 +30,27 @@ export default function TvFull({ state, cold, mark, onMark, more, onMore, onBack
   const aired = over ? storiesOf(state).find(s => s.id === last.current) : null;
   // The visitor's own story can be heard again as an elder at home hears it.
   const elder = aired?.sent && !aired.prank ? hearAs(aired, { family: familyNow(state), members: membersOf(state), viewer: state.viewer, prefs: state.prefs, consent: consentOf(state) }) : null;
+  // How the big show ended, still known after Stop. `peek` is looking at the hidden part from another seat.
+  const big = useRef(false), held = useRef(false), peek = useRef(false);
+  if (show.at !== 'off') big.current = show.special;
+  if (show.at === 'open' && !peek.current) held.current = false;
+  if (show.at === 'signoff' && show.special) held.current = show.heldBack;
+  const peeked = peek.current && Boolean(state.seat);
+  const ending = over && (big.current || peeked)
+    ? endingFor({ viewer: state.seat ?? state.viewer, relation: familyNow(state).relation, name: nameOf, heldBack: held.current, peeked, draft: Boolean(readDraft()) })
+    : null;
+  const press = {
+    call: b => onCall(b.person),
+    peek: () => { voice.unlock(); peek.current = true; borrowSeat(PEEK.as); watchBigShow(PEEK.part); },
+    back: () => { peek.current = false; returnSeat(); },
+    tell: onTell,
+    again: () => { peek.current = false; watchAgain(); },
+  };
+  const ICONS = { call: 'phone', tell: 'mic', again: 'play' };
+  const choice = (b, i) => <button type="button" key={b.id} className={`btn${b.big ? (i ? ' main second' : ' primary main') : ' small'}`} onClick={() => press[b.id](b)}>{ICONS[b.id] && <Icon name={ICONS[b.id]} size={24} />}{b.label}</button>;
+  // Something that broke in is not one of the parts, so after it comes the show again.
+  const here = show.outline?.findIndex(p => p.id === (show.part?.id ?? show.story?.id));
+  const onward = here < 0 ? 'the show' : show.outline?.[here + 1]?.title ?? 'Goodnight';
   const call = aired && aired.by !== 'desk' && aired.by !== state.viewer && aired.by !== state.seat ? aired.by : null;
   function retune() {
     voice.unlock();
@@ -71,8 +96,23 @@ export default function TvFull({ state, cold, mark, onMark, more, onMore, onBack
       <ColdOpen state={state} />
       <TuneIn key={tuned} ms={cold && !tuned ? TUNE_MS : undefined} />
       <Cheers state={state} mark={mark} onMark={onMark} />
+      {/* What Next leads to, for someone who cannot see the dots. */}
+      <p className="sr-only" id="up-next" role="status">{!over && show.outline ? `Next: ${onward}` : ''}</p>
+      {show.turn && <YourTurn state={state} app={app} handed={handed} />}
       <div className="tvwords" ref={words}>
-        {over ? (
+        {!over && <Dots show={show} />}
+        {ending ? (
+          <div className="ending">
+            <p role="status">{ending.line ?? (show.at === 'signoff' ? show.line : 'That’s the news from home.')}</p>
+            {ending.buttons.filter(b => b.big).map(choice)}
+            <div className="ending-more">
+              {ending.buttons.filter(b => !b.big).map(choice)}
+              {!peeked && elder && <button type="button" className="btn small" onClick={retune}>Hear it as {elder.name}</button>}
+              {!peeked && ready && <button type="button" className="btn small from-phone" onClick={onAnywhere}>Send from your phone</button>}
+              {!peeked && <button type="button" className="btn small more" aria-expanded={more} onClick={onMore}>{more ? 'Close' : 'Send it on'}</button>}
+            </div>
+          </div>
+        ) : over ? (
           <div className="ending">
             <p role="status">{show.at === 'signoff' ? show.line : 'That’s the news from home.'}</p>
             {elder ? <button type="button" className="btn primary main" onClick={retune}>Hear it as {elder.name}</button> : say}

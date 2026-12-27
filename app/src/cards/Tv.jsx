@@ -131,6 +131,8 @@ export default function Tv({ state, app, card }) {
         </>
       )}
 
+      {familyNow(state).key === 'raichand' && <button type="button" className="btn" onClick={() => { app.closeMore(); app.open('tv', { big: true }); }}><Icon name="play" size={24} />Watch the big show</button>}
+
       <div className="extra">
       <h3>On tonight</h3>
       {items.length ? (

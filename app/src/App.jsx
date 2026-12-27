@@ -3,7 +3,8 @@ import { decide, shortcut } from './core/decide.js';
 import { askAction, homeFor } from './voice/ask.js';
 import { mayAir } from './core/bulletin.js';
 import { listen } from './voice/listen.js';
-import { useStore, get, set, membersOf, audienceOf, consentOf, storiesOf, messagesOf, storyFor, tonight, receive, nameOf, applyNeeds, needsOf, director, voice, familyNow, watchAgain, lightDiya, markPrank, chooseFamily, watchAs, returnSeat, canAir } from './state/store.js';
+import { useStore, get, set, membersOf, audienceOf, consentOf, storiesOf, messagesOf, storyFor, tonight, receive, nameOf, applyNeeds, needsOf, director, voice, familyNow, watchAgain, watchBigShow, lightDiya, markPrank, chooseFamily, watchAs, returnSeat, canAir } from './state/store.js';
+import { readDraft } from './state/saying.js';
 import TopBar from './ui/TopBar.jsx';
 import Dock from './ui/Dock.jsx';
 import Card from './ui/Card.jsx';
@@ -103,9 +104,15 @@ export default function App() {
   useEffect(() => { document.documentElement.toggleAttribute('data-inside', full); }, [full]);
 
   const say = (text, action) => setFeedback({ text, action });
+  // Said to the home during your turn in the big show: the panel on the TV takes it, and the show waits.
+  const [handed, setHanded] = useState(null);
 
   function open(name, params = {}) {
     if (!name) return goHome();
+    if (name === 'say' && director.get().turn) {
+      director.hold();
+      return setHanded({ words: params.words, how: params.how, stamp: Date.now() });
+    }
     // A screen that isn't built is never opened.
     if (name !== 'react' && !CARDS[name]) return;
     // Something told or missed happens in its own room.
@@ -122,6 +129,7 @@ export default function App() {
     // "Laugh at that" answers whatever is on the TV.
     if (name === 'react') return setCard(c => ({ ...(c?.name === 'tv' ? c : { name: 'tv' }), kind: params.kind, stamp: Date.now() }));
     if (name === 'tv' && at !== 'living') { moved.current = true; setAt('living'); }
+    if (name === 'tv' && params.big) { voice.unlock(); watchBigShow(); }
     setCard({ name, ...params, kind: undefined });
   }
   // Through a door, into another room.
@@ -245,6 +253,8 @@ export default function App() {
     talk.current?.abort();
     // The set holds its breath, so the mic hears you and not the news. "Next" and "laugh at that" still mean this story.
     voice.hold();
+    // Speaking during your turn is your turn: it does not run out while you talk.
+    director.hold();
     setHeard('');
     setVoiceState('listening');
     stopListening.current = listen({
@@ -446,6 +456,11 @@ export default function App() {
     say('Shall I tell you when there’s news from home?', { label: 'Yes, tell me', run: async () => say(await ask() === 'granted' ? 'I will, while the home is open in a tab.' : 'That’s all right. I’ll tell you here.') });
   }, [ended, entered, card]);
 
+  // Words that were not sent yet are not forgotten: back in the room, they are a tap away.
+  useEffect(() => {
+    if (entered && !card && readDraft()) say('Your words are still here.', { label: 'Finish', run: () => open('say') });
+  }, [entered, card]);
+
   // Someone has answered something you sent: they walk over and say it.
   useEffect(() => {
     if (!entered || card?.name === 'chat') return;
@@ -529,7 +544,7 @@ export default function App() {
   }, [freshId]);
 
   const shown = card && CARDS[card.name];
-  const app = { open, hear, home: goHome, go, room: at, say, card, fly, chatOpened, closeMore: () => setMore(false), mark: throwIt };
+  const app = { open, hear, home: goHome, go, room: at, say, card, fly, chatOpened, closeMore: () => setMore(false), mark: throwIt, taken: () => setHanded(null) };
 
   // The family's memories, then the ones added here; and the newest pictures this person may see.
   const memories = useMemo(() => [...(family.memories ?? []), ...state.memories.filter(m => m.door)].sort((a, b) => a.year - b.year), [family, state.memories]);
@@ -545,7 +560,7 @@ export default function App() {
       {stage === 'welcome' && <Welcome boxRef={setCardEl} onDone={welcomed} />}
       {entered && (
         <>
-          {full ? <TvFull state={state} cold={card?.cold} mark={mark} more={more} onMore={() => setMore(m => !m)} onMark={throwIt} onBack={leaveTv} onTell={() => open('say')} onAnywhere={() => open('anywhere')} onPaper={() => open('paper')} onCall={person => open('person', { person })} onSound={() => set({ muted: !state.muted })}
+          {full ? <TvFull state={state} app={app} handed={handed} cold={card?.cold} mark={mark} more={more} onMore={() => setMore(m => !m)} onMark={throwIt} onBack={leaveTv} onTell={() => open('say')} onAnywhere={() => open('anywhere')} onPaper={() => open('paper')} onCall={person => open('person', { person })} onSound={() => set({ muted: !state.muted })}
             onMic={mic} voiceState={voiceState} heard={heard} feedback={feedback} />
             : <TopBar barRef={topRef} family={family} muted={state.muted} onSound={() => set({ muted: !state.muted })} onOpen={open} onSecret={() => { const egg = tapSecret('sign', family.id, state.viewer); if (egg) reveal(egg); }} />}
           {came.length > 0 && (
