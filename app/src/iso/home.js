@@ -49,7 +49,7 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
   const limit = () => Math.max(0, (W * S - (canvas.parentElement.clientWidth || innerWidth)) / 2);
   function setPan(p) { const m = limit(); pan = Math.max(-m, Math.min(m, p)); if (!zoomed) canvas.style.transform = `translateX(${-m + pan}px)`; }
 
-  let glints = [], happened = [];
+  let glints = [], happened = [], evLayer = null;
   let builtFor = '';
   // The room and its light, kept while the size, room, home and memories stay the same: new photos only repaint frames.
   let made = null;
@@ -159,7 +159,11 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
     g.drawImage(base, 0, 0);
     if (tvPix.length) { const src = now.tv && now.tv.width ? now.tv.getContext('2d').getImageData(0, 0, now.tv.width, now.tv.height) : null, im = (screen ??= base.getContext('2d').getImageData(...tvBox)), o = im.data; for (const [x, y, u, v] of tvPix) { const k = ((y - tvBox[1]) * tvBox[2] + x - tvBox[0]) * 4; if (src) { const q = (Math.min(src.height - 1, Math.floor((1 - v) * src.height)) * src.width + Math.min(src.width - 1, Math.floor(u * src.width))) * 4; o[k] = src.data[q]; o[k + 1] = src.data[q + 1]; o[k + 2] = src.data[q + 2]; } else { const c = rgb(ident(u, v, still ? 6 : t)); o[k] = c[0]; o[k + 1] = c[1]; o[k + 2] = c[2]; } } g.putImageData(im, tvBox[0], tvBox[1]); }
     // What happened at home lies on the furniture, under whoever is sitting there.
-    const drawn = drawUnder(g, { b, K, room: now.room, events: now.events, t, still });
+    // Drawn once into a layer of its own, and only again when the room, its size or what happened changes.
+    const evKey = `${made?.key}|${JSON.stringify(now.events ?? [])}`;
+    if (evLayer?.key !== evKey) { const c = cv(W, H); evLayer = { key: evKey, c, drawn: drawUnder(c.getContext('2d'), { b, K, room: now.room, events: now.events, t: 0, still: true }) }; }
+    if (evLayer.drawn.length) g.drawImage(evLayer.c, 0, 0);
+    const drawn = evLayer.drawn;
     if (JSON.stringify(drawn.map(d => d[0])) !== JSON.stringify(happened.map(d => d[0]))) { happened = drawn; tell(); }
     const sw = K.live.find(l => l.swing)?.swing, list = [];
     const felt = [];
