@@ -3,6 +3,7 @@
 // Returns stop(), which finishes and sends; stop.cancel() throws the recording away.
 import { asWav } from '../ui/wav.js';
 import { audioSession } from './session.js';
+import { floor } from './floor.js';
 
 // What to say for each way it can fail. `silent` and `server` are ours; the rest are the phone's.
 export const HEARING = {
@@ -34,9 +35,11 @@ export function listen({ onInterim, onWords, onFail, onLevel }) {
     audioSession('playback');
     onLevel(0);
   };
+  // Theirs until the words are handed over.
+  const done = floor.take();
   const stop = () => { stopped = true; if (rec?.state === 'recording') rec.stop(); };
-  stop.cancel = () => { cancelled = true; stop(); tidy(); };
-  const fail = why => { tidy(); if (!cancelled) onFail(why); };
+  stop.cancel = () => { cancelled = true; stop(); tidy(); done(); };
+  const fail = why => { tidy(); if (!cancelled) onFail(why); done(); };
 
   async function send() {
     tidy();
@@ -49,7 +52,7 @@ export function listen({ onInterim, onWords, onFail, onLevel }) {
       const { text, tongue, english } = await res.json();
       // Said in another language: the home acts on what it means, and shows what was really said.
       if (!cancelled) text?.trim() ? onWords((tongue && tongue !== 'en' && english?.trim()) || text.trim(), { said: text.trim(), tongue: tongue ?? 'en' }) : onFail('silent');
-    } catch { if (!cancelled) onFail('server'); }
+    } catch { if (!cancelled) onFail('server'); } finally { done(); }
   }
 
   // Callers set up their own state right after this returns, so failures are told a moment later.

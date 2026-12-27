@@ -2,29 +2,32 @@ import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import { HEARING, whyNot } from '../voice/listen.js';
 import { audioSession } from '../voice/session.js';
+import { floor } from '../voice/floor.js';
 
 // A voice note of up to 30 seconds, kept on this device.
 export default function Recorder({ onDone, onFail, label = 'Voice note', main, auto }) {
   const [secs, setSecs] = useState(null);
   const [failed, setFailed] = useState('');
-  const rec = useRef(null), timer = useRef(0);
+  const rec = useRef(null), timer = useRef(0), given = useRef(null);
+  const over = () => { given.current?.(); given.current = null; };
   // The microphone can be slow to answer, and by then this may be gone or asked twice.
   const gone = useRef(false), asking = useRef(false);
   const stop = () => { clearInterval(timer.current); if (rec.current?.state === 'recording') rec.current.stop(); };
   useEffect(() => {
     gone.current = false;
     if (auto) start();
-    return () => { gone.current = true; if (rec.current) rec.current.onstop = null; stop(); rec.current?.stream.getTracks().forEach(t => t.stop()); };
+    return () => { gone.current = true; if (rec.current) rec.current.onstop = null; stop(); rec.current?.stream.getTracks().forEach(t => t.stop()); over(); };
   }, []);
 
   async function start() {
     if (asking.current) return;
     asking.current = true;
     setFailed('');
+    given.current ??= floor.take();
     audioSession('play-and-record');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      if (gone.current) return stream.getTracks().forEach(t => t.stop());
+      if (gone.current) { over(); return stream.getTracks().forEach(t => t.stop()); }
       // Small enough that half a minute can also travel to another phone.
       const r = new MediaRecorder(stream, { audioBitsPerSecond: 32_000 }), parts = [];
       let n = 0;
@@ -34,7 +37,7 @@ export default function Recorder({ onDone, onFail, label = 'Voice note', main, a
         audioSession('playback');
         setSecs(null);
         const reader = new FileReader();
-        reader.onload = () => gone.current || onDone({ clip: reader.result, seconds: Math.max(1, n) });
+        reader.onload = () => { if (!gone.current) onDone({ clip: reader.result, seconds: Math.max(1, n) }); over(); };
         reader.readAsDataURL(new Blob(parts, { type: r.mimeType }));
       };
       rec.current = r;
@@ -42,7 +45,7 @@ export default function Recorder({ onDone, onFail, label = 'Voice note', main, a
       setSecs(0);
       // Sarvam takes 30 seconds at most, and a clip runs a little over its count.
       timer.current = setInterval(() => { n += 1; setSecs(n); if (n >= 29) stop(); }, 1000);
-    } catch (error) { audioSession('playback'); if (!gone.current) { setFailed(whyNot(error)); onFail?.(); } }
+    } catch (error) { over(); audioSession('playback'); if (!gone.current) { setFailed(whyNot(error)); onFail?.(); } }
     finally { asking.current = false; }
   }
 

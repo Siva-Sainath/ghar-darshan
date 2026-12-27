@@ -11,7 +11,8 @@ export const TURN_MS = 8000;
 const AFTER = { teases: 600, weather: 900, round: 1200 }, BREATH = 800, BETWEEN = 1400, HUSH = 2000;
 const lineKey = (part, b) => `${part.id}/${b.n}`;
 
-export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
+// `floor` says whether somebody is recording or listening (voice/floor.js).
+export function createDirector({ say, cue = () => {}, context, wait = sleep, floor }) {
   // context() returns { audience, members, stories, tapes, state, desk, onAired } fresh every time.
   let now = { ...OFF, waiting: [] }, abort = null, seen = new Set(), queue = [], usedTapes = [], aired = [], only = false;
   // The news that has arrived and not been told, and the one being brought in just now.
@@ -38,6 +39,11 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
     set({ speaker: null });
   }
   const pause = async (ms, signal) => { await wait(ms, signal); signal.throwIfAborted(); };
+  // The next arrival is not begun while somebody has the floor. Answers what to wait for, or nothing.
+  const freeFloor = signal => queue[0]?.justIn && floor?.taken() && new Promise(done => {
+    const off = floor.on(() => { if (!floor.taken()) { off(); done(); } });
+    signal.addEventListener('abort', () => { off(); done(); }, { once: true });
+  });
 
   // A wait in the cold open, which Next or a tap cuts short.
   async function linger(ms, signal) {
@@ -243,6 +249,8 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
       // The first message opens the show, even when something is waiting. The script is not looked at before an
       // arrival is taken: your own may be told from another seat, and that seat is not watching the show.
       const opening = !big.told.size && untold()?.part.kind === 'cold';
+      const held = !opening && !big.only && freeFloor(signal);
+      if (held) { await held; signal.throwIfAborted(); }
       const urgent = opening || big.only ? null : queue.shift();
       const next = urgent ? null : untold();
       if (urgent || next?.part.sent) {
@@ -303,6 +311,8 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
       }
       for (;;) {
         c = context();
+        const held = freeFloor(signal);
+        if (held) { await held; signal.throwIfAborted(); }
         const list = episodeFor(c.audience, c.stories, c.members, c.state).items;
         const urgent = queue.shift();
         if (urgent) counted();
@@ -344,6 +354,12 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
     if (current.justIn) { queue.unshift(current); counted(); } else seen.delete(current.story.id);
     current = null;
   }
+
+  // Whether an arrival may break in just now. It never cuts into a family voice, or into somebody who has the floor.
+  const mayBreakIn = () => !floor?.taken() && now.beat !== 'voice' && !big?.only && !now.justIn && now.turn !== 'held'
+    && ['idle', 'signoff', 'story', 'replay', 'between', 'open', 'part'].includes(now.at) && !now.cold;
+  // What waited for the floor comes on as soon as it is free, in the order it came.
+  floor?.on(() => { if (queue.some(x => x.justIn) && mayBreakIn()) { keep(); begin(false); } });
 
   // Another kind of evening takes over from the big show.
   const usual = () => { pay(); big = null; gate = null; };
@@ -392,14 +408,15 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
       if (now.turn && now.speaker) { passOver(now.part); begin(false); }
     },
     // A story that just arrived. It is refused if this audience may not see it. On air it interrupts, unless
-    // another arrival is being told: then it waits its turn. With the news off it waits for `watch`.
+    // another arrival or a family voice is on, or somebody has the floor: then it waits its turn. With the news off it
+    // waits for `watch`.
     breaking(story) {
       if (!allowed(story)) return false;
       if (queue.some(x => x.story.id === story.id) || aired.some(x => x.id === story.id) || now.story?.id === story.id) return false;
       queue.push({ story, justIn: true });
       counted();
       only = false;
-      if (!big?.only && !now.justIn && now.turn !== 'held' && ['idle', 'signoff', 'story', 'replay', 'between', 'open', 'part'].includes(now.at) && !now.cold) { keep(); begin(false); }
+      if (mayBreakIn()) { keep(); begin(false); }
       else set({});
       return true;
     },

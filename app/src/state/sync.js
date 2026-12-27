@@ -1,7 +1,8 @@
 // Two phones, one home. Off until someone opens a home; then every new thing is sent once, and what the others
 // send is asked for while the page is in view. What may be read is decided on the server, never here.
 import { useSyncExternalStore } from 'react';
-import { get, subscribe, familyNow, arrive, chooseFamily, watchAs, set, director, storiesOf, membersOf, consentOf, borrowSeat, returnSeat, keepAnswers, dropAnswer, offerExtra, growFamily } from './store.js';
+import { get, subscribe, familyNow, arrive, chooseFamily, watchAs, set, director, storiesOf, membersOf, consentOf, borrowSeat, returnSeat, keepAnswers, dropAnswer, offerExtra, growFamily, readAgain } from './store.js';
+import { floor } from '../voice/floor.js';
 import { inviteLink, inviteFrom } from '../core/invite.js';
 import { concerned, mayAir } from '../core/bulletin.js';
 import { familyPart } from '../core/daily.js';
@@ -46,17 +47,34 @@ function changed() { version += 1; listeners.forEach(f => f()); }
 const watch = f => (listeners.add(f), () => listeners.delete(f));
 export function useHome() {
   useSyncExternalStore(watch, () => version);
-  return { home: homeNow(), notice, ready, mine, around, arrivals, waves, today: today?.family === familyNow().key ? today : null };
+  return { home: homeNow(), waiting: held(), notice, ready, mine, around, arrivals, waves, today: today?.family === familyNow().key ? today : null };
 }
 export function tellSender(text, gone) { notice = { text, gone, at: Date.now() }; changed(); }
 export const dismiss = () => { notice = null; changed(); };
+
+// True while the server cannot be reached at all.
+let lost = false;
+function reached(yes) {
+  if (lost === !yes) return;
+  lost = !yes;
+  changed();
+  // What could not be written down or read is tried again.
+  if (yes) readAgain();
+}
+// Something made here that has not gone, because there is no network.
+function held() {
+  const home = homeNow(), s = get();
+  if (!lost || !home || home.gone) return false;
+  return home.out.length > 0 || s.daily.some(a => a.waiting) || s.pictures.some(p => p.from === home.as && !p.received && !home.seen[p.id] && s.read[p.id]?.kind === 'unread');
+}
 
 async function call(body) {
   try {
     const res = await fetch('/api/home', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(15_000) });
     const out = await res.json().catch(() => ({}));
+    reached(true);
     return { ...out, status: res.status };
-  } catch { return { status: 0 }; }
+  } catch { reached(false); return { status: 0 }; }
 }
 
 // Is there a shared home on this server at all? When there is not, nothing about sharing is shown.
@@ -144,7 +162,8 @@ function outgoing(s, me) {
     const body = only({ ...n, about: typeof n.about === 'string' ? n.about : undefined, ask: n.ask === true ? true : undefined }, ['id', 'text', 'clip', 'seconds', 'room', 'private', 'about', 'ask']);
     withClip(n.id, n.at, 'note', other(n.to) ? n.to : undefined, body);
   }
-  for (const a of s.daily) if (a.from === me && !a.received) add(`ans:${a.day}`, a.at, { kind: 'answer', body: only({ ...a, id: `ans:${a.day}` }, ['id', 'day', 'text', 'clip', 'seconds', 'means', 'at']) });
+  for (const a of s.daily) if (a.from === me && !a.received) add(`ans:${a.day}`, a.at, { kind: 'answer', body: only({ ...a, id: `ans:${a.day}` }, ['id', 'day', 'text', 'clip', 'seconds', 'means', 'at']) },
+    a.waiting ? { ready: false } : a.stays ? { ready: false, why: SENTENCE['no-words'] } : {});
   for (const r of s.replies) if (r.from === me && !r.received) add(r.id, r.at, { kind: 'reply', to: r.to, body: only(r, ['id', 'storyId', 'text', 'clip', 'seconds']) });
   for (const r of s.reactions) if (r.from === me && !r.received) add(r.id, undefined, { kind: 'react', body: only(r, ['id', 'storyId', 'kind']) });
   for (const p of s.pranks) {
@@ -259,7 +278,7 @@ export function lightLamp() {
 offerExtra(audience => {
   const home = homeNow(), s = get();
   if (!home || home.gone || today?.family !== familyNow().key || s.viewer !== home.as) return null;
-  return familyPart({ answers: s.daily, day: today.day, me: s.viewer, joined: home.in, audience });
+  return familyPart({ answers: s.daily.filter(a => !a.waiting && !a.stays), day: today.day, me: s.viewer, joined: home.in, audience });
 });
 const ANSWER_REFUSED = {
   sensitive: 'That is theirs to tell, so it stayed with you. You can answer another way.',
@@ -283,6 +302,24 @@ export function showMine(story) {
   const { at, special } = director.get();
   director.play(story, { justIn: true, ...(special && !['off', 'idle', 'signoff'].includes(at) && { after: returnSeat }) });
 }
+
+// The same, for news that arrives by itself: it waits while somebody has the floor or a family voice is on, so that
+// no seat changes under them.
+const mineLater = [];
+const floorBusy = () => floor.taken() || director.get().beat === 'voice';
+function mineArrived(story) {
+  if (floorBusy()) mineLater.push(story);
+  else showMine(story);
+}
+function showWaiting() {
+  if (!mineLater.length || floorBusy()) return;
+  const [first, ...rest] = mineLater.splice(0);
+  if (director.get().at === 'off') { mine = first.id; changed(); return; }
+  showMine(first);
+  for (const story of rest) director.breaking(story);
+}
+floor.on(() => queueMicrotask(showWaiting));
+director.subscribe(() => { if (mineLater.length) queueMicrotask(showWaiting); });
 
 function over(family) {
   nobodyHere();
@@ -395,7 +432,7 @@ async function askSince(family, home) {
       const story = storiesOf(get()).find(x => x.id === id);
       if (!story) continue;
       if (story.by !== get().viewer || !story.via) director.breaking(story);
-      else if (director.get().at !== 'off') showMine(story);
+      else if (director.get().at !== 'off') mineArrived(story);
       else { mine = story.id; changed(); }
     }
   }
@@ -539,6 +576,7 @@ if (globalThis.window) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(timer); leave(); nobodyHere(); heard = null; } else { askedAt = 0; heard = null; touched = Date.now(); now(); } });
   addEventListener('pagehide', leave);
   for (const kind of ['pointerdown', 'keydown']) addEventListener(kind, () => { const idle = !using(); touched = Date.now(); if (idle) schedule(); }, { capture: true, passive: true });
-  addEventListener('online', () => { heard = null; askedAt = 0; retryAt = 0; failures = 0; now(); });
+  addEventListener('online', () => { heard = null; askedAt = 0; retryAt = 0; failures = 0; now(); readAgain(); });
+  addEventListener('offline', () => reached(false));
   setTimeout(() => { collect(); now(); });
 }

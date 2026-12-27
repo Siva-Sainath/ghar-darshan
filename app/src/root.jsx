@@ -16,6 +16,9 @@ import App from './App.jsx';
 import HomeNote from './ui/HomeNote.jsx';
 import { cssVars } from './art/palette.js';
 import { frameUrl } from './art/frame.js';
+import { watchPlayers } from './voice/floor.js';
+
+watchPlayers(document);
 
 document.head.append(Object.assign(document.createElement('style'), { textContent: `:root{${cssVars()}--frame:url(${frameUrl()})}` }));
 createRoot(document.getElementById('root')).render(<><App /><HomeNote /></>);

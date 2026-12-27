@@ -8,6 +8,7 @@ import { askAction, homeFor } from './voice/ask.js';
 import { phraseIn } from './voice/phrase.js';
 import { mayAir } from './core/bulletin.js';
 import { listen, HEARING } from './voice/listen.js';
+import { floor } from './voice/floor.js';
 import { useStore, get, set, membersOf, audienceOf, consentOf, storiesOf, messagesOf, storyFor, tonight, receive, nameOf, applyNeeds, needsOf, director, voice, familyNow, watchAgain, watchBigShow, chooseTongue, lightDiya, markPrank, chooseFamily, watchAs, returnSeat, canAir } from './state/store.js';
 import { readDraft } from './state/saying.js';
 import TopBar from './ui/TopBar.jsx';
@@ -338,7 +339,8 @@ export default function App() {
     setVoiceState('listening');
     stopListening.current = listen({
       onInterim: setHeard,
-      onWords: (words, heard) => { voice.release(); act(words, heard); },
+      // What arrives waits until the words have been acted on, so "next" means the story they were said over.
+      onWords: (words, heard) => { const done = floor.take(); voice.release(); act(words, heard).finally(done); },
       onFail: why => {
         voice.release(); setVoiceState('error');
         // Nothing more to say ends hands-free, so the mic is never left opening on an empty room.
@@ -367,7 +369,9 @@ export default function App() {
   // The others in a shared home. Who has joined or just come home is said once, in the room, never over the news.
   const shared = useHome(), joined = shared.home?.came, around = shared.around;
   useEffect(() => { inRoom(at); }, [at]);
-  const quietRoom = entered && !card && director.get().at === 'off';
+  // Somebody recording, dictating or listening to a family voice is not spoken over.
+  const busy = useSyncExternalStore(floor.on, floor.taken);
+  const quietRoom = entered && !card && !busy && director.get().at === 'off';
   useEffect(() => {
     if (!quietRoom || !(joined?.length || shared.arrivals.length)) return;
     voice.cue('ping');
@@ -681,7 +685,7 @@ export default function App() {
 
   // A prank waits until you are in its room with nothing else open. It never cuts into the news.
   const [prank, setPrank] = useState(null);
-  const waiting = entered && !card && !prank && !state.quiet ? waitingPrank(state.pranks, state.viewer, at, state.noPranks) : null;
+  const waiting = entered && !card && !prank && !state.quiet && !busy ? waitingPrank(state.pranks, state.viewer, at, state.noPranks) : null;
   useEffect(() => { if (!waiting) return; const t = setTimeout(() => { voice.cue('ping'); setPrank(waiting); }, 2600); return () => clearTimeout(t); }, [waiting?.id]);
   useEffect(() => { setPrank(null); }, [state.viewer]);
   // The cousins' own pranks own up after a while, so nobody is left with nine dogs over the house.

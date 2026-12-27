@@ -9,7 +9,8 @@ import './cards.css';
 export default function Answer({ state, card }) {
   const { story: id, to } = card, me = state.viewer;
   const story = storiesOf(state).find(s => s.id === id);
-  const lines = state.replies.filter(r => r.storyId === id && ((r.from === me && r.to === to) || (r.from === to && r.to === me)));
+  // In the order they were said, which is the same on both phones.
+  const lines = state.replies.filter(r => r.storyId === id && ((r.from === me && r.to === to) || (r.from === to && r.to === me))).sort((a, b) => a.at - b.at);
   const answered = lines.some(r => r.from === me);
   const [text, setText] = useState('');
   function send(e) {

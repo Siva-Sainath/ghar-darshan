@@ -45,7 +45,7 @@ export default function Today({ state }) {
       {mine ? (
         <>
           <Said list={[...answers].sort((a, b) => a.at - b.at)} me={me} />
-          <p className="note" role="status">{answers.length > 1 ? 'Everyone who has answered can hear yours.' : 'Yours is in. The others hear it once they answer.'}</p>
+          <p className="note" role="status">{mine.waiting ? 'Yours is waiting for the network, and will go by itself.' : answers.length > 1 ? 'Everyone who has answered can hear yours.' : 'Yours is in. The others hear it once they answer.'}</p>
         </>
       ) : (
         <>
