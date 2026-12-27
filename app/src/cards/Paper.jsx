@@ -32,7 +32,7 @@ function pageOf(state) {
     lead: item(found.lead),
     seconds: found.seconds.map(item),
     outfits: item(found.outfits),
-    column: found.outfits?.by === 'poo' ? 'Poo rates the outfits' : PROGRAMMES.style.name,
+    column: found.outfits?.by === 'poo' ? (/\b(outfits?|lehengas?|clothes|sarees?|kurtas?)\b/i.test(found.outfits.headline) ? 'Poo rates the outfits' : 'From Poo') : PROGRAMMES.style.name,
     calls: found.calls.map(c => ({ who: c.who, label: `Call ${nameOf(c.who)}`, ask: item(c.story).ask })),
     notices: [laddoos, ...found.pranks.map(p => `Prank found out: ${item(p).headline}.`), found.more > 0 ? `${found.more} more ${found.more === 1 ? 'story' : 'stories'} from home not on this page.` : null].filter(Boolean),
     about: found.about.map(nameOf),
