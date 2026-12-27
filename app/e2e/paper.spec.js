@@ -32,8 +32,12 @@ test('typing newspaper opens the reader’s own copy, big enough to read, with c
   await expect(sheet(page).getByRole('heading', { name: 'Call today' })).toBeVisible();
   const size = await sheet(page).locator('.paper-lead .paper-text').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
   expect(size).toBeGreaterThanOrEqual(18);
-  // Nothing sticks out of the side.
-  expect(await sheet(page).evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  // Nothing sticks out of the side, at the usual size or with the biggest words.
+  const spills = () => sheet(page).evaluate(el => Math.max(...[el, el.querySelector('.masthead')].map(x => x.scrollWidth - x.clientWidth)));
+  expect(await spills()).toBeLessThanOrEqual(1);
+  await page.evaluate(() => { document.documentElement.dataset.big = '2'; });
+  expect(await spills(), 'biggest words').toBeLessThanOrEqual(1);
+  await page.evaluate(() => { document.documentElement.dataset.big = '0'; });
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).include('.card').analyze();
   expect(violations.map(v => `${v.id} ${v.nodes.map(n => n.target.join(' ')).join(', ')}`)).toEqual([]);
   await sheet(page).getByRole('button', { name: /^Call / }).first().click();

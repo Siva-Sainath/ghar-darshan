@@ -18,7 +18,7 @@ body:has(.card .paper-sheet) .ways { display: none; }
 .paper-sheet p, .paper-sheet h3, .paper-sheet h4, .paper-sheet figure, .paper-sheet ul { margin: 0; padding: 0; }
 .paper-ears, .paper-dateline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; font-weight: 700; }
 .paper-ears { color: var(--brand); border-bottom: 2px solid var(--on-surface); }
-.paper-sheet .masthead, .card-body .paper-sheet h3.masthead { margin: 0; font-family: var(--title); font-weight: 400; font-size: clamp(2em, 13cqw, 3.4em); line-height: 1.25; text-align: center; color: var(--brand); white-space: nowrap; }
+.paper-sheet .masthead, .card-body .paper-sheet h3.masthead { margin: 0; font-family: var(--title); font-weight: 400; font-size: min(13cqw, 3.4em); line-height: 1.25; text-align: center; color: var(--brand); white-space: nowrap; }
 .paper-dateline { padding: 4px 0; border-block: 4px double var(--on-surface); border-bottom: 1px solid var(--on-surface); font-size: .9em; }
 
 .paper-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding-top: 14px; }
@@ -61,6 +61,8 @@ body:has(.card .paper-sheet) .ways { display: none; }
 /* The printer's copy waits off the screen, at the width of the sheet, so it can be measured. */
 .paper-print { position: absolute; left: -10000px; top: 0; width: 718px; visibility: hidden; }
 .paper-print .paper-sheet { font-size: 13px; line-height: 1.38; }
+/* A thin day is told larger, so the sheet is not mostly white. */
+.paper-print .paper-sheet.solo :is(.paper-text, .paper-calls) { font-size: 1.35em; }
 
 @media print {
   @page { size: A4; margin: 10mm; }
