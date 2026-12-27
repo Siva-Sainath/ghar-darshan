@@ -75,12 +75,12 @@ export function makeContext(page, { app, dir, id, viewport }) {
       try { await page.getByText(textOrRegex).first().waitFor({ state: 'visible', timeout: ms }); return true; }
       catch { failures.push(`never saw ${textOrRegex}`); return false; }
     },
-    async arrive() { await page.goto(app.url); await page.getByRole('heading', { name: 'Ghar Darshan' }).waitFor(); },
+    async arrive() { await page.goto(app.url); await page.getByRole('heading', { name: /^(Ghar Darshan|घर दर्शन)/ }).waitFor(); },
     // Setup, not the thing under test: skip the four welcome steps for a returning person.
     async comeHome(extra = {}) {
       await page.addInitScript(x => { if (!localStorage.getItem('ghar-darshan-v3')) localStorage.setItem('ghar-darshan-v3', JSON.stringify({ viewer: 'rahul', greeted: ['rahul'], visited: ['living', 'kitchen', 'chai', 'archive', 'pets'], ...x })); }, extra);
       await t.arrive();
-      await t.click(/^Come in as/);
+      await t.click(/^(Come in as|अंदर आइए)/);
       await page.locator('.dock .bar').first().waitFor();
     },
     async ask(words) {
