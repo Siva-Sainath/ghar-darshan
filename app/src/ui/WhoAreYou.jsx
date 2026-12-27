@@ -52,7 +52,7 @@ export default function WhoAreYou({ invite, door, onIn, onLeave }) {
       <p className="lead">{family.name}. {over ? '' : 'Which one are you?'}</p>
       {why && <p className="announce" role="alert">{why}</p>}
       {!seats && !why && <p className="note" role="status">One moment.</p>}
-      {!seats && why && !over && <button type="button" className="btn primary" onClick={() => { setWhy(''); look(); }}>Try again</button>}
+      {!seats && why && !over && <button type="button" className="btn primary big" onClick={() => { setWhy(''); look(); }}>Try again</button>}
       {seats && !over && (
         <>
           <ul className="seats">

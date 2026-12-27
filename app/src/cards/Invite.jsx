@@ -10,7 +10,8 @@ export const local = /^(localhost|127\.|\[::1\])/.test(location.hostname);
 export const SHARING = 'After that, what you say, show and send here travels to the others, and is kept on our server for 14 days. Nobody gets news about themselves, and what is for one person goes only to them.';
 
 // The link as a square to point another phone's camera at. Drawn here: the link never leaves the page.
-export function Code({ link, label }) {
+// `stay` leaves the page where it is, when there are buttons above to be seen first.
+export function Code({ link, label, stay }) {
   const [shape, setShape] = useState(null);
   const box = useRef(null);
   useEffect(() => {
@@ -26,7 +27,7 @@ export function Code({ link, label }) {
     }).catch(() => { if (live) setShape({ failed: true }); });
     return () => { live = false; };
   }, [link]);
-  useEffect(() => { if (shape) box.current?.scrollIntoView({ block: 'nearest' }); }, [shape?.d]);
+  useEffect(() => { if (shape && !stay) box.current?.scrollIntoView({ block: 'nearest' }); }, [shape?.d]);
   if (shape?.failed) return <p className="note">The square didn’t draw. Send the link instead.</p>;
   if (!shape) return <p className="note">One moment.</p>;
   return (
@@ -81,7 +82,7 @@ function FamilyDoor({ state, home, mayAdd, busy, onOpen }) {
               </div>
               {note && <p className="announce wrap" role="status">{note}</p>}
               <p>Anyone with the family link can come in as somebody who is not in yet.</p>
-              <Code link={link} label="A code the whole family can join with" />
+              <Code link={link} label="A code the whole family can join with" stay />
             </>
           )}
         </section>

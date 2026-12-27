@@ -245,7 +245,7 @@ async function sendNext(family, home) {
 function whoIsIn(family, ids) {
   const h = all()[family];
   if (!h || (h.in && ids.length === h.in.length && ids.every(id => h.in.includes(id)))) return;
-  const fresh = h.in && familyNow().custom ? ids.filter(id => id !== h.as && !h.in.includes(id)) : [];
+  const fresh = h.in && familyNow().id === 'own' ? ids.filter(id => id !== h.as && !h.in.includes(id)) : [];
   patch(family, () => ({ in: ids, came: [...(h.came ?? []), ...fresh] }));
 }
 export const heardCame = () => patch(familyNow().key, () => ({ came: [] }));

@@ -1,40 +1,18 @@
 // Two phones in one home. Each browser context is a phone; all of them reach the real api/home.js, run here with
 // a Redis kept in memory. No Sarvam, no network: the writer is off, so lines are quoted as they were typed.
 import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import { homeApi } from '../api/home.js';
-import { ADD, SINCE } from '../api/_store.js';
+import { fakeRedis } from '../test/fake-redis.js';
 import { inviteLink } from '../src/core/invite.js';
 
+// The same stand-in the server's own tests use, with what was written to any home's log laid out.
 function redis() {
-  const data = new Map();
-  const make = (k, empty) => data.get(k) ?? (data.set(k, empty()), data.get(k));
-  const run = {
-    GET: k => data.get(k) ?? null,
-    SET(k, v, ...opts) { if (opts.includes('NX') && data.has(k)) return null; data.set(k, String(v)); return 'OK'; },
-    INCR(k) { const n = Number(data.get(k) ?? 0) + 1; data.set(k, String(n)); return n; },
-    HGET: (k, f) => data.get(k)?.get(f) ?? null,
-    EVAL(script, count, ...rest) {
-      const keys = rest.slice(0, count), args = rest.slice(count).map(String);
-      const [family, log, meta, ids] = keys;
-      if (!data.has(family)) return script === ADD ? -1 : null;
-      const list = make(log, () => []);
-      if (script === ADD) {
-        const [sent, thing, , , , ...refs] = args, known = make(ids, () => new Map()), counted = make(meta, () => new Map());
-        if (known.has(sent)) return Number(known.get(sent));
-        const n = list.push(thing);
-        counted.set('n', String(n));
-        known.set(sent, String(n));
-        for (let i = 0; i < refs.length; i += 2) if (!known.has(refs[i])) known.set(refs[i], refs[i + 1]);
-        return n;
-      }
-      if (script === SINCE) return [list.length, list.slice(Math.min(Number(args[0]), list.length))];
-      throw new Error('a script this fake does not know');
-    },
-  };
+  const fake = fakeRedis();
   return {
-    data,
-    things: () => [...data].filter(([k]) => k.endsWith(':log')).flatMap(([, v]) => v.map(t => JSON.parse(t))),
-    async send(url, init) { const [name, ...args] = JSON.parse(init.body); return new Response(JSON.stringify({ result: run[name](...args) })); },
+    data: fake.data,
+    send: fake.fetch,
+    things: () => [...fake.data].filter(([k]) => k.endsWith(':log')).flatMap(([, v]) => v.map(t => JSON.parse(t))),
   };
 }
 const ENV = { KV_REST_API_URL: 'https://redis.example', KV_REST_API_TOKEN: 't', HOME_SECRET: 'x'.repeat(43) };
@@ -80,6 +58,17 @@ const say = async (p, words, store) => {
   await p.click(/^Send to everyone/);
 };
 const shot = (p, info, name) => p.page.screenshot({ path: info.outputPath(`${name}.png`) }).then(() => info.attach(name, { path: info.outputPath(`${name}.png`), contentType: 'image/png' }));
+
+const accessible = async (p, where) => expect((await new AxeBuilder({ page: p.page }).include(where).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(' ')}`)).toEqual([]);
+// The smallest phone this is built for: nothing sideways, and every name still a good size to tap.
+async function small(p, info, name) {
+  if (info.project.name !== 'phone') return;
+  await p.page.setViewportSize({ width: 360, height: 640 });
+  await p.page.waitForTimeout(400);
+  expect(await p.page.evaluate(() => [document.documentElement, ...document.querySelectorAll('.board, .card-body')].filter(e => e.scrollWidth > e.clientWidth + 1).length)).toBe(0);
+  await shot(p, info, name);
+  await p.page.setViewportSize({ width: 390, height: 844 });
+}
 
 test.use({ launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] } });
 
@@ -380,4 +369,140 @@ test('a new story breaks in within ten seconds, and waits politely when the news
   await expect(pill).toHaveCount(0);
   expect([...rahul.errors, ...dadi.errors]).toEqual([]);
   for (const p of [rahul, dadi]) await p.context.close();
+});
+
+// One person types their family in, and goes as far as the last step of the welcome.
+async function typeFamily(a, info) {
+  await a.page.goto(info.project.use.baseURL);
+  await a.click(/^Choose a family/);
+  await a.click(/^Your own family/);
+  await a.page.getByRole('textbox', { name: 'Your name' }).fill('Asha');
+  await a.click(/^Daughter/);
+  for (const [name, is] of [['Meera', 'mother'], ['Suresh', 'father'], ['Kavya', 'sister']]) {
+    await a.page.getByRole('textbox', { name: 'Their name' }).fill(name);
+    await a.page.getByRole('combobox', { name: 'They are your' }).selectOption(is);
+    await a.click(/^Add them/);
+  }
+  await a.page.getByRole('textbox', { name: 'Family name' }).fill('The Raos');
+  await a.click(/^That’s us/);
+  await a.click(/^Looks good/);
+  await a.click(/^Nothing, I’m fine/);
+}
+
+// A new family: one person types it in, sends one link to the group, and each of the others taps their own name.
+test('a new family: one link for the group, each says who they are, and news still keeps its secret', async ({ browser }, info) => {
+  test.setTimeout(240_000);
+  const store = redis(), handle = homeApi({ env: ENV, send: store.send });
+  const [a, b, c, d] = [await phone(browser, info, handle), await phone(browser, info, handle), await phone(browser, info, handle), await phone(browser, info, handle)];
+  const stored = p => p.page.evaluate(() => JSON.stringify(localStorage));
+
+  await typeFamily(a, info);
+  // Straight after, without being hurried along.
+  await expect(a.button(/^Bring them in/)).toBeVisible();
+  await expect(a.button(/^Later/)).toBeVisible();
+  await a.page.waitForTimeout(3200);
+  await shot(a, info, 'f1-after-making');
+  await a.click(/^Bring them in/);
+  await expect(a.button(/^Get the family link/)).toBeVisible();
+  await a.page.waitForTimeout(800);
+  expect(store.data.size).toBe(0);
+  await shot(a, info, 'f1-before-link');
+  await a.click(/^Get the family link/);
+  await expect(a.page.getByRole('img', { name: 'A code the whole family can join with' })).toBeVisible();
+  await expect(a.page.getByText('Anyone with the family link can come in as somebody who is not in yet.')).toBeVisible();
+  const roster = a.page.getByRole('list', { name: 'Who is in' });
+  await expect(roster).toContainText('Meera, not yet');
+  await a.page.getByRole('heading', { name: 'One link for the family group' }).scrollIntoViewIfNeeded();
+  await shot(a, info, 'f1-invite');
+  await accessible(a, '.card');
+  await small(a, info, 'f1-invite-small');
+  await a.click(/^Copy the family link/);
+  const link = (await a.page.evaluate(() => navigator.clipboard.readText())).split('\n')[1];
+  expect(link).toMatch(/\/#join=[\w-]+&door=f\.[a-f0-9]{32}\.[\w-]{22}$/);
+  const [, home, seal] = link.split('door=')[1].split('.');
+
+  // Back another day with nobody else in yet, the quiet day offers to bring them in.
+  await a.page.reload();
+  await a.click(/^Come in as Asha/);
+  await a.click(/^Bring Meera in/);
+  await expect(roster).toContainText('Meera, not yet');
+
+  // B and C open the same link and each say who they are.
+  const join = async (p, name) => {
+    await p.page.goto(link);
+    await expect(p.page.getByText('The Raos. Which one are you?')).toBeVisible();
+    expect(p.page.url()).not.toContain('door=');
+    await expect(p.page.getByRole('button', { name, exact: true })).toBeVisible();
+  };
+  await join(b, 'Meera');
+  await join(c, 'Meera');
+  await shot(b, info, 'f1-who');
+  await accessible(b, '.board');
+  await small(b, info, 'f1-who-small');
+  await b.page.getByRole('button', { name: 'Meera', exact: true }).click();
+  await expect(b.page.locator('#prompt')).toBeVisible();
+  expect(b.page.url()).not.toContain('#');
+  // C's screen still shows Meera as free; tapping her is turned down kindly, and they pick again.
+  await c.page.getByRole('button', { name: 'Meera', exact: true }).click();
+  await expect(c.page.getByRole('alert')).toContainText('Someone has just come in as Meera. Pick your own name, or ask Asha for your own link.');
+  await expect(c.page.getByText('Meera is already in')).toBeVisible();
+  await shot(c, info, 'f1-taken-late');
+  await c.page.getByRole('button', { name: 'Suresh', exact: true }).click();
+  await expect(c.page.locator('#prompt')).toBeVisible();
+
+  // D sees those two as taken, and takes the last seat.
+  await join(d, 'Kavya');
+  await expect(d.page.getByText('Meera is already in')).toBeVisible();
+  await expect(d.page.getByText('Suresh is already in')).toBeVisible();
+  await expect(d.page.getByRole('button', { name: /^(Asha|Meera|Suresh)/ })).toHaveCount(0);
+  await shot(d, info, 'f1-taken');
+  await accessible(d, '.board');
+  await small(d, info, 'f1-taken-small');
+
+  // A sees them come in, and once out of the card is told, once.
+  await expect(roster).toContainText('Meera is in', { timeout: 12_000 });
+  await expect(roster).toContainText('Suresh is in', { timeout: 12_000 });
+  await expect(roster).toContainText('Kavya, not yet');
+  await roster.scrollIntoViewIfNeeded();
+  await shot(a, info, 'f1-is-in');
+  await accessible(a, '.card');
+  await a.click(/^Close/);
+  await expect(a.page.getByText(/(Meera and Suresh have|Meera has|Suresh has) come home\./)).toBeVisible({ timeout: 8000 });
+  await shot(a, info, 'f1-come-home');
+  await d.page.getByRole('button', { name: 'Kavya', exact: true }).click();
+  await expect(d.page.locator('#prompt')).toBeVisible();
+  await expect(a.page.getByText('Kavya has come home.')).toBeVisible({ timeout: 12_000 });
+
+  // Meera's news about Kavya reaches Asha and Suresh, and never Kavya.
+  await b.settings(/^Updates/);
+  await say(b, 'Kavya painted the old gate today.', store);
+  for (const p of [a, c]) await expect.poll(() => stored(p), { timeout: 15_000 }).toContain('painted the old gate');
+  const asked = d.asked.filter(x => x.body.op === 'since').length;
+  await expect.poll(() => d.asked.filter(x => x.body.op === 'since').length, { timeout: 15_000 }).toBeGreaterThan(asked + 1);
+  expect(d.answers.join('\n')).not.toContain('painted');
+  expect(await stored(d)).not.toContain('painted');
+
+  // The group link tapped again on a phone that is already in.
+  const again = await b.context.newPage();
+  again.on('pageerror', e => b.errors.push(e.message));
+  await again.goto(link);
+  await again.getByRole('button', { name: 'Come in as Meera' }).click();
+  await expect(again.locator('#prompt')).toBeVisible();
+
+  // Neither half of the door was ever part of an address that reached the server.
+  for (const x of [a, b, c, d].flatMap(p => p.asked)) { expect(x.url).not.toContain(home); expect(x.url).not.toContain(seal); }
+  expect([...a.errors, ...b.errors, ...c.errors, ...d.errors]).toEqual([]);
+  for (const p of [a, b, c, d]) await p.context.close();
+});
+
+test('a new family on a server with no shared home is offered nothing about one', async ({ browser }, info) => {
+  const a = await phone(browser, info, homeApi({ env: {}, send: () => { throw new Error('no database'); } }));
+  await typeFamily(a, info);
+  await expect(a.button(/^Come in$/)).toBeVisible();
+  await expect(a.button(/^Bring them in|^Later/)).toHaveCount(0);
+  await a.click(/^Come in$/);
+  await expect(a.button(/^Put on the TV/)).toBeVisible();
+  await expect(a.button(/^Bring Meera in/)).toHaveCount(0);
+  expect(a.errors).toEqual([]);
+  await a.context.close();
 });

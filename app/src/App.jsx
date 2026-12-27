@@ -352,7 +352,7 @@ export default function App() {
     if (waiting) return say(waiting === 1 ? 'Something has been left for you.' : `${waiting} things have been left for you.`, { label: 'Open', run: () => open('notes') });
     const count = tonight(get()).length, w = WAYS[get().way[get().viewer] ?? 'watch'];
     const usual = () => say(count ? `${count} stories came in while you were away. ${w.offer}?` : 'It’s quiet today. A nice time to call someone.', { label: w.offer, run: () => { talk.current?.abort(); open(w.card); } });
-    if (count || !familyNow().custom) return usual();
+    if (count || familyNow().id !== 'own') return usual();
     // A typed-in home with nobody else in it yet: the thing to do is bring them in.
     askReady().then(shares => {
       const home = homeNow(), alone = !home || home.gone || (home.door && !home.in?.some(id => id !== home.as));
