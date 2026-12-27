@@ -198,3 +198,14 @@ test('somebody invited sees their own family’s house behind the welcome, not t
   await expect(page.locator('.spot.person .tag').filter({ hasText: 'Sunita' })).toHaveCount(1);
   await expect(page.locator('.spot.person .tag').filter({ hasText: /^(Yash|Anjali|Dadi)$/ })).toHaveCount(0);
 });
+
+test('on a phone the radio’s Pause and Again show without scrolling', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'phone sizes');
+  await comeHome(page);
+  await type(page, 'radio');
+  await expect(page.locator('.radio')).toBeVisible();
+  for (const [width, height] of [[390, 844], [360, 640]]) {
+    await page.setViewportSize({ width, height });
+    for (const name of ['Pause', 'Again']) await expect(page.locator('.card').getByRole('button', { name })).toBeInViewport({ ratio: 1 });
+  }
+});
