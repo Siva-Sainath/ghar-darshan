@@ -3,6 +3,7 @@
 import { peopleIn, needsYes } from './feed.js';
 import { topicsOf } from './topics.js';
 import { needsReading } from './tongues.js';
+import { mayAir, concerned } from './bulletin.js';
 
 // English health, money and marriage words live in feed.js and topics.js. These add quarrels, and the same four
 // things in Hindi, Tamil and Telugu, in English letters and in their own.
@@ -49,6 +50,26 @@ export function outgoing({ mode, person, words = '', photo, clip, seconds, own, 
       : { path: 'note', thing: { to: person, text: line, clip, seconds, private: true } };
   }
   return mode === 'all' ? { path: 'picture', thing: { to: 'all', photo, words: line, clip, seconds, own, asked, wrote } } : null;
+}
+
+const listed = n => (n.length < 2 ? n[0] : `${n.slice(0, -1).join(', ')} and ${n.at(-1)}`);
+
+// What became of a line sent to everyone, once it has been read: { story } when it can be shown, { ask, why } when
+// only the sender's own yes is wanted, and { why } when it stays off TV.
+export function became({ result, story, viewer, members, consent }) {
+  if (result.kind === 'unread') return { why: 'Tara hasn’t been able to read this yet. It stays off TV until she does.' };
+  if (result.kind === 'refused') return { why: result.why };
+  if (result.why === 'no-words') return { why: 'Tara couldn’t write down your words. So this stays off TV.' };
+  if (result.kind === 'unsure' && story) return { why: `Tara isn’t sure who “${story.unsure.join('” and “')}” is. So this stays off TV.` };
+  const here = { why: 'This stays in the family. It isn’t on TV.' };
+  if (!story) return here;
+  const yes = consent.yes[story.id] ?? [], them = story.sensitive ? concerned(story) : [];
+  if (them.some(p => !yes.includes(p))) {
+    if (them.includes(viewer) && !yes.includes(viewer)) return { ask: story, why: 'This is your big news. It goes on TV only if you say yes.' };
+    const names = listed(them.map(id => members.find(m => m.id === id)?.name ?? id));
+    return { why: `This is big news about ${names}. ${names} ${them.length > 1 ? 'decide' : 'decides'} if it goes on TV.` };
+  }
+  return members.some(m => m.id !== viewer && mayAir(story, [m.id], members, consent)) ? { story } : here;
 }
 
 // The languages besides English to tell it in: the ones this family picked, three at most, or Hindi for the elders.

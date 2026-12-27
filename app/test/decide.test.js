@@ -82,3 +82,14 @@ test('with no server the word matcher stands in', () => {
   assert.strictEqual(said('flibber').miss, true);
   assert.strictEqual(shortcut('Go back.'), 'home');
 });
+
+test('the big show is asked for by name, in English or Hindi, and only the Raichands have one', () => {
+  for (const words of ['play the big show', 'Watch the big show.', 'I want the full news', 'poora samachar sunao', 'पूरा समाचार']) {
+    assert.strictEqual(shortcut(words), 'bigshow', words);
+    const plan = said(words, null, 0, { family: 'raichand' });
+    assert.deepStrictEqual([plan.open, plan.params.big], ['tv', true], words);
+  }
+  assert.strictEqual(said('everything that happened', 'bigshow', .9, { family: 'raichand' }).params.big, true);
+  assert.strictEqual(said('play the big show', null, 0, { family: 'sharma' }).params?.big, undefined);
+  assert.strictEqual(shortcut('tell me the news'), null);
+});

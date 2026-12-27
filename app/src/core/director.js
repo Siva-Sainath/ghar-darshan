@@ -18,8 +18,12 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
   let waiting = [], current = null, hurried = false, wake = null;
   // The big show being played, or null on every other evening; and your turn in it, while it lasts.
   let big = null, gate = null, straight = false;
+  // Your own news, told from another seat: how to give the seat back, once it has been told or left.
+  let owed = null;
+  const pay = () => { const f = owed?.after; owed = null; f?.(); };
   const listeners = new Set();
-  const set = patch => { now = { ...now, ...patch, waiting }; listeners.forEach(f => f()); };
+  // `outline` is the big show's parts as this audience may see them, for the dots. Nothing else is in it.
+  const set = patch => { now = { ...now, ...patch, waiting, outline: big?.outline ?? null }; listeners.forEach(f => f()); };
   // Kept as one list until it changes, so a screen that shows it is not drawn again for every line.
   const counted = () => { waiting = queue.filter(x => x.justIn).map(x => x.story); };
   const allowed = story => { const c = context(); return mayAir(story, c.audience, c.members, c.state); };
@@ -136,7 +140,11 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
     // Whoever has watched any of it stays unnamed to the end, even after someone takes another seat.
     c.audience.forEach(id => big.watchers.add(id));
     const audience = [...new Set([...c.audience, ...big.watchers])];
-    return rundownFor(big.script, { audience, members: c.members, state: c.state, sent: c.sent, stories: c.samples ?? c.stories });
+    const out = rundownFor(big.script, { audience, members: c.members, state: c.state, sent: c.sent, stories: c.samples ?? c.stories });
+    // A peek is one part of the script and nothing else.
+    const parts = big.only ? out.parts.filter(p => p.id === big.only) : out.parts;
+    big.outline = parts.map(p => ({ id: p.id, title: p.title ?? (p.sent ? 'From home' : 'First message') }));
+    return { parts, heldBack: !big.only && out.heldBack };
   }
   // The first thing not yet told: a line of the script, or a piece of real news.
   function untold() {
@@ -156,7 +164,7 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
     return Boolean(c.silent?.includes(b.by) || (b.joke && !c.members.find(m => m.id === c.audience[0]).prefs.comedy));
   }
   async function enter(part, signal) {
-    if (part.kind === 'cold') return;
+    if (part.kind === 'cold') { straight = false; return; }
     if (!part.quiet) cue('wipe');
     // Someone who has just pressed Next has no way in to sit through.
     if (straight) { straight = false; return; }
@@ -172,10 +180,12 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
     set({ cold: 'message' });
     await linger(holdFor(part.beats[0].text), signal);
   }
-  // Eight seconds for them, or for as long as they are recording or typing.
+  // Eight seconds for them, or for as long as they are recording or typing. Someone who likes no hurry has as
+  // long as they like.
   async function theirTurn(mine, signal) {
     signal.addEventListener('abort', mine.go, { once: true });
-    await Promise.race([wait(TURN_MS, signal).then(() => mine.held && mine.gone), mine.gone]);
+    const clock = context().waits ? mine.gone : wait(TURN_MS, signal).then(() => mine.held && mine.gone);
+    await Promise.race([clock, mine.gone]);
     signal.throwIfAborted();
   }
   function openGate() {
@@ -203,18 +213,22 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
     // The part whose way in has been shown.
     let on = null;
     for (;;) {
-      const next = untold();
-      // The first message opens the show, even when something is waiting.
-      const urgent = next?.part.kind === 'cold' ? null : queue.shift();
+      // The first message opens the show, even when something is waiting. The script is not looked at before an
+      // arrival is taken: your own may be told from another seat, and that seat is not watching the show.
+      const opening = !big.told.size && untold()?.part.kind === 'cold';
+      const urgent = opening || big.only ? null : queue.shift();
+      const next = urgent ? null : untold();
       if (urgent || next?.part.sent) {
         const story = urgent?.story ?? next.part.story;
         if (urgent) counted();
         seen.add(story.id);
-        if (!allowed(story)) continue;
-        current = urgent ?? { story };
-        on = null;
-        set({ part: null, beat: null, onLine: null, turn: null });
-        await tell(story, urgent && !urgent.justIn ? 'You asked for it' : 'Just in from the family', Boolean(urgent?.justIn), signal, false);
+        if (allowed(story)) {
+          current = urgent ?? { story };
+          on = null;
+          set({ part: null, beat: null, onLine: null, turn: null });
+          await tell(story, urgent && !urgent.justIn ? 'You asked for it' : 'Just in from the family', Boolean(urgent?.justIn), signal, false);
+        }
+        if (owed?.id === story.id) pay();
         continue;
       }
       if (!next) break;
@@ -224,8 +238,10 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
       if (on !== part.id) { on = part.id; await enter(part, signal); continue; }
       await sayBeat(part, beat, signal);
       big.told.add(key);
-      if (context().waits && part.kind !== 'cold' && part.beats.every(b => big.told.has(lineKey(part, b)))) await pause(2 ** 31 - 1, signal);
+      if (context().waits && !['cold', 'turn'].includes(part.kind) && part.beats.every(b => big.told.has(lineKey(part, b)))) await pause(2 ** 31 - 1, signal);
     }
+    // A peek ends quietly: goodnight has been said once already.
+    if (big.only) { set({ ...OFF, special: true, at: 'idle' }); return true; }
     const { end } = big.script;
     set({ ...OFF, special: true, at: 'signoff', heldBack: rundown().heldBack });
     await line(end.text, end.by, end.audio, signal);
@@ -236,7 +252,7 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
   async function run(opening, signal, cold) {
     try {
       if (big) {
-        if (await bigShow(signal)) return queue.length ? run(false, signal) : undefined;
+        if (await bigShow(signal)) return queue.length && !big.only ? run(false, signal) : undefined;
         big = null;
         opening = true;
       }
@@ -292,18 +308,18 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
   }
 
   // Another kind of evening takes over from the big show.
-  const usual = () => { big = null; gate = null; };
+  const usual = () => { pay(); big = null; gate = null; };
 
   return {
     subscribe: f => (listeners.add(f), () => listeners.delete(f)),
     get: () => now,
     // `cold` is the way in from the door. Anything that has arrived and not been told comes early.
     start({ cold = false } = {}) { usual(); keep(); seen = new Set(); usedTapes = []; aired = []; only = false; queue = queue.filter(x => x.justIn); counted(); return begin(true, cold); },
-    // The big show, from the top. `script` may still be on its way.
-    special(script) {
-      abort?.abort(); keep();
+    // The big show, from the top. `script` may still be on its way. `only` names one part, for a peek at it.
+    special(script, { only: just } = {}) {
+      abort?.abort(); pay(); keep();
       seen = new Set(); usedTapes = []; aired = []; only = false; queue = queue.filter(x => x.justIn); counted();
-      big = { script, told: new Set(), watchers: new Set() };
+      big = { script, only: just, told: new Set(), watchers: new Set(), outline: null };
       straight = false;
       set({ ...OFF, special: true, at: 'open' });
       return begin(false);
@@ -324,7 +340,7 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
       queue.push({ story, justIn: true });
       counted();
       only = false;
-      if (!now.justIn && now.turn !== 'held' && ['idle', 'signoff', 'story', 'replay', 'between', 'open', 'part'].includes(now.at) && !now.cold) { keep(); begin(false); }
+      if (!big?.only && !now.justIn && now.turn !== 'held' && ['idle', 'signoff', 'story', 'replay', 'between', 'open', 'part'].includes(now.at) && !now.cold) { keep(); begin(false); }
       else set({});
       return true;
     },
@@ -332,12 +348,14 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
     watch() { if (!queue.some(x => x.justIn)) return false; usual(); only = true; aired = []; begin(false); return true; },
     // Somebody's own story, just sent, is the whole show: the ending follows it (`last`).
     // Sent in the middle of the big show, it breaks in and the show carries on.
-    play(story, { justIn = false, last = justIn } = {}) {
+    // `after` is called once, when it has been told or left.
+    play(story, { justIn = false, last = justIn, after } = {}) {
       if (!allowed(story)) return false;
-      const during = big && justIn && !['off', 'idle', 'signoff'].includes(now.at);
+      const during = big && !big.only && justIn && !['off', 'idle', 'signoff'].includes(now.at);
       if (during && now.turn) passOver(now.part);
       if (!during) usual();
       keep();
+      if (after) owed = { id: story.id, after };
       queue = [{ story, justIn }, ...queue.filter(x => x.justIn && x.story.id !== story.id)];
       counted();
       only = !during && last;
@@ -348,11 +366,28 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
     // it over would only say the sign-off again.
     // In the big show Next goes to the next part, or straight into the one that is on its way.
     skip() {
+      pay();
       if (big && now.part && now.at === 'between') { hurried = true; wake?.(); }
       else if (big && now.part) { passOver(now.part); straight = true; begin(false); }
       else if (now.cold) { hurried = true; wake?.(); }
       else if (now.at === 'signoff') { abort?.abort(); set({ at: 'idle' }); }
       else if (now.at !== 'off' && now.at !== 'idle') begin(false);
+    },
+    // Straight to one part of the big show, or past them all to goodnight.
+    jump(id) {
+      if (!big?.outline || big.only || now.at === 'off') return false;
+      pay();
+      const { parts } = rundown(), to = id === 'end' ? parts.length : parts.findIndex(p => p.id === id);
+      if (to < 0) return false;
+      keep();
+      parts.forEach((p, i) => {
+        const mark = i < to ? 'add' : 'delete';
+        p.beats.forEach(b => big.told[mark](lineKey(p, b)));
+        if (p.story) seen[mark](p.story.id);
+      });
+      straight = to < parts.length;
+      begin(false);
+      return true;
     },
     stop() { abort?.abort(); usual(); keep(); queue = queue.filter(x => x.justIn); set(OFF); },
     // Another family: nothing that was waiting is theirs.

@@ -16,7 +16,7 @@ export const SCREENS = ['rooms', 'poo', 'tv', 'radio', 'see', 'chat', 'everyone'
 
 const BY_CARD = { tv: 'news', radio: 'radio', see: 'quiet', paper: 'newspaper', year: 'year', react: 'react', cook: 'cooking', study: 'advice', person: 'call', everyone: 'who', court: 'activity', decorate: 'decorate', needs: 'comfort', quiet: 'hush' };
 const ASK = {
-  calls: 'to see who is ringing', settings: 'your settings', help: 'to hear what you can say', hint: 'a hint', walk: 'to walk to another room', news: 'the family news', radio: 'the radio', quiet: 'the news without sound', newspaper: 'the newspaper', year: 'our year', share: 'to tell the family',
+  calls: 'to see who is ringing', bigshow: 'the big show', settings: 'your settings', help: 'to hear what you can say', hint: 'a hint', walk: 'to walk to another room', news: 'the family news', radio: 'the radio', quiet: 'the news without sound', newspaper: 'the newspaper', year: 'our year', share: 'to tell the family',
   react: 'to answer the story', gift: 'to leave a gift', support: 'to send some love', cooking: 'help with cooking', advice: 'some advice',
   call: 'to call someone', who: 'to see who is free', tell: 'to tell them something', picture: 'to share a picture', pictures: 'to see the family pictures', prank: 'to play a prank', miss: 'to tell me what you miss', activity: 'to do something together', decorate: 'to decorate', comfort: 'to make this easier', home: 'to go back',
 };
@@ -30,6 +30,7 @@ export function shortcut(words) {
   // Looking for what the house is hiding, as against playing a prank of your own.
   if (/\b(hint|easter eggs?)\b|\b(find|where|any|show)\b.*\b(pranks?|secrets?)\b|^(the )?secrets?$/.test(t)) return 'hint';
   if (/^(who('s| is) (ringing|calling)( me)?|(answer|pick up)( the)? (phone|call)|let poo (make a call|ring))$/.test(t)) return 'calls';
+  if (/\b(big show|(full|whole) news|p(oo|u)ra (samachar|khabar))\b|पूरा समाचार/.test(t)) return 'bigshow';
   const place = placeIn(t);
   if (place) return place.room ? 'walk' : place.screen;
   if (/^(home|go home|back|go back|close|all rooms)$/.test(t)) return 'home';
@@ -79,6 +80,8 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
       return to ? { say: 'This way.', do: 'go', room: to } : { say: 'Which room? Kitchen, memories, evening chai, Moti’s courtyard or the living room.', open: 'rooms' };
     }
     case 'tv': return { say: 'Putting on the TV.', open: 'tv' };
+    // Only the Raichands have one. Anyone else gets their own news.
+    case 'bigshow': return family === 'raichand' ? { say: 'Here’s the big show.', open: 'tv', params: { big: true } } : { say: 'Putting on the TV.', open: 'tv' };
     case 'calls': return family === 'raichand' ? { say: 'Somebody is ringing.', open: 'poo' } : { say: 'Here’s everyone.', open: 'everyone' };
     case 'help': return { say: 'Try “go to the kitchen”, “what’s the news”, “call Dadi”, “play a prank on Rohan” or “give me a hint”. Any Indian language works.' };
     case 'hint': {

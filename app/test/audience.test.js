@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { touches, suggest, named, outgoing, readyLines, tonguesFor } from '../src/core/audience.js';
+import { touches, suggest, named, outgoing, readyLines, tonguesFor, became } from '../src/core/audience.js';
 import { sharedThings } from '../src/core/submissions.js';
 import { check, visibleTo, homePeople } from '../src/core/homelog.js';
 
@@ -66,4 +66,30 @@ test('nothing goes anywhere without a choice, and a kept line has no one to go t
 test('three languages, the family’s own first', () => {
   assert.deepEqual(tonguesFor(), ['hi']);
   assert.deepEqual(tonguesFor({ dadi: { tongue: 'pa' }, yash: { tongue: 'en' } }), ['pa']);
+});
+
+// ---- what became of a line sent to everyone, as Say and your turn both tell it
+const people = [{ id: 'rahul', name: 'Rahul', prefs: { neverAbout: [] }, find: ['rahul'] }, { id: 'dadi', name: 'Dadi', prefs: { neverAbout: [] }, find: ['dadi'] }, { id: 'yash', name: 'Yash', prefs: { neverAbout: [] }, find: ['yash'] }];
+const told = more => ({ id: 'm-1', by: 'rahul', people: ['rahul'], topics: [], show: 'matchbox', headline: 'h', anchor: 'a', unsure: [], ...more });
+const of = (result, story, yes = {}) => became({ result, story, viewer: 'rahul', members: people, consent: { yes, off: [] } });
+
+test('a line everyone may see is shown, and every other end says why', () => {
+  assert.equal(of({ kind: 'story' }, told()).story.id, 'm-1');
+  assert.match(of({ kind: 'unread' }).why, /hasn’t been able to read/);
+  assert.equal(of({ kind: 'refused', why: 'No.' }).why, 'No.');
+  assert.match(of({ kind: 'chat', why: 'no-words' }).why, /couldn’t write down your words/);
+  assert.match(of({ kind: 'unsure' }, told({ unsure: ['bua'] })).why, /who “bua” is/);
+  assert.match(of({ kind: 'chat' }).why, /isn’t on TV/);
+  // Nobody else may see it: it is about all of them.
+  assert.match(of({ kind: 'story' }, told({ people: ['rahul', 'dadi', 'yash'] })).why, /isn’t on TV/);
+});
+
+test('big news waits for its own yes: yours is asked for, somebody else’s is theirs to give', () => {
+  const mine = told({ sensitive: 'health' });
+  assert.equal(of({ kind: 'waiting' }, mine).ask.id, 'm-1');
+  assert.equal(of({ kind: 'waiting' }, mine).story, undefined);
+  assert.equal(of({ kind: 'waiting' }, mine, { 'm-1': ['rahul'] }).story.id, 'm-1');
+  const theirs = of({ kind: 'waiting' }, told({ sensitive: 'health', people: ['dadi'], by: 'rahul' }));
+  assert.match(theirs.why, /about Dadi\. Dadi decides/);
+  assert.equal(theirs.ask, undefined);
 });

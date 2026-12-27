@@ -311,3 +311,110 @@ test('the big show takes about four minutes', async () => {
     assert.ok(total >= (viewer === 'rahul' ? 210 : 150) && total <= 255, `${viewer}: ${total}`);
   }
 });
+
+// ---- the viewer's part: your turn, another seat, the dots and the peek
+
+// What the page does when your own news is told from another seat: sit there, tell it, come back.
+async function sentFromAnotherSeat({ seat = 'dadi', news = sent('m-mine', 'rahul'), during } = {}) {
+  const g = gated(), h = house({ say: g.say });
+  g.stop = 'One person';
+  h.director.special(special);
+  await h.until(() => g.said.some(t => t.startsWith('One person')));
+  h.director.hold();
+  h.audience = [seat];
+  h.after = 0;
+  g.stop = `${news.id}.`;
+  h.director.play(news, { justIn: true, after: () => { h.after++; h.audience = ['rahul']; } });
+  await h.until(() => g.said.includes(`${news.id}.`));
+  during?.(h);
+  g.go();
+  return { g, h };
+}
+
+test('your own news is told from another seat, then you have your seat back and the show is still yours', async () => {
+  const { g, h } = await sentFromAnotherSeat();
+  await h.ended();
+  assert.strictEqual(h.after, 1);
+  assert.strictEqual(h.audience[0], 'rahul');
+  // Dadi's part is still told: sitting there for a moment did not make her a viewer.
+  assert.ok(g.said.some(t => t.startsWith('He was away')));
+  assert.ok(!g.said.some(t => /nine laddoos in a box/.test(t)));
+  assert.strictEqual(g.said.filter(t => t === 'm-mine.').length, 1);
+  assert.strictEqual(h.director.get().heldBack, true);
+});
+
+test('news about you that arrives while you are in another seat is never told to you', async () => {
+  const about = { ...sent('m-about', 'nandini'), people: ['nandini', 'rahul'] };
+  const { g, h } = await sentFromAnotherSeat({ during: h => h.director.breaking(about) });
+  await h.ended();
+  assert.ok(!g.said.includes('m-about.'));
+});
+
+test('Next, Stop or a dot while your own news is told gives your seat back at once', async () => {
+  for (const leave of [d => d.skip(), d => d.stop(), d => d.jump('weather'), d => d.special(special), d => d.start(), d => d.forget()]) {
+    const { h } = await sentFromAnotherSeat({ during: h => { leave(h.director); assert.strictEqual(h.after, 1); } });
+    for (let i = 0; i < 30; i++) await tick();
+    assert.strictEqual(h.after, 1);
+    h.director.stop();
+  }
+});
+
+test('someone who likes no hurry has their turn until they choose, and Later carries the show on', async () => {
+  const h = house({ waits: true, wait: ms => (ms > 1e8 ? new Promise(() => {}) : tick()) });
+  h.director.special(special);
+  await h.until(() => h.director.get().outline);
+  h.director.jump('turn');
+  await h.until(s => s.turn === 'open' && s.speaker === null);
+  for (let i = 0; i < 50; i++) await tick();
+  assert.strictEqual(h.director.get().part.id, 'turn');
+  h.director.goOn();
+  await h.until(() => h.texts().some(t => t.startsWith('And now, the family weather')));
+});
+
+test('the dots are the parts you may see, and no other part is named', async () => {
+  for (const viewer of ['rahul', 'dadi', 'yash']) {
+    const g = gated(), h = house({ viewer, say: g.say });
+    g.stop = 'Tonight';
+    h.director.special(special);
+    await h.until(() => g.said.length);
+    const want = script(viewer).parts.map(p => p.id);
+    assert.deepStrictEqual(h.director.get().outline.map(p => p.id), want, viewer);
+    assert.ok(h.director.get().outline.every(p => p.title), viewer);
+    assert.strictEqual(want.includes('secret'), viewer === 'dadi');
+  }
+});
+
+test('a dot jumps to its part, forwards and back, and the end dot goes to goodnight', async () => {
+  const g = gated(), h = house({ say: g.say });
+  g.stop = 'Tonight';
+  h.director.special(special);
+  await h.until(() => g.said.length);
+  g.stop = 'And now, the family weather';
+  assert.ok(h.director.jump('weather'));
+  await h.until(at('weather'));
+  g.stop = 'Last night';
+  assert.ok(h.director.jump('case'));
+  await h.until(() => g.said.some(t => t.startsWith('Last night')));
+  assert.strictEqual(h.director.get().part.id, 'case');
+  assert.strictEqual(h.director.jump('secret'), false, 'no such part for you');
+  g.stop = special.end.text;
+  assert.ok(h.director.jump('end'));
+  await h.until(s => s.at === 'signoff');
+  assert.strictEqual(h.director.get().heldBack, true);
+});
+
+test('the peek tells only the hidden part, and nothing that arrives is told during it', async () => {
+  const g = gated(), h = house({ viewer: 'dadi', say: g.say });
+  h.sent = [sent('m-a', 'nandini')];
+  g.stop = 'Dadu has packed';
+  h.director.special(special, { only: 'secret' });
+  await h.until(() => g.said.length);
+  h.director.breaking({ ...sent('m-about', 'nandini'), people: ['rahul'] });
+  g.stop = null;
+  g.go();
+  await h.ended();
+  const secret = script('dadi').parts.find(p => p.id === 'secret').beats.map(b => b.text);
+  assert.deepStrictEqual(g.said, secret);
+  assert.strictEqual(h.director.get().special, true);
+  assert.strictEqual(h.director.get().heldBack, false);
+});
