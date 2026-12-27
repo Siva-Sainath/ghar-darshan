@@ -691,6 +691,8 @@ export default function App() {
   // What a tap on something in the room does.
   function pick(spot) {
     setFocus(spot.id);
+    // Tapping what happened brings it to the middle of a phone.
+    if (spot.id.startsWith('ev-')) homeRef.current?.look(spot.x + spot.w / 2);
     if (spot.kind === 'door') return go(spot.id.slice(5));
     if (spot.kind === 'person') {
       return spot.id === state.viewer ? open('who') : open('person', { person: spot.id });
@@ -727,6 +729,7 @@ export default function App() {
   // and by itself after twelve seconds. It doesn't come back.
   function endPrank() { if (!prank || prank.found) return; markPrank(prank.id, { found: Date.now(), open: false }); setPrank(null); }
   useEffect(() => { endPrank(); }, [card?.name, at, talking, easy]);
+  useEffect(() => { if (!prank || prank.found) return; document.addEventListener('input', endPrank, { once: true }); return () => document.removeEventListener('input', endPrank); }, [prank?.id, prank?.found]);
   useEffect(() => {
     if (!prank || prank.found) return;
     const by = prank.from;

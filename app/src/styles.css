@@ -264,7 +264,9 @@ body { background: #120d26; }
 .spot { position: absolute; padding: 0; background: none; border: 0; cursor: pointer; }
 .spot .tag { position: absolute; font-family: var(--read); font-weight: 650; left: 50%; top: 0; transform: translate(calc(-50% + var(--nudge, 0px)), -100%); padding: 2px 12px 3px; font-size: 16px; line-height: 20px; white-space: nowrap; color: #fff3dc; background: rgb(29 20 48 / .84); border-radius: 999px; box-shadow: inset 0 0 0 1px var(--night-line), 0 4px 12px rgb(10 5 25 / .35); pointer-events: none; opacity: 0; transition: opacity .15s; }
 .spot.door .tag { top: 45%; }
-.spot.named .tag, .spot:hover .tag, .spot:focus-visible .tag { opacity: 1; }
+.spot.named .tag, .spot:focus-visible .tag { opacity: 1; }
+/* A finger leaves a hover behind, which would leave a name lying over its neighbour. */
+@media (hover: hover) { .spot:hover .tag { opacity: 1; } }
 .spot:hover, .spot:focus-visible { z-index: 3000 !important; }
 .spot:hover .tag, .spot:focus-visible .tag { background: #ffd27a; color: #3f1420; }
 
