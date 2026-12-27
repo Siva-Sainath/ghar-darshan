@@ -6,7 +6,7 @@ import { TONGUES } from './tongues.js';
 
 // What people call each kind of home. A new style in iso/homes.js can bring its own `words`.
 const CALLED = {
-  modern: ['city flat', 'modern flat', 'modern', 'flat', 'apartment'], south: ['south indian', 'kerala', 'tamil'], north: ['haveli', 'old city', 'old delhi'],
+  modern: ['city flat', 'modern flat', 'modern', 'flat'], south: ['south indian', 'kerala', 'tamil'], north: ['haveli', 'old city', 'old delhi'],
   joint: ['joint family'], village: ['village', 'gaon', 'mud'], chawl: ['chawl', 'one room', 'one-room'], hills: ['hill', 'hills', 'mountain', 'pahadi'], assam: ['northeast', 'north east', 'assam', 'assamese'],
 };
 const namesOf = id => [...new Set([HOMES[id].label.toLowerCase(), ...(CALLED[id] ?? []), ...(HOMES[id].words ?? [])])];
