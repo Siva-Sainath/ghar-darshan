@@ -65,3 +65,8 @@ test('the question before sending names who the news is about, and only by name'
   assert.strictEqual(beforeSending([]), '');
   assert.strictEqual(listed(['Dadi', 'Poo']), 'Dadi and Poo');
 });
+
+test('a story still being told leads the page, ahead of an older one with a picture', () => {
+  const stories = [story('note', 'yash', { photo: 'a.jpg' }), story('case', 'poo', { photo: 'b.jpg', series: { title: 'The case', part: 1, of: 1 } })];
+  assert.strictEqual(paperFor('rahul', stories, members).lead.id, 'case');
+});

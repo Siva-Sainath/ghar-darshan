@@ -122,7 +122,7 @@ export const director = createDirector({
   context: () => {
     const stories = storiesOf(state);
     // For the big show: every sample the family has, arrived or not, and what has really been sent lately.
-    const samples = familyNow().stories.map(withPhoto), sent = stories.filter(x => x.sent && Date.now() - (x.at ?? 0) < FRESH);
+    const samples = familyNow().stories, sent = stories.filter(x => x.sent && Date.now() - (x.at ?? 0) < FRESH);
     return { audience: audienceOf(state), members: membersOf(state), stories, samples, sent, tapes: familyNow().tapes, state: showState(state), desk: deskNow(familyNow().desk), told: toldFor, own: ownFor, prepare: getReady, silent: state.silent, waits: needsOf(state).waits, answers: story => answersTo(story, state.viewer, answersIn()) };
   },
 });
