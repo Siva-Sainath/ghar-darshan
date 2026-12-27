@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CITIES, customFamily } from '../core/families.js';
 import { RELATIONS, whose, treeFrom, relation } from '../core/kin.js';
 import { HOMES } from '../iso/homes.js';
@@ -6,17 +6,22 @@ import { HOMES } from '../iso/homes.js';
 const Pick = ({ label, value, onChange, children }) => <label className="field"><span>{label}</span><select value={value} onChange={e => onChange(e.target.value)}>{children}</select></label>;
 const cities = Object.keys(CITIES).map(c => <option key={c}>{c}</option>);
 const groups = Object.entries(RELATIONS).reduce((all, [id, r]) => { (all[r.group] ??= []).push([id, r.label]); return all; }, {});
-let made = 0;
-const blank = city => ({ id: `p${++made}`, name: '', is: '', of: '', call: '', city });
+// The next free id, so somebody added later never takes over another's.
+const blank = (city, people = []) => ({ id: `p${1 + Math.max(0, ...people.map(p => Number(p.id.slice(1)) || 0))}`, name: '', is: '', of: '', call: '', city });
 
 // Your own family, one person at a time: what they are to you, and everyone else's place follows from that.
-export default function OwnFamily({ onDone, onBack }) {
-  const [me, setMe] = useState({ name: '', sex: '', city: 'Bengaluru' });
-  const [name, setName] = useState('');
-  const [home, setHome] = useState('modern');
-  const [city, setCity] = useState('Delhi');
-  const [people, setPeople] = useState([]);
-  const [now, setNow] = useState(blank('Delhi'));
+// With `from`, a family made earlier, it is the same home with more people in it.
+export default function OwnFamily({ from, onDone, onBack }) {
+  const told = from?.told;
+  const [me, setMe] = useState(told?.you ?? { name: '', sex: '', city: 'Bengaluru' });
+  const [name, setName] = useState(told?.name ?? '');
+  const [home, setHome] = useState(told?.home ?? 'modern');
+  const [city, setCity] = useState(told?.city ?? 'Delhi');
+  const [people, setPeople] = useState(told?.people ?? []);
+  const [now, setNow] = useState(() => blank(told?.city ?? 'Delhi', told?.people));
+  const here = new Set(told?.people.map(p => p.id)), form = useRef(null);
+  // Opened from low down in Settings, it starts at its top.
+  useEffect(() => { if (from) form.current.scrollIntoView({ block: 'start' }); }, []);
   const [note, setNote] = useState('');
   const ready = me.name.trim() && me.sex, choices = whose(now.is, people);
   const taken = is => RELATIONS[is].one && people.some(p => p.is === is);
@@ -26,7 +31,7 @@ export default function OwnFamily({ onDone, onBack }) {
     if (!now.name.trim()) return setNote('What’s their name?'), false;
     if (!now.is) return setNote(`What is ${now.name.trim()} to you?`), false;
     const list = [...people, { ...now, of: now.of || choices[0]?.id }];
-    setPeople(list); setNow(blank(now.city)); setNote('');
+    setPeople(list); setNow(blank(now.city, list)); setNote('');
     return list;
   }
   function submit(e) {
@@ -35,17 +40,18 @@ export default function OwnFamily({ onDone, onBack }) {
     const list = now.name.trim() ? add() : people;
     if (!list) return;
     if (!list.length) return setNote('Add at least one more person.');
-    onDone(customFamily({ name, home, city, you: me, people: list }));
+    onDone(customFamily({ fid: from?.fid, name, home, city, you: me, people: list }));
   }
   return (
-    <form className="own" onSubmit={submit}>
-      <fieldset>
+    <form className="own" ref={form} onSubmit={submit}>
+      {!from && <p className="note">You and one other person is enough to start. You can add the rest later in Settings, before you share your home with other phones.</p>}
+      {!from && <fieldset>
         <legend>You</legend>
         <label className="field"><span>Your name</span><input value={me.name} maxLength={20} onChange={e => setMe({ ...me, name: e.target.value })} /></label>
         <Pick label="You live in" value={me.city} onChange={v => setMe({ ...me, city: v })}>{cities}</Pick>
         <div className="field"><span>At home you’re a</span><div className="choices">{[['f', 'Daughter'], ['m', 'Son']].map(([v, t]) => <button type="button" key={v} className="btn small" aria-pressed={me.sex === v} onClick={() => setMe({ ...me, sex: v })}>{t}</button>)}</div></div>
-      </fieldset>
-      {people.length > 0 && <ul className="whoswho">{people.map(p => <li key={p.id}><b>{p.name}</b> {relation(tree, 'me', p.id)?.detail ?? 'like family'}<button type="button" className="btn small" aria-label={`Take out ${p.name}`} onClick={() => setPeople(people.filter(q => q !== p))}>Remove</button></li>)}</ul>}
+      </fieldset>}
+      {people.length > 0 && <ul className="whoswho">{people.map(p => <li key={p.id}><b>{p.name}</b> {relation(tree, 'me', p.id)?.detail ?? 'like family'}{!here.has(p.id) && <button type="button" className="btn small" aria-label={`Take out ${p.name}`} onClick={() => setPeople(people.filter(q => q !== p))}>Remove</button>}</li>)}</ul>}
       {ready && people.length < 11 && (
         <fieldset>
           <legend>{people.length ? 'Who else?' : 'Who’s at home?'}</legend>
@@ -67,7 +73,7 @@ export default function OwnFamily({ onDone, onBack }) {
         </fieldset>
       )}
       {note && <p className="announce" role="alert">{note}</p>}
-      <div className="choices"><button type="submit" className="btn primary">That’s us</button><button type="button" className="btn" onClick={onBack}>Back</button></div>
+      <div className="choices"><button type="submit" className="btn primary">{from ? 'Save' : 'That’s us'}</button><button type="button" className="btn" onClick={onBack}>Back</button></div>
     </form>
   );
 }

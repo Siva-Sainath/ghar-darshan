@@ -31,6 +31,8 @@
 :root[data-inside] .dock { display: none; }
 :root[data-inside] .card { top: 16px; bottom: 128px; z-index: 3; }
 :root[data-inside] .card.folded { display: none; }
+/* A card opened over the news has the whole height: the bar is away behind the set. */
+:root[data-inside] .card.card-over { top: 8px; bottom: 8px; height: auto; }
 .tvfull .btn.more { display: inline-flex; }
 @media (max-width: 759px) {
   .tvfull header { left: 8px; top: 8px; }

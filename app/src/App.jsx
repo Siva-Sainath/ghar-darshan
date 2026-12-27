@@ -26,6 +26,7 @@ import { ROOM_NAMES, beside, QUIRKS } from './iso/rooms.js';
 import { firstView } from './iso/draw.js';
 import { picturesFor, waitingPrank, prankNews, newFor, makePrank, PRANKS } from './core/share.js';
 import { readInvite } from './core/invite.js';
+import { familyOf } from './core/families.js';
 import { askReady, useHome, homeNow, lightLamp, heardCame, inRoom, heardArrivals, heardWaves, wave } from './state/sync.js';
 import { whoIs } from './ui/OnAir.jsx';
 import Arrival from './ui/Arrival.jsx';
@@ -54,6 +55,7 @@ const HEARING = {
 const OPENS = { tv: 'tv', radio: 'radio', phone: 'picture', photos: 'pictures', clock: 'everyone', stove: 'cook', cups: 'chai', chair: 'chai', voicenote: 'chai', moti: 'moti', bowl: 'moti', ball: 'moti', petphoto: 'moti' };
 const ROOM_OF = { cook: 'kitchen', jar: 'kitchen', chai: 'chai', memory: 'archive', moti: 'pets' };
 const HERE = { bedroom: 'Bedroom. Quiet, someone may be napping.', living: 'Living room. Tap the TV for the news.', chai: 'Evening chai. Sit a while, or pour a cup.', kitchen: 'Kitchen. Look in the jars, or cook something.', archive: 'Memories. Tap a year to go back.', pets: 'Moti’s courtyard. He’s been waiting.' };
+const NONE = [];
 const tidy = words => words.replace(/[.!?]+$/, '');
 const stillWanted = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -97,8 +99,9 @@ export default function App() {
     return () => clearTimeout(t);
   }, [entered, at]);
 
-  // Into the television: the living room first, then closer until the picture is the screen.
-  const watching = entered && card?.name === 'tv';
+  // Into the television: the living room first, then closer until the picture is the screen. A card opened over the
+  // news carries `back`, where it was opened from, so the set stays on behind it.
+  const watching = entered && (card?.name === 'tv' || Boolean(card?.back));
   useEffect(() => {
     if (!watching) { setFull(false); home.current?.zoom(false); return; }
     let live = true;
@@ -138,7 +141,9 @@ export default function App() {
     if (name === 'react') return setCard(c => ({ ...(c?.name === 'tv' ? c : { name: 'tv' }), kind: params.kind, stamp: Date.now() }));
     if (name === 'tv' && at !== 'living') { moved.current = true; setAt('living'); }
     if (name === 'tv' && params.big) { voice.unlock(); watchBigShow(); }
-    setCard({ name, ...params, kind: undefined });
+    // Opened over the news, it closes back to where it was. A card that belongs to a room takes you there instead.
+    const overTv = full && name !== 'tv' && name !== 'compose' && !ROOM_OF[name];
+    setCard(c => ({ name, ...params, kind: undefined, back: overTv ? c : undefined }));
   }
   // Through a door, into another room.
   function go(room) {
@@ -153,10 +158,10 @@ export default function App() {
     setAt('living');
     say('We’re home. What would you like?');
   }
-  // Back to the room you were in.
+  // Back to where it was opened from: over the news, or the room you were in.
   function close() {
     director.stop();
-    setCard(null);
+    setCard(c => (c?.back ? { ...c.back, resumed: true } : null));
     say('');
   }
 
@@ -166,6 +171,7 @@ export default function App() {
   // Back from the news, the next cousin has a prank ready. The first is Poo’s: too many Motis.
   function leaveTv() {
     close();
+    setCard(null);
     say('Back in the living room. Try saying “go to the kitchen” or “give me a hint”.');
     const s = get();
     if (familyNow().id !== 'raichand' || needsOf(s).easy || s.noPranks.includes(s.viewer) || waitingPrank(s.pranks, s.viewer, at, s.noPranks)) return;
@@ -352,7 +358,7 @@ export default function App() {
     const waiting = get().notes.filter(n => n.to === get().viewer && !n.thanked).length;
     if (waiting) return say(waiting === 1 ? 'Something has been left for you.' : `${waiting} things have been left for you.`, { label: 'Open', run: () => open('notes') });
     const count = tonight(get()).length, w = WAYS[get().way[get().viewer] ?? 'watch'];
-    const usual = () => say(count ? `${count} stories came in while you were away. ${w.offer}?` : 'It’s quiet today. A nice time to call someone.', { label: w.offer, run: () => { talk.current?.abort(); open(w.card); } });
+    const usual = () => say(count ? `${count} stories came in while you were away. ${w.offer}?` : 'It’s quiet today. A nice time to call someone.', { label: w.offer, news: count > 0, run: () => { talk.current?.abort(); open(w.card); } });
     if (count || familyNow().id !== 'own') return usual();
     // A typed-in home with nobody else in it yet: the thing to do is bring them in.
     askReady().then(shares => {
@@ -419,6 +425,8 @@ export default function App() {
     voice.cue('ping'); voice.unlock();
     setStage(aloud ? 'talkin' : 'welcome');
   }
+  // What the family's one link led to, once the server has said.
+  const [behind, setBehind] = useState(null);
   function enter() {
     // A door bell, then in.
     voice.cue('ping');
@@ -529,7 +537,7 @@ export default function App() {
       const story = storiesOf(state).find(x => x.id === id);
       if (!story || card || state.quiet || director.get().waiting.some(x => x.id === id) || !mayAir(story, audienceOf(state), membersOf(state), consentOf(state))) continue;
       voice.cue('ping');
-      say(`A new family broadcast is ready: ${story.headline}`, { label: 'Watch it', run: () => open('tv') });
+      say(`A new family broadcast is ready: ${story.headline}`, { label: 'Watch it', news: true, run: () => open('tv') });
     }
   }, [state.arrived, entered]);
 
@@ -543,7 +551,7 @@ export default function App() {
     announce('broadcast', { count: ready.length, name: nameOf(fresh.by) });
     if (card || state.quiet || director.get().waiting.some(x => x.id === fresh.id)) return;
     voice.cue('ping');
-    say(`A new family broadcast is ready. ${nameOf(fresh.by)} has news.`, { label: 'Watch it', run: () => open('tv') });
+    say(`A new family broadcast is ready. ${nameOf(fresh.by)} has news.`, { label: 'Watch it', news: true, run: () => open('tv') });
   }, [state.read, entered]);
 
   // Things worth a notification while you are looking elsewhere.
@@ -681,7 +689,7 @@ export default function App() {
   useEffect(() => { if (!waiting) return; const t = setTimeout(() => { voice.cue('ping'); setPrank(waiting); }, 2600); return () => clearTimeout(t); }, [waiting?.id]);
   useEffect(() => { setPrank(null); }, [state.viewer]);
   // The cousins' own pranks own up after a while, so nobody is left with nine dogs over the house.
-  useEffect(() => { if (!prank || prank.found || !prank.id.startsWith('hello-')) return; const t = setTimeout(found, 9000); return () => clearTimeout(t); }, [prank?.id, prank?.found]);
+  useEffect(() => { if (!prank || prank.found || card || !prank.id.startsWith('hello-')) return; const t = setTimeout(found, 9000); return () => clearTimeout(t); }, [prank?.id, prank?.found, Boolean(card)]);
   function found() { markPrank(prank.id, { found: Date.now(), open: true }); setPrank({ ...prank, found: Date.now() }); voice.cue('laugh'); }
   function afterPrank(what) { const p = prank; markPrank(p.id, { open: false }); if (what === 'laugh') { markPrank(p.id, { laughed: true }); voice.cue('laugh'); } setPrank(null); if (what === 'call') open('person', { person: p.from }); else if (what === 'back') open('prank', { to: p.from }); else say(what === 'laugh' ? `${nameOf(p.from)} will hear that you laughed.` : ''); }
   // The one who set it up hears that it worked, and new pictures are mentioned once.
@@ -691,10 +699,24 @@ export default function App() {
   const mentioned = useRef(new Set());
   useEffect(() => {
     if (!freshId || mentioned.current.has(freshId) || state.quiet) return;
-    const t = setTimeout(() => { mentioned.current.add(freshId); const p = fresh[0]; say(p.photo ? `${nameOf(p.from)} put up a new picture.` : `${nameOf(p.from)} said something to everyone.`, { label: p.photo ? 'See it' : 'Hear it', run: () => open('pictures') }); }, 7000);
+    const t = setTimeout(() => {
+      mentioned.current.add(freshId);
+      const p = fresh[0];
+      // News has a notice of its own (JUST IN, or a broadcast is ready), so the same message is not said twice.
+      if (storiesOf(get()).some(x => x.id === `m-${p.id}` && canAir(get(), x))) return;
+      say(p.photo ? `${nameOf(p.from)} put up a new picture.` : `${nameOf(p.from)} said something to everyone.`, { label: p.photo ? 'See it' : 'Hear it', run: () => open('pictures') });
+    }, 7000);
     return () => clearTimeout(t);
   }, [freshId]);
 
+  // Somebody invited sees their own family's house behind the welcome: its people, its rooms, and nothing of this one's.
+  const visit = stage === 'door' ? behind ?? invite : null;
+  const house = visit ? familyOf(visit.family, visit.own) : family, guest = house.key === family.key ? null : house;
+  const guestCast = () => {
+    const there = whereabouts(guest, guest.people), as = behind ? null : visit.as;
+    return guest.cast(as).map(({ id, member, you }) => ({ id, member, room: there[member]?.room, you, name: guest.people.find(p => p.id === member).name }));
+  };
+  const guestLabel = spot => (spot.kind !== 'person' ? spot.label : !behind && spot.id === visit.as ? 'You' : guest.people.find(p => p.id === spot.id)?.name ?? spot.label);
   const shown = card && CARDS[card.name];
   const app = { open, hear, home: goHome, go, room: at, say, card, fly, chatOpened, closeMore: () => setMore(false), mark: throwIt, taken: () => setHanded(null) };
 
@@ -704,17 +726,17 @@ export default function App() {
   return (
     <>
       {/* Behind the full screen TV the room can be neither tabbed to nor read out. */}
-      <Home away={full} focus={focus} city={family.city} dogs={state.family === 'raichand'} aside={entered && card && card.name !== 'tv' && (shown?.left ? 'left' : 'right')} room={at} homeStyle={state.style ?? family.home} cast={cast} still={state.still || stillWanted()} memories={memories} intro={intro} label={labelOf} onPick={spot => (prank && !prank.found ? found() : pick(spot))} homeRef={home} upside={prank?.kind === 'upside' && !prank.found} photos={wall} />
+      <Home away={full || Boolean(guest)} focus={focus} guest={Boolean(guest)} city={house.city} dogs={house.id === 'raichand'} aside={entered && card && card.name !== 'tv' && (shown?.left ? 'left' : 'right')} room={at} homeStyle={guest ? guest.home : state.style ?? family.home} cast={guest ? guestCast() : cast} still={state.still || stillWanted()} memories={guest ? guest.memories : memories} intro={intro} label={guest ? guestLabel : labelOf} onPick={spot => (prank && !prank.found ? found() : pick(spot))} homeRef={home} upside={prank?.kind === 'upside' && !prank.found} photos={guest ? NONE : wall} />
       {lamps?.all && !full && at === 'living' && <div className="glow" aria-hidden="true" />}
       <ul className="sr-only" aria-label="Who is where">
-        {members.map(m => <li key={m.id}>{m.id === state.viewer ? `${m.name} (you)` : m.name}: {around[m.id] && m.id !== state.viewer ? `here now, ${ROOM_NAMES[around[m.id]]}` : now[m.id]?.doing ?? ROOM_DOING[at]}.</li>)}
+        {!guest && members.map(m => <li key={m.id}>{m.id === state.viewer ? `${m.name} (you)` : m.name}: {around[m.id] && m.id !== state.viewer ? `here now, ${ROOM_NAMES[around[m.id]]}` : now[m.id]?.doing ?? ROOM_DOING[at]}.</li>)}
       </ul>
-      {stage === 'door' && <Arrival boardRef={setCardEl} name={state.greeted.includes(state.viewer) ? me.name : null} onEnter={enter} onNews={() => { voice.cue('ping'); voice.unlock(); welcomed({ room: 'living', then: 'tv', params: { cold: true } }); }} onTalk={() => { voice.cue('ping'); voice.unlock(); setStage('talkin'); }} invite={invite} onJoin={join} onStay={() => { history.replaceState(null, '', location.pathname); setInvite(null); }} />}
+      {stage === 'door' && <Arrival boardRef={setCardEl} name={state.greeted.includes(state.viewer) ? me.name : null} onEnter={enter} onNews={() => { voice.cue('ping'); voice.unlock(); welcomed({ room: 'living', then: 'tv', params: { cold: true } }); }} onTalk={() => { voice.cue('ping'); voice.unlock(); setStage('talkin'); }} invite={invite} onFound={setBehind} onJoin={join} onStay={() => { history.replaceState(null, '', location.pathname); setInvite(null); }} />}
       {stage === 'talkin' && <TalkIn boxRef={setCardEl} known={state.greeted.includes(state.viewer)} onDone={welcomed} onTap={() => setStage('welcome')} />}
       {stage === 'welcome' && <Welcome boxRef={setCardEl} onDone={welcomed} />}
       {entered && (
         <>
-          {full ? <TvFull state={state} app={app} handed={handed} cold={card?.cold} mark={mark} more={more} onMore={() => setMore(m => !m)} onMark={throwIt} onBack={leaveTv} onTell={() => open('say')} onAnywhere={() => open('anywhere')} onPaper={() => open('paper')} onCall={person => open('person', { person })} onSound={() => set({ muted: !state.muted })}
+          {full ? <TvFull state={state} app={app} handed={handed} cold={card?.cold} under={Boolean(card?.back)} mark={mark} more={more} onMore={() => setMore(m => !m)} onMark={throwIt} onBack={leaveTv} onTell={() => open('say')} onAnywhere={() => open('anywhere')} onPaper={() => open('paper')} onCall={person => open('person', { person })} onSound={() => set({ muted: !state.muted })}
             onMic={mic} voiceState={voiceState} heard={heard} feedback={feedback} />
             : <TopBar barRef={topRef} family={family} muted={state.muted} onSound={() => set({ muted: !state.muted })} onOpen={open} onSecret={() => { const egg = tapSecret('sign', family.id, state.viewer); if (egg) reveal(egg); }} />}
           {came.length > 0 && (
@@ -731,16 +753,17 @@ export default function App() {
             </div>
           )}
           {shown && (card.name !== 'tv' || full) && (
-            <Card key={card.name + (card.person ?? '') + (card.id ?? '')} folded={card.name === 'tv' && !more} title={typeof shown.title === 'function' ? shown.title(card) : shown.title} line={shown.line} wide={shown.wide} small={shown.small} left={shown.left} onHome={close} cardRef={setCardEl}>
+            <Card key={card.name + (card.person ?? '') + (card.id ?? '')} over={Boolean(card.back)} folded={card.name === 'tv' && !more} title={typeof shown.title === 'function' ? shown.title(card) : shown.title} line={shown.line} wide={shown.wide} small={shown.small} left={shown.left} onHome={close} cardRef={setCardEl}>
               {shown.Body && <shown.Body state={state} app={app} card={card} />}
             </Card>
           )}
           {!full && !prank && !(card && matchMedia('(max-width: 759px)').matches) && <Ways left={beside(at, -1)} right={beside(at, 1)} onGo={go} />}
           {secret && <Secret key={secret.at} secret={secret} still={state.still || stillWanted()} onDone={() => setSecret(null)} />}
-          {prank && <PrankShow prank={prank} relation={family.relation(state.viewer, prank.from)} still={state.still || stillWanted()} onFound={found} onDone={afterPrank} />}
+          {/* A card's own buttons come first: the prank waits behind until the card is closed. */}
+          {prank && (!card || prank.found) && <PrankShow prank={prank} relation={family.relation(state.viewer, prank.from)} still={state.still || stillWanted()} onFound={found} onDone={afterPrank} />}
           <Dock easy={needs.easy && !card} fresh={fresh.length} onOpen={open} dockRef={dockRef} inputRef={inputRef} card={card?.name ?? null}
             // One thing to press: the other offer to watch steps aside while news is waiting.
-            feedback={came.length && feedback.action?.label === 'Watch it' ? { text: '' } : feedback} voiceState={voiceState} heard={heard}
+            feedback={came.length && feedback.action?.news ? { text: '' } : feedback} voiceState={voiceState} heard={heard}
             onSend={words => { voice.unlock(); act(words); }} onMic={mic} onRooms={() => open('rooms')} muted={state.muted} onSound={() => set({ muted: !state.muted })} />
         </>
       )}

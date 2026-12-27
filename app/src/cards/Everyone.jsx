@@ -9,14 +9,16 @@ export default function Everyone({ state, app }) {
   const rows = membersOf(state).filter(m => m.id !== state.viewer).map(m => ({ m, now: at[m.id] }));
   const rank = x => (x.now.asleep || x.now.upLate ? 2 : x.now.room === 'chai' ? 0 : 1);
   rows.sort((a, b) => rank(a) - rank(b));
+  const person = ({ m, now }) => (
+    <button type="button" key={m.id} className="btn person-row" onClick={() => app.open('person', { person: m.id })}>
+      <Face id={m.id} /><span><b>{m.name}</b><br /><small>{now.doing}. {now.short}.</small></span>
+    </button>
+  );
   return (
     <div className="people">
+      {rows.filter(x => rank(x) < 2).map(person)}
       {family.id === 'raichand' && <button type="button" className="btn primary" onClick={() => app.open('poo')}>Someone is ringing</button>}
-      {rows.map(({ m, now }) => (
-        <button type="button" key={m.id} className="btn person-row" onClick={() => app.open('person', { person: m.id })}>
-          <Face id={m.id} /><span><b>{m.name}</b><br /><small>{now.doing}. {now.short}.</small></span>
-        </button>
-      ))}
+      {rows.filter(x => rank(x) === 2).map(person)}
     </div>
   );
 }

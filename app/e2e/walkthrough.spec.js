@@ -61,9 +61,20 @@ test('calling a made-up family member is never a dead end', async ({ page }) => 
   await button(page, /Watch tonight/).click();
   await button(page, /^Back/).click();
   await button(page, /^More/).click();
-  await expect(page.locator('.card .tile')).toHaveText(['News', 'Tell family', 'Call', /^Pictures/, 'Radio', 'Prank']);
+  await expect(page.locator('.card .tile')).toHaveText(['News', 'Tell family', 'Call', /^Pictures/, 'Radio', 'Prank', 'Bring your family in', 'Family newspaper']);
   await accessible(page, 'more');
+  await button(page, 'Family newspaper').click();
+  await expect(page.locator('.card .paper-sheet')).toBeVisible();
+  await button(page, /^Close/).click();
+  await button(page, /^More/).click();
+  await button(page, 'Bring your family in').click();
+  await expect(page.getByRole('dialog', { name: 'Bring your family in' })).toBeVisible();
+  await button(page, /^Close/).click();
+  await button(page, /^More/).click();
   await button(page, /^Call$/).click();
+  // Who is free comes first, and the ringing phone after them.
+  await expect(page.locator('.card .people button').first()).toContainText('Dadi');
+  await expect(page.locator('.card .people button').first()).not.toHaveText('Someone is ringing');
   await button(page, /^Dadi/).click();
   await button(page, /^Call Dadi/).click();
   await expect(page.getByText('A practice call')).toBeVisible({ timeout: 10_000 });
@@ -86,7 +97,10 @@ test('one tap plays three stories to the end, and everything else is still in Se
   await expect(page.locator('.ending .btn.primary')).toHaveCount(1);
   await button(page, /Now you say something/).click();
   await expect(button(page, /Start talking/)).toBeVisible();
+  // Closing goes back to the ending it was opened from, and Back goes to the room.
   await button(page, /^Close/).click();
+  await expect(button(page, /Now you say something/)).toBeVisible();
+  await button(page, /^Back/).click();
   await button(page, /^Settings/).click();
   for (const name of ['Updates', 'Share a picture', 'Left for you', 'Tell one person something', 'What do you miss?', 'Memories', 'Bring your family in']) await expect(button(page, name)).toBeVisible();
 });

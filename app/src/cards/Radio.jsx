@@ -49,9 +49,6 @@ export default function Radio({ state, app, card }) {
         <span className="dial">{Object.values(STATIONS).map((s, i) => <i key={s.label} className={i === knob ? 'on' : ''} />)}</span>
         <span className="knob" style={{ transform: `rotate(${knob * 60 - 60}deg)` }} />
       </div>
-      <div className="stations">
-        {Object.entries(STATIONS).map(([id, s]) => <button type="button" key={id} className="btn big" aria-pressed={station === id} onClick={() => { setStation(id); setAt(0); setPlaying(true); }}>{s.label}</button>)}
-      </div>
       <div className="caption">
         <p className="speaker">{item ? item.who : 'Radio'} <Bars on={playing} /></p>
         <p>{item ? item.title : 'Nothing here yet.'}</p>
@@ -61,6 +58,9 @@ export default function Radio({ state, app, card }) {
         <button type="button" className="btn big" onClick={replay}>Again</button>
         <button type="button" className="btn big" aria-pressed={slow} onClick={() => setSlow(!slow)}>Slower</button>
         <button type="button" className="btn big" onClick={() => step(1)}>Next</button>
+      </div>
+      <div className="stations">
+        {Object.entries(STATIONS).map(([id, s]) => <button type="button" key={id} className="btn big" aria-pressed={station === id} onClick={() => { setStation(id); setAt(0); setPlaying(true); }}>{s.label}</button>)}
       </div>
     </>
   );

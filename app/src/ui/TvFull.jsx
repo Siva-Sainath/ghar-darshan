@@ -21,7 +21,7 @@ import '../tv.css';
 import '../cards/cards.css';
 
 // The view has gone into the television: the news fills the whole screen, and the words are said along the bottom.
-export default function TvFull({ state, app, handed, cold, mark, onMark, more, onMore, onBack, onSound, onTell, onAnywhere, onPaper, onCall, onMic, voiceState, heard, feedback }) {
+export default function TvFull({ state, app, handed, cold, under, mark, onMark, more, onMore, onBack, onSound, onTell, onAnywhere, onPaper, onCall, onMic, voiceState, heard, feedback }) {
   const show = useShow();
   const { ready } = useHome();
   useEffect(() => { askReady(); }, []);
@@ -108,7 +108,7 @@ export default function TvFull({ state, app, handed, cold, mark, onMark, more, o
     return () => clearTimeout(t);
   }, [told, listening, feedback]);
   return (
-    <section className="tvfull" aria-label="Family TV" style={{ '--foot': `${foot}px` }}>
+    <section className="tvfull" aria-label="Family TV" style={{ '--foot': `${foot}px` }} inert={under}>
       <header>
         <button type="button" className="btn" onClick={onBack}><Icon name="home" size={24} />Back<span className="wide">to the room</span></button>
         <h1 className="sr-only">Family TV</h1>

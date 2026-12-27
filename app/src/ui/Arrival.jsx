@@ -6,7 +6,7 @@ import WhoAreYou from './WhoAreYou.jsx';
 import { familyOf } from '../core/families.js';
 import { HomeShare } from '../cards/Invite.jsx';
 
-export default function Arrival({ name, onEnter, onNews, onTalk, boardRef, invite, onJoin, onStay }) {
+export default function Arrival({ name, onEnter, onNews, onTalk, boardRef, invite, onJoin, onStay, onFound }) {
   const state = useStore();
   const { ready } = useHome();
   const [share, setShare] = useState(false);
@@ -17,7 +17,7 @@ export default function Arrival({ name, onEnter, onNews, onTalk, boardRef, invit
   const keyed = family?.people.find(p => p.id === key.split('.')[1]);
   // The family's one link: this phone says which person it is.
   const [door, setDoor] = useState(pendingDoor);
-  const leave = () => { forgetKey(); setDoor(null); onStay(); };
+  const leave = () => { forgetKey(); setDoor(null); onFound(null); onStay(); };
   function comeHome() {
     joinHome(invite, key);
     onStay();
@@ -28,7 +28,7 @@ export default function Arrival({ name, onEnter, onNews, onTalk, boardRef, invit
       <div className="board" ref={boardRef}>
         <h1 id="arrival-title">Ghar Darshan</h1>
         {door ? (
-          <WhoAreYou door={door} onIn={() => { setDoor(null); onStay(); onEnter(); }} onLeave={leave} />
+          <WhoAreYou door={door} onFound={onFound} onIn={() => { setDoor(null); onStay(); onEnter(); }} onLeave={leave} />
         ) : invite ? (
           <>
             <p className="lead">{keyed ? `${keyed.name}, your family is waiting. ${family.name}.` : own ? `${me?.name ?? 'You'}, your family is here. ${own.name}.` : 'Your family has called you home.'}</p>

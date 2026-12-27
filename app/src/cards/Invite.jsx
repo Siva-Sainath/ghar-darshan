@@ -90,8 +90,8 @@ function FamilyDoor({ state, home, mayAdd, busy, onOpen }) {
               </div>
               {note && <p className="announce wrap" role="status">{note}</p>}
               <p>Anyone with the family link can come in as somebody who is not in yet.</p>
-              {roster}
               <Code link={link} label="A code the whole family can join with" stay />
+              {roster}
             </>
           )}
         </section>

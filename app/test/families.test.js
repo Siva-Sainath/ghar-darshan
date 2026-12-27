@@ -104,3 +104,16 @@ test('every city shows its real time, summer time and all', () => {
   assert.deepStrictEqual(at('2026-07-01T14:10:00Z'), ['19:40', '15:10', '10:10', '18:10']);
   assert.strictEqual(clockFor('Toronto', new Date('2026-12-25T02:00:00Z')).offset, -300);
 });
+
+test('in a new family only grandparents are drawn grey, however many parents and uncles there are', () => {
+  const GREY = ['dadi', 'lata', 'maaji', 'ammamma', 'babuji', 'joseph', 'raghavan', 'yash', 'harish', 'ila'];
+  const person = (id, is, sex) => ({ id, name: id, is, sex });
+  const family = familyOf('own', customFamily({ fid: 'g', name: 'x', home: 'modern', city: 'Pune', you: { name: 'Asha', sex: 'f' }, people: [
+    person('p1', 'father', 'm'), person('p2', 'mother', 'f'), person('p3', 'chacha', 'm'), person('p4', 'mama', 'm'), person('p5', 'bua', 'f'), person('p6', 'masi', 'f'),
+    person('p7', 'sasur', 'm'), person('p8', 'saas', 'f'), person('p9', 'dadi', 'f'), person('p10', 'nana', 'm')] }));
+  for (const { id } of family.people) assert.equal(GREY.includes(family.sprites[id]), ['p9', 'p10'].includes(id), `${id}: ${family.sprites[id]}`);
+  // With grandchildren and nobody older, the one typing is the grandparent.
+  const nani = familyOf('own', customFamily({ fid: 'h', name: 'x', home: 'modern', city: 'Pune', you: { name: 'Asha', sex: 'f' }, people: [person('p1', 'daughter', 'f'), person('p2', 'grandson', 'm')] }));
+  assert.ok(GREY.includes(nani.sprites['own-me']));
+  assert.ok(!GREY.includes(nani.sprites.p1));
+});

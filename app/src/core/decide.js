@@ -15,7 +15,7 @@ import actions from '../data/actions.json' with { type: 'json' };
 
 export const SURE = { act: .7, ask: .4 };
 // The screens that are built.
-export const SCREENS = ['rooms', 'poo', 'tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who', 'tell', 'miss', 'compose', 'notes', 'cook', 'picture', 'pictures', 'prank', 'say', 'paper', 'memory'];
+export const SCREENS = ['rooms', 'poo', 'tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who', 'tell', 'miss', 'compose', 'notes', 'cook', 'picture', 'pictures', 'prank', 'say', 'paper', 'memory', 'remind'];
 
 const BY_CARD = { tv: 'news', radio: 'radio', see: 'quiet', paper: 'newspaper', year: 'year', react: 'react', cook: 'cooking', study: 'advice', person: 'call', everyone: 'who', court: 'activity', decorate: 'decorate', needs: 'comfort', quiet: 'hush' };
 const ASK = {
@@ -37,6 +37,8 @@ export function shortcut(words) {
   if (/^(who('s| is) (ringing|calling)( me)?|(answer|pick up)( the)? (phone|call)|let poo (make a call|ring))$/.test(t)) return 'calls';
   if (/\b(big show|(full|whole) news|p(oo|u)ra (samachar|khabar))\b|पूरा समाचार/.test(t)) return 'bigshow';
   // "Make it a village house", "bigger words", "speak in Telugu": done on the device.
+  // Asked of us, not a message for somebody: "tell mum to remind me" is left alone.
+  if (/^(?:(?:please|can you|could you|will you|hey|tara)[, ]+)*(?:remind (?:me|us)\b|(?:set|make|add|put) (?:a |an |my )?reminder\b)|\byaad dila(?:na|do|o|iye| do| dena)\b|याद दिला(?:ना|ओ|इए| दो| देना)/.test(t)) return 'remind';
   if (changeIn(t)) return 'change';
   const place = placeIn(t);
   if (place) return place.room ? 'walk' : place.screen;
@@ -140,6 +142,7 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
       if (!onAir) return { say: 'Nothing is playing just now. Put on the TV and answer then.', offer: news.offer };
       return { say: 'Sending that to the TV.', do: 'react', kind: pick.reaction ?? Object.keys(REACTIONS).find(k => REACTIONS[k].test(t)) ?? 'love' };
     }
+    case 'remind': return { say: 'This app can’t remind you. Here is what works.', open: 'remind', params: { person: named } };
     case 'call': return named ? { say: `Here’s ${name(named)}.`, open: 'person', params: { person: named } } : { say: 'Who would you like? Here’s everyone.', open: 'everyone' };
     case 'who': return named ? { say: `Here’s ${name(named)}.`, open: 'person', params: { person: named } } : { say: 'Here’s everyone.', open: 'everyone' };
     case 'gift': return privately('treat', 'A present can’t travel from here, but your words can.');

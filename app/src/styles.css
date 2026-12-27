@@ -335,6 +335,8 @@ body { background: #120d26; }
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .btn.tile { position: relative; flex-direction: column; gap: 6px; min-height: 96px; padding: 12px 6px; border-radius: 20px; font-size: 18px; line-height: 1.15; }
 .tile em { position: absolute; right: 8px; top: 8px; min-width: 24px; padding: 2px 6px; border-radius: 99px; font: 700 15px/1.3 var(--read); color: #fff3dc; background: var(--maroon); }
+/* A short phone keeps all eight in view. */
+@media (max-height: 700px) { .btn.tile { min-height: 72px; gap: 2px; padding: 6px 4px; } }
 .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .shot { margin: 0; display: grid; gap: 10px; padding: 12px 12px 14px; background: #fff; border-radius: 20px; box-shadow: 0 6px 20px rgb(60 30 20 / .14); }
 .shot > img { width: 100%; max-height: 420px; object-fit: cover; border-radius: 12px; }

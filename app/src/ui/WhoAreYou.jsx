@@ -6,7 +6,7 @@ import { askSeats, claimSeat, joinHome } from '../state/sync.js';
 import Face from './Face.jsx';
 import '../cards/home.css';
 
-export default function WhoAreYou({ door, onIn, onLeave }) {
+export default function WhoAreYou({ door, onFound, onIn, onLeave }) {
   // What is behind the link, once the server has said.
   const [found, setFound] = useState(null);
   const [why, setWhy] = useState('');
@@ -15,7 +15,8 @@ export default function WhoAreYou({ door, onIn, onLeave }) {
 
   async function look() {
     const out = await askSeats(door);
-    if (out.ok) { setOver(false); return setFound(out); }
+    // The house behind the question is theirs from here on.
+    if (out.ok) { setOver(false); onFound(out.invite); return setFound(out); }
     setWhy(out.why);
     setOver(['gone', 'bad key'].includes(out.error));
   }

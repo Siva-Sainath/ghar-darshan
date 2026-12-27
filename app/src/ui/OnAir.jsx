@@ -71,7 +71,7 @@ function partFrame(show) {
 }
 
 // The small set in the living room: what is on air, or else tonight's photos, one after another.
-export function livingRoomSet(home, still) {
+export function livingRoomSet(home, still, guest) {
   // Drawn large, then smoothed down to about the size of the set, so faces stay clear in the room.
   const big = surface(480, 270), g = big.getContext('2d', { willReadFrequently: true });
   const tv = surface(160, 90), small = tv.getContext('2d', { willReadFrequently: true });
@@ -79,9 +79,9 @@ export function livingRoomSet(home, still) {
   let on = null, since = 0;
   const show = () => {
     const now = director.get(), live = ['story', 'replay'].includes(now.at) ? now.story : null;
-    // News that came while nobody was watching waits on the set.
-    const came = now.at === 'off' && now.waiting.find(s => canAir(get(), s));
-    const items = tonight(get()), clockNow = performance.now();
+    // News that came while nobody was watching waits on the set. In a house somebody is only invited to, the set rests.
+    const came = !guest && now.at === 'off' && now.waiting.find(s => canAir(get(), s));
+    const items = guest ? [] : tonight(get()), clockNow = performance.now();
     const photos = items.filter(x => pictureOf(x.story)), list = photos.length ? photos : items;
     const story = live ?? (came || list[Math.floor(clockNow / 6000) % list.length]?.story);
     const tape = live && ['tape', 'turn'].includes(now.beat) ? now.tape : null;

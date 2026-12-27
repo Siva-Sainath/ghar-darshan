@@ -154,3 +154,4 @@
 .sealed li em { margin-left: auto; font-size: 15px; font-style: normal; font-weight: 700; color: var(--brand); }
 .earlier summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 650; }
 .earlier .answers { margin-top: 8px; }
+.card a.btn { text-decoration: none; }

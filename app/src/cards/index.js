@@ -24,6 +24,7 @@ import Today from './Today.jsx';
 import Invite from './Invite.jsx';
 import PooCall from './PooCall.jsx';
 import Anywhere from './Anywhere.jsx';
+import Remind from './Remind.jsx';
 import { createElement, lazy, Suspense } from 'react';
 import { compose } from '../core/together.js';
 import { jarsFor } from '../core/cooking.js';
@@ -41,6 +42,7 @@ export const CARDS = {
   see: { title: 'Family TV, no sound', wide: true, Body: See },
   everyone: { title: 'Call your family', line: 'Who’s around just now.', Body: Everyone },
   person: { title: card => nameOf(card.person), Body: Person },
+  remind: { title: 'A reminder', Body: Remind },
   rooms: { title: 'What next?', Body: Rooms },
   jar: { title: card => jarsFor(familyNow().id).find(j => j.id === card.id).label, small: true, left: true, Body: Jar },
   cook: { title: 'Help me cook', small: true, left: true, Body: Cook },

@@ -1,5 +1,7 @@
 // What the family gets is only ever what was chosen, and every screen fits and speaks plainly.
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
+import { inviteLink } from '../src/core/invite.js';
 
 const button = (page, name) => page.getByRole('button', { name }).first();
 const BLOOD = 'my blood test came back and the doctor says I have diabetes';
@@ -175,4 +177,58 @@ test('no label in any room is cut off at the side', async ({ page }, info) => {
       expect(cut, `${width} ${room}`).toEqual([]);
     }
   }
+});
+
+test('asked to remind, it says it can’t, and offers a call or a calendar file', async ({ page }) => {
+  await comeHome(page);
+  await type(page, 'Remind me to call Dadi');
+  const card = page.locator('.card');
+  await expect(card).toContainText('This app can’t remind you.');
+  await expect(card.getByRole('button', { name: 'Call Dadi now' })).toBeVisible();
+  await card.getByRole('button', { name: 'Tomorrow 11 AM' }).click();
+  const [download] = await Promise.all([page.waitForEvent('download'), card.getByRole('link', { name: 'Add to my calendar' }).click()]);
+  expect(download.suggestedFilename()).toBe('call-dadi.ics');
+  expect(readFileSync(await download.path(), 'utf8')).toContain('SUMMARY:Call Dadi');
+});
+
+test('somebody invited sees their own family’s house behind the welcome, not the Raichands’', async ({ page }) => {
+  const told = { name: 'The Sharmas', home: 'mumbai', city: 'Pune', you: { name: 'Asha', sex: 'f', city: 'Pune' }, people: [{ id: 'p1', name: 'Ramesh', is: 'father', sex: 'm', city: 'Delhi' }, { id: 'p2', name: 'Sunita', is: 'mother', sex: 'f', city: 'Delhi' }] };
+  await page.goto('/' + inviteLink('', { family: 'own', own: { fid: 'abc', told }, as: 'p1' }).slice(1));
+  await expect(page.getByText('Ramesh, your family is here. The Sharmas.')).toBeVisible();
+  await expect(page.locator('.spot.person .tag').filter({ hasText: 'Sunita' })).toHaveCount(1);
+  await expect(page.locator('.spot.person .tag').filter({ hasText: /^(Yash|Anjali|Dadi)$/ })).toHaveCount(0);
+});
+
+test('on a phone the radio’s Pause and Again show without scrolling', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'phone sizes');
+  await comeHome(page);
+  await type(page, 'radio');
+  await expect(page.locator('.radio')).toBeVisible();
+  for (const [width, height] of [[390, 844], [360, 640]]) {
+    await page.setViewportSize({ width, height });
+    for (const name of ['Pause', 'Again']) await expect(page.locator('.card').getByRole('button', { name })).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test('a new family starts with two, says the rest can come later, and they can', async ({ page }) => {
+  await page.goto('/');
+  await button(page, /^Choose a family/).click();
+  await button(page, /^Your own family/).click();
+  await expect(page.getByText('You and one other person is enough to start. You can add the rest later in Settings')).toBeVisible();
+  const add = async (name, is) => {
+    await page.getByRole('textbox', { name: 'Their name' }).fill(name);
+    await page.getByRole('combobox', { name: 'They are your' }).selectOption(is);
+  };
+  await page.getByRole('textbox', { name: 'Your name' }).fill('Asha');
+  await button(page, /^Daughter/).click();
+  await add('Meera', 'mother');
+  for (const name of [/^That’s us/, /^Looks good/, /^Nothing, I’m fine/]) await button(page, name).click();
+  await button(page, /^Settings/).click();
+  await button(page, 'Add someone to Our family').click();
+  await add('Suresh', 'father');
+  await button(page, 'Save').click();
+  const names = () => page.evaluate(() => { const own = JSON.parse(localStorage.getItem('ghar-device-v1')).own; return [own.fid, own.people.map(p => `${p.id} ${p.name}`)]; });
+  const [, people] = await names();
+  expect(people).toEqual(['own-me Asha', 'p1 Meera', 'p2 Suresh']);
+  await expect(page.locator('.card').getByRole('button', { name: 'Suresh', exact: true })).toBeVisible();
 });

@@ -93,7 +93,18 @@ test('the paper is one tap from the end of the news and from Settings', async ({
   }).toPass({ timeout: 60_000, intervals: [300] });
   await button(page, 'Read the paper').click();
   await expect(sheet(page)).toBeVisible();
+  // A call from the paper closes to the paper, and the paper closes to the end of the news it was opened from.
+  await sheet(page).getByRole('button', { name: /^Call / }).first().click();
+  await expect(sheet(page)).toBeHidden();
   await button(page, /^Close/).click();
+  await expect(sheet(page)).toBeVisible();
+  await button(page, /^Close/).click();
+  await expect(sheet(page)).toBeHidden();
+  await expect(again).toBeVisible();
+  await button(page, 'Read the paper').click();
+  await page.keyboard.press('Escape');
+  await expect(again).toBeVisible();
+  await button(page, /^Back/).click();
   await button(page, /^Settings/).click();
   await button(page, 'Family newspaper').click();
   await expect(sheet(page)).toBeVisible();
