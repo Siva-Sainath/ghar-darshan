@@ -1,4 +1,5 @@
 // What the family gets is only ever what was chosen, and every screen fits and speaks plainly.
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 
 const button = (page, name) => page.getByRole('button', { name }).first();
@@ -175,4 +176,16 @@ test('no label in any room is cut off at the side', async ({ page }, info) => {
       expect(cut, `${width} ${room}`).toEqual([]);
     }
   }
+});
+
+test('asked to remind, it says it can’t, and offers a call or a calendar file', async ({ page }) => {
+  await comeHome(page);
+  await type(page, 'Remind me to call Dadi');
+  const card = page.locator('.card');
+  await expect(card).toContainText('This app can’t remind you.');
+  await expect(card.getByRole('button', { name: 'Call Dadi now' })).toBeVisible();
+  await card.getByRole('button', { name: 'Tomorrow 11 AM' }).click();
+  const [download] = await Promise.all([page.waitForEvent('download'), card.getByRole('link', { name: 'Add to my calendar' }).click()]);
+  expect(download.suggestedFilename()).toBe('call-dadi.ics');
+  expect(readFileSync(await download.path(), 'utf8')).toContain('SUMMARY:Call Dadi');
 });
