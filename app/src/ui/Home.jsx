@@ -108,7 +108,7 @@ export default function Home({ away, aside, room, homeStyle, cast, still, memori
           <span className="tag">{label(s)}</span>
         </button>
       ))}
-      {arranging && !away && <Arrange room={room} pieces={pieces} />}
+      {arranging && !away && <Arrange room={room} pieces={pieces} onLook={x => home.current?.look(x)} />}
     </main>
   );
 }
