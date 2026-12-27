@@ -5,6 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { homeApi } from '../api/home.js';
 import { fakeRedis } from '../test/fake-redis.js';
 import { inviteLink } from '../src/core/invite.js';
+import { inside } from './dock.js';
 
 // The same stand-in the server's own tests use, with what was written to any home's log laid out.
 function redis() {
@@ -103,7 +104,7 @@ test('two phones, one home, and a third that must not hear about itself', async 
   await b.page.reload();
   await shot(b, info, 'arriving');
   await b.click(/^Come in as Dadi/);
-  await expect(b.page.locator('#prompt')).toBeVisible();
+  await expect(inside(b.page)).toBeVisible();
   expect(b.page.url()).not.toContain('#');
   expect((await b.kept()).homes.raichand.as).toBe('dadi');
   await b.menu(/^News$/);
@@ -113,7 +114,7 @@ test('two phones, one home, and a third that must not hear about itself', async 
   // C is Maa, whom the line is about.
   await c.page.goto(inviteLink(base, { family: 'raichand', as: 'nandini', key: keys.nandini }));
   await c.click(/^Come in as/);
-  await expect(c.page.locator('#prompt')).toBeVisible();
+  await expect(inside(c.page)).toBeVisible();
 
   // A says a line. B has it on TV within six seconds.
   await a.click(/^Back$/);
@@ -265,7 +266,7 @@ test('a laptop as Rahul and a phone as Dadi, both ways', async ({ browser }, inf
   const link = (await rahul.page.evaluate(() => navigator.clipboard.readText())).split('\n')[1];
   await dadi.page.goto(link);
   await dadi.click(/^Come in as Dadi/);
-  await expect(dadi.page.locator('#prompt')).toBeVisible();
+  await expect(inside(dadi.page)).toBeVisible();
   await watch(dadi);
 
   // Laptop to phone.
@@ -330,7 +331,7 @@ test('a new story breaks in within ten seconds, and waits politely when the news
   await rahul.click(/^Copy the link/);
   await dadi.page.goto((await rahul.page.evaluate(() => navigator.clipboard.readText())).split('\n')[1]);
   await dadi.click(/^Come in as Dadi/);
-  await expect(dadi.page.locator('#prompt')).toBeVisible();
+  await expect(inside(dadi.page)).toBeVisible();
   await rahul.click(/^Back$/);
   await rahul.click(/Watch tonight/);
   await rahul.click(/^Back/);
@@ -406,7 +407,7 @@ test('someone added after the home is shared turns up on the other phone, and jo
   const link = (await a.page.evaluate(() => navigator.clipboard.readText())).split('\n')[1];
   await b.page.goto(link);
   await b.page.locator('.board').getByRole('button', { name: 'Meera', exact: true }).click();
-  await expect(b.page.locator('#prompt')).toBeVisible();
+  await expect(inside(b.page)).toBeVisible();
   // Meera talks about Nani before she is there.
   await b.settings(/^Updates/);
   await say(b, 'Calling Lakshmi tonight.', store);
@@ -458,7 +459,7 @@ test('someone added after the home is shared turns up on the other phone, and jo
   // Lakshmi opens the family link and picks her own name. What was said before she came is not sent to her.
   await n.page.goto(link);
   await n.page.locator('.board').getByRole('button', { name: 'Lakshmi', exact: true }).click();
-  await expect(n.page.locator('#prompt')).toBeVisible();
+  await expect(inside(n.page)).toBeVisible();
   await b.click(/^Close/);
   await b.settings(/^Updates/);
   await say(b, 'Dinner is at eight tonight.', store);
@@ -537,7 +538,7 @@ test('a new family: one link for the group, each says who they are, and news sti
   await accessible(b, '.board');
   await small(b, info, 'f1-who-small');
   await b.page.locator('.board').getByRole('button', { name: 'Meera', exact: true }).click();
-  await expect(b.page.locator('#prompt')).toBeVisible();
+  await expect(inside(b.page)).toBeVisible();
   expect(b.page.url()).not.toContain('#');
   // C's screen still shows Meera as free; tapping her is turned down kindly, and they pick again.
   await c.page.locator('.board').getByRole('button', { name: 'Meera', exact: true }).click();
@@ -545,7 +546,7 @@ test('a new family: one link for the group, each says who they are, and news sti
   await expect(c.page.getByText('Meera is already in')).toBeVisible();
   await shot(c, info, 'f1-taken-late');
   await c.page.locator('.board').getByRole('button', { name: 'Suresh', exact: true }).click();
-  await expect(c.page.locator('#prompt')).toBeVisible();
+  await expect(inside(c.page)).toBeVisible();
 
   // D sees those two as taken, and takes the last seat.
   await join(d, 'Kavya');
@@ -572,7 +573,7 @@ test('a new family: one link for the group, each says who they are, and news sti
   await expect(d.page.getByRole('alert')).toContainText('The home didn’t answer.');
   await d.page.reload();
   await d.page.locator('.board').getByRole('button', { name: 'Kavya', exact: true }).click();
-  await expect(d.page.locator('#prompt')).toBeVisible();
+  await expect(inside(d.page)).toBeVisible();
   await expect(a.page.getByText('Kavya has come home.')).toBeVisible({ timeout: 12_000 });
 
   // Meera's news about Kavya reaches Asha and Suresh, and never Kavya.
@@ -589,7 +590,7 @@ test('a new family: one link for the group, each says who they are, and news sti
   again.on('pageerror', e => b.errors.push(e.message));
   await again.goto(link);
   await again.getByRole('button', { name: 'Come in as Meera' }).click();
-  await expect(again.locator('#prompt')).toBeVisible();
+  await expect(inside(again)).toBeVisible();
 
   // Neither half of the door was ever part of an address that reached the server.
   for (const x of [a, b, c, d].flatMap(p => p.asked)) { expect(x.url).not.toContain(home); expect(x.url).not.toContain(seal); }
@@ -623,7 +624,7 @@ async function twoAtHome(browser, info, handle, screen = {}) {
   await rahul.click(/^Back/);
   // The first prank comes after the first news. It is laughed at and put away.
   await rahul.click(/^Ha ha, okay/);
-  return { rahul, dadi, link, join: async () => { await dadi.page.goto(link); await dadi.click(/^Come in as Dadi/); await expect(dadi.page.locator('#prompt')).toBeVisible(); } };
+  return { rahul, dadi, link, join: async () => { await dadi.page.goto(link); await dadi.click(/^Come in as Dadi/); await expect(inside(dadi.page)).toBeVisible(); } };
 }
 const hidden = (p, on) => p.page.evaluate(on => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => on }); document.dispatchEvent(new Event('visibilitychange')); }, on);
 

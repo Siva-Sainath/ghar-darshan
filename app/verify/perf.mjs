@@ -46,7 +46,7 @@ try {
   await news.waitFor();
   await tap('news', news, '.tvwords');
   await measure('tv');
-  await tap('back', page.getByRole('button', { name: /Back/ }).first(), '#prompt');
+  await tap('back', page.getByRole('button', { name: /Back/ }).first(), '.dock .bar');
   await page.waitForTimeout(2000);
   await measure('room');
   await cdp.send('HeapProfiler.collectGarbage');

@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { inviteLink } from '../src/core/invite.js';
+import { ask, inside } from './dock.js';
 
 const button = (page, name) => page.getByRole('button', { name }).first();
 const BLOOD = 'my blood test came back and the doctor says I have diabetes';
@@ -22,9 +23,9 @@ const comeHome = async (page, extra = {}) => {
   await page.addInitScript(x => { if (!localStorage.getItem('ghar-darshan-v3')) localStorage.setItem('ghar-darshan-v3', JSON.stringify({ viewer: 'rahul', greeted: ['rahul'], visited: ['living', 'kitchen', 'chai', 'archive', 'pets'], ...x })); }, extra);
   await page.goto('/');
   await button(page, /^Come in as/).click();
-  await expect(page.locator('#prompt')).toBeVisible();
+  await expect(inside(page)).toBeVisible();
 };
-const type = async (page, words) => { await page.fill('#prompt', words); await page.keyboard.press('Enter'); };
+const type = ask;
 // Everything this device has sent to the family: chat lines, and pictures or voices that were not samples.
 const sent = page => page.evaluate(() => {
   const read = key => JSON.parse(localStorage.getItem(key) ?? '{}');

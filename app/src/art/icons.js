@@ -10,6 +10,7 @@ const DRAW = {
   study: b => b.r(2, 3, 6, 10, 'lime').r(8, 3, 6, 10, 'lime2').r(1, 4, 1, 10, 'indigo').r(14, 4, 1, 10, 'indigo').r(2, 13, 12, 1, 'indigo').r(7, 3, 2, 10, 'teakDark').r(3, 5, 3, 1, 'indigoLight').r(3, 7, 3, 1, 'indigoLight').r(10, 5, 3, 1, 'indigoLight').r(10, 7, 3, 1, 'indigoLight').r(10, 9, 3, 1, 'indigoLight'),
   home: b => b.r(3, 8, 10, 6, 'lime').r(7, 10, 3, 4, 'teak').r(1, 7, 14, 2, 'terracotta').r(3, 5, 10, 2, 'terracotta').r(5, 3, 6, 2, 'terracottaLight').r(7, 2, 2, 1, 'terracottaLight').p(4, 10, 'marigold').p(11, 10, 'marigold'),
   mic: b => b.r(6, 1, 4, 8, 'brassLight').r(8, 1, 2, 8, 'brass').r(3, 7, 2, 3, 'lime').r(11, 7, 2, 3, 'lime').r(4, 10, 8, 2, 'lime').r(7, 12, 2, 2, 'lime').r(4, 14, 8, 1, 'lime'),
+  keyboard: b => b.r(1, 4, 14, 9, 'lime').r(3, 6, 2, 2, 'teak').r(7, 6, 2, 2, 'teak').r(11, 6, 2, 2, 'teak').r(4, 10, 8, 1, 'teak'),
   send: b => b.r(1, 6, 9, 4, 'lime').r(9, 3, 2, 10, 'lime').r(11, 5, 2, 6, 'lime').r(13, 7, 2, 2, 'lime'),
   phone: b => b.r(3, 1, 4, 5, 'neem').r(4, 5, 3, 3, 'neem').r(5, 7, 3, 3, 'neem').r(7, 9, 4, 3, 'neem').r(10, 10, 5, 4, 'neem').r(3, 1, 1, 5, 'neemLight'),
   voice: b => [[1, 6, 4], [4, 3, 10], [7, 1, 14], [10, 4, 8], [13, 6, 4]].forEach(([x, y, h]) => b.r(x, y, 2, h, 'rani')),

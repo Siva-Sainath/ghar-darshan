@@ -26,7 +26,7 @@ export const JOURNEYS = [
       await t.click(/^I’m /); await t.click('This one'); await t.shot('colour');
       await t.click('Looks good'); await t.shot('hard');
       await t.click('Nothing, I’m fine'); await t.click('Come in');
-      await t.page.locator('#prompt').waitFor(); await t.shot('home');
+      await t.page.locator('.dock .bar').first().waitFor(); await t.shot('home');
     },
   },
   {

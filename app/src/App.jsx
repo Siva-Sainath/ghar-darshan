@@ -714,6 +714,7 @@ export default function App() {
   };
   const guestLabel = spot => (spot.kind !== 'person' ? spot.label : !behind && spot.id === visit.as ? 'You' : guest.people.find(p => p.id === spot.id)?.name ?? spot.label);
   const shown = card && CARDS[card.name];
+  const someone = members.find(m => m.id !== state.viewer)?.name;
   const app = { open, hear, home: goHome, go, room: at, say, card, fly, chatOpened, closeMore: () => setMore(false), mark: throwIt, taken: () => setHanded(null) };
 
   // The family's memories, then the ones added here; and the newest pictures this person may see.
@@ -760,7 +761,7 @@ export default function App() {
           {prank && (!card || prank.found) && <PrankShow prank={prank} relation={family.relation(state.viewer, prank.from)} still={state.still || stillWanted()} onFound={found} onDone={afterPrank} />}
           <Dock easy={needs.easy && !card} fresh={fresh.length} onOpen={open} dockRef={dockRef} inputRef={inputRef} card={card?.name ?? null}
             // One thing to press: the other offer to watch steps aside while news is waiting.
-            feedback={came.length && feedback.action?.news ? { text: '' } : feedback} voiceState={voiceState} heard={heard}
+            feedback={came.length && feedback.action?.news ? { text: '' } : feedback} hint={card || !someone ? '' : `Say: call ${someone}`} voiceState={voiceState} heard={heard}
             onSend={words => { voice.unlock(); act(words); }} onMic={mic} onRooms={() => open('rooms')} muted={state.muted} onSound={() => set({ muted: !state.muted })} />
         </>
       )}

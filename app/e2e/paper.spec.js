@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { inside, typeIn } from './dock.js';
 
 const button = (page, name) => page.getByRole('button', { name }).first();
 const sheet = page => page.locator('.card .paper-sheet');
@@ -17,10 +18,10 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(() => expect(errors).toEqual([]));
 
-const comeIn = async page => { await button(page, /^Come in as/).click(); await expect(page.locator('#prompt')).toBeVisible(); };
+const comeIn = async page => { await button(page, /^Come in as/).click(); await expect(inside(page)).toBeVisible(); };
 const open = async page => {
   await comeIn(page);
-  await page.fill('#prompt', 'newspaper');
+  await typeIn(page, 'newspaper');
   await page.keyboard.press('Enter');
   await expect(sheet(page)).toBeVisible();
 };
@@ -84,7 +85,7 @@ test('printing gives one A4 sheet with the paper and nothing else of the app', a
 
 test('the paper is one tap from the end of the news and from Settings', async ({ page }) => {
   await comeIn(page);
-  await page.fill('#prompt', 'what is the news');
+  await typeIn(page, 'what is the news');
   await page.keyboard.press('Enter');
   const again = page.getByRole('button', { name: 'Watch again' });
   await expect(async () => {
