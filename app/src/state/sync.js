@@ -6,9 +6,9 @@ import { inviteLink, inviteFrom } from '../core/invite.js';
 import { concerned, mayAir } from '../core/bulletin.js';
 import { familyPart } from '../core/daily.js';
 import { onlyKnown } from '../core/filephoto.js';
+import { gap, asking as askFor, heardFrom, SLOW, QUIET } from '../core/asking.js';
 
 const KEY = 'ghar-home-v1', PENDING = 'ghar-key';
-const FAST = 5000, SLOW = 60_000, QUIET = 10 * 60_000;
 // A little under the server's 200 KB for one thing.
 const MOST = 185_000, MOST_PHOTO = 150_000;
 
@@ -198,8 +198,18 @@ export const inRoom = id => { room = id; };
 // Someone is using it: a tab left open and forgotten does not count.
 const using = () => Date.now() - touched < QUIET || director.get().at !== 'off';
 export const showsMe = (s = get()) => s.prefs[s.viewer]?.show !== false;
-// With somebody at the phone, the news on, or just after someone asked for a code, it keeps asking often.
-const every = () => (Date.now() - lively > QUIET && !using() ? SLOW : FAST);
+// With somebody at the phone, the news on, or just after someone asked for a code, it keeps asking often, and oftener
+// still with somebody else at home or the show on.
+const every = () => gap({ quiet: Date.now() - lively > QUIET && !using(), company: Object.keys(around).length > 0, onAir: director.get().at !== 'off' });
+// What the server last said it had told this phone, so that the next ask can be a cheap one.
+let heard = null;
+// The key this phone last said its room under, while the others may still believe it.
+let inside = null;
+// Said as the page goes away, when nothing slower would get there.
+function leave() {
+  if (inside) navigator.sendBeacon?.('/api/home', JSON.stringify({ op: 'leave', key: inside }));
+  inside = null;
+}
 
 // ---- who is at home now: { person: room }. Held only while the page is open; there is no "last seen" anywhere.
 let around = {}, arrivals = [], waves = [];
@@ -355,9 +365,14 @@ async function askSince(family, home) {
   const have = get().daily.map(a => `${a.day}:${a.from}`);
   // How many of the family this phone has, or has keys for, so that it is told of anyone added.
   const knows = familyNow().id === 'own' ? Math.min(familyNow().people.length, home.keys ? Object.keys(home.keys).length : Infinity) : undefined;
-  const res = await call({ op: 'since', key: home.key, after: home.after, who: true, ...(knows && { knows }), ...(knows && !home.keys && !home.from && { whose: true }), ...(here && { room: here }), ...(have.length && { have }), ...(get().lamp && { lamp: get().lamp }) });
+  const asked = askFor({ op: 'since', key: home.key, after: home.after, who: true, ...(knows && { knows }), ...(knows && !home.keys && !home.from && { whose: true }), ...(here && { room: here }), ...(have.length && { have }), ...(get().lamp && { lamp: get().lamp }) }, heard, askedAt);
+  if (here) inside = home.key; else leave();
+  const res = await call(asked.body);
   if (res.status === 410 || res.error === 'bad key') return over(family);
-  if (res.status !== 200 || familyNow().key !== family) return nobodyHere();
+  if (res.status !== 200 || familyNow().key !== family) { heard = null; return nobodyHere(); }
+  if (res.same) return;
+  // Not remembered until all of it has been taken in.
+  heard = null;
   // Before anything else, so that news from somebody new has their name on it.
   if (res.own) grow(family, res);
   if (res.from) { patch(family, () => ({ from: res.from })); changed(); }
@@ -385,6 +400,7 @@ async function askSince(family, home) {
     }
   }
   patch(family, () => ({ after: res.next }));
+  heard = heardFrom(asked, res);
   // There may be another page.
   if (res.next > home.after && res.things.length) askedAt = 0;
 }
@@ -432,7 +448,7 @@ function begin(family, record) {
   set({ daily: [], lamp: '' });
   const s = get();
   const seen = Object.fromEntries(familyNow().people.flatMap(p => outgoing(s, p.id)).map(c => [c.id, 1]));
-  askedAt = 0; retryAt = 0; failures = 0; lively = Date.now();
+  askedAt = 0; retryAt = 0; failures = 0; lively = Date.now(); heard = null;
   save(family, { ...record, after: 0, seen, out: [] });
   now();
 }
@@ -520,8 +536,9 @@ export function linkFor(person, talk) {
 if (globalThis.window) {
   subscribe(() => { collect(); if (homeNow()?.out.length && !busy && Date.now() >= retryAt) now(); else schedule(); });
   // A page out of sight is not at home, and what it last saw is not shown when it comes back.
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(timer); nobodyHere(); } else { askedAt = 0; touched = Date.now(); now(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(timer); leave(); nobodyHere(); heard = null; } else { askedAt = 0; heard = null; touched = Date.now(); now(); } });
+  addEventListener('pagehide', leave);
   for (const kind of ['pointerdown', 'keydown']) addEventListener(kind, () => { const idle = !using(); touched = Date.now(); if (idle) schedule(); }, { capture: true, passive: true });
-  addEventListener('online', () => { askedAt = 0; retryAt = 0; failures = 0; now(); });
+  addEventListener('online', () => { heard = null; askedAt = 0; retryAt = 0; failures = 0; now(); });
   setTimeout(() => { collect(); now(); });
 }
