@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { homeApi } from '../api/home.js';
 import { KEEP_THINGS } from '../api/_store.js';
-import { fakeRedis } from './fake-redis.js';
+import { redisFor } from './redis.js';
 import { keyFor, readKey, readAgentKey, doorFor, readDoor } from '../api/_key.js';
 
 const ENV = { KV_REST_API_URL: 'https://redis.example', KV_REST_API_TOKEN: 't', HOME_SECRET: 'x'.repeat(43) };
@@ -10,7 +10,7 @@ const DAY = 86400_000;
 
 function server(env = ENV) {
   let now = 0;
-  const redis = fakeRedis(() => now), handle = homeApi({ env, send: redis.fetch });
+  const redis = redisFor(() => now), handle = homeApi({ env, send: redis.fetch });
   const call = async (body, headers = {}) => {
     const res = await handle(new Request('https://ghar.example/api/home', { method: 'POST', headers, body: typeof body === 'string' ? body : JSON.stringify(body) }));
     return { status: res.status, ...(await res.json()) };

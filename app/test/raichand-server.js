@@ -1,7 +1,7 @@
 // The Raichands on a server made of fakes, for the tests of the ways in from outside.
 import { homeApi } from '../api/home.js';
 import { newsApi } from '../api/_news.js';
-import { fakeRedis } from './fake-redis.js';
+import { redisFor } from './redis.js';
 
 export const ENV = { KV_REST_API_URL: 'https://redis.example', KV_REST_API_TOKEN: 't', HOME_SECRET: 'x'.repeat(43) };
 export const HOUR = 3600_000;
@@ -21,7 +21,7 @@ export const sarvam = (read = {}) => {
 
 export async function raichands({ chat = down, env = ENV } = {}) {
   let now = Date.parse('2026-01-05T10:00:00Z');
-  const redis = fakeRedis(() => now), tools = { env, send: redis.fetch, chat, now: () => now, pause: () => new Promise(go => setImmediate(go)) };
+  const redis = redisFor(() => now), tools = { env, send: redis.fetch, chat, now: () => now, pause: () => new Promise(go => setImmediate(go)) };
   const home = homeApi({ env: ENV, send: redis.fetch }), news = newsApi(tools);
   const homeCall = async body => { const res = await home(new Request('https://ghar.example/api/home', { method: 'POST', body: JSON.stringify(body) })); return { status: res.status, ...(await res.json()) }; };
   const { keys } = await homeCall({ op: 'open', family: 'raichand', as: 'rahul' });

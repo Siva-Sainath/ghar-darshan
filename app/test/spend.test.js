@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert';
 import { createPurse, taking, limits, dayIn, redisPurse, purseStore, SWAP } from '../api/_spend.js';
 import { redisFrom } from '../api/_store.js';
+import { redisFor } from './redis.js';
 
 const DAY = Date.parse('2026-12-26T10:00:00+05:30');
 // A shared file that refuses a write when someone else wrote first, like the real one.
@@ -34,6 +35,12 @@ test('if the file cannot be reached, nothing is spent', async () => {
 
 // Only what the purse asks of Redis: read one key, and swap it if it is still the same.
 function redisWith(start = null) {
+  const env = { KV_REST_API_URL: 'https://redis.example', KV_REST_API_TOKEN: 't' };
+  if (process.env.REDIS === 'real') {
+    const redis = redisFor();
+    if (start !== null) redis.data.set('purse', start);
+    return { send: redis.fetch, env, get now() { const kept = redis.data.get('purse'); return kept ? JSON.parse(kept) : null; }, stop: () => { redis.down = () => true; } };
+  }
   let kept = start, up = true;
   const send = async (url, init) => {
     const [name, ...args] = JSON.parse(init.body);
@@ -46,7 +53,7 @@ function redisWith(start = null) {
     kept = next;
     return new Response('{"result":1}');
   };
-  return { send, env: { KV_REST_API_URL: 'https://redis.example', KV_REST_API_TOKEN: 't' }, get now() { return kept && JSON.parse(kept); }, stop: () => { up = false; } };
+  return { send, env, get now() { return kept && JSON.parse(kept); }, stop: () => { up = false; } };
 }
 const room = () => ({ all: 10, day: 100 });
 
