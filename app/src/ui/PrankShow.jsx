@@ -52,7 +52,7 @@ export default function PrankShow({ prank, relation, still, onFound, onDone }) {
   );
   return (
     <div className={`prank is-${prank.kind}${still ? ' still' : ''}`}>
-      {prank.kind === 'lizard' && <button type="button" className="crawl" onClick={onFound} aria-label="A lizard on the wall"><Sprite draw={lizard} size="184px" still={still} /></button>}
+      {prank.kind === 'lizard' && <button type="button" className="crawl" onClick={onFound} aria-label="A lizard on the wall"><Sprite draw={lizard} size="92px" still={still} /></button>}
       {prank.kind === 'motis' && nine.map((s, i) => <button type="button" key={i} className="runs" style={still ? { top: s.top, left: s.left, animation: 'none' } : { top: s.top, animationDelay: s.animationDelay }} onClick={onFound} aria-label="Moti"><Sprite draw={moti} size="112px" still={still} /></button>)}
       {prank.kind === 'boxes' && <button type="button" className="parcel" onClick={() => (box < 2 ? setBox(box + 1) : onFound())}><Sprite key={box} draw={() => parcel(box)} frames={1} size={`${220 - box * 56}px`} /><b>{['Something for you. Open it.', 'Another box?', 'One more. Really.'][box]}</b></button>}
       {prank.kind === 'station' && <div className="board-sign"><small>सूचना</small><p lang="hi">{prank.hindi}</p></div>}

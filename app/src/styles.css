@@ -291,8 +291,8 @@ body { background: #120d26; }
 .prank > * { pointer-events: auto; }
 .prank .huh { position: absolute; left: 50%; bottom: calc(var(--dock, 160px) + 12px); transform: translateX(-50%); background: var(--marigold-light); }
 .crawl, .runs, .parcel { position: absolute; padding: 0; background: none; border: 0; cursor: pointer; }
-.crawl { top: 34%; left: 60%; animation: crawl 14s linear infinite alternate; }
-@keyframes crawl { 0% { left: 72%; top: 22%; } 40% { left: 42%; top: 38%; } 55% { left: 42%; top: 38%; } 100% { left: 8%; top: 26%; } }
+.crawl { top: 11%; left: 68%; animation: crawl 14s linear infinite alternate; }
+@keyframes crawl { 0% { left: 72%; top: 10%; } 40% { left: 46%; top: 12%; } 55% { left: 46%; top: 12%; } 100% { left: 8%; top: 9%; } }
 .runs { left: -130px; animation: runs 3.4s linear infinite; }
 .runs canvas { transform: scaleX(-1); }
 @keyframes runs { to { left: 105%; } }
