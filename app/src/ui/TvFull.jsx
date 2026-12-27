@@ -92,7 +92,7 @@ export default function TvFull({ state, app, handed, cold, mark, onMark, more, o
         {shown && <p>{shown}{!listening && feedback?.action && <button type="button" className="btn primary" onClick={feedback.action.run}>{feedback.action.label}</button>}</p>}
       </div>
       {/* The buttons along the top and the answers down the side are kept clear of their message. */}
-      <Picture state={state} mark={mark} foot={foot} side={innerWidth < 760 ? 82 : 110} head={72} />
+      <Picture state={state} mark={mark} foot={foot} side={innerWidth < 760 ? 82 : 110} head={borrowed && innerWidth < 760 ? 140 : 72} />
       <ColdOpen state={state} />
       <TuneIn key={tuned} ms={cold && !tuned ? TUNE_MS : undefined} />
       <Cheers state={state} mark={mark} onMark={onMark} />
@@ -102,7 +102,7 @@ export default function TvFull({ state, app, handed, cold, mark, onMark, more, o
       <div className="tvwords" ref={words}>
         {!over && <Dots show={show} />}
         {ending ? (
-          <div className="ending">
+          <div className="ending of-big">
             <p role="status">{ending.line ?? (show.at === 'signoff' ? show.line : 'That’s the news from home.')}</p>
             {ending.buttons.filter(b => b.big).map(choice)}
             <div className="ending-more">
