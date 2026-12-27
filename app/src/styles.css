@@ -430,3 +430,5 @@ body { background: #120d26; }
 .shot-more summary { display: inline-flex; list-style: none; }
 .shot-more summary::-webkit-details-marker { display: none; }
 .shot-more[open] summary { margin-bottom: 10px; }
+@media (max-height: 700px) { .person { gap: 10px; } .person .who-is .face { width: 64px; height: 64px; } }
+@media (max-width: 360px) { .btn.tile { font-size: 16px; padding-inline: 2px; } }

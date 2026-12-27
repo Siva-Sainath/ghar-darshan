@@ -75,7 +75,8 @@
 .doings li { display: grid; grid-template-columns: minmax(150px, auto) 1fr; align-items: center; gap: 12px; }
 
 /* One person. */
-.who-is { display: flex; align-items: center; gap: 16px; }
+.who-is { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.who-is > div { flex: 1 1 8em; min-width: 0; overflow-wrap: anywhere; }
 .kin { font-size: calc(var(--fs) * 1.3); font-weight: 700; line-height: 1.2; }
 
 /* Saying something: big words, one big button. */
@@ -103,7 +104,9 @@
 
 @media (max-width: 759px) {
   .card.card-small:has(.album) { top: 8px; max-height: none; width: auto; }
-  .card:has(.person), .card:has(.say) { top: 28%; }
+  .card:has(.say) { top: 28%; }
+  /* A person's page starts high, so Call is in sight without scrolling. */
+  :root:not([data-inside]) .card.card:has(.person) { top: 72px; max-height: none; }
   .album-turn { grid-template-columns: 1fr 1fr; grid-template-areas: 'before after' 'years years'; padding-bottom: 4px; }
   .album-turn .before { grid-area: before; justify-self: start; }
   .album-turn .after { grid-area: after; justify-self: end; }
