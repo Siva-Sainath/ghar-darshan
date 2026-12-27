@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
+import { existsSync } from 'node:fs';
 import { familyOf } from '../src/core/families.js';
 import { createDirector } from '../src/core/director.js';
 import { rundownFor } from '../src/core/rundown.js';
@@ -39,6 +40,11 @@ function gated() {
   g.go = () => { g.stop = null; held?.(); };
   return g;
 }
+
+test('every line of the show is recorded', () => {
+  const lines = [special.end, ...special.parts.flatMap(p => [p, p.instead]).filter(p => p && p.kind !== 'cold').flatMap(p => p.beats)];
+  for (const b of lines) assert.ok(b.audio && existsSync(new URL(`../public/audio/${b.audio}.mp3`, import.meta.url)), b.text);
+});
 
 test('every viewer hears their own version from start to end, in order, each line once', async () => {
   for (const viewer of everyone) {
@@ -113,14 +119,14 @@ test('news that arrives once the family has sent it is told once', async () => {
   assert.strictEqual(g.said.filter(x => x === 'm-a.').length, 1);
 });
 
-test('news already sent follows the teases, and your turn is not asked for', async () => {
+test('news someone else sent follows the teases, and you are still asked for yours', async () => {
   const h = house();
   h.sent = [sent('m-a')];
   h.director.special(special);
   await h.ended();
   const t = h.texts();
   assert.ok(t.indexOf('m-a.') > t.indexOf('I’m Tara, and this is Ghar Darshan.') && t.indexOf('m-a.') < t.indexOf(spoken('rahul')[5]));
-  assert.ok(!t.some(x => x.startsWith('One person')));
+  assert.ok(t.some(x => x.startsWith('One person')));
 });
 
 test('Next goes to the next part, never a line at a time', async () => {
@@ -171,9 +177,9 @@ test('Next on a story that broke in goes back to the show, not past a part', asy
 
 test('each line is checked again just before it is said', async () => {
   const g = gated(), h = house({ say: g.say });
-  g.stop = 'Now to Poo';
+  g.stop = 'Now over to Poo';
   h.director.special(special);
-  await h.until(() => g.said.some(t => t.startsWith('Now to Poo')));
+  await h.until(() => g.said.some(t => t.startsWith('Now over to Poo')));
   h.state = { off: ['special-wardrobe', 'engaged'] };
   g.go();
   await h.ended();
@@ -203,7 +209,7 @@ test('your turn waits eight seconds, or until told to go on', async () => {
   assert.strictEqual(h.director.get().part.id, 'turn');
   h.director.goOn();
   await h.ended();
-  assert.ok(h.texts().some(t => t.startsWith('The family weather')));
+  assert.ok(h.texts().some(t => t.startsWith('And now, the family weather')));
   timers.length = 0;
   h.director.special(special);
   await h.until(() => timers.length);
@@ -224,7 +230,7 @@ test('held open, your turn does not run out, and news from elsewhere waits', asy
   assert.ok(!h.texts().includes('m-a.'));
   h.director.goOn();
   await h.ended();
-  assert.ok(h.texts().indexOf('m-a.') < h.texts().findIndex(t => t.startsWith('The family weather')));
+  assert.ok(h.texts().indexOf('m-a.') < h.texts().findIndex(t => t.startsWith('And now, the family weather')));
   assert.strictEqual(h.director.hold(), false, 'only during your turn');
 });
 
@@ -236,7 +242,7 @@ test('what you send in your turn breaks in, and the show carries on after it', a
   h.director.play(sent('m-a'), { justIn: true });
   await h.ended();
   const t = h.texts();
-  assert.ok(t.indexOf('m-a.') < t.findIndex(x => x.startsWith('The family weather')));
+  assert.ok(t.indexOf('m-a.') < t.findIndex(x => x.startsWith('And now, the family weather')));
   assert.strictEqual(t.filter(x => x.startsWith('One person')).length, 1);
   assert.strictEqual(t.filter(x => x === special.end.text).length, 1);
 });

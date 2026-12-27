@@ -64,7 +64,7 @@ test('a hidden part that is kept off gives nobody a kicker', () => {
 });
 
 test('each city and each picture drops on its own, and a part with nothing left is gone', () => {
-  const weather = viewer => run(viewer).parts.find(p => p.id === 'weather').beats.map(b => b.city);
+  const weather = viewer => run(viewer).parts.find(p => p.id === 'weather').beats.filter(b => !b.intro).map(b => b.city);
   assert.deepStrictEqual(weather('rahul'), ['Delhi', 'Delhi', 'London']);
   assert.deepStrictEqual(weather('rohan'), ['Delhi', 'Delhi']);
   assert.strictEqual(run('nandini').parts.find(p => p.id === 'round').beats.length, 2);
@@ -84,10 +84,11 @@ test('a boundary holds for the script as for any story', () => {
   assert.ok(!ids(run('rahul', { members })).includes('justin'));
 });
 
-test('news really sent goes in after the teases, and nobody is asked for theirs', () => {
+test('news really sent goes in after the teases, and only its sender is not asked for theirs', () => {
   const out = run('rahul', { sent: [sent('m-a', 'dadi')] });
   assert.deepStrictEqual(ids(out).slice(0, 4), ['cold', 'teases', 'm-a', 'case']);
-  assert.ok(!ids(out).includes('turn'));
+  assert.ok(ids(out).includes('turn'));
+  assert.ok(!ids(run('dadi', { sent: [sent('m-a', 'dadi')] })).includes('turn'));
   assert.ok(out.parts[2].sent);
 });
 

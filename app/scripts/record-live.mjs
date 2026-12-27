@@ -19,6 +19,7 @@ for (const path of FILES) if (existsSync(path)) {
   files.push([path, data]);
   for (const s of data.stories ?? []) { add(s.audio, 'anchor', 'tara', s.anchor, `${s.id}-1`); add(s.audio, 'sidekick', s.show === 'tender' ? 'tara' : VOICE_FOR[s.show] ?? 'bunty', s.sidekick, `${s.id}-2`); }
   for (const p of data.parts ?? []) for (const part of [p, p.instead].filter(Boolean)) if (part.kind !== 'cold') (part.beats ?? []).forEach((b, i) => add(b, 'audio', b.by, b.text, `big-${part.id}-${i + 1}`));
+  if (data.end) add(data.end, 'audio', data.end.by, data.end.text, 'big-end');
 }
 // Words in capitals are for the eye. Said aloud they would be spelled out.
 const aloud = text => text.replace(/\b[A-Z]{2,}\b/g, w => w.toLowerCase()).replace(/^i\b/, 'I');

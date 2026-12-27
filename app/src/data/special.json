@@ -1,88 +1,444 @@
 {
  "parts": [
-  { "id": "cold", "kind": "cold", "show": "missing", "title": null, "people": ["krish"], "story": "laddoo-1",
-    "beats": [
-      {"by": "krish", "text": "11 laddoos last night. 9 this morning. I am opening a case."}
-    ] },
-  { "id": "teases", "kind": "teases", "show": null, "title": "TONIGHT", "people": [],
-    "beats": [
-      {"by": "tara", "text": "Tonight. Laddoos are missing, and a nine-year-old is asking the questions.", "photo": "laddoo-box.jpg", "people": ["krish", "yash"]},
-      {"by": "tara", "text": "Poo tries fourteen lehengas. Not one of them passes.", "photo": "lehenga.jpg", "people": ["poo"]},
-      {"by": "tara", "text": "Anjali runs ten kilometres, and nobody was even chasing her.", "photo": "marathon.jpg", "people": ["anjali"]},
-      {"by": "tara", "text": "And Dadi opens a letter she has kept for years.", "photo": "letters.jpg", "people": ["dadi"]},
-      {"by": "tara", "text": "I’m Tara, and this is Ghar Darshan."}
-    ] },
-  { "id": "case", "kind": "live", "show": "missing", "title": "CASE FILE", "people": ["krish", "yash"], "reporter": "krish", "place": "The kitchen",
-    "beats": [
-      {"by": "tara", "text": "Last night there were eleven laddoos. This morning there are nine. Krish is at the scene.", "photo": "laddoo-box.jpg"},
-      {"by": "krish", "text": "Thank you, Tara. I’m in the kitchen. There are crumbs on the newspaper.", "photo": "laddoo-clue.jpg"},
-      {"by": "tara", "text": "And who reads the newspaper, Krish?"},
-      {"by": "krish", "text": "I can’t say. He’s sitting right behind me."}
-    ] },
-  { "id": "yash", "kind": "phone", "show": "hello", "title": "ON THE LINE", "people": ["yash"], "caller": "yash",
-    "beats": [
-      {"by": "tara", "text": "Yash ji joins us on the phone. Yash ji, good evening."},
-      {"by": "yash", "text": "Hello? Hello? Is it on?", "photo": "newspaper.jpg"},
-      {"by": "tara", "text": "It’s on, Yash ji. We wanted to ask about the laddoos."},
-      {"by": "yash", "text": "I was only checking them."},
-      {"by": "tara", "text": "Checking what?"},
-      {"by": "yash", "text": "That they were laddoos."}
-    ] },
-  { "id": "wardrobe", "kind": "live", "show": "style", "title": "WARDROBE WATCH", "people": ["poo"], "reporter": "poo", "place": "A lehenga shop",
-    "beats": [
-      {"by": "tara", "text": "Now to Poo, who has been in one shop for three hours.", "photo": "lehenga.jpg"},
-      {"by": "poo", "text": "Fourteen lehengas, Tara. Number one looked like a curtain. Number nine looked like OUR curtain."},
-      {"by": "tara", "text": "And the best one?", "photo": "outfits.jpg"},
-      {"by": "poo", "text": "Seven out of ten. I’d give it more, but I’m not in it."}
-    ] },
-  { "id": "turn", "kind": "turn", "show": null, "title": "YOUR TURN", "people": [],
-    "beats": [
-      {"by": "tara", "text": "One person hasn’t told us anything today. You. What happened?"}
-    ] },
-  { "id": "weather", "kind": "weather", "show": null, "title": "FAMILY WEATHER", "people": [],
-    "beats": [
-      {"by": "tara", "text": "The family weather. Full sun in Delhi, so Dadi’s pickle is on the roof. Please, nobody touch it.", "photo": "pickle.jpg", "people": ["dadi"], "city": "Delhi"},
-      {"by": "tara", "text": "Strong winds later. Krish’s kite has moved in with the neighbours.", "photo": "kite-stuck.jpg", "people": ["krish"], "city": "Delhi"},
-      {"by": "tara", "text": "And in London, rain, with a chance of samosas. Rohan has missed his train.", "photo": "station.jpg", "people": ["rohan"], "city": "London"}
-    ] },
-  { "id": "sport", "kind": "phone", "show": "topper", "title": "SPORT", "people": ["anjali"], "caller": "anjali",
-    "beats": [
-      {"by": "bunty", "text": "Ten kilometres! TEN! And she did it in one piece!", "photo": "marathon.jpg", "joke": true},
-      {"by": "anjali", "text": "I RAN TEN KILOMETRES! And at number six, the sabzi-wala gave me free dhaniya. So I ran the last four holding dhaniya!", "photo": "dhaniya.jpg"}
-    ] },
-  { "id": "justin", "kind": "story", "show": "card", "title": "JUST IN", "people": ["poo"], "story": "engaged", "yes": ["poo"], "note": "Poo said we may tell you",
-    "beats": [
-      {"by": "tara", "text": "Poo is engaged! He asked, and she said yes. And she wants all of us to know.", "audio": "engaged-1-ec6078"},
-      {"by": "station", "text": "Attention please. The whole family may now call Poo. One at a time, please!", "audio": "engaged-2-6e20d4", "joke": true},
-      {"by": "tara", "text": "So that’s why it was fourteen lehengas."}
-    ] },
-  { "id": "round", "kind": "round", "show": null, "title": "PICTURE ROUND", "people": [],
-    "beats": [
-      {"by": "tara", "text": "Four steel dabbas went next door. Four are still next door.", "photo": "dabba.jpg", "people": ["nandini"]},
-      {"by": "tara", "text": "Rohan fixed the fan. It now spins the other way.", "photo": "fan.jpg", "people": ["rohan"]},
-      {"by": "tara", "text": "Nandini’s kheer. Ready since morning, and guarded since morning.", "photo": "kheer.jpg", "people": ["nandini"]},
-      {"by": "tara", "text": "And Yash ji’s newspaper. He has read all of it. Ask him anything.", "photo": "newspaper.jpg", "people": ["yash"]}
-    ] },
-  { "id": "letters", "kind": "phone", "show": "tender", "title": "FROM HOME", "people": ["dadi"], "caller": "dadi", "quiet": true,
-    "beats": [
-      {"by": "tara", "text": "Dadi has found Dada’s old letters. Dadi, will you read us a little?", "photo": "letters.jpg"},
-      {"by": "dadi", "text": "He was away in Bombay for work. He wrote me four pages. And all of it is about the food."},
-      {"by": "tara", "text": "Did he say that he missed you?"},
-      {"by": "dadi", "text": "Beta, that is how he said it."}
-    ] },
-  { "id": "kicker", "kind": "live", "show": "missing", "title": "CASE CLOSED", "people": ["krish"], "reporter": "krish", "place": "The kitchen",
-    "beats": [
-      {"by": "krish", "text": "Tara, the case is closed. I found the laddoos. I know who, and I know why.", "photo": "laddoo-last.jpg"},
-      {"by": "tara", "text": "Tell us!"},
-      {"by": "krish", "text": "I can’t. Somebody watching isn’t allowed to know yet."}
+  {
+   "id": "cold",
+   "kind": "cold",
+   "show": "missing",
+   "title": null,
+   "people": [
+    "krish"
+   ],
+   "story": "laddoo-1",
+   "beats": [
+    {
+     "by": "krish",
+     "text": "11 laddoos last night. 9 this morning. I am opening a case."
+    }
+   ]
+  },
+  {
+   "id": "teases",
+   "kind": "teases",
+   "show": null,
+   "title": "TONIGHT",
+   "people": [],
+   "beats": [
+    {
+     "by": "tara",
+     "text": "Tonight. Laddoos are missing, and a nine-year-old is asking the questions.",
+     "photo": "laddoo-box.jpg",
+     "people": [
+      "krish",
+      "yash"
+     ],
+     "audio": "big-teases-1-6d380f"
+    },
+    {
+     "by": "tara",
+     "text": "Poo tries fourteen lehengas. Not one of them passes.",
+     "photo": "lehenga.jpg",
+     "people": [
+      "poo"
+     ],
+     "audio": "big-teases-2-a4d0ec"
+    },
+    {
+     "by": "tara",
+     "text": "Anjali runs ten kilometres, and nobody was even chasing her.",
+     "photo": "marathon.jpg",
+     "people": [
+      "anjali"
+     ],
+     "audio": "big-teases-3-481a17"
+    },
+    {
+     "by": "tara",
+     "text": "And Dadi opens a letter she has kept for years.",
+     "photo": "letters.jpg",
+     "people": [
+      "dadi"
+     ],
+     "audio": "big-teases-4-63c902"
+    },
+    {
+     "by": "tara",
+     "text": "I’m Tara, and this is Ghar Darshan.",
+     "audio": "big-teases-5-fadd94"
+    }
+   ]
+  },
+  {
+   "id": "case",
+   "kind": "live",
+   "show": "missing",
+   "title": "CASE FILE",
+   "people": [
+    "krish",
+    "yash"
+   ],
+   "reporter": "krish",
+   "place": "The kitchen",
+   "beats": [
+    {
+     "by": "tara",
+     "text": "Last night there were eleven laddoos. This morning there are nine. Krish is at the scene.",
+     "photo": "laddoo-box.jpg",
+     "audio": "big-case-1-446e55"
+    },
+    {
+     "by": "krish",
+     "text": "Thank you, Tara. I’m in the kitchen. There are crumbs on the newspaper.",
+     "photo": "laddoo-clue.jpg",
+     "audio": "big-case-2-fa0f8d"
+    },
+    {
+     "by": "tara",
+     "text": "And who reads the newspaper, Krish?",
+     "audio": "big-case-3-0e5cca"
+    },
+    {
+     "by": "krish",
+     "text": "I can’t say. He’s sitting right behind me.",
+     "audio": "big-case-4-b24bad"
+    }
+   ]
+  },
+  {
+   "id": "yash",
+   "kind": "phone",
+   "show": "hello",
+   "title": "ON THE LINE",
+   "people": [
+    "yash"
+   ],
+   "caller": "yash",
+   "beats": [
+    {
+     "by": "tara",
+     "text": "Yash ji joins us on the phone. Yash ji, good evening.",
+     "audio": "big-yash-1-5b595b"
+    },
+    {
+     "by": "yash",
+     "text": "Hello? Hello? Is it on?",
+     "photo": "newspaper.jpg",
+     "audio": "big-yash-2-baa304"
+    },
+    {
+     "by": "tara",
+     "text": "It’s on, Yash ji. We wanted to ask about the laddoos.",
+     "audio": "big-yash-3-a71336"
+    },
+    {
+     "by": "yash",
+     "text": "I was only checking them.",
+     "audio": "big-yash-4-5ec1a2"
+    },
+    {
+     "by": "tara",
+     "text": "Checking what?",
+     "audio": "big-yash-5-05f535"
+    },
+    {
+     "by": "yash",
+     "text": "That they were laddoos.",
+     "audio": "big-yash-6-d53c16"
+    }
+   ]
+  },
+  {
+   "id": "wardrobe",
+   "kind": "live",
+   "show": "style",
+   "title": "WARDROBE WATCH",
+   "people": [
+    "poo"
+   ],
+   "reporter": "poo",
+   "place": "A lehenga shop",
+   "beats": [
+    {
+     "by": "tara",
+     "text": "Now over to Poo, who has been in one shop for three hours.",
+     "photo": "lehenga.jpg",
+     "audio": "big-wardrobe-1-d7f25e"
+    },
+    {
+     "by": "poo",
+     "text": "Fourteen lehengas, Tara. Number one looked like a curtain. Number nine looked like OUR curtain.",
+     "audio": "big-wardrobe-2-9dcf37"
+    },
+    {
+     "by": "tara",
+     "text": "And the best one?",
+     "photo": "outfits.jpg",
+     "audio": "big-wardrobe-3-75790b"
+    },
+    {
+     "by": "poo",
+     "text": "Seven out of ten. I’d give it more, but I’m not in it.",
+     "audio": "big-wardrobe-4-973698"
+    }
+   ]
+  },
+  {
+   "id": "turn",
+   "kind": "turn",
+   "show": null,
+   "title": "YOUR TURN",
+   "people": [],
+   "beats": [
+    {
+     "by": "tara",
+     "text": "One person hasn’t told us anything today. You. What happened?",
+     "audio": "big-turn-1-9a9b95"
+    }
+   ]
+  },
+  {
+   "id": "weather",
+   "kind": "weather",
+   "show": null,
+   "title": "FAMILY WEATHER",
+   "people": [],
+   "beats": [
+    {
+     "by": "tara",
+     "text": "And now, the family weather.",
+     "audio": "big-weather-1-2508af",
+     "intro": true
+    },
+    {
+     "by": "tara",
+     "text": "Full sun in Delhi, so Dadi’s pickle is on the roof. Please, nobody touch it.",
+     "photo": "pickle.jpg",
+     "people": [
+      "dadi"
+     ],
+     "city": "Delhi",
+     "audio": "big-weather-2-d48b67"
+    },
+    {
+     "by": "tara",
+     "text": "Strong winds later. Krish’s kite has moved in with the neighbours.",
+     "photo": "kite-stuck.jpg",
+     "people": [
+      "krish"
+     ],
+     "city": "Delhi",
+     "audio": "big-weather-3-021d13"
+    },
+    {
+     "by": "tara",
+     "text": "And in London, rain, with a chance of samosas. Rohan has missed his train.",
+     "photo": "station.jpg",
+     "people": [
+      "rohan"
+     ],
+     "city": "London",
+     "audio": "big-weather-4-3d8423"
+    }
+   ]
+  },
+  {
+   "id": "sport",
+   "kind": "phone",
+   "show": "topper",
+   "title": "SPORT",
+   "people": [
+    "anjali"
+   ],
+   "caller": "anjali",
+   "beats": [
+    {
+     "by": "bunty",
+     "text": "Ten kilometres! TEN! And she did it in one piece!",
+     "photo": "marathon.jpg",
+     "joke": true,
+     "audio": "big-sport-1-7c52ed"
+    },
+    {
+     "by": "anjali",
+     "text": "I RAN TEN KILOMETRES! And at kilometre six, the sabzi-wala gave me free dhaniya. So I ran the last four holding dhaniya!",
+     "photo": "dhaniya.jpg",
+     "audio": "big-sport-2-63af26"
+    }
+   ]
+  },
+  {
+   "id": "justin",
+   "kind": "story",
+   "show": "card",
+   "title": "JUST IN",
+   "people": [
+    "poo"
+   ],
+   "story": "engaged",
+   "yes": [
+    "poo"
+   ],
+   "note": "Poo said we may tell you",
+   "beats": [
+    {
+     "by": "tara",
+     "text": "Poo is engaged! He asked, and she said yes. And she wants all of us to know.",
+     "audio": "engaged-1-ec6078"
+    },
+    {
+     "by": "station",
+     "text": "Attention please. The whole family may now call Poo. One at a time, please!",
+     "audio": "engaged-2-6e20d4",
+     "joke": true
+    },
+    {
+     "by": "tara",
+     "text": "So that’s why it was fourteen lehengas.",
+     "audio": "big-justin-3-cbe515"
+    }
+   ]
+  },
+  {
+   "id": "round",
+   "kind": "round",
+   "show": null,
+   "title": "PICTURE ROUND",
+   "people": [],
+   "beats": [
+    {
+     "by": "tara",
+     "text": "Four steel dabbas went next door. Four are still next door.",
+     "photo": "dabba.jpg",
+     "people": [
+      "nandini"
+     ],
+     "audio": "big-round-1-99cae4"
+    },
+    {
+     "by": "tara",
+     "text": "Rohan fixed the fan. It now spins the other way.",
+     "photo": "fan.jpg",
+     "people": [
+      "rohan"
+     ],
+     "audio": "big-round-2-89f94c"
+    },
+    {
+     "by": "tara",
+     "text": "Nandini’s kheer. Ready since morning, and guarded since morning.",
+     "photo": "kheer.jpg",
+     "people": [
+      "nandini"
+     ],
+     "audio": "big-round-3-606a6d"
+    },
+    {
+     "by": "tara",
+     "text": "And Yash ji’s newspaper. He has read all of it. Ask him anything.",
+     "photo": "newspaper.jpg",
+     "people": [
+      "yash"
+     ],
+     "audio": "big-round-4-7e9106"
+    }
+   ]
+  },
+  {
+   "id": "letters",
+   "kind": "phone",
+   "show": "tender",
+   "title": "FROM HOME",
+   "people": [
+    "dadi"
+   ],
+   "caller": "dadi",
+   "quiet": true,
+   "beats": [
+    {
+     "by": "tara",
+     "text": "Dadi has found Dada’s old letters. Dadi, will you read us a little?",
+     "photo": "letters.jpg",
+     "audio": "big-letters-1-00c36b"
+    },
+    {
+     "by": "dadi",
+     "text": "He was away in Bombay for work. He wrote me four pages. And all of it is about the food.",
+     "audio": "big-letters-2-2af885"
+    },
+    {
+     "by": "tara",
+     "text": "Did he say that he missed you?",
+     "audio": "big-letters-3-0083c0"
+    },
+    {
+     "by": "dadi",
+     "text": "Beta, that is how he said it.",
+     "audio": "big-letters-4-c49765"
+    }
+   ]
+  },
+  {
+   "id": "kicker",
+   "kind": "live",
+   "show": "missing",
+   "title": "CASE CLOSED",
+   "people": [
+    "krish"
+   ],
+   "reporter": "krish",
+   "place": "The kitchen",
+   "beats": [
+    {
+     "by": "krish",
+     "text": "Tara, the case is closed. I found the laddoos. I know who, and I know why.",
+     "photo": "laddoo-last.jpg",
+     "audio": "big-kicker-1-71096b"
+    },
+    {
+     "by": "tara",
+     "text": "Tell us!",
+     "audio": "big-kicker-2-9fd4b5"
+    },
+    {
+     "by": "krish",
+     "text": "I can’t. Somebody watching isn’t allowed to know yet.",
+     "audio": "big-kicker-3-a14855"
+    }
+   ],
+   "instead": {
+    "id": "secret",
+    "kind": "live",
+    "show": "missing",
+    "title": "CASE CLOSED",
+    "people": [
+     "rahul",
+     "yash"
     ],
-    "instead":
-    { "id": "secret", "kind": "live", "show": "missing", "title": "CASE CLOSED", "people": ["rahul", "yash"], "reporter": "krish", "place": "The kitchen",
-      "beats": [
-        {"by": "krish", "text": "Dadu has packed nine laddoos in a box, for Papa, in London. On the form he wrote, machine parts.", "photo": "laddoo-box.jpg"},
-        {"by": "tara", "text": "And the two that went missing?"},
-        {"by": "krish", "text": "He says that was the quality check."}
-      ] } }
+    "reporter": "krish",
+    "place": "The kitchen",
+    "beats": [
+     {
+      "by": "krish",
+      "text": "Dadu has packed nine laddoos in a box, for Papa, in London. On the form he wrote, machine parts.",
+      "photo": "laddoo-box.jpg",
+      "audio": "big-secret-1-520bc1"
+     },
+     {
+      "by": "tara",
+      "text": "And the two that went missing?",
+      "audio": "big-secret-2-877c32"
+     },
+     {
+      "by": "krish",
+      "text": "He says that was the quality check.",
+      "audio": "big-secret-3-83ed0e"
+     }
+    ]
+   }
+  }
  ],
- "end": {"by": "tara", "text": "That’s the news from home. Somebody there would love to hear your voice."}
+ "end": {
+  "by": "tara",
+  "text": "That’s the news from home. Somebody there would love to hear your voice.",
+  "audio": "big-end-2bf784"
+ }
 }

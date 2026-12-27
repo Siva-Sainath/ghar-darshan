@@ -17,7 +17,8 @@ function versionOf({ instead, ...part }, { audience, members, state, stories }) 
   if (!may(part.people)) return null;
   // `n` is the line's place in the script, which stays the same whoever is watching.
   const beats = part.beats.map((b, n) => ({ ...b, n, people: b.people ?? part.people })).filter(b => may(b.people));
-  return beats.length ? { ...part, story, beats } : null;
+  // An opening line has nothing to open when everything after it was dropped.
+  return beats.some(b => !b.intro) ? { ...part, story, beats } : null;
 }
 
 // Real news from the family goes in after the teases, ahead of the samples.
@@ -32,9 +33,11 @@ function withSent(parts, sent, { audience, members, state }) {
 export function rundownFor(special, { audience, members, state = {}, sent = [], stories = [] }) {
   const see = { audience, members, state, stories };
   const told = new Set(sent.map(s => s.id)), parts = [];
+  // Whoever has told something today is not asked again. The others still are.
+  const spoken = sent.some(s => s.by === audience[0]);
   let heldBack = false;
   for (const part of special.parts) {
-    if (told.has(part.story) || (part.kind === 'turn' && sent.length)) continue;
+    if (told.has(part.story) || (part.kind === 'turn' && spoken)) continue;
     let version = null;
     if (!part.instead) version = versionOf(part, see);
     else {
