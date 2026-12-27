@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { ownFor, sharePicture, addNote, remoteWriter, hearClip, nameOf, membersOf, familyNow, consentOf, storiesOf, sayYes, borrowSeat, director, voice, settle } from '../state/store.js';
+import { ownFor, hearClip, nameOf, membersOf, familyNow, consentOf, storiesOf, sayYes, borrowSeat, director, voice, settle } from '../state/store.js';
+import { sendLine, readKept, writeKept, readDraft, saveDraft } from '../state/saying.js';
+import WhoHears, { useReader } from '../ui/WhoHears.jsx';
 import { useHome, askReady } from '../state/sync.js';
 import { toldFor } from '../state/telling.js';
-import { mayAir, concerned } from '../core/bulletin.js';
-import { checkPicture } from '../core/share.js';
-import { touches, suggest, named, outgoing, readyLines, tonguesFor } from '../core/audience.js';
+import { mayAir } from '../core/bulletin.js';
+import { readyLines, tonguesFor, became } from '../core/audience.js';
 import Recorder from '../ui/Recorder.jsx';
 import { shrink } from '../ui/photo.js';
 import Icon from '../ui/Icon.jsx';
@@ -15,11 +16,6 @@ import './cards.css';
 
 const list = n => (n.length < 2 ? n[0] : `${n.slice(0, -1).join(', ')} and ${n.at(-1)}`);
 const names = ids => list(ids.map(nameOf));
-
-// What you kept to yourself. It has its own place on this phone, apart from everything the family shares.
-const keptKey = (state) => `ghar-kept-v1:${familyNow(state).key}:${state.viewer}`;
-const readKept = key => { try { return JSON.parse(localStorage.getItem(key)) ?? []; } catch { return []; } };
-const writeKept = (key, items) => { try { localStorage.setItem(key, JSON.stringify(items.slice(0, 10))); return true; } catch { return false; } };
 
 // Who has listened to you. This is how you know you were heard.
 function Listened({ p }) {
@@ -90,18 +86,10 @@ function OnTv({ state, app, id }) {
   const story = storiesOf(state).find(x => x.id === `m-${id}`), members = membersOf(state);
   const said = state.pictures.find(p => p.id === id);
   const slip = (words, more) => <div className="slip" role="status"><div><p><b>{words}</b></p>{more}<How result={result} spoken={Boolean(said?.clip)} words={said?.words} wrote={said?.wrote} /></div></div>;
-  if (result.kind === 'unread') return slip('Tara hasn’t been able to read this yet. It stays off TV until she does.');
-  if (result.kind === 'refused') return slip(result.why);
-  if (result.why === 'no-words') return slip('Tara couldn’t write down your words. So this stays off TV.');
-  if (result.kind === 'unsure' && story) return slip(`Tara isn’t sure who “${story.unsure.join('” and “')}” is. So this stays off TV.`);
-  if (!story) return slip('This stays in the family. It isn’t on TV.');
-  if (story.sensitive && !concerned(story).every(p => state.yes[story.id]?.includes(p))) {
-    const them = concerned(story);
-    if (!them.includes(state.viewer)) return slip(`This is big news about ${names(them)}. ${names(them)} ${them.length > 1 ? 'decide' : 'decides'} if it goes on TV.`);
-    return slip('This is your big news. It goes on TV only if you say yes.', <button type="button" className="btn primary" onClick={() => sayYes(story.id, state.viewer)}>Yes, tell them</button>);
-  }
+  const out = became({ result, story, viewer: state.viewer, members, consent: consentOf(state) });
+  if (out.ask) return slip(out.why, <button type="button" className="btn primary" onClick={() => sayYes(out.ask.id, state.viewer)}>Yes, tell them</button>);
+  if (!out.story) return slip(out.why);
   const other = members.find(m => m.id !== state.viewer && mayAir(story, [m.id], members, consentOf(state)));
-  if (!other) return slip('This stays in the family. It isn’t on TV.');
   // You never see news about yourself, so you watch it from someone else's seat.
   function see() {
     voice.unlock();
@@ -133,29 +121,26 @@ function InMyVoice({ p }) {
   );
 }
 
-const WHY = { health: 'This is about health.', money: 'This is about money.', marriage: 'This is about marriage.', 'a quarrel': 'This sounds like a quarrel.', 'a private number': 'This has a private number or code in it.', 'something private': 'This sounds private.' };
-
 // Say it, choose who hears it, and see what was done with it.
 export default function Say({ state, app, card }) {
   const [step, setStep] = useState('ready');
   // The line in hand: its words, how they came, and the recording if there is one.
   const [draft, setDraft] = useState(null);
   const [typed, setTyped] = useState('');
-  // The reader's answer: undefined while it is being asked, null when there is none.
-  const [reader, setReader] = useState(null);
   const [mode, setMode] = useState(null), [person, setPerson] = useState(null);
   const [out, setOut] = useState(null);
   // A picture can go with your voice, so the TV has something to show while you talk.
   const [photo, setPhoto] = useState(null), [note, setNote] = useState('');
   // Off until the person speaking says yes to it.
   const [own, setOwn] = useState(false);
-  const [kept, setKept] = useState(() => readKept(keptKey(state)));
+  const [kept, setKept] = useState(readKept);
   const asking = useRef(0), top = useRef(null);
   // Something that was waiting for a yes, while it is being sent from here.
   const waiting = useRef(null);
   const { ready } = useHome();
   useEffect(() => { askReady(); }, []);
-  const members = membersOf(state), me = members.find(m => m.id === state.viewer), others = members.filter(m => m.id !== state.viewer);
+  const members = membersOf(state), me = members.find(m => m.id === state.viewer);
+  const [reader, read] = useReader(me);
   // Each new step starts at its top.
   useEffect(() => { top.current?.closest('.card-body')?.scrollTo(0, 0); }, [step]);
 
@@ -170,7 +155,13 @@ export default function Say({ state, app, card }) {
   useEffect(() => {
     const words = card?.words?.trim() ?? '';
     waiting.current = card?.held ?? null;
-    if (!words && !card?.clip && !card?.photo) return;
+    // Words that were not sent yet, from before a reload or from your turn in the big show, are still here.
+    if (!words && !card?.clip && !card?.photo) {
+      const left = !card?.ask && !card?.held && readDraft();
+      if (left?.clip) left.words ? decide(left) : heard(left);
+      else if (left?.words) setTyped(left.words);
+      return;
+    }
     asking.current++;
     setPhoto(card.photo ?? null); setTyped(''); setOut(null); setOwn(false);
     // A recording with no words is written down first, as one made here is.
@@ -179,16 +170,16 @@ export default function Say({ state, app, card }) {
   }, [card]);
   // The words are here. Nothing goes to the family until a choice is made.
   function decide(line) {
-    const words = line.words.trim(), turn = ++asking.current;
+    const words = line.words.trim();
+    asking.current++;
     setDraft({ ...line, words }); setMode(line.pick ?? null); setNote(''); setStep('who');
     setPerson(card?.from && card.from !== state.viewer && !named(words, null, members, state.viewer).includes(card.from) ? card.from : null);
-    // Words this phone already knows are private are not sent anywhere to be read.
-    if (!words || touches(words)) return setReader(null);
-    setReader(undefined);
-    remoteWriter({ text: words, asked: card?.ask }, me).then(a => turn === asking.current && setReader(a));
+    saveDraft({ words, how: line.how, clip: line.clip, seconds: line.seconds, wrote: line.wrote });
+    read(words, card?.ask);
   }
   async function heard({ clip, seconds }) {
     setStep('writing');
+    saveDraft({ words: '', how: 'Heard', clip, seconds });
     const turn = ++asking.current;
     const { words, by } = await hearClip(clip);
     if (turn === asking.current) decide({ words, how: 'Heard', clip, seconds, wrote: by });
@@ -204,34 +195,24 @@ export default function Say({ state, app, card }) {
   function again() {
     asking.current++;
     waiting.current = null;
+    saveDraft(null);
     setStep('ready'); setDraft(null); setTyped(''); setOut(null); setPhoto(null); setNote('');
   }
 
-  const about = draft ? named(draft.words, reader, members, state.viewer) : [];
-  const hint = draft && reader !== undefined ? suggest({ words: draft.words, reader }) : null;
-  const picked = mode ?? hint?.to ?? null;
-
-  function send() {
-    const way = outgoing({ ...draft, mode: picked, person, photo: photo ?? undefined, own, asked: card?.ask });
-    if (!way) return;
-    let sent = { ok: true };
-    if (way.path === 'keep') {
-      const items = [{ id: Date.now().toString(36), at: Date.now(), ...way.thing }, ...kept];
-      sent.kept = writeKept(keptKey(state), items);
-      setKept(items.slice(0, 10));
-    } else if (way.path === 'note') {
-      const check = checkPicture({ from: state.viewer, to: way.thing.to, words: way.thing.text, people: members });
-      sent = check.ok ? { ok: true, kept: addNote(way.thing) } : check;
-    } else sent = sharePicture({ ...way.thing });
-    if (!sent.ok) return setNote(sent.about ? `That’s big news about ${names(sent.about)}. They should be the one to tell it. You can still send it to one person.` : sent.why);
+  function send(picked) {
+    const sent = sendLine({ draft, mode: picked, person, photo: photo ?? undefined, own, asked: card?.ask });
+    if (!sent.ok) return sent.why && setNote(sent.why);
+    if (sent.items) setKept(sent.items);
     if (waiting.current) { settle(waiting.current); waiting.current = null; }
+    saveDraft(null);
     voice.cue('ping');
-    setOut({ mode: picked, to: way.thing.to, words: way.thing.words ?? way.thing.text, id: sent.picture?.id, hide: sent.hide, kept: sent.kept, how: draft.how, clip: draft.clip });
+    const { thing } = sent.way;
+    setOut({ mode: picked, to: thing.to, words: thing.words ?? thing.text, id: sent.picture?.id, hide: sent.hide, kept: sent.kept, how: draft.how, clip: draft.clip });
     setStep('done'); setNote('');
   }
   function forget(id) {
     const items = kept.filter(x => x.id !== id);
-    writeKept(keptKey(state), items);
+    writeKept(items);
     setKept(items);
   }
 
@@ -249,26 +230,8 @@ export default function Say({ state, app, card }) {
         : <p className="huge-text" role="status">{draft.clip ? 'Your words could not be written down. Your voice is safe here.' : 'A picture, with no words.'}</p>}
       {picture}
       {draft.clip && <audio controls src={draft.clip} aria-label="Hear what you said" />}
-      <section>
-        <h3 id="who-hears">Who should hear this?</h3>
-        {!hint && <p className="note" role="status">One moment. This app is reading it.</p>}
-        {hint?.to === 'one' && <p className="slip found" role="status">{WHY[hint.why]} One person may be better.</p>}
-        <div className="hears" role="group" aria-labelledby="who-hears">
-          {[['all', 'Everyone', 'It can go on TV'], ['one', 'One person', 'Private, never on TV'], ['keep', 'Keep it with me', 'Stays on this phone']].map(([id, label, means]) => <button type="button" key={id} className="btn" aria-pressed={picked === id} onClick={() => { setMode(id); setNote(''); }}><b>{label}</b><small>{means}</small></button>)}
-        </div>
-        {picked === 'one' && (
-          <>
-            <div className="choices" role="group" aria-label="Which person">
-              {others.map(p => <button type="button" key={p.id} className="btn chip small" aria-pressed={person === p.id} onClick={() => setPerson(p.id)}><Face id={p.id} size={32} />{p.name}</button>)}
-            </div>
-            {about.length > 0 && <p className="note">This names {names(about)}. Pick {about.length > 1 ? 'one of them' : nameOf(about[0])} only if it is a message for them.</p>}
-          </>
-        )}
-      </section>
-      {alert}
-      <div className="say-main"><button type="button" className="btn primary big" disabled={!picked || (picked === 'one' && !person)} onClick={send}>
-        {picked === 'all' ? 'Send to everyone' : picked === 'keep' ? 'Keep it on this phone' : picked === 'one' ? (person ? `Send to ${nameOf(person)}` : 'Pick a person') : 'Choose who hears it'}
-      </button></div>
+      <WhoHears words={draft.words} reader={reader} viewer={state.viewer} members={members} mode={mode} person={person}
+        onMode={id => { setMode(id); setNote(''); }} onPerson={setPerson} note={note} onSend={send} />
       <div className="say-row">
         <button type="button" className="quiet-link" onClick={() => { setTyped(draft.words); setStep('ready'); }}>{draft.words ? 'Change the words' : 'Type what you said'}</button>
         <button type="button" className="quiet-link" onClick={again}>Start again</button>
@@ -303,7 +266,7 @@ export default function Say({ state, app, card }) {
         <div className="ready-lines">{readyLines(familyNow(state).id, state.viewer).map(line => <button type="button" key={line} className="btn" onClick={() => decide({ words: line, how: 'Picked' })}>{line}</button>)}</div>
       </section>
       <form className="type-it" onSubmit={write}>
-        <textarea aria-label="Or type it" placeholder="Or type it" rows="2" maxLength={400} value={typed} onChange={e => { setTyped(e.target.value); setNote(''); }} />
+        <textarea aria-label="Or type it" placeholder="Or type it" rows="2" maxLength={400} value={typed} onChange={e => { setTyped(e.target.value); setNote(''); saveDraft(e.target.value.trim() ? { words: e.target.value, how: 'Typed' } : null); }} />
         <button type="submit" className="btn">Next</button>
       </form>
       <label className="btn file"><Icon name="photo" size={24} />{photo ? 'Another picture' : 'Add a picture'}<input type="file" accept="image/*" onChange={choose} /></label>
