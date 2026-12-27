@@ -9,7 +9,7 @@ const keptKey = () => `ghar-kept-v1:${familyNow().key}:${get().viewer}`;
 export const readKept = () => { try { return JSON.parse(localStorage.getItem(keptKey())) ?? []; } catch { return []; } };
 export const writeKept = items => { try { localStorage.setItem(keptKey(), JSON.stringify(items.slice(0, 10))); return true; } catch { return false; } };
 
-// Not sent yet: { words, how, clip, seconds, wrote }. It lasts as long as this tab, through a reload, and only
+// Not sent yet: { words, how, clip, seconds, wrote, photo }. It lasts as long as this tab, through a reload, and only
 // the one who said it gets it back, whoever's seat they are looking from.
 const draftKey = () => `ghar-draft-v1:${familyNow().key}:${get().seat ?? get().viewer}`;
 const held = new Map();
@@ -19,7 +19,7 @@ export function readDraft() {
   try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; }
 }
 export function saveDraft(draft) {
-  const key = draftKey(), worth = draft?.words || draft?.clip ? draft : null;
+  const key = draftKey(), worth = draft?.words || draft?.clip || draft?.photo ? draft : null;
   held.set(key, worth);
   try { worth ? sessionStorage.setItem(key, JSON.stringify(worth)) : sessionStorage.removeItem(key); } catch { /* it lasts until a reload */ }
 }

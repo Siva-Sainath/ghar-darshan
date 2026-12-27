@@ -166,6 +166,7 @@
 .tvfull .yourturn .btn:hover { color: #3b1c1c; background: var(--marigold-light); }
 .tvfull .yourturn .btn.primary:hover { color: #3f1420; background: linear-gradient(#ffe08a, #f5b24a); }
 .turn-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.yourturn .picked { max-height: min(130px, 16vh); background: none; }
 .turn-ways .btn { min-width: 0; text-align: center; white-space: nowrap; }
 /* An odd one out takes the whole row. */
 .turn-ways .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }

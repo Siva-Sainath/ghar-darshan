@@ -1,5 +1,6 @@
-// Your turn in the big show. It asks what happened over the picture and takes it from there: say it, type it or send
-// it from your phone, then "Who should hear this?". The show waits, nothing typed is lost, and there is always a way on.
+// Your turn in the big show. It asks what happened over the picture and takes it from there: say it, type it, add a
+// photo or send it from your phone, then "Who should hear this?". The show waits, nothing typed is lost, and there is
+// always a way on.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { director, voice, hearClip, membersOf, familyNow, consentOf, storiesOf, sayYes, removePicture, nameOf, canAir, needsOf } from '../state/store.js';
 import { useHome, showMine } from '../state/sync.js';
@@ -11,6 +12,7 @@ import WhoHears, { useReader } from './WhoHears.jsx';
 import Recorder from './Recorder.jsx';
 import Anywhere from '../cards/Anywhere.jsx';
 import Icon from './Icon.jsx';
+import { shrink } from './photo.js';
 
 const SECONDS = TURN_MS / 1000;
 // Three to tap, for anyone without a microphone.
@@ -58,7 +60,7 @@ export default function YourTurn({ state, app, handed }) {
   }
   const later = () => director.goOn();
   function decide(line) {
-    const words = line.words.trim(), next = { words, how: line.how, clip: line.clip, seconds: line.seconds, wrote: line.wrote };
+    const words = line.words.trim(), next = { words, how: line.how, clip: line.clip, seconds: line.seconds, wrote: line.wrote, photo: draft?.photo };
     go('who');
     setDraft(next); setTyped(words); setMode(null); setPerson(null);
     saveDraft(next);
@@ -70,27 +72,38 @@ export default function YourTurn({ state, app, handed }) {
     app.taken();
   }, [handed?.stamp]);
   async function heard({ clip, seconds }) {
-    const spoken = { words: '', how: 'Heard', clip, seconds };
+    const spoken = { words: '', how: 'Heard', clip, seconds, photo: draft?.photo };
     setDraft(spoken); saveDraft(spoken);
     go('writing');
     const turn = asked.current;
     const { words, by } = await hearClip(clip);
     if (turn === asked.current) decide({ ...spoken, words, wrote: by });
   }
+  // A photo from the camera or the gallery goes with whatever is said or typed, or on its own.
+  async function choose(e) {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      const photo = await shrink(f), words = typed.trim();
+      const next = draft ? { ...typedLine(words || draft.words), photo } : { words, how: 'Typed', photo };
+      setDraft(next); saveDraft(next); setNote('');
+    } catch { setNote('That one didn’t open. Try another picture.'); }
+  }
   // A recording stays with its own words. Changed words are a new line.
-  const typedLine = words => (draft?.clip && (!draft.words || draft.words === words) ? { ...draft, words, how: draft.words ? 'Heard' : 'Typed' } : { words, how: 'Typed' });
+  const typedLine = words => (draft?.clip && (!draft.words || draft.words === words) ? { ...draft, words, how: draft.words ? 'Heard' : 'Typed' } : { words, how: 'Typed', photo: draft?.photo });
   function change(e) {
     const words = e.target.value;
     setTyped(words); setNote('');
-    saveDraft(words.trim() ? typedLine(words.trim()) : draft?.clip ? draft : null);
+    saveDraft(words.trim() ? typedLine(words.trim()) : draft?.clip ? draft : draft?.photo ? { words: '', how: 'Typed', photo: draft.photo } : null);
   }
   function write(e) {
     e.preventDefault();
-    if (!typed.trim() && !draft?.clip) return setNote('Type it first, or tap a line below.');
+    if (!typed.trim() && !draft?.clip && !draft?.photo) return setNote('Type it first, or tap a line below.');
     decide(typedLine(typed.trim()));
   }
   function send(picked) {
-    const sent = sendLine({ draft, mode: picked, person });
+    const sent = sendLine({ draft, mode: picked, person, photo: draft.photo });
     if (!sent.ok) return sent.why && setNote(sent.why);
     voice.cue('ping');
     saveDraft(null);
@@ -136,6 +149,8 @@ export default function YourTurn({ state, app, handed }) {
   );
   const words = draft?.words ? <p className="huge-text">“{draft.words}”</p>
     : draft?.clip && <p className="huge-text">{view === 'choose' ? 'Your recording is still here.' : 'Your words could not be written down. Your voice is safe here.'}</p>;
+  const picture = draft?.photo && <img className="picked" src={draft.photo} alt="The picture that goes with your news" />;
+  const alone = draft?.photo && !draft.words && !draft.clip;
   // A recording that was left before it was written down is written down now.
   const finish = () => (draft.clip && !draft.words ? heard(draft) : decide(draft));
 
@@ -150,10 +165,12 @@ export default function YourTurn({ state, app, handed }) {
       <div className="say">
         {view === 'choose' && (
           <>
-            {draft && <><p>You were telling this.</p>{words}<div className="say-main"><button type="button" className="btn primary big" onClick={finish}>Finish it</button></div></>}
+            {note && <p className="announce" role="alert">{note}</p>}
+            {draft && <><p role="status">{alone ? 'Your photo is ready. Say or type what it is, or send it as it is.' : 'You were telling this.'}</p>{picture}{words}<div className="say-main"><button type="button" className="btn primary big" onClick={finish}>{alone ? 'Send just the photo' : 'Finish it'}</button></div></>}
             <div className="turn-ways">
               <button type="button" className={`btn big${draft ? '' : ' primary'}`} onClick={() => go('record')}><Icon name="mic" size={24} />Say it</button>
               <button type="button" className="btn big" onClick={() => go('type')}><Icon name="send" size={24} />Type it</button>
+              <label className="btn big file"><Icon name="photo" size={24} />{draft?.photo ? 'Change photo' : 'Add a photo'}<input type="file" accept="image/*" onClick={() => director.hold()} onChange={choose} /></label>
               {ready && <button type="button" className="btn" onClick={() => go('phone')}><Icon name="phone" size={24} />Send from my phone</button>}
               <button type="button" className="btn" onClick={later}>Later</button>
             </div>
@@ -172,6 +189,7 @@ export default function YourTurn({ state, app, handed }) {
         {view === 'type' && (
           <>
             {note && <p className="announce" role="alert">{note}</p>}
+            {picture}
             <form className="type-it" onSubmit={write}>
               <textarea aria-label="Type what happened" placeholder="Type it here" rows="3" maxLength={400} autoFocus value={typed} onChange={change} />
               <button type="submit" className="btn primary">Next</button>
@@ -182,12 +200,13 @@ export default function YourTurn({ state, app, handed }) {
         )}
         {view === 'who' && (
           <>
+            {picture}
             {words}
             {draft.clip && <audio controls src={draft.clip} aria-label="Hear what you said" />}
             <WhoHears words={draft.words} reader={reader} viewer={state.viewer} members={members} mode={mode} person={person}
               onMode={id => { setMode(id); setNote(''); }} onPerson={setPerson} note={note} onSend={send} />
             <div className="say-row">
-              <button type="button" className="quiet-link" onClick={() => go('type')}>{draft.words ? 'Change the words' : 'Type what you said'}</button>
+              <button type="button" className="quiet-link" onClick={() => go('type')}>{draft.words ? 'Change the words' : draft.clip ? 'Type what you said' : 'Add some words'}</button>
               {carryOn()}
             </div>
           </>
@@ -201,6 +220,7 @@ export default function YourTurn({ state, app, handed }) {
         )}
         {view === 'sending' && (
           <>
+            {picture}
             {words}
             <p className="huge-text" role="status">{!out ? 'Tara is reading it.' : out.why ?? 'Here it comes.'}</p>
             {out?.ask && <div className="say-main"><button type="button" className="btn primary big" onClick={() => sayYes(out.ask.id, state.viewer)}>Yes, tell them</button></div>}

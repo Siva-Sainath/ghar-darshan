@@ -158,6 +158,7 @@ export default function Say({ state, app, card }) {
     // Words that were not sent yet, from before a reload or from your turn in the big show, are still here.
     if (!words && !card?.clip && !card?.photo) {
       const left = !card?.ask && !card?.held && readDraft();
+      if (left?.photo) setPhoto(left.photo);
       if (left?.clip) left.words ? decide(left) : heard(left);
       else if (left?.words) setTyped(left.words);
       return;
