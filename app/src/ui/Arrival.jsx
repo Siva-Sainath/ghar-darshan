@@ -6,7 +6,7 @@ import WhoAreYou from './WhoAreYou.jsx';
 import { familyOf } from '../core/families.js';
 import { HomeShare } from '../cards/Invite.jsx';
 
-export default function Arrival({ name, onEnter, onNews, onTalk, boardRef, invite, onJoin, onStay, onFound }) {
+export default function Arrival({ name, onEnter, onNews, onTalk, boardRef, invite, onJoin, onStay, onFound, onRadio }) {
   const state = useStore();
   const { ready } = useHome();
   const [share, setShare] = useState(false);
@@ -50,6 +50,7 @@ export default function Arrival({ name, onEnter, onNews, onTalk, boardRef, invit
                 <button type="button" className="btn" onClick={onTalk}>Just talk to me</button>
               </>
             )}
+            <button type="button" className="btn" onClick={onRadio}>Simple radio, big buttons</button>
             {/* For trying it as two people. Only where the server can share a home. */}
             {ready && state.family === 'raichand' && <button type="button" className="btn" onClick={() => setShare(true)}>Open this on another phone</button>}
           </>
