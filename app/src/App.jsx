@@ -712,13 +712,13 @@ export default function App() {
   const [prank, setPrank] = useState(null);
   // Never while somebody is watching, speaking or being answered.
   const busy = voiceState === 'listening' || voiceState === 'thinking';
-  const waiting = entered && !card && !full && !busy && !prank && !state.quiet ? waitingPrank(state.pranks, state.viewer, at, state.noPranks) : null;
+  const waiting = entered && !card && !full && !busy && !easy && !prank && !state.quiet ? waitingPrank(state.pranks, state.viewer, at, state.noPranks) : null;
   useEffect(() => { if (!waiting) return; const t = setTimeout(() => { voice.cue('ping'); setPrank(waiting); }, 2600); return () => clearTimeout(t); }, [waiting?.id]);
   useEffect(() => { setPrank(null); }, [state.viewer]);
   // One that fills the screen gets out of the way: at once when somebody speaks, types or opens something,
   // and by itself after twelve seconds. It doesn't come back.
   function endPrank() { if (!prank || prank.found) return; markPrank(prank.id, { found: Date.now(), open: false }); setPrank(null); }
-  useEffect(() => { endPrank(); }, [card?.name, at, busy]);
+  useEffect(() => { endPrank(); }, [card?.name, at, busy, easy]);
   useEffect(() => {
     if (!prank || prank.found) return;
     const by = prank.from;

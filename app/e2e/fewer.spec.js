@@ -57,7 +57,7 @@ const close = page => button(page, /^Close/).click();
 const card = (page, name) => expect(page.getByRole('dialog', { name })).toBeVisible();
 // The arrows at the sides of the house, as many times as it takes.
 async function walk(page, side, room) {
-  await page.locator(`.way.${side}`).filter({ hasText: room }).click();
+  await page.locator(side === 'right' ? '.way.right' : '.way:not(.right)').filter({ hasText: room }).click();
 }
 
 test('memories, recipes, chai and the radio are each in their room and a word away', async ({ page }) => {
@@ -66,7 +66,7 @@ test('memories, recipes, chai and the radio are each in their room and a word aw
   await comeHome(page);
 
   // By tapping: the radio in the living room, then round the house.
-  await page.getByRole('button', { name: /radio/i }).first().dispatchEvent('click');
+  await button(page, 'Listen to the news').dispatchEvent('click');
   await card(page, 'Radio');
   await close(page);
   await walk(page, 'left', 'Kitchen');
@@ -75,11 +75,11 @@ test('memories, recipes, chai and the radio are each in their room and a word aw
   await close(page);
   await walk(page, 'right', 'Living room');
   await walk(page, 'right', 'Evening chai');
-  await page.locator('.spot').and(page.getByRole('button', { name: /cup|chai/i })).first().dispatchEvent('click');
+  await button(page, 'Pour chai').dispatchEvent('click');
   await card(page, 'Evening chai');
   await close(page);
   await walk(page, 'right', 'Memories');
-  await page.locator('.spot:not(.door):not(.person)').first().dispatchEvent('click');
+  await page.getByRole('button', { name: /, (19|20)\d\d$/ }).first().dispatchEvent('click');
   await expect(page.getByRole('dialog')).toContainText(/\d{4}/);
   await close(page);
 

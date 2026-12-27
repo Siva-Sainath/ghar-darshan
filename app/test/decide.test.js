@@ -111,3 +111,10 @@ test('an assistant is connected in other words too, and news about one is not an
   for (const words of ['send news from Claude', 'please connect Claude', 'let my AI assistant send news']) assert.strictEqual(shortcut(words), 'anywhere', words);
   assert.strictEqual(shortcut('Claude sent news about the dog'), null);
 });
+
+test('what the screens say can be said, does what it says with no server', () => {
+  const members = [{ id: 'rahul', name: 'Rahul' }, { id: 'dadi', name: 'Dadi' }];
+  for (const [words, opens] of [['call Dadi', 'person'], ['radio', 'radio'], ['send Dadi a picture', 'picture'], ['share a picture', 'picture'], ['connect my assistant', 'anywhere']])
+    assert.strictEqual(decide({ words, members, viewer: 'rahul' }).open, opens, words);
+  assert.strictEqual(decide({ words: 'bigger words', members, viewer: 'rahul' }).do, 'change');
+});

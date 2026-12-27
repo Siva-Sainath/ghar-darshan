@@ -56,7 +56,7 @@ export const CARDS = {
   say: { title: 'Tell the family', Body: Say },
   answer: { title: card => `Answer ${nameOf(card.to)}`, small: true, Body: Answer },
   today: { title: 'Today’s question', small: true, Body: Today },
-  invite: { title: 'Bring your family in', Body: Invite },
+  invite: { title: 'Bring your family in', line: 'Say: connect my assistant', Body: Invite },
   anywhere: { title: 'Send news from anywhere', Body: Anywhere },
   moti: { title: 'Moti', small: true, Body: Moti },
   tell: { title: 'Tell them something', Body: Tell },
