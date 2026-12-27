@@ -44,7 +44,7 @@ export const CARDS = {
   everyone: { title: 'Call your family', line: 'Who’s around just now.', Body: Everyone },
   person: { title: card => nameOf(card.person), Body: Person },
   remind: { title: 'A reminder', Body: Remind },
-  rooms: { title: 'What next?', Body: Rooms },
+  rooms: { title: 'What next?', line: 'Say: radio', Body: Rooms },
   jar: { title: card => jarsFor(familyNow().id).find(j => j.id === card.id).label, small: true, left: true, Body: Jar },
   cook: { title: 'Help me cook', small: true, left: true, Body: Cook },
   chai: { title: 'Evening chai', small: true, Body: Chai },

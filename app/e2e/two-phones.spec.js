@@ -295,7 +295,7 @@ test('a laptop as Rahul and a phone as Dadi, both ways', async ({ browser }, inf
 
   // Dadi just talks, and her voice arrives with the words.
   await dadi.click(/^Close/);
-  await dadi.menu(/^Tell family$/);
+  await dadi.click(/^Tell family$/);
   await dadi.click(/^Start talking/);
   await dadi.page.waitForTimeout(1800);
   await dadi.click(/^Stop/);

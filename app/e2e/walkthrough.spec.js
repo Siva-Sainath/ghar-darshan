@@ -61,7 +61,7 @@ test('calling a made-up family member is never a dead end', async ({ page }) => 
   await button(page, /Watch tonight/).click();
   await button(page, /^Back/).click();
   await button(page, /^More/).click();
-  await expect(page.locator('.card .tile')).toHaveText(['News', 'Tell family', 'Call', /^Pictures/, 'Radio', 'Prank', 'Bring your family in', 'Family newspaper']);
+  await expect(page.locator('.card .tile')).toHaveText(['News', 'Call', /^Pictures/, 'Family newspaper', 'Prank', 'Bring your family in']);
   await accessible(page, 'more');
   await button(page, 'Family newspaper').click();
   await expect(page.locator('.card .paper-sheet')).toBeVisible();

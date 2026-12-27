@@ -260,7 +260,7 @@ export const JOURNEYS = [
     id: 'radio', feature: 'Radio and quiet TV', products: [],
     async run(t) {
       await t.comeHome();
-      await t.menu('Radio'); await t.page.getByRole('heading', { name: 'Radio' }).waitFor(); await t.shot('radio');
+      await t.ask('radio'); await t.page.getByRole('heading', { name: 'Radio' }).waitFor(); await t.shot('radio');
       await t.ask('quiet TV'); await t.page.getByRole('heading', { name: 'Family TV, no sound' }).waitFor({ timeout: 10000 }); await t.shot('quiet tv');
     },
   },
