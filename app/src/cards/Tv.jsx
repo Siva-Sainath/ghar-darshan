@@ -21,7 +21,7 @@ function Send({ state, story }) {
   const [step, setStep] = useState(null);
   const [left, setLeft] = useState([]);
   const [note, setNote] = useState('');
-  const making = useRef(null);
+  const making = useRef(null), done = useRef(null);
   const items = tonight(state), all = toSend(items), picked = toSend(items, left);
   const who = [...new Set(picked.flatMap(s => s.people).filter(id => id !== 'desk'))].map(nameOf);
   useEffect(() => () => making.current?.abort(), []);
@@ -29,6 +29,9 @@ function Send({ state, story }) {
     const url = step?.url;
     return () => { if (url) URL.revokeObjectURL(url); };
   }, [step?.url]);
+
+  // What was just made is brought up to the eye, wherever the list had been scrolled to.
+  useEffect(() => { if (step?.file) done.current?.scrollIntoView({ block: 'start' }); }, [step?.file]);
 
   async function make() {
     director.stop();
@@ -84,7 +87,7 @@ function Send({ state, story }) {
       )}
       {(step?.name === 'ready' || step?.name === 'picture') && (
         <>
-          <p role="status">{step.name === 'ready' ? 'Your video is ready.' : 'Your picture is ready.'}</p>
+          <p role="status" ref={done}>{step.name === 'ready' ? 'Your video is ready.' : 'Your picture is ready.'}</p>
           {step.name === 'ready' ? <video className="send-look" src={step.url} controls muted playsInline /> : <img className="send-look" src={step.url} alt={`The news picture: ${story?.headline ?? ''}`} />}
           {/* Sharing needs a fresh tap. */}
           <button type="button" className="btn primary big" onClick={() => send(step.file)}>Share it</button>

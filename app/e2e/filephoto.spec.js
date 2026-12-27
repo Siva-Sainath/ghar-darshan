@@ -108,3 +108,15 @@ test('a photo can go with no words at all', async ({ page }) => {
   await toEveryone(page);
   expect(await sent(page)).toHaveLength(1);
 });
+
+// The real library, not the stand-in: the file it names is there, and it is the one on air.
+test('a marathon is shown with the running shoes from the library', async ({ page }, info) => {
+  await page.unrouteAll({ behavior: 'wait' });
+  const got = page.waitForResponse(r => r.url().endsWith('/photos/file/run-laces.jpg'));
+  await myTurn(page);
+  await type(page, 'I finished my first marathon today, and now my legs will not take me up the stairs at all.');
+  await toEveryone(page);
+  expect((await got).ok()).toBe(true);
+  await expect(tv(page)).toHaveAttribute('aria-label', /\. File photo$/, { timeout: 15_000 });
+  await told(page, info, 'marathon-on-air');
+});

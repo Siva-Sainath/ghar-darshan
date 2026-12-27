@@ -4,7 +4,7 @@ import { touches } from './audience.js';
 import { needsReading } from './tongues.js';
 import { wordsOf } from './feed.js';
 
-export const fileLibrary = () => import('../data/filephotos.json', { with: { type: 'json' } }).then(m => m.default);
+export const fileLibrary = () => import('../data/filephotos.js').then(m => m.default);
 export const isFileId = id => typeof id === 'string' && /^[\w-]{1,60}$/.test(id);
 // What a story or a tape shows: their own photo first, or else the file photo.
 export const pictureOf = item => item?.photo || (isFileId(item?.filePhoto) ? `file/${item.filePhoto}.jpg` : null);

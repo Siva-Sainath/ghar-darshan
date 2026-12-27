@@ -19,6 +19,15 @@ test('only a short recording with its words, in a language we have', async () =>
   for (const bad of [{ clip: 'data:text/html;base64,AAAA' }, { text: '' }, { to: 'fr' }, { text: 'x'.repeat(700) }]) assert.strictEqual((await ask({ ...good, ...bad })).status, 400);
   assert.strictEqual((await phrase(new Request('http://x', { method: 'POST', body: JSON.stringify({ text: 'hi', to: 'en' }) }))).status, 400);
 });
+test('a line for your grandmother is not asked for in the style that keeps English words', async () => {
+  const real = globalThis.fetch, key = process.env.SARVAM_API_KEY, modes = [];
+  process.env.SARVAM_API_KEY = 'test';
+  globalThis.fetch = async (_, { body }) => { modes.push(JSON.parse(body).mode); return Response.json({ translated_text: 'x' }); };
+  try {
+    for (const formal of [false, true]) assert.strictEqual((await phrase(new Request('http://x', { method: 'POST', body: JSON.stringify({ text: 'I miss your cooking', to: 'kn', formal }) }))).status, 200);
+    assert.deepStrictEqual(modes, ['classic-colloquial', 'classic-colloquial', 'formal']);
+  } finally { globalThis.fetch = real; if (key === undefined) delete process.env.SARVAM_API_KEY; else process.env.SARVAM_API_KEY = key; }
+});
 test('words that came back untranslated, or with something added, are never spoken', async () => {
   const real = globalThis.fetch, key = process.env.SARVAM_API_KEY, asked = [];
   process.env.SARVAM_API_KEY = 'test';

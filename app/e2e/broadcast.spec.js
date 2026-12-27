@@ -248,18 +248,19 @@ test('their photograph fills the picture while Tara tells it, and nothing covers
 });
 
 // Your own words, seen by the others: filmed in the house, with the message where a photo would be.
+// (Nothing in the photo library fits these words; the ones it does fit are in filephoto.spec.js.)
 test('a story you type is filmed in the house, for Rahul and for Dadi, at three sizes', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'it brings its own sizes');
   test.setTimeout(180_000);
   for (const [width, height] of SIZES) for (const who of ['rahul', 'dadi']) {
     await page.setViewportSize({ width, height });
-    await page.goto('/');
+    await page.goto('/photos/mangoes.jpg'); // the app isn't running here, so nothing writes over the new person
     await page.evaluate(who => { localStorage.clear(); localStorage.setItem('ghar-darshan-v3', JSON.stringify({ viewer: who, greeted: [who], visited: ['living'] })); }, who);
-    await page.reload();
+    await page.goto('/');
     await button(page, /Come in as/).click();
     await button(page, /^Settings/).click();
     await button(page, /^Updates/).click();
-    await page.locator('#line').fill('I finished my first marathon today, and now my legs will not take me up the stairs at all.');
+    await page.locator('#line').fill('I finished counting every stair in this house today, and there are far more of them than anybody ever told me.');
     await button(page, /^Send$/).click();
     await expect(page.getByRole('heading', { name: 'Who should hear this?' })).toBeVisible();
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ghar-shared-v1') ?? '{}').pictures?.filter(p => !p.sample).length ?? 0), 'nothing goes before a choice').toBe(0);
@@ -267,7 +268,7 @@ test('a story you type is filmed in the house, for Rahul and for Dadi, at three 
     await button(page, /^See it on TV/).click();
     const name = who === 'rahul' ? 'Rahul' : 'Dadi';
     // It breaks in: how it came, their own message, then the story.
-    await expect(tv(page)).toHaveAttribute('aria-label', new RegExp(`^JUST IN\\. From ${name}\\. ${name} wrote: I finished`), { timeout: 10_000 });
+    await expect(tv(page)).toHaveAttribute('aria-label', new RegExp(`^JUST IN\\. From ${name}\\. ${name} wrote: I finished counting`), { timeout: 10_000 });
     await expect.poll(async () => JSON.parse(await tv(page).getAttribute('data-boxes') ?? '{}').person ?? null).not.toBeNull();
     await page.waitForTimeout(500);
     await clear(page, `${width}x${height} ${who} just in`);
