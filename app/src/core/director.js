@@ -5,7 +5,7 @@ import { coldStory, holdFor, TUNE_MS, FLY_MS } from './coldopen.js';
 import { rundownFor } from './rundown.js';
 
 export const VOICE_FOR = { cricket: 'bunty', style: 'bunty', truck: 'bunty', matchbox: 'bunty', hello: 'bunty', topper: 'bunty', missing: 'bunty', board: 'station', card: 'station', tape: 'album', tender: 'tara', pets: 'bunty', farm: 'station', music: 'album', tech: 'bunty', house: 'station' };
-const OFF = { at: 'off', story: null, beat: null, line: '', speaker: null, justIn: false, tape: null, why: '', reaction: null, own: null, cold: null, special: false, part: null, onLine: null, turn: null, heldBack: false };
+const OFF = { at: 'off', story: null, beat: null, line: '', speaker: null, justIn: false, tape: null, why: '', reaction: null, own: null, cold: null, special: false, part: null, onLine: null, turn: null, heldBack: false, lang: undefined };
 // The big show: how long your turn waits, the air after each line, and the air before a part.
 export const TURN_MS = 8000;
 const AFTER = { teases: 600, weather: 900, round: 1200 }, BREATH = 800, BETWEEN = 1400, HUSH = 2000;
@@ -56,7 +56,7 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
     const c = context();
     if (cold) { /* The message itself has brought it in. */ }
     else if (justIn && story.show !== 'tender') {
-      set({ at: 'justin', story, beat: null, justIn, why, line: '', speaker: null });
+      set({ at: 'justin', story, beat: null, justIn, why, line: '', speaker: null, lang: undefined });
       cue('whistle');
       await pause(1400, signal);
       await line(c.desk.justin.text, 'tara', c.desk.justin.audio, signal, c.desk.justin.tongue);
@@ -72,7 +72,7 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
     signal.throwIfAborted();
     if (!allowed(story)) return;
     // The message lifts off the dark room and lands where the headline forms.
-    set({ at: 'story', story, beat: 'headline', justIn, why, line: story.headline, tape: null, reaction: null, own: null, cold: cold && !hurried ? 'fly' : null });
+    set({ at: 'story', story, beat: 'headline', justIn, why, line: story.headline, lang: undefined, tape: null, reaction: null, own: null, cold: cold && !hurried ? 'fly' : null });
     current = null;
     if (cold) await linger(FLY_MS, signal);
     else await pause(1100, signal);
@@ -175,10 +175,12 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
   // Their own message fills the screen, as they sent it.
   async function coldLine(part, signal) {
     hurried = false;
-    set(onPart(part, { at: 'cold', beat: 0, cold: 'tune' }));
+    const { text, tongue } = part.beats[0];
+    // Their message is shown, not spoken: in another language it is the script's words for it.
+    set(onPart(part, { at: 'cold', beat: 0, cold: 'tune', lang: tongue, ...(tongue && { story: { ...part.story, source: text } }) }));
     await linger(TUNE_MS, signal);
     set({ cold: 'message' });
-    await linger(holdFor(part.beats[0].text), signal);
+    await linger(holdFor(text), signal);
   }
   // Eight seconds for them, or for as long as they are recording or typing. Someone who likes no hurry has as
   // long as they like.
@@ -198,8 +200,8 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
     if (part.kind === 'cold') return coldLine(part, signal);
     gate = part.kind === 'turn' ? openGate() : null;
     const mine = gate;
-    set(onPart(part, { at: 'part', beat, line: b.text, turn: mine && 'open' }));
-    await line(b.text, b.by, b.audio, signal, undefined, part.quiet);
+    set(onPart(part, { at: 'part', beat, line: b.text, lang: b.tongue, turn: mine && 'open' }));
+    await line(b.text, b.by, b.audio, signal, b.tongue, part.quiet);
     if (mine) await theirTurn(mine, signal);
     else await pause(part.quiet ? HUSH : AFTER[part.kind] ?? BREATH, signal);
     gate = null;
@@ -243,8 +245,8 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
     // A peek ends quietly: goodnight has been said once already.
     if (big.only) { set({ ...OFF, special: true, at: 'idle' }); return true; }
     const { end } = big.script;
-    set({ ...OFF, special: true, at: 'signoff', heldBack: rundown().heldBack });
-    await line(end.text, end.by, end.audio, signal);
+    set({ ...OFF, special: true, at: 'signoff', lang: end.tongue, heldBack: rundown().heldBack });
+    await line(end.text, end.by, end.audio, signal, end.tongue);
     set({ at: 'idle' });
     return true;
   }

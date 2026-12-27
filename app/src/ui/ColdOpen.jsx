@@ -81,7 +81,7 @@ export default function ColdOpen({ state }) {
               <>
                 <div className="cold-bubble" ref={bubble}>
                   <p className="cold-who"><Face id={msg.by} size={64} /><span><b>{story.via || story.clip ? msg.from : msg.name}</b>{msg.time && <time>{msg.time}</time>}</span></p>
-                  <p className="cold-words">{msg.words}</p>
+                  <p className="cold-words" lang={show.lang}>{msg.words}</p>
                 </div>
                 <p className="cold-line">{LINE}</p>
               </>

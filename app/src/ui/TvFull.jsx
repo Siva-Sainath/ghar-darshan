@@ -106,7 +106,7 @@ export default function TvFull({ state, app, handed, cold, mark, onMark, more, o
         {!over && <Dots show={show} />}
         {ending ? (
           <div className="ending of-big">
-            <p role="status">{ending.line ?? (show.at === 'signoff' ? show.line : 'That’s the news from home.')}</p>
+            <p role="status" lang={!ending.line && show.at === 'signoff' ? show.lang : undefined}>{ending.line ?? (show.at === 'signoff' ? show.line : 'That’s the news from home.')}</p>
             {ending.buttons.filter(b => b.big).map(choice)}
             <div className="ending-more">
               {ending.buttons.filter(b => !b.big).map(choice)}

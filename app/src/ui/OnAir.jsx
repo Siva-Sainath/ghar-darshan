@@ -210,7 +210,7 @@ export function Caption({ state, style, more, onMore, onTell, note }) {
         {onAir && !tape && story.video && <h3>{story.headline}</h3>}
         {onAir && !tape && needsOf(state).whoIsWho && story.by !== 'desk' && <p className="who"><Face id={story.by} size={32} />From {whoIs(state, story.by)}</p>}
         <p className="speaker">{show.part && familyNow(state).sprites[who] && <Face id={who} size={32} />}{teller ?? 'Ghar Darshan'} <Bars on={Boolean(show.speaker)} /></p>
-        {idle ? <p>Watch it again, or call someone who made you smile.</p> : show.line !== story?.headline && <p className={show.at === 'part' && show.part.quiet ? 'sr-only' : undefined}>{show.line}</p>}
+        {idle ? <p>Watch it again, or call someone who made you smile.</p> : show.line !== story?.headline && <p lang={show.lang} className={show.at === 'part' && show.part.quiet ? 'sr-only' : undefined}>{show.line}</p>}
         {note && <p className="means" role="status">{note}</p>}
         {onAir && show.beat === 'voice' && show.own && <p className="means">{nameOf(story.by)}’s own voice, put into {TONGUES[show.own].name} by Sarvam.</p>}
         {onAir && show.beat === 'voice' && !show.own && story.means && !story.tongue && needsReading(story.source) && <p className="means">{story.means}</p>}

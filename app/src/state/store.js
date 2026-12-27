@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { familyOf } from '../core/families.js';
 import { newsFrom, sharedThings, namedIn } from '../core/submissions.js';
 import { createDirector } from '../core/director.js';
+import { inTongue } from '../core/intongue.js';
 import { mayAir, concerned } from '../core/bulletin.js';
 import { episodeFor, FRESH } from '../core/episode.js';
 import { open as openGift } from '../core/gifts.js';
@@ -129,10 +130,17 @@ export const director = createDirector({
   },
 });
 
-// The big show: the Raichands' first evening on a device, in English, and whenever it is asked for again. Its script is
-// fetched only then, so the front door stays light.
-export const watchBigShow = only => director.special(import('../data/special.json').then(m => m.default, () => null), { only });
-export const specialTonight = s => !s.watched && familyNow(s).key === 'raichand' && tongueNow(s) === 'en';
+// The big show: the Raichands' first evening on a device, in English or Hindi, and whenever it is asked for again. Its
+// script is fetched only then, so the front door stays light, and the Hindi words only for who listens in Hindi.
+const bigScript = () => {
+  // From a borrowed seat it is still told in the language of whoever is really watching.
+  const hindi = tongueNow({ ...state, viewer: state.seat ?? state.viewer }) === 'hi';
+  return Promise.all([import('../data/special.json'), hindi ? import('../data/special.hi.json') : null])
+    .then(([script, words]) => (words ? inTongue(script.default, words.default, 'hi') : script.default), () => null);
+};
+// The language is settled here: changed in the middle, the show carries on as it began, and the next one follows.
+export const watchBigShow = only => director.special(bigScript(), { only });
+export const specialTonight = s => !s.watched && familyNow(s).key === 'raichand' && ['en', 'hi'].includes(tongueNow(s));
 export const startEvening = opts => (specialTonight(state) ? watchBigShow() : director.start(opts));
 export const watchAgain = () => (director.get().special ? watchBigShow() : director.start());
 
