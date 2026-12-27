@@ -6,11 +6,24 @@ import { phraseIn } from '../voice/phrase.js';
 
 const TRY = ['Did you eat?', 'I miss your cooking.', 'I will call you on Sunday.'];
 
-// The two things that make a call easier to start: something good to ask, and one line in their own language.
-export default function BeforeYouCall({ state, m, relation }) {
-  const family = familyNow(state);
+// Two things that make a call easier to start: something good to ask, and one line in their own language.
+export function AskThem({ m, relation }) {
   const [skip, setSkip] = useState(0), [sent, setSent] = useState('');
   const ask = questionFor({ short: relation?.short, person: m.id, day: Math.floor(Date.now() / 86400_000), skip });
+  return (
+    <section className="before">
+      <h3>Something to ask {m.name}</h3>
+      <p className="huge-text">{ask}</p>
+      <div className="choices">
+        <button type="button" className="btn small" onClick={() => { setSkip(skip + 1); setSent(''); }}>Another one</button>
+        <button type="button" className="btn small" disabled={sent === ask} onClick={() => { addNote({ to: m.id, text: ask, room: 'chai', private: true, ask: true }); setSent(ask); }}>{sent === ask ? `Left for ${m.name}` : `Leave it for ${m.name} to answer`}</button>
+      </div>
+    </section>
+  );
+}
+
+export function TheirLine({ state, m }) {
+  const family = familyNow(state);
   const [to, setTo] = useState(speaksAt(family.id, m.prefs)), [text, setText] = useState(''), [line, setLine] = useState(null);
   async function put(words, tongue = to) {
     if (!words.trim()) return;
@@ -22,15 +35,6 @@ export default function BeforeYouCall({ state, m, relation }) {
   }
   const hear = (out, tongue = to) => voice.say({ text: out.text, role: 'tara', tongue, pace: 'slow' }, new AbortController().signal);
   return (
-    <>
-      <section className="before">
-        <h3>Something to ask {m.name}</h3>
-        <p className="huge-text">{ask}</p>
-        <div className="choices">
-          <button type="button" className="btn small" onClick={() => { setSkip(skip + 1); setSent(''); }}>Another one</button>
-          <button type="button" className="btn small" disabled={sent === ask} onClick={() => { addNote({ to: m.id, text: ask, room: 'chai', private: true, ask: true }); setSent(ask); }}>{sent === ask ? `Left for ${m.name}` : `Leave it for ${m.name} to answer`}</button>
-        </div>
-      </section>
       <section className="before">
         <h3>Say one line in their language</h3>
         <form className="tell" onSubmit={e => { e.preventDefault(); put(text); }}>
@@ -51,6 +55,5 @@ export default function BeforeYouCall({ state, m, relation }) {
           </div></div>
         )}
       </section>
-    </>
   );
 }

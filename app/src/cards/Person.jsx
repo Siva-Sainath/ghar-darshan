@@ -9,7 +9,7 @@ import { photoSrc } from '../ui/photo.js';
 import Face from '../ui/Face.jsx';
 import Icon from '../ui/Icon.jsx';
 import Recorder from '../ui/Recorder.jsx';
-import BeforeYouCall from './BeforeYouCall.jsx';
+import { AskThem, TheirLine } from './BeforeYouCall.jsx';
 import './cards.css';
 
 const capital = text => text[0].toUpperCase() + text.slice(1);
@@ -44,20 +44,23 @@ export default function Person({ state, app, card }) {
       {here && <button type="button" className="btn primary big" onClick={hello}>Wave</button>}
       <button type="button" className="btn primary big" onClick={() => setCalling(true)}><Icon name="phone" />Call {m.name}</button>
       {calling && <CallScreen family={family} member={m} onEnd={() => setCalling(false)} />}
+      <div className="voice-row"><Recorder label="Voice note" onDone={({ clip, seconds }) => { addNote({ to: m.id, text: '', clip, seconds, room: 'chai', private: true }); setNote(`Only ${m.name} will hear it. ${isShared() ? 'It’s on its way.' : 'Kept on this device.'}`); }} /></div>
       {note && <p className="slip found" role="status" ref={el => el?.scrollIntoView({ block: 'nearest' })}>{note}</p>}
-      <BeforeYouCall state={state} m={m} relation={relation} />
-      <div className="choices">
-        <button type="button" className="btn" onClick={() => app.open('picture', { to: m.id })}><Icon name="photo" size={24} />Send a picture</button>
-        <Recorder label="Voice note" onDone={({ clip, seconds }) => { addNote({ to: m.id, text: '', clip, seconds, room: 'chai', private: true }); setNote(`Only ${m.name} will hear it. ${isShared() ? 'It’s on its way.' : 'Kept on this device.'}`); }} />
-        {!state.noPranks.includes(m.id) && <button type="button" className="btn" onClick={() => app.open('prank', { to: m.id })}><Icon name="prank" size={24} />Play a prank</button>}
-      </div>
-      {last && (
-        <figure className="print">
-          <img src={photoSrc(last.photo)} alt={last.words || `A picture from ${m.name}`} />
-          <figcaption><span><span className="title">{last.words || `From ${m.name}`}</span><span className="by">The last picture {m.name} shared</span></span></figcaption>
-        </figure>
-      )}
-      <button type="button" className="btn" onClick={() => app.open('everyone')}><Icon name="people" size={24} />Everyone</button>
+      <TheirLine state={state} m={m} />
+      <details className="section">
+        <summary>Ask, send or tease</summary>
+        <div>
+          <AskThem m={m} relation={relation} />
+          <button type="button" className="btn" onClick={() => app.open('picture', { to: m.id })}><Icon name="photo" size={24} />Send a picture</button>
+          {!state.noPranks.includes(m.id) && <button type="button" className="btn" onClick={() => app.open('prank', { to: m.id })}><Icon name="prank" size={24} />Play a prank</button>}
+          {last && (
+            <figure className="print">
+              <img src={photoSrc(last.photo)} alt={last.words || `A picture from ${m.name}`} />
+              <figcaption><span><span className="title">{last.words || `From ${m.name}`}</span><span className="by">The last picture {m.name} shared</span></span></figcaption>
+            </figure>
+          )}
+        </div>
+      </details>
     </div>
   );
 }

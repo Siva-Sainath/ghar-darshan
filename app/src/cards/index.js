@@ -43,7 +43,7 @@ export const CARDS = {
   radio: { title: 'Radio', Body: Radio },
   see: { title: 'Family TV, no sound', wide: true, Body: See },
   everyone: { title: 'Call your family', line: 'Who’s around just now.', Body: Everyone },
-  person: { title: card => nameOf(card.person), Body: Person },
+  person: { title: card => nameOf(card.person), line: card => `Say: send ${nameOf(card.person)} a picture`, Body: Person },
   remind: { title: 'A reminder', Body: Remind },
   rooms: { title: 'What next?', line: 'Say: radio', Body: Rooms },
   jar: { title: card => jarsFor(familyNow().id).find(j => j.id === card.id).label, small: true, left: true, Body: Jar },

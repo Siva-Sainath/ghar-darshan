@@ -751,7 +751,7 @@ export default function App() {
             </div>
           )}
           {shown && (card.name !== 'tv' || full) && (
-            <Card key={card.name + (card.person ?? '') + (card.id ?? '')} over={Boolean(card.back)} folded={card.name === 'tv' && !more} title={typeof shown.title === 'function' ? shown.title(card) : shown.title} line={shown.line} wide={shown.wide} small={shown.small} left={shown.left} onHome={close} cardRef={setCardEl}>
+            <Card key={card.name + (card.person ?? '') + (card.id ?? '')} over={Boolean(card.back)} folded={card.name === 'tv' && !more} title={typeof shown.title === 'function' ? shown.title(card) : shown.title} line={typeof shown.line === 'function' ? shown.line(card) : shown.line} wide={shown.wide} small={shown.small} left={shown.left} onHome={close} cardRef={setCardEl}>
               {shown.Body && <shown.Body state={state} app={app} card={card} />}
             </Card>
           )}

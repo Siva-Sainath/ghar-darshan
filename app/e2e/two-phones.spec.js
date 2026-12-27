@@ -656,6 +656,7 @@ test('two at home see each other, and wave', async ({ browser }, info) => {
 
   await rahul.button('Dadi, here now').dispatchEvent('click');
   await expect(rahul.page.getByText('Dadi is here now.')).toBeVisible();
+  await rahul.page.getByText('Ask, send or tease').click();
   await expect(rahul.button(/^Play a prank/)).toBeVisible();
   await expect(rahul.button(/^Call Dadi/)).toBeVisible();
   await rahul.click(/^Wave$/);
