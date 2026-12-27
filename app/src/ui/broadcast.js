@@ -451,8 +451,8 @@ function tall(g, w, h, f) {
   if (f.sample && f.img && !staged) boxes.sample = chip(g, 'Sample photo', f.person ? pad : w - pad, f.person ? ph - 12.5 * u : Math.min(y + 2 * u, ph + room), 3 * u, u, !f.person);
   if (foot) { g.fillStyle = NIGHT; g.fillRect(0, h - foot, w, foot); }
   ticker(g, w, tickerY, tickerH, u, t, f.ticker, f.time);
-  // On the TV of a narrow phone the buttons have the top of the screen, so the channel's mark stays off it.
-  if (!(f.head && w / (f.px || 1) < 600)) boxes.mark = mark(g, w, u * 1.15, t, f.live);
+  // On the TV of an upright phone or tablet the buttons have the top of the screen, so the mark stays off it.
+  if (!(f.head && w / (f.px || 1) < 900)) boxes.mark = mark(g, w, u * 1.15, t, f.live);
   if (bubble) boxes.bubble = pin(g, f, bubble);
   const big = bubble && staged && !f.img;
   boxes.sticker = sticker(g, f.gag, w * .66, big ? ph * .62 : f.img ? ph * .34 : h * .17, w * .5, u * 1.15, f.gagOn,

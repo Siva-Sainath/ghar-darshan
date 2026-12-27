@@ -295,12 +295,20 @@ test('the channel mark never lies under the buttons along the top', async ({ pag
   await page.goto('/');
   await button(page, /Watch tonight/).click();
   await expect.poll(async () => Boolean((await boxesOf(page)).headline), { timeout: 30_000 }).toBe(true);
-  const { mark } = await boxesOf(page);
-  if (info.project.name === 'phone') return expect(mark, 'no room for it beside the buttons').toBeUndefined();
-  for (const b of await page.locator('.tvfull header .btn').all()) {
-    const r = await b.boundingBox();
-    expect(apart(mark, { x: r.x, y: r.y, w: r.width, h: r.height })).toBe(true);
-  }
+  const clearOf = async () => {
+    const { mark } = await boxesOf(page);
+    if (!mark) return true;
+    for (const b of await page.locator('.tvfull header .btn').all()) {
+      const r = await b.boundingBox();
+      if (!apart(mark, { x: r.x, y: r.y, w: r.width, h: r.height })) return false;
+    }
+    return true;
+  };
+  if (info.project.name === 'phone') expect((await boxesOf(page)).mark, 'no room for it beside the buttons').toBeUndefined();
+  expect(await clearOf()).toBe(true);
+  // A tablet held upright.
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await expect.poll(clearOf).toBe(true);
 });
 
 test('at night in Delhi the sun is on a card that says Today', async ({ page }) => {
@@ -310,6 +318,12 @@ test('at night in Delhi the sun is on a card that says Today', async ({ page }) 
   await expect.poll(async () => Boolean((await boxesOf(page)).today), { timeout: 20_000 }).toBe(true);
   const { today } = await boxesOf(page), canvas = await tv(page).boundingBox();
   expect(today.x >= 0 && today.x + today.w <= canvas.width, JSON.stringify(today)).toBe(true);
+});
+
+test('a line still says whose it was once it has been said', async ({ page }) => {
+  await myTurn(page);
+  await expect(panel(page).locator('.ring'), 'she has finished asking').toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('.tvwords .speaker')).toContainText('Tara');
 });
 
 test('a finger has 44 pixels to hit a dot on a phone', async ({ page }, info) => {
