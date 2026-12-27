@@ -714,6 +714,8 @@ export default function App() {
   // The ones that happen to the room itself end by themselves.
   const roomPrank = prank && !prank.found && ROOM_PRANKS.includes(prank.kind) ? prank.kind : null;
   useEffect(() => { if (!roomPrank) return; const t = setTimeout(found, 11_000); return () => clearTimeout(t); }, [prank?.id, roomPrank]);
+  // Opening anything ends it too: nobody has to chase a cow to get on with their evening.
+  useEffect(() => { if (roomPrank && card) found(); }, [card?.name]);
   // The cousins' own pranks own up after a while, so nobody is left with nine dogs over the house.
   useEffect(() => { if (!prank || prank.found || card || full || !prank.id.startsWith('hello-')) return; const t = setTimeout(found, 9000); return () => clearTimeout(t); }, [prank?.id, prank?.found, Boolean(card), full]);
   function found() { markPrank(prank.id, { found: Date.now(), open: true }); setPrank({ ...prank, found: Date.now() }); voice.cue('laugh'); }

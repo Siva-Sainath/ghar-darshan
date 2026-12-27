@@ -100,7 +100,10 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
     seat(); tell();
   }
   // Who sits where. It changes nothing in the picture underneath.
-  const seat = () => { const seats = [...K.seats]; cast = now.cast.filter(p => p.room === now.room).map(p => p.you ? { ...p, ...K.you } : seats.length ? { ...p, ...seats.shift() } : null).filter(Boolean); };
+  const torn = () => now.room === 'living' && (now.events ?? []).some(e => e.kind === 'sofa');
+  // Nobody sits on a torn sofa. They stand beside it, looking at the damage.
+  const beside = (q, i) => (q.sofa ? { x: q.x + 1.05, y: q.y + (i ? .75 : -.55), dir: 'left' } : q);
+  const seat = () => { const seats = torn() ? K.seats.map(beside) : [...K.seats]; cast = now.cast.filter(p => p.room === now.room).map(p => p.you ? { ...p, ...K.you } : seats.length ? { ...p, ...seats.shift() } : null).filter(Boolean); };
   // Someone whose phone has just come into this room walks to their place from the open side of it.
   const walks = new Map(), WALK_MS = 1600;
   const arriving = before => { for (const p of cast) if (p.here && !before.has(p.member) && !still) walks.set(p.member, performance.now()); };
@@ -210,7 +213,7 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
   // An observer reports once as soon as it starts, so a room is only built again when its box really changed.
   const ro = new ResizeObserver(() => { if (b && box() !== builtFor) { build(); wake(); } }); ro.observe(host); wake();
   return {
-    set(patch) { const next = { ...now, ...patch }, moved = b && next.room !== now.room, redraw = !b || moved || next.home !== now.home || next.view !== now.view || JSON.stringify(next.moved) !== JSON.stringify(now.moved) || next.prank !== now.prank || next.memories !== now.memories || next.city !== now.city || next.photos !== now.photos, recast = !redraw && JSON.stringify(next.cast) !== JSON.stringify(now.cast), rebuilt = redraw || recast;
+    set(patch) { const next = { ...now, ...patch }, moved = b && next.room !== now.room, redraw = !b || moved || next.home !== now.home || next.view !== now.view || JSON.stringify(next.moved) !== JSON.stringify(now.moved) || next.prank !== now.prank || next.memories !== now.memories || next.city !== now.city || next.photos !== now.photos, recast = !redraw && (JSON.stringify(next.cast) !== JSON.stringify(now.cast) || JSON.stringify(next.events) !== JSON.stringify(now.events)), rebuilt = redraw || recast;
       // Until the first picture is up there is nothing to repaint: note what is wanted, and start over if the house changed.
       if (!base && !still) { now = next; if (moved) fresh = true; if (redraw) pending = null; wake(); if (moved) onRoom(now.room); return; }
       if (moved && !still) { const old = cv(W, H); old.getContext('2d').drawImage(canvas, 0, 0); slide = { old, t0: performance.now(), dir: (WALK.indexOf(next.room) - WALK.indexOf(now.room) + WALK.length) % WALK.length <= WALK.length / 2 ? 1 : -1 }; } now = next; unpainted = true; if (moved) fresh = true; if (redraw) build(); else if (recast) { const before = new Set(cast.map(p => p.member)); seat(); arriving(before); tell(); } if (still && rebuilt) { paint(ctx, 0); unpainted = false; } else wake(); if (moved) onRoom(now.room); },
