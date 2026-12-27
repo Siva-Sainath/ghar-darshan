@@ -20,8 +20,8 @@ export const clockFor = (city, now = new Date()) => {
 };
 
 export const ROOM_DOING = { living: 'In the living room', chai: 'On the chai balcony', kitchen: 'In the kitchen', archive: 'Looking at old memories', pets: 'Out in the courtyard', bedroom: 'Lying down for a bit' };
-// Who a typed-in person looks like until they pick for themselves, by age and sex.
-const BORROW = { f0: ['dadi', 'lata', 'maaji', 'ammamma'], m0: ['babuji', 'joseph', 'raghavan'], f1: ['leela', 'nandini', 'sunita', 'ila', 'zoya'], m1: ['raghavan', 'yash', 'harish', 'joseph', 'vinod'], f2: ['tara', 'mira', 'anjali', 'ayesha', 'poo', 'meenu', 'zoya'], m2: ['dev', 'rohan', 'arjun', 'imran', 'kabir', 'harpreet'], f3: ['guddi'], m3: ['chintu', 'golu', 'krish'] };
+// Who a typed-in person looks like until they pick for themselves, by age and sex. Only 0, the grandparents, is grey.
+const BORROW = { f0: ['dadi', 'lata', 'maaji', 'ammamma'], m0: ['babuji', 'joseph', 'raghavan', 'yash', 'harish'], f1: ['leela', 'nandini', 'sunita', 'zoya'], m1: ['vinod', 'kabir', 'imran', 'arjun', 'dev'], f2: ['tara', 'mira', 'anjali', 'ayesha', 'poo', 'meenu', 'zoya'], m2: ['dev', 'rohan', 'arjun', 'imran', 'kabir', 'harpreet'], f3: ['guddi'], m3: ['chintu', 'golu', 'krish'] };
 
 // How old someone counts as: 0 the grandparents, 1 the parents, 2 their children, 3 the little ones.
 function agesOf(f) {
@@ -86,7 +86,7 @@ function plain(f) {
   const used = new Set();
   const sprites = Object.fromEntries(at.map(x => {
     if (!f.custom) return [x.p.id, x.p.look ?? x.p.id]; // `look` borrows someone's drawing
-    const like = `${x.sex}${Math.min(3, x.gen)}`, free = [...BORROW[like], ...Object.entries(BORROW).filter(([k]) => k[0] === x.sex).flatMap(([, v]) => v)].find(s => !used.has(s));
+    const like = `${x.sex}${Math.min(3, x.gen)}`, free = [...BORROW[like], ...Object.entries(BORROW).filter(([k]) => k[0] === x.sex && (k[1] === '0') === (x.gen === 0)).flatMap(([, v]) => v)].find(s => !used.has(s));
     used.add(free);
     return [x.p.id, free ?? BORROW[like][0]];
   }));
@@ -119,7 +119,8 @@ export function customFamily({ fid, name, home: style, city, you, people }) {
   const me = { id: 'own-me', name: you.name.trim().slice(0, 20), role: 'you', city: CITIES[you.city] === undefined ? city : you.city, is: '' };
   const named = people.filter(p => p.name?.trim() && RELATIONS[p.is]);
   // Everyone's age counts from the eldest here.
-  const ages = [0, ...named.map(p => RELATIONS[p.is].age)], first = Math.min(...ages) <= -2 ? -2 : Math.max(...ages) >= 1 && Math.min(...ages) === 0 ? -1 : -2, gen = age => Math.max(0, Math.min(3, age - first));
+  // With grandchildren and nobody older, you are the grandparent.
+  const ages = [0, ...named.map(p => RELATIONS[p.is].age)], low = Math.min(...ages), high = Math.max(...ages), first = low === 0 && high >= 1 ? (high >= 2 ? 0 : -1) : -2, gen = age => Math.max(0, Math.min(3, age - first));
   const tree = treeFrom({ id: me.id, sex: you.sex }, named);
   const rest = named.map(p => ({ id: p.id, name: p.name.trim().slice(0, 20), role: relation(tree, me.id, p.id)?.short ?? 'like family', city: CITIES[p.city] === undefined ? city : p.city, call: p.call?.trim().slice(0, 20) || undefined, gen: gen(RELATIONS[p.is].age), is: '' }));
   // `told` is what was typed, so an invitation can carry it.
