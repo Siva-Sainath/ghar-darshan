@@ -5,6 +5,7 @@ import { AVATARS } from './art/people.js';
 import { tasksIn } from './core/tasks.js';
 import { allMemories } from './core/memories.js';
 import { askAction, homeFor } from './voice/ask.js';
+import { phraseIn } from './voice/phrase.js';
 import { mayAir } from './core/bulletin.js';
 import { listen } from './voice/listen.js';
 import { useStore, get, set, membersOf, audienceOf, consentOf, storiesOf, messagesOf, storyFor, tonight, receive, nameOf, applyNeeds, needsOf, director, voice, familyNow, watchAgain, watchBigShow, lightDiya, markPrank, chooseFamily, watchAs, returnSeat, canAir } from './state/store.js';
@@ -218,10 +219,10 @@ export default function App() {
     // Plain orders in English are obeyed at once. The rest goes to Sarvam 105B, which also answers in your language.
     // Words marked private never leave the device.
     const short = shortcut(words);
-    const answer = short && (tongue === 'en' || short === 'private') ? null : await askAction(words, { ...homeFor(membersOf(get()), get().viewer), said: quoted, tongue });
+    const answer = short ? null : await askAction(words, { ...homeFor(membersOf(get()), get().viewer), said: quoted, tongue });
     if (n !== asked.current) return;
     const onAir = card?.name === 'tv' && ['story', 'replay'].includes(director.get().at);
-    carryOut(decide({ words, answer, members: membersOf(get()), viewer: get().viewer, cooks: familyNow().cooks, advisers: familyNow().advisers, onAir, room: at, family: familyNow().id, found: get().eggs, memories: allMemories(familyNow(), get().memories) }), words, { spoken: Boolean(heard), quoted, tongue, reply: answer?.reply, later: rest });
+    carryOut(decide({ words, answer, members: membersOf(get()), viewer: get().viewer, cooks: familyNow().cooks, advisers: familyNow().advisers, onAir, room: at, family: familyNow().id, found: get().eggs, memories: allMemories(familyNow(), get().memories) }), words, { spoken: Boolean(heard), quoted, tongue, later: rest });
     setQueue(rest);
   }
   // Voice first: what you said out loud is answered out loud, unless what opens has a voice of its own.
@@ -229,11 +230,16 @@ export default function App() {
     talk.current?.abort(); talk.current = new AbortController();
     spoken.current = voice.say({ text, role: 'tara', tongue: tongue === 'en' ? undefined : tongue }, talk.current.signal);
   }
+  // Answers are always the app's own line, put into the speaker's language by Mayura. A model's own sentence is never
+  // shown as the answer: it can claim things that did not happen, like a gift sent or a reminder set.
+  function answerIn(how, english, { heard, tail = '', action, speak }) {
+    const n = asked.current, show = (text, tongue) => { say(`Heard: “${heard}”. ${text}${tail}`, action); if (speak) answerAloud(text, tongue); };
+    if (!how.tongue || how.tongue === 'en') return show(english, 'en');
+    phraseIn(english.slice(0, 200), how.tongue).then(put => { if (n === asked.current) show(put?.text || english, put?.text ? how.tongue : 'en'); });
+  }
   function carryOut(out, words, how = {}) {
     const quoted = how.quoted ?? words;
-    // In another language, the brain's own words are the answer.
-    const answer = text => (how.tongue && how.tongue !== 'en' && how.reply) || text;
-    const aloud = text => how.spoken && !out.then && !['tv', 'radio', 'see', 'poo'].includes(out.open) && !(['tv', 'radio', 'see'].includes(card?.name) && !out.open && out.do !== 'go') && answerAloud(text, how.reply ? how.tongue : 'en');
+    const aloud = how.spoken && !out.then && !['tv', 'radio', 'see', 'poo'].includes(out.open) && !(['tv', 'radio', 'see'].includes(card?.name) && !out.open && out.do !== 'go');
     setVoiceState(out.miss ? 'error' : 'success');
     if (out.do === 'comfort') return adjust(words);
     if (out.do === 'change') return changeHome(out, words, how);
@@ -241,14 +247,13 @@ export default function App() {
     if (out.do === 'go') {
       go(out.room);
       if (out.then) return carryOut(out.then, words, how);
-      say(`Heard: “${tidy(quoted)}”. ${answer(HERE[out.room])}`);
-      return aloud(answer(HERE[out.room]));
+      return answerIn(how, HERE[out.room], { heard: tidy(quoted), speak: aloud });
     }
     if (out.do === 'hush') set({ quiet: true });
     // The lamp stands in the living room, so that is where you see it lit.
     if (out.do === 'diya') { lightDiya(get().viewer); voice.cue('ping'); go('living'); return say(`Heard: “${tidy(words)}”. ${out.say}`); }
     if (out.do === 'react') open('react', { kind: out.kind });
-    let reply = answer(out.say), offered = out.offer && { label: out.offer.label, run: () => carryOut(out.offer.plan, words, how) };
+    let reply = out.say, offered = out.offer && { label: out.offer.label, run: () => carryOut(out.offer.plan, words, how) };
     if (out.open) {
       open(out.open, out.open === 'say' ? { ...out.params, how: how.spoken ? 'Heard' : 'Typed' } : out.params);
       // "Any news of Rohan?" goes straight to his story, or says there is none and offers a call.
@@ -263,8 +268,7 @@ export default function App() {
     if (out.then) return carryOut(out.then, words, how);
     // With more to do, the rest waits for this screen to be closed, or for a tap.
     const next = how.later?.[0]?.words;
-    say(`Heard: “${tidy(quoted)}”. ${reply}${next ? ` Next: “${tidy(next)}”.` : ''}`, next ? { label: 'Next', run: () => step.current() } : offered);
-    aloud(reply);
+    answerIn(how, reply, { heard: tidy(quoted), tail: next ? ` Next: “${tidy(next)}”.` : '', action: next ? { label: 'Next', run: () => step.current() } : offered, speak: aloud });
   }
   const [queue, setQueue] = useState([]);
   // A step that opened nothing goes straight on; one that opened a screen waits until it is closed.
@@ -302,9 +306,7 @@ export default function App() {
     }
     // The house is behind whatever is open, so close that first.
     if (made.house && (card || made.family)) goHome();
-    const reply = (how.tongue && how.tongue !== 'en' && how.reply) || made.say;
-    say(`Heard: “${tidy(how.quoted ?? words)}”. ${reply}`, undone.current && { label: 'Undo', run: () => changeHome({ change: 'undo:last' }, 'undo', {}) });
-    if (how.spoken) answerAloud(reply, how.reply ? how.tongue : 'en');
+    answerIn(how, made.say, { heard: tidy(how.quoted ?? words), action: undone.current && { label: 'Undo', run: () => changeHome({ change: 'undo:last' }, 'undo', {}) }, speak: how.spoken });
   }
   // Another family, without being welcomed all over again.
   function moveTo(id) {

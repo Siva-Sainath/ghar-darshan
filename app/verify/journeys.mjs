@@ -104,6 +104,15 @@ export const JOURNEYS = [
     },
   },
   {
+    id: 'honest-in-hindi', feature: 'Spoken in Hindi, answered with the app’s own line, never the model’s claim', products: ['Mayura'],
+    async run(t) {
+      await t.page.route('**/api/hear', r => r.fulfill({ json: { text: 'रसोई दिखाओ', tongue: 'hi', english: 'Go to the kitchen.' } }));
+      await t.comeHome();
+      await t.click(/^Speak$/); await t.page.waitForTimeout(1500); await t.click(/^Stop$/);
+      await t.reached('Mayura'); await t.sees('रसोई दिखाओ'); await t.shot('answered in hindi');
+    },
+  },
+  {
     id: 'many-things', feature: 'Several things asked in one breath, with a named prank and a named day', products: [],
     async run(t) {
       await t.comeHome();
