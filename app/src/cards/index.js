@@ -25,6 +25,7 @@ import Invite from './Invite.jsx';
 import PooCall from './PooCall.jsx';
 import Anywhere from './Anywhere.jsx';
 import Remind from './Remind.jsx';
+import Almirah from './Almirah.jsx';
 import { createElement, lazy, Suspense } from 'react';
 import { compose } from '../core/together.js';
 import { jarsFor } from '../core/cooking.js';
@@ -65,5 +66,6 @@ export const CARDS = {
   easy: { title: 'Settings', line: 'Say: bigger words', Body: Settings },
   poo: { title: 'Family calls', Body: PooCall },
   look: { title: 'How I look', small: true, Body: Avatars },
+  almirah: { title: () => (familyNow().key === 'raichand' ? 'Dadi’s almirah' : 'The almirah'), Body: Almirah },
   who: { title: 'Who is holding this?', line: 'Each person sees news about the others.', Body: Who },
 };

@@ -1,0 +1,62 @@
+import { useState } from 'react';
+import { familyNow, nameOf, voice } from '../state/store.js';
+import { almirahFor } from '../core/almirah.js';
+import { photoSrc, smallSrc } from '../ui/photo.js';
+import Face from '../ui/Face.jsx';
+import Icon from '../ui/Icon.jsx';
+import './cards.css';
+import './almirah.css';
+
+// The steel almirah: everyday things every home keeps, each with its picture and somebody to ask about it.
+// Every thing ends in a person to call, because the point of an old sari is the story behind it.
+export default function Almirah({ state, app }) {
+  const book = almirahFor(familyNow(state), state.viewer);
+  const all = book.shelves.flat();
+  const [chosen, setChosen] = useState(all.find(t => t.photo)?.id ?? all[0]?.id);
+  const thing = all.find(t => t.id === chosen) ?? all[0];
+  const pick = t => { voice.cue('ping'); setChosen(t.id); };
+
+  return (
+    <article className="almirah">
+      <p className="by">{book.line}</p>
+      {thing && (
+        <section className="almirah-thing" aria-live="polite">
+          {thing.photo && (
+            <figure className="print">
+              <img src={photoSrc(thing.photo)} alt={thing.name} loading="lazy" />
+              <span className="almirah-sample">Sample photo</span>
+            </figure>
+          )}
+          <h3>{thing.name}</h3>
+          <p>{thing.line}</p>
+          {thing.ask && (
+            <div className="almirah-ask">
+              <Face id={thing.ask} size={40} />
+              <p><b>Ask {nameOf(thing.ask)}:</b> {thing.question}</p>
+            </div>
+          )}
+          <div className="choices">
+            {thing.ask && <button type="button" className="btn primary" onClick={() => app.open('person', { person: thing.ask })}><Icon name="phone" size={24} />Call {nameOf(thing.ask)}</button>}
+            {thing.memory && <button type="button" className="btn small" onClick={() => app.open('memory', { id: thing.memory })}>Open the album</button>}
+          </div>
+        </section>
+      )}
+      <div className="almirah-doors" role="group" aria-label="What’s inside">
+        {book.shelves.map((row, i) => (
+          <div className="almirah-shelf" key={i}>
+            {row.map(t => (
+              <button type="button" key={t.id} className="almirah-item" aria-pressed={t.id === thing?.id} onClick={() => pick(t)}>
+                {t.photo ? <img src={smallSrc(t.photo)} alt="" loading="lazy" /> : <span className="almirah-blank" aria-hidden="true" />}
+                <span>{t.name}</span>
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="choices almirah-yours">
+        <button type="button" className="btn small" onClick={() => app.open('say')}>Tell the family what’s in yours</button>
+        <button type="button" className="btn small" onClick={() => app.open('look')}>Look in its mirror</button>
+      </div>
+    </article>
+  );
+}

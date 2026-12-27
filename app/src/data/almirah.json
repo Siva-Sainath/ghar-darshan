@@ -1,0 +1,45 @@
+{
+  "raichand": {
+    "owner": "dadi",
+    "title": "Dadi’s almirah",
+    "line": "The steel Godrej in Dadi’s room. Everything the family owns that matters is in here, behind the saris.",
+    "shelves": [
+      [
+        { "id": "sari", "name": "Wedding sari, in muslin", "line": "Nandini’s wedding sari, folded in old muslin so it doesn’t yellow. Taken out once a year and put straight back.", "photo": "lehenga.jpg", "ask": "nandini", "question": "Who chose your wedding sari, and did you agree?" },
+        { "id": "sweaters", "name": "Sweaters for London", "line": "Knitted for a London winter in 2001. Still waiting to be posted, because the parcel was always too heavy.", "ask": "dadi", "question": "Who did you knit those sweaters for?" },
+        { "id": "mothballs", "name": "Mothballs", "line": "In every corner. Everything in here smells like 1998, and that’s how you know it’s Dadi’s." }
+      ],
+      [
+        { "id": "album", "name": "Red velvet album", "line": "Every Diwali photo since the first one. The one where everyone fits is on the last page.", "photo": "diwali-all.jpg", "memory": "m-diwali", "ask": "dadi", "question": "Which photo in the album is your favourite, and why?" },
+        { "id": "steel", "name": "The good steel plates", "line": "Only for guests. Nobody in the family has ever eaten off them.", "photo": "dabba.jpg", "ask": "dadi", "question": "Who was the most important guest these plates ever saw?" },
+        { "id": "tin", "name": "Biscuit tin, no biscuits", "line": "Butter cookies on the lid. Inside: buttons, thread, safety pins and one gold earring nobody has claimed.", "ask": "dadi", "question": "Who taught you to sew?" }
+      ],
+      [
+        { "id": "letters", "name": "Letters, tied with ribbon", "line": "Inland letters from before phones. The handwriting tells you who wrote each one before you read a word.", "photo": "letters.jpg", "ask": "dadi", "question": "Who wrote to you the most?" },
+        { "id": "certificates", "name": "Rohan’s certificates", "line": "Second prize, elocution, 2009. First prize went to Rahul. Nobody has forgotten.", "photo": "homework.jpg", "ask": "rohan", "question": "What was your elocution speech about?" },
+        { "id": "bat", "name": "A cricket bat, hidden", "line": "Behind the saris since the neighbour’s window broke. Krish says he doesn’t know whose it is.", "photo": "file/cricket-bat.jpg", "ask": "krish", "question": "Whose window was it, really?" },
+        { "id": "locker", "name": "The locker", "line": "Locked. The key is with Dadi, and Dadi is not telling.", "photo": "keys.jpg", "ask": "dadi", "question": "What’s in the locker? Ask nicely." }
+      ]
+    ]
+  },
+  "any": {
+    "title": "The almirah",
+    "line": "The steel almirah every Indian home has. Everything that matters is in here, behind the saris.",
+    "shelves": [
+      [
+        { "id": "sari", "name": "Wedding saris, in muslin", "line": "Folded in old muslin so they don’t yellow. Taken out once a year and put straight back.", "photo": "lehenga.jpg", "question": "Whose wedding sari is the oldest one in here?" },
+        { "id": "mothballs", "name": "Mothballs", "line": "In every corner. Everything in here smells the same, and that’s how you know whose it is." }
+      ],
+      [
+        { "id": "album", "name": "The wedding album", "line": "Heavy, with a plastic sheet over every page. Someone always has their eyes closed.", "photo": "diwali-all.jpg", "question": "Which photo in the album would you save first?" },
+        { "id": "steel", "name": "The good steel set", "line": "Only for guests. Nobody in the family has eaten off it.", "photo": "dabba.jpg", "question": "Who was the most important guest the good plates ever saw?" },
+        { "id": "tin", "name": "Biscuit tin, no biscuits", "line": "Butter cookies on the lid. Inside: buttons, thread and safety pins." }
+      ],
+      [
+        { "id": "letters", "name": "Letters, tied with ribbon", "line": "From before phones. The handwriting tells you who wrote each one.", "photo": "letters.jpg", "question": "Who wrote to you the most, before phones?" },
+        { "id": "certificates", "name": "Certificates and report cards", "line": "Every prize anyone ever won, in a plastic file. Some of them are for neat handwriting.", "photo": "homework.jpg", "question": "What was the first prize you ever won?" },
+        { "id": "locker", "name": "The locker", "line": "Locked. Only one person has the key.", "photo": "keys.jpg", "question": "What’s in the locker? Ask nicely." }
+      ]
+    ]
+  }
+}

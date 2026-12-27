@@ -104,3 +104,6 @@
 .arrange-bar .choices { justify-content: center; }
 .arrange-bar .btn[aria-pressed='true'] { background: #f5b63f; color: #35191b; }
 @media (max-height: 700px) { .arrange-bar { gap: 4px; padding: 8px; } .arrange-bar p { display: none; } .arrange-bar .btn { min-height: 40px; } }
+
+/* Speaking is the main way in: the Speak button is the big gold one, everything else sits beside it. */
+.dock .bar .btn.mic:not(.on) { font-weight: 700; color: #3b2418; background: linear-gradient(#ffd77e, #f0a83a); box-shadow: inset 0 0 0 2px #7d1f2b, 0 0 0 2px var(--gold), 0 6px 16px rgb(10 5 25 / .4); }

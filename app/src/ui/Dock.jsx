@@ -1,7 +1,7 @@
 import { useEffect, useImperativeHandle, useRef, useState, useSyncExternalStore } from 'react';
 import Icon from './Icon.jsx';
 
-const PROMPT = { listening: 'Listening. Say what you need.', thinking: 'One moment.', idle: 'Say or type what you need' };
+const PROMPT = { listening: 'Listening. Say what happened, or where to go.', thinking: 'One moment.', idle: 'Say what happened at home, or type it' };
 // For someone who wants it simple: four things, said plainly, each a big button.
 const EASY = [['tv', 'tv', 'Family news'], ['say', 'mic', 'Say something'], ['pictures', 'photo', 'Pictures'], ['everyone', 'phone', 'Call someone']];
 
