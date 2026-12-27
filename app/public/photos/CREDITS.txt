@@ -310,5 +310,41 @@ file/tailor-machine.jpg: "Street tailor in Bangalore, India - 1" by OXLAEY.com, 
   https://www.flickr.com/photos/97185651@N08/15343920184
 file/shopping-bags.jpg: StockSnap photo R33KBON2SV by Porapak Apichodilok, licence CC0 (public domain), cropped
   https://stocksnap.io/photo/people-girl-R33KBON2SV
+file/kitchen-spices.jpg: StockSnap photo X5CYVCDCDD by Healthy Living, licence CC0 (public domain)
+  https://stocksnap.io/photo/cooking-ingredients-X5CYVCDCDD
+file/cooking-stove.jpg: "Prawn Thai Red Curry in the pan" by Primal Progress, licence BY-SA 2.0, cropped
+  https://www.flickr.com/photos/35757801@N08/3307455850
+file/cooking-pan.jpg: StockSnap photo AJSUXZBSI7 by Dana Tentis, licence CC0 (public domain)
+  https://stocksnap.io/photo/cooking-essentials-AJSUXZBSI7
+file/coffee-filter.jpg: "south indian filter coffee" by JK Werner, licence BY 2.0
+  https://www.flickr.com/photos/41437385@N08/4769819997
+file/coffee-cup.jpg: StockSnap photo V7HJ1MBGUP by Burst, licence CC0 (public domain)
+  https://stocksnap.io/photo/barista-latte-V7HJ1MBGUP
+file/biryani-pot.jpg: "Special Biryani" by Dennis Sylvester Hurd, licence CC0 (public domain)
+  https://www.flickr.com/photos/43296902@N00/50146329567
+file/dosa-leaf.jpg: "Dosa" by Avinash Bhat, licence BY-SA 2.0
+  https://www.flickr.com/photos/68177867@N00/12697699423
+file/sweets-box.jpg: "mithaas sweets open" by Krista, licence BY 2.0
+  https://www.flickr.com/photos/49215102@N00/3519989163
+file/mango-basket.jpg: "Alphonso Mangoes" by Ramnath Bhat, licence BY 2.0, cropped
+  https://www.flickr.com/photos/31341155@N07/9252701345
+file/burnt-pan.jpg: "Steaming pan of burnt grease" by Jon, licence BY-SA 2.0
+  https://www.flickr.com/photos/55137296@N00/510227739
+file/vegetable-market.jpg: "Produce Market - Udaipur" by Daniel Wabyick, licence BY-SA 2.0
+  https://www.flickr.com/photos/32122437@N00/2341610123
+file/vegetables-carrot-beans.jpg: "Orange & Green" by Vinoth Chandar, licence BY 2.0
+  https://www.flickr.com/photos/44345361@N06/5612099123
+file/dog-puppy-floor.jpg: "blessed ones" by keico ., licence BY 2.0
+  https://www.flickr.com/photos/42601974@N03/11464198975
+file/dog-spaniel.jpg: StockSnap photo TBA5BQMCQE by Matt Bango, licence CC0 (public domain)
+  https://stocksnap.io/photo/dog-puppy-TBA5BQMCQE
+file/cat-face.jpg: "india" by Paulo Valdivieso, licence BY-SA 2.0
+  https://www.flickr.com/photos/58446476@N00/4220941868
+file/cat-sitting.jpg: "supermodel" by irumge, licence BY 2.0, cropped
+  https://www.flickr.com/photos/61168676@N00/3560438276
+file/birds-branch.jpg: StockSnap photo DMS0IYTPME by World Wildlife, licence CC0 (public domain)
+  https://stocksnap.io/photo/perched-birds-DMS0IYTPME
+file/cow-face.jpg: StockSnap photo DHLMWHDJY0 by World Wildlife, licence CC0 (public domain), cropped
+  https://stocksnap.io/photo/cow-animal-DHLMWHDJY0
 
 small/: smaller copies of the photos above with the same name, under the same licences.
