@@ -1,0 +1,79 @@
+// Many families at once, on a real Redis with the real scripts: 12 families of 6 phones, all talking together.
+// It needs redis-server on this machine and is skipped where there is none.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn, spawnSync } from 'node:child_process';
+import { connect } from 'node:net';
+import { homeApi } from '../api/home.js';
+import { familyOf } from '../src/core/families.js';
+
+const PORT = 6411, FAMILIES = 12, LINES = 5;
+const there = spawnSync('redis-server', ['--version']).status === 0;
+
+// One connection that speaks to Redis itself, behind the REST shape the server uses.
+function redisWire() {
+  const socket = connect(PORT, '127.0.0.1'), waiting = [];
+  let left = Buffer.alloc(0);
+  const parse = at => {
+    const end = left.indexOf('\r\n', at);
+    if (end < 0) return null;
+    const kind = String.fromCharCode(left[at]), text = left.toString('utf8', at + 1, end), next = end + 2;
+    if (kind === '+') return [text, next];
+    if (kind === '-') return [{ error: text }, next];
+    if (kind === ':') return [Number(text), next];
+    const n = Number(text);
+    if (n < 0) return [null, next];
+    if (kind === '$') return left.length < next + n + 2 ? null : [left.toString('utf8', next, next + n), next + n + 2];
+    const list = [];
+    for (let i = 0, p = next; ; i++) { if (i === n) return [list, p]; const one = parse(p); if (!one) return null; list.push(one[0]); p = one[1]; }
+  };
+  socket.on('data', more => {
+    left = Buffer.concat([left, more]);
+    for (let one = left.length && parse(0); one; one = left.length ? parse(0) : null) { left = left.subarray(one[1]); waiting.shift()(one[0]); }
+  });
+  const fetch = (url, init) => new Promise(done => {
+    const words = JSON.parse(init.body).map(String);
+    waiting.push(got => done(new Response(JSON.stringify(got?.error ? { error: got.error } : { result: got }))));
+    socket.write(`*${words.length}\r\n${words.map(w => `$${Buffer.byteLength(w)}\r\n${w}\r\n`).join('')}`);
+  });
+  return { fetch, close: () => socket.destroy() };
+}
+const up = () => new Promise((done, fail) => { const s = connect(PORT, '127.0.0.1'); s.on('connect', () => { s.destroy(); done(); }); s.on('error', fail); });
+
+test('12 families of 6 phones talk at once: nothing is lost, doubled or heard next door, and nobody hears about themselves', { skip: !there }, async () => {
+  const server = spawn('redis-server', ['--port', PORT, '--save', '', '--appendonly', 'no', '--bind', '127.0.0.1'], { stdio: 'ignore' });
+  let wire;
+  try {
+    for (let go = 0; go < 50; go++) { try { await up(); break; } catch { await new Promise(r => setTimeout(r, 100)); } }
+    wire = redisWire();
+    const env = { KV_REST_API_URL: 'https://redis.example', KV_REST_API_TOKEN: 't', HOME_SECRET: 'x'.repeat(43) };
+    const handle = homeApi({ env, send: wire.fetch });
+    const ask = async body => { const r = await handle(new Request('https://ghar.example/api/home', { method: 'POST', body: JSON.stringify(body) })); return { status: r.status, ...await r.json() }; };
+    const people = familyOf('raichand').people.map(p => p.id).slice(0, 6);
+    // Every other family is one that was typed in, all of them with the very same names.
+    const own = { name: 'The Raos', home: 'modern', city: 'Delhi', you: { name: 'Asha', sex: 'f', city: 'Delhi' }, people: ['mother', 'father', 'sister', 'brother', 'friend'].map((is, i) => ({ id: `p${i + 1}`, name: ['Meera', 'Suresh', 'Kavya', 'Nikhil', 'Farah'][i], is, city: 'Delhi' })) };
+    const homes = await Promise.all([...Array(FAMILIES)].map((_, n) => ask(n % 2 ? { op: 'open', own, as: 'own-me' } : { op: 'open', family: 'raichand', as: 'rahul' })));
+    for (const h of homes) assert.equal(h.status, 200);
+    const phones = homes.flatMap((h, n) => (n % 2 ? Object.keys(h.keys) : people).map(id => ({ n, id, key: h.keys[id], after: 0, got: [] })));
+    assert.equal(phones.length, FAMILIES * 6);
+
+    const heard = async p => { const out = await ask({ op: 'since', key: p.key, after: p.after }); assert.equal(out.status, 200); p.after = out.next; p.got.push(...out.things); };
+    const say = async (p, i) => {
+      const about = phones.filter(q => q.n === p.n && q.id !== p.id)[i % 5].id, words = `home ${p.n} line ${i} from ${p.id}`;
+      const thing = { id: `s${i}`, kind: 'story', at: Date.now(), body: { id: `s${i}-${p.id}`, headline: words, anchor: words, people: [p.id, about] } };
+      // Sent twice at the same moment, as a phone on a bad line does.
+      const [a, b] = await Promise.all([ask({ op: 'add', key: p.key, thing }), ask({ op: 'add', key: p.key, thing })]);
+      assert.equal(a.status, 200, a.error); assert.equal(a.n, b.n, 'one number for one thing');
+      return { n: p.n, by: p.id, about, words };
+    };
+    const lines = (await Promise.all(phones.flatMap(p => [...Array(LINES)].map(async (_, i) => { const out = await say(p, i); await heardOnce(p); return out; })))).flat();
+    // A phone asks one thing at a time.
+    async function heardOnce(p) { p.turn = (p.turn ?? Promise.resolve()).then(() => heard(p)); return p.turn; }
+    await Promise.all(phones.map(heardOnce));
+
+    for (const p of phones) {
+      const want = lines.filter(l => l.n === p.n && (l.by === p.id || l.about !== p.id)).map(l => l.words).sort();
+      assert.deepEqual(p.got.map(t => t.body.headline).sort(), want, `home ${p.n}, ${p.id}`);
+    }
+  } finally { wire?.close(); server.kill(); }
+});
