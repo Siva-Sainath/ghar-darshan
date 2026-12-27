@@ -7,7 +7,7 @@ import { redisFrom, homes, KEEP_SECONDS } from './_store.js';
 import { keyFor, readKey, secretFrom, agentKeyFor, doorFor, readDoor } from './_key.js';
 import { inviteLink, readInvite } from '../src/core/invite.js';
 import { FAMILIES, familyOf } from '../src/core/families.js';
-import { check, homePeople, visibleTo } from '../src/core/homelog.js';
+import { check, homePeople, visibleTo, ROOM_IDS } from '../src/core/homelog.js';
 
 const BIGGEST = 250_000;
 // Per visitor and hour. A phone asks `since` every five seconds, and a family may share one address.
@@ -72,7 +72,7 @@ async function answeredBy(store, home, record, storyId, person) {
   return found && visibleTo({ ...found, kind: 'story' }, person) ? found : null;
 }
 
-async function add(body, redis, who) {
+async function add(body, redis, who, now) {
   const store = homes(redis), record = await store.family(who.home);
   if (!record) return json({ error: 'gone' }, 410);
   const thing = body.thing;
@@ -88,17 +88,25 @@ async function add(body, redis, who) {
   // `by` comes last, so whatever the phone said is written over.
   const checked = check({ ...thing, by: who.person }, homePeople(record), known);
   if (!checked.ok) return json({ error: checked.why }, checked.why === 'too big' ? 413 : 400);
+  // A wave is not news: it is not kept, only handed to the one person when their phone next asks.
+  if (checked.thing.kind === 'wave') {
+    const sent = await store.wave(who.home, who.person, checked.thing.to, now());
+    return sent < 0 ? json({ error: 'gone' }, 410) : sent ? json({ ok: true }) : json({ error: 'resting' }, 429);
+  }
   const n = await store.add(who.home, checked.thing);
   return n < 0 ? json({ error: 'gone' }, 410) : json({ n });
 }
 
-async function since(body, redis, who) {
+async function since(body, redis, who, now) {
   const after = body.after ?? 0;
   if (!Number.isSafeInteger(after) || after < 0) return json({ error: 'bad number' }, 400);
-  const got = await homes(redis).since(who.home, after, { person: who.person, who: body.who === true });
+  // Nothing but a known room is taken from the phone about where it is.
+  const room = ROOM_IDS.includes(body.room) ? body.room : '';
+  const got = await homes(redis).since(who.home, after, { person: who.person, who: body.who === true, room, now: now() });
   if (!got) return json({ error: 'gone' }, 410);
   // `next` passes over what was held back too, and nothing else here says that anything was.
-  return json({ next: got.next, things: got.things.filter(t => visibleTo(t, who.person)), ...(got.in && { in: got.in }) });
+  return json({ next: got.next, things: got.things.filter(t => visibleTo(t, who.person)), ...(got.in && { in: got.in }),
+    ...(got.here && Object.keys(got.here).length && { here: got.here }), ...(got.waves?.length && { waves: got.waves }) });
 }
 
 // A key for the same person's own assistant, and the address to give it. `renew` cancels the one before.
@@ -109,7 +117,7 @@ async function agent(body, redis, who, request, secret) {
   return json({ key, url: `${new URL(request.url).origin}/api/agent?key=${key}` });
 }
 
-export const homeApi = ({ env = process.env, send } = {}) => async function (request) {
+export const homeApi = ({ env = process.env, send, now = Date.now } = {}) => async function (request) {
   if (Number(request.headers.get('content-length') ?? 0) > BIGGEST) return json({ error: 'too big' }, 413);
   const raw = await request.text().catch(() => '');
   if (raw.length > BIGGEST) return json({ error: 'too big' }, 413);
@@ -129,7 +137,8 @@ export const homeApi = ({ env = process.env, send } = {}) => async function (req
     const atDoor = op === 'seats' || op === 'claim';
     const who = atDoor ? readDoor(body.door, secret) : readKey(body.key, secret);
     if (!who) return json({ error: 'bad key' }, 403);
-    return await { add, since, agent, seats, claim }[op](body, redis, who, request, secret);
+    if (op === 'add' || op === 'since') return await { add, since }[op](body, redis, who, now);
+    return await { agent, seats, claim }[op](body, redis, who, request, secret);
   } catch { return json({ error: 'resting' }, 503); }
 };
 export const POST = homeApi();

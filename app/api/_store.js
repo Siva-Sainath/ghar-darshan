@@ -67,7 +67,39 @@ if ARGV[4] == '1' then
     if string.sub(field, 1, 5) == 'seat:' then ins[#ins + 1] = string.sub(field, 6) end
   end
 end
-return { at - 1, out, ins }`;
+-- Who is at home now. Each phone says its room with every ask, and it is believed for 20 seconds. None of this is kept
+-- with the home, so it never makes the home last longer. ARGV[5] is the room, or '' to say nothing; ARGV[6] the time.
+local here, waves = {}, {}
+if ARGV[4] == '1' and ARGV[3] ~= '' then
+  local now = tonumber(ARGV[6])
+  local left = math.max(1, redis.call('PTTL', KEYS[1]))
+  if ARGV[5] ~= '' then
+    redis.call('HSET', KEYS[4], ARGV[3], ARGV[5] .. '|' .. string.format('%.0f', now + 20000))
+    redis.call('PEXPIRE', KEYS[4], math.min(20000, left))
+  end
+  local seen = redis.call('HGETALL', KEYS[4])
+  for i = 1, #seen, 2 do
+    local room, ends = string.match(seen[i + 1], '^(%a+)|(%d+)$')
+    if seen[i] ~= ARGV[3] and room and tonumber(ends) > now then here[#here + 1] = seen[i]; here[#here + 1] = room end
+  end
+  -- Waves waiting for me are handed over once.
+  local sent = redis.call('HGETALL', KEYS[5])
+  for i = 1, #sent, 2 do
+    local to, from = string.match(sent[i], '^([^|]+)|(.+)$')
+    if to == ARGV[3] then
+      if tonumber(sent[i + 1]) > now then waves[#waves + 1] = from end
+      redis.call('HDEL', KEYS[5], sent[i])
+    end
+  end
+end
+return { at - 1, out, ins, here, waves }`;
+// One wave every ten seconds from each person. It waits a minute at most. ARGV: 'to|from', the time.
+export const WAVE = `
+if redis.call('EXISTS', KEYS[1]) == 0 then return -1 end
+if not redis.call('SET', KEYS[3], 1, 'EX', 10, 'NX') then return 0 end
+redis.call('HSET', KEYS[2], ARGV[1], string.format('%.0f', tonumber(ARGV[2]) + 60000))
+redis.call('PEXPIRE', KEYS[2], math.min(60000, math.max(1, redis.call('PTTL', KEYS[1]))))
+return 1`;
 
 // An agent key works only while its version is the one kept here, beside the home's counts, so it ends with the home.
 // ARGV: the field, then '1' to cancel the old key by raising the version.
@@ -108,10 +140,14 @@ export const homes = redis => ({
   claim: (home, person, mark = '1') => redis('EVAL', CLAIM, 2, keys(home)[0], keys(home)[2], `seat:${person}`, mark),
   // Who is in.
   async taken(home) { return (await redis('HKEYS', keys(home)[2])).filter(f => f.startsWith('seat:')).map(f => f.slice(5)); },
-  // Every thing after a number, a page at a time, not yet filtered: { next, things }, and `in` when asked who is in.
-  // `person` has their seat marked. null when the home is gone.
-  async since(home, after, { person = '', who = false } = {}) {
-    const got = await redis('EVAL', SINCE, 3, ...keys(home).slice(0, 3), after, PAGE_BYTES, person, who ? '1' : '0');
-    return got ? { next: got[0], things: got[1].map(t => JSON.parse(t)), ...(who && { in: got[2] }) } : null;
+  // 1 when the wave is on its way, 0 when the last one was under ten seconds ago, -1 when the home has expired.
+  wave: (home, from, to, now) => redis('EVAL', WAVE, 3, keys(home)[0], `home:${home}:waves`, `home:${home}:waved:${from}`, `${to}|${from}`, now),
+  // Every thing after a number, a page at a time, not yet filtered: { next, things }. `person` has their seat marked.
+  // With `who`, also who is in, who is at home now and in which room (`here`), and who has waved. null when gone.
+  async since(home, after, { person = '', who = false, room = '', now = 0 } = {}) {
+    const got = await redis('EVAL', SINCE, 5, ...keys(home).slice(0, 3), `home:${home}:here`, `home:${home}:waves`, after, PAGE_BYTES, person, who ? '1' : '0', room, now);
+    if (!got) return null;
+    const [next, things, ins, here = [], waves = []] = got;
+    return { next, things: things.map(t => JSON.parse(t)), ...(who && { in: ins, here: Object.fromEntries(here.flatMap((x, i) => (i % 2 ? [] : [[x, here[i + 1]]]))), waves }) };
   },
 });

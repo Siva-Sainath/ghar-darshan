@@ -102,7 +102,7 @@ export default function Home({ away, aside, room, homeStyle, cast, still, memori
     <main className={`stage${aside ? ` aside ${aside}` : ''}${upside ? ' upside' : ''}`} style={camera} onPointerDown={down} aria-label="The home" inert={away}>
       <canvas ref={view} aria-hidden="true" />
       {[...spots].sort((a, b) => a.x - b.x).map(s => (
-        <button type="button" key={`${s.kind}-${s.id}`} data-spot={s.id} className={`spot ${s.kind}${named(s) ? ' named' : ''}`} style={box(s)}
+        <button type="button" key={`${s.kind}-${s.id}`} data-spot={s.id} className={`spot ${s.kind}${named(s) ? ' named' : ''}${s.here ? ' here' : ''}`} style={box(s)}
           onPointerEnter={() => home.current?.hover(s.id)} onPointerLeave={() => home.current?.hover(null)} onFocus={e => e.target.matches(':focus-visible') && home.current?.hover(s.id)} onBlur={() => home.current?.hover(null)}
           onClick={e => { if (e.detail === 0 || dragged.current <= 6) onPick(s); }}>
           <span className="tag">{label(s)}</span>

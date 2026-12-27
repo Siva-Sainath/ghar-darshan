@@ -528,3 +528,69 @@ test('a new family on a server with no shared home is offered nothing about one'
   expect(a.errors).toEqual([]);
   await a.context.close();
 });
+
+// ---- living together
+// Rahul on one device and Dadi on the other, in the Raichands' home: what a judge and a friend will try.
+async function twoAtHome(browser, info, handle, screen = {}) {
+  const rahul = await phone(browser, info, handle, screen), dadi = await phone(browser, info, handle);
+  await rahul.page.goto(info.project.use.baseURL);
+  await rahul.click(/^Open this on another phone/);
+  await rahul.click(/^Open this on another phone/);
+  await rahul.click(/^Copy the link/);
+  const link = (await rahul.page.evaluate(() => navigator.clipboard.readText())).split('\n')[1];
+  await rahul.click(/^Back$/);
+  await rahul.click(/Watch tonight/);
+  await rahul.click(/^Back/);
+  // The first prank comes after the first news. It is laughed at and put away.
+  await rahul.click(/^Ha ha, okay/);
+  return { rahul, dadi, link, join: async () => { await dadi.page.goto(link); await dadi.click(/^Come in as Dadi/); await expect(dadi.page.locator('#prompt')).toBeVisible(); } };
+}
+const hidden = (p, on) => p.page.evaluate(on => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => on }); document.dispatchEvent(new Event('visibilitychange')); }, on);
+
+test('two at home see each other, and wave', async ({ browser }, info) => {
+  test.setTimeout(180_000);
+  const store = redis(), handle = homeApi({ env: ENV, send: store.send });
+  // This one may move, so that walking in can be seen.
+  const { rahul, dadi, join } = await twoAtHome(browser, info, handle, { reducedMotion: 'no-preference' });
+  // Nobody else yet: nothing is said about nobody being here.
+  await expect(rahul.button(/here now/)).toHaveCount(0);
+  await expect(rahul.page.getByText(/just came home|nobody/i)).toHaveCount(0);
+  await join();
+  await expect(rahul.button('Dadi, here now')).toBeVisible({ timeout: 12_000 });
+  await expect(rahul.page.getByText('Dadi just came home.')).toBeVisible();
+  await rahul.page.waitForTimeout(500);
+  await shot(rahul, info, 'f2-arriving');
+  await rahul.page.waitForTimeout(1600);
+  await shot(rahul, info, 'f2-here');
+  await accessible(rahul, '.stage');
+
+  // She walks to the kitchen, and is found there.
+  await dadi.click(/^Kitchen/);
+  await expect(rahul.button('Dadi, here now')).toHaveCount(0, { timeout: 12_000 });
+  await rahul.click(/^Kitchen/);
+  await expect(rahul.button('Dadi, here now')).toBeVisible({ timeout: 12_000 });
+
+  await rahul.button('Dadi, here now').dispatchEvent('click');
+  await expect(rahul.page.getByText('Dadi is here now.')).toBeVisible();
+  await expect(rahul.button(/^Play a prank/)).toBeVisible();
+  await expect(rahul.button(/^Call Dadi/)).toBeVisible();
+  await rahul.click(/^Wave$/);
+  await expect(rahul.page.getByText('You waved to Dadi.')).toBeVisible();
+  await expect(dadi.page.getByText('Rahul waved to you.')).toBeVisible({ timeout: 12_000 });
+  await shot(dadi, info, 'f2-wave');
+  await rahul.click(/^Wave$/);
+  await expect(rahul.page.getByText('Give it a moment, then wave again.')).toBeVisible();
+  await rahul.click(/^Close/);
+
+  // A page put away is not at home; nor is one that asked not to be shown.
+  await hidden(dadi, true);
+  await expect(rahul.button('Dadi, here now')).toHaveCount(0, { timeout: 30_000 });
+  await hidden(dadi, false);
+  await expect(rahul.button('Dadi, here now')).toBeVisible({ timeout: 12_000 });
+  await dadi.click(/^Settings/);
+  await dadi.click(/^Show when I’m home/);
+  await expect(rahul.button('Dadi, here now')).toHaveCount(0, { timeout: 30_000 });
+  expect(rahul.answers.join('\n')).not.toContain('lastSeen');
+  expect([...rahul.errors, ...dadi.errors]).toEqual([]);
+  for (const p of [rahul, dadi]) await p.context.close();
+});

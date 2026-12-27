@@ -7,7 +7,7 @@ import './home.css';
 
 export const local = /^(localhost|127\.|\[::1\])/.test(location.hostname);
 // What opening a home means, said before anyone does.
-export const SHARING = 'After that, what you say, show and send here travels to the others, and is kept on our server for 14 days. Nobody gets news about themselves, and what is for one person goes only to them.';
+export const SHARING = 'After that, what you say, show and send here travels to the others, and is kept on our server for 14 days. Nobody gets news about themselves, and what is for one person goes only to them. While the home is open, the others see which room you are in; Settings can turn that off.';
 
 // The link as a square to point another phone's camera at. Drawn here: the link never leaves the page.
 // `stay` leaves the page where it is, when there are buttons above to be seen first.

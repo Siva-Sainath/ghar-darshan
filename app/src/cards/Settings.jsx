@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useHome, askReady } from '../state/sync.js';
+import { useHome, askReady, showsMe, isShared } from '../state/sync.js';
 import { set, get, chooseFamily, watchAs, familyNow, applyNeeds, needsOf, reset, askedTongue, chooseTongue } from '../state/store.js';
 import { htmlLang } from '../core/showtongues.js';
 import { FAMILIES } from '../core/families.js';
@@ -56,6 +56,7 @@ export default function Settings({ state, app }) {
     if (found.length) setHard([...new Set([...hard, ...found])], listenTo(words).settings);
   };
 
+  const shared = isShared();
   if (own) return <OwnFamily onDone={entry => move('own', entry)} onBack={() => setOwn(false)} />;
   return (
     <>
@@ -95,6 +96,12 @@ export default function Settings({ state, app }) {
         <button type="button" className="btn" onClick={() => setOwn(true)}>Make your own</button>
       </div>
 
+      {shared && (
+        <>
+          <div className="choices"><Toggle on={showsMe(state)} onClick={() => set({ prefs: { ...state.prefs, [state.viewer]: { ...state.prefs[state.viewer], show: !showsMe(state) } } })}>Show when I’m home</Toggle></div>
+          <p className="note">While the home is open, the others see which room you are in. Never why you are away, or when you were last here.</p>
+        </>
+      )}
       <button type="button" className="btn primary" onClick={() => app.open('invite')}>Bring your family in</button>
       {ready && <button type="button" className="btn" onClick={() => app.open('anywhere')}>Send news from anywhere</button>}
 

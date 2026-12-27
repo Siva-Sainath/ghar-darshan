@@ -388,3 +388,8 @@ body { background: #120d26; }
 /* Room enough that the way on is always in sight. */
 .welcome-wrap.step-home .board, .welcome-wrap.step-look .board { max-height: 50vh; }
 @media (max-width: 759px) { .welcome-wrap.step-home .board, .welcome-wrap.step-look .board { max-height: 62vh; } }
+
+/* Somebody whose phone is in the house now. */
+.spot.here .tag::before, .here-now span { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; background: #2fbf5b; border-radius: 50%; box-shadow: 0 0 0 2px #fff; }
+.spot.here .tag { opacity: 1; }
+.here-now { display: flex; align-items: center; gap: 2px; margin: 0; font-weight: 650; }

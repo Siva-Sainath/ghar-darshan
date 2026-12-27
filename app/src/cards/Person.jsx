@@ -3,7 +3,7 @@ import { callWindow } from '../core/callwindow.js';
 import { whereabouts } from '../core/now.js';
 import { picturesFor } from '../core/share.js';
 import { membersOf, addNote, familyNow } from '../state/store.js';
-import { isShared } from '../state/sync.js';
+import { isShared, useHome, wave } from '../state/sync.js';
 import CallScreen from '../ui/CallScreen.jsx';
 import { photoSrc } from '../ui/photo.js';
 import Face from '../ui/Face.jsx';
@@ -24,6 +24,11 @@ export default function Person({ state, app, card }) {
   const relation = family.relation(state.viewer, m.id);
   const last = picturesFor(state.pictures, state.viewer).find(p => p.from === m.id && p.photo);
   const [calling, setCalling] = useState(false);
+  const here = Boolean(useHome().around[m.id]);
+  async function hello() {
+    const out = await wave(m.id);
+    setNote(out.ok ? `You waved to ${m.name}.` : out.soon ? 'Give it a moment, then wave again.' : 'The wave didn’t go. Please try again.');
+  }
   return (
     <div className="person">
       <div className="who-is">
@@ -35,6 +40,8 @@ export default function Person({ state, app, card }) {
         </div>
       </div>
       <p className="slip"><span><b>{now.line}</b><br />It’s {now.time} in {now.city}.</span></p>
+      {here && <p className="here-now"><span aria-hidden="true" />{m.name} is here now.</p>}
+      {here && <button type="button" className="btn primary big" onClick={hello}>Wave</button>}
       <button type="button" className="btn primary big" onClick={() => setCalling(true)}><Icon name="phone" />Call {m.name}</button>
       {calling && <CallScreen family={family} member={m} onEnd={() => setCalling(false)} />}
       {note && <p className="slip found" role="status" ref={el => el?.scrollIntoView({ block: 'nearest' })}>{note}</p>}

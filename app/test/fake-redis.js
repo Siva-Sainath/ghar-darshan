@@ -1,5 +1,5 @@
 // A Redis in memory for the tests of the server.
-import { ADD, SINCE, AGENT, COUNT, CLAIM } from '../api/_store.js';
+import { ADD, SINCE, AGENT, COUNT, CLAIM, WAVE } from '../api/_store.js';
 import { SWAP } from '../api/_spend.js';
 
 // A Redis in memory behind a stand-in for fetch, speaking the REST shape. Each script is played here in
@@ -40,6 +40,15 @@ export function fakeRedis(clock = () => 0) {
         if (ends.has(family)) ends.set(meta, ends.get(family));
         return !had || (mark !== '1' && kept.get(field) === mark) ? 1 : 0;
       }
+      if (script === WAVE) {
+        const [family, waves, last] = keys, [pair, now] = args;
+        if (live(family) === undefined) return -1;
+        if (live(last) !== undefined) return 0;
+        data.set(last, '1'); expire(last, 10);
+        make(waves, () => new Map()).set(pair, String(Number(now) + 60000));
+        expire(waves, 60);
+        return 1;
+      }
       if (script === COUNT) {
         const [hour, day] = keys, [perHour, perDay] = args.map(Number);
         if (Number(live(hour) ?? 0) >= perHour || Number(live(day) ?? 0) >= perDay) return 0;
@@ -64,7 +73,7 @@ export function fakeRedis(clock = () => 0) {
         return n;
       }
       if (script === SINCE) {
-        const [family, log, meta] = keys, [after, budget] = args.map(Number), [, , person, who] = args;
+        const [family, log, meta, hereKey, waveKey] = keys, [after, budget] = args.map(Number), [, , person, who, room, now] = args;
         if (live(family) === undefined) return null;
         if (person && !live(meta)?.has(`seat:${person}`)) {
           make(meta, () => new Map()).set(`seat:${person}`, '1');
@@ -78,7 +87,18 @@ export function fakeRedis(clock = () => 0) {
           if (out.length && size + Buffer.byteLength(thing) > budget) break;
           out.push(thing); size += Buffer.byteLength(thing);
         }
-        return [at - 1, out, ins];
+        const here = [], waves = [];
+        if (who === '1' && person) {
+          if (room) { make(hereKey, () => new Map()).set(person, `${room}|${Number(now) + 20000}`); expire(hereKey, 20); }
+          for (const [other, value] of live(hereKey) ?? []) { const [r, till] = value.split('|'); if (other !== person && Number(till) > Number(now)) here.push(other, r); }
+          for (const [pair, till] of live(waveKey) ?? []) {
+            const [to, from] = pair.split('|');
+            if (to !== person) continue;
+            if (Number(till) > Number(now)) waves.push(from);
+            live(waveKey).delete(pair);
+          }
+        }
+        return [at - 1, out, ins, here, waves];
       }
       throw new Error('a script this fake does not know');
     },

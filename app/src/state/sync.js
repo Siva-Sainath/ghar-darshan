@@ -44,7 +44,7 @@ function changed() { version += 1; listeners.forEach(f => f()); }
 const watch = f => (listeners.add(f), () => listeners.delete(f));
 export function useHome() {
   useSyncExternalStore(watch, () => version);
-  return { home: homeNow(), notice, ready, mine };
+  return { home: homeNow(), notice, ready, mine, around, arrivals, waves };
 }
 export function tellSender(text, gone) { notice = { text, gone, at: Date.now() }; changed(); }
 export const dismiss = () => { notice = null; changed(); };
@@ -188,8 +188,40 @@ async function fit(url) {
 
 // ---- one request at a time
 let busy = false, timer = 0, failures = 0, retryAt = 0, askedAt = 0, lively = Date.now();
-// With the news on, or just after someone asked for a code, it keeps asking often.
-const every = () => (Date.now() - lively > QUIET && director.get().at === 'off' ? SLOW : FAST);
+// When somebody last touched this phone, and which room they are looking at.
+let touched = Date.now(), room = 'living';
+export const inRoom = id => { room = id; };
+// Someone is using it: a tab left open and forgotten does not count.
+const using = () => Date.now() - touched < QUIET || director.get().at !== 'off';
+export const showsMe = (s = get()) => s.prefs[s.viewer]?.show !== false;
+// With somebody at the phone, the news on, or just after someone asked for a code, it keeps asking often.
+const every = () => (Date.now() - lively > QUIET && !using() ? SLOW : FAST);
+
+// ---- who is at home now: { person: room }. Held only while the page is open; there is no "last seen" anywhere.
+let around = {}, arrivals = [], waves = [];
+// When each was last seen here, so that coming home is said once and not every time a screen wakes.
+const seenHere = new Map();
+let looked = false;
+function nowHere(here) {
+  const now = Date.now();
+  if (looked) for (const id of Object.keys(here)) if (now - (seenHere.get(id) ?? 0) > QUIET) arrivals = [...arrivals, id];
+  for (const id of Object.keys(here)) seenHere.set(id, now);
+  looked = true;
+  if (JSON.stringify(here) === JSON.stringify(around)) return;
+  around = here;
+  changed();
+}
+const nobodyHere = () => { if (Object.keys(around).length) { around = {}; changed(); } };
+export const heardArrivals = () => { arrivals = []; changed(); };
+export const heardWaves = () => { waves = []; changed(); };
+// A wave goes at once or not at all: there is no sense in one that arrives tomorrow.
+export async function wave(to) {
+  const home = homeNow();
+  if (!home || home.gone) return { ok: false };
+  const id = `w${Date.now().toString(36)}`;
+  const res = await call({ op: 'add', key: home.key, thing: { id, kind: 'wave', to, body: { id } } });
+  return { ok: res.status === 200, soon: res.status === 429 };
+}
 
 // News I sent from outside the app. Nobody sees news about themselves, so it is shown from the seat of someone
 // at home who may see it, an elder first. With the set on it breaks in; otherwise the room offers it.
@@ -210,6 +242,7 @@ export function showMine(story) {
 }
 
 function over(family) {
+  nobodyHere();
   patch(family, () => ({ gone: true, out: [] }));
   tellSender('This shared home has ended. It lasts 14 days. You can start a new one.', true);
 }
@@ -247,6 +280,8 @@ function whoIsIn(family, ids) {
   const h = all()[family];
   if (!h || (h.in && ids.length === h.in.length && ids.every(id => h.in.includes(id)))) return;
   const fresh = h.in && familyNow().id === 'own' ? ids.filter(id => id !== h.as && !h.in.includes(id)) : [];
+  // Their coming in is said as joining, so it is not said a second time as coming home.
+  for (const id of fresh) seenHere.set(id, Date.now());
   patch(family, () => ({ in: ids, came: [...(h.came ?? []), ...fresh] }));
 }
 export const heardCame = () => patch(familyNow().key, () => ({ came: [] }));
@@ -255,10 +290,13 @@ export function keepAsking() { lively = Date.now(); if (!busy) schedule(); }
 
 async function askSince(family, home) {
   askedAt = Date.now();
-  const res = await call({ op: 'since', key: home.key, after: home.after, who: true });
+  const here = !document.hidden && using() && showsMe() ? room : undefined;
+  const res = await call({ op: 'since', key: home.key, after: home.after, who: true, ...(here && { room: here }) });
   if (res.status === 410 || res.error === 'bad key') return over(family);
-  if (res.status !== 200 || familyNow().key !== family) return;
+  if (res.status !== 200 || familyNow().key !== family) return nobodyHere();
   if (res.in) whoIsIn(family, res.in);
+  nowHere(res.here ?? {});
+  if (res.waves) { waves = [...new Set([...waves, ...res.waves])]; lively = Date.now(); changed(); }
   if (res.things.length) {
     lively = Date.now();
     // Marked before they are stored, so nothing that arrived is ever sent back.
@@ -404,7 +442,9 @@ export function linkFor(person, talk) {
 
 if (globalThis.window) {
   subscribe(() => { collect(); if (homeNow()?.out.length && !busy && Date.now() >= retryAt) now(); else schedule(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(timer); else { askedAt = 0; now(); } });
+  // A page out of sight is not at home, and what it last saw is not shown when it comes back.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(timer); nobodyHere(); } else { askedAt = 0; touched = Date.now(); now(); } });
+  for (const kind of ['pointerdown', 'keydown']) addEventListener(kind, () => { const idle = !using(); touched = Date.now(); if (idle) schedule(); }, { capture: true, passive: true });
   addEventListener('online', () => { askedAt = 0; retryAt = 0; failures = 0; now(); });
   setTimeout(() => { collect(); now(); });
 }

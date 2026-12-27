@@ -8,6 +8,8 @@ import { PRANKS } from './share.js';
 import { telLink } from './dial.js';
 
 export const MOST_BYTES = 200_000;
+// The rooms a person can be in: the same ids the house is drawn with.
+export const ROOM_IDS = ['living', 'chai', 'kitchen', 'archive', 'pets', 'bedroom'];
 // The ways news can come in from outside the app. The server says which it was; it is never free text.
 export const VIAS = ['claude', 'chatgpt', 'grok', 'muse', 'whatsapp', 'telegram', 'shortcut', 'other'];
 
@@ -64,6 +66,7 @@ const KINDS = {
   picture: { ...said, words: isText, photo: isPhoto, about: v => v === 'moti', own: isBool, asked: isText, wrote: isText, hide: isList },
   note: { ...said, room: isId, private: isBool, thanked: isBool, about: isId, ask: isBool },
   reply: { ...said, storyId: isId },
+  wave: { id: isId },
   react: { id: isId, storyId: isId, kind: isId },
   prank: { id: isId, at: isNum, kind: v => Object.hasOwn(PRANKS, v), words: isText, hindi: isText, found: isNum, laughed: isBool, told: isBool },
   number: { id: isId, number: v => typeof v === 'string' && Boolean(telLink(v)) },
@@ -110,6 +113,8 @@ export function check(thing, people, known) {
   // An answer to something private stays between the same two.
   if (kind === 'reply' && target?.to) to = target.by === by ? target.to : target.by;
   if ((kind === 'react' || kind === 'prank') && !member(to)) return no(kind === 'react' ? 'no such story' : 'bad thing');
+  // A wave is from one person to one other.
+  if (kind === 'wave' && (!member(to) || to === by)) return no('bad thing');
   if (kept.private && !to) return no('bad thing');
 
   // Who it is about: what the phone says, joined with everyone its words name. A phone can add to this, never take away.

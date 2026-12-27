@@ -25,7 +25,7 @@ import { ROOM_NAMES, beside, QUIRKS } from './iso/rooms.js';
 import { firstView } from './iso/draw.js';
 import { picturesFor, waitingPrank, prankNews, newFor, makePrank, PRANKS } from './core/share.js';
 import { readInvite } from './core/invite.js';
-import { askReady, useHome, homeNow, heardCame } from './state/sync.js';
+import { askReady, useHome, homeNow, heardCame, inRoom, heardArrivals, heardWaves, wave } from './state/sync.js';
 import { whoIs } from './ui/OnAir.jsx';
 import Arrival from './ui/Arrival.jsx';
 import Welcome, { lineFor, speak } from './ui/Welcome.jsx';
@@ -361,15 +361,26 @@ export default function App() {
       say('It’s quiet today. Nobody else is in yet.', { label: `Bring ${first.name} in`, run: () => open('invite') });
     });
   }
-  // Somebody has joined the shared home. It is said once, in the room, and never on the TV.
-  const joined = useHome().home?.came;
+  // The others in a shared home. Who has joined or just come home is said once, in the room, never over the news.
+  const shared = useHome(), joined = shared.home?.came, around = shared.around;
+  useEffect(() => { inRoom(at); }, [at]);
+  const quietRoom = entered && !card && director.get().at === 'off';
+  const listed = ids => { const names = ids.map(nameOf); return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]; };
   useEffect(() => {
-    if (!entered || card || !joined?.length) return;
-    const names = joined.map(nameOf);
+    if (!quietRoom || !(joined?.length || shared.arrivals.length)) return;
     voice.cue('ping');
-    say(`${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)} have` : `${names[0]} has`} come home.`);
-    heardCame();
-  }, [entered, card, joined?.join()]);
+    if (joined?.length) say(`${listed(joined)} ${joined.length > 1 ? 'have' : 'has'} come home.`);
+    else say(`${listed(shared.arrivals)} just came home.`);
+    if (joined?.length) heardCame(); else heardArrivals();
+  }, [quietRoom, joined?.join(), shared.arrivals.join()]);
+  // A wave shows at once, wherever you are in the house.
+  useEffect(() => {
+    if (!entered || !shared.waves.length) return;
+    const from = shared.waves.at(-1);
+    voice.cue('ping');
+    say(`${listed(shared.waves)} waved to you.`, { label: 'Wave back', run: async () => say((await wave(from)).ok ? `You waved to ${nameOf(from)}.` : 'Give it a moment, then wave again.') });
+    heardWaves();
+  }, [entered, shared.waves.join()]);
   // Said at any time: "it's too fast", "I can't see this". The change shows at once, and Tara answers.
   async function adjust(words) {
     const out = listenTo(words, needsOf(get()));
@@ -601,6 +612,7 @@ export default function App() {
 
   const labelOf = spot => {
     if (spot.kind === 'person') {
+      if (spot.here) return `${nameOf(spot.id)}, here now`;
       if (prank?.kind === 'names' && !prank.found) return nameOf(state.viewer);
       return spot.id === state.viewer ? 'You' : whoIs(state, spot.id);
     }
@@ -629,7 +641,9 @@ export default function App() {
   // You are wherever you are looking; the others are where the family left them.
   // Someone asleep has no room, so is not drawn.
   const now = whereabouts(family, members, state.viewer);
-  const cast = family.cast(state.viewer).map(({ id, member, you }) => ({ id: lookId(id, state.look[member]), member, room: you ? at : now[member]?.room, you, name: nameOf(member) }));
+  // Someone whose phone is in the house now stands in the room they are looking at, and is given a place first.
+  const cast = family.cast(state.viewer).map(({ id, member, you }) => ({ id: lookId(id, state.look[member]), member, room: you ? at : around[member] ?? now[member]?.room, you, name: nameOf(member), ...(!you && around[member] && { here: true }) }))
+    .sort((a, b) => Boolean(b.here) - Boolean(a.here));
 
   // A prank waits until you are in its room with nothing else open. It never cuts into the news.
   const [prank, setPrank] = useState(null);
@@ -662,7 +676,7 @@ export default function App() {
       {/* Behind the full screen TV the room can be neither tabbed to nor read out. */}
       <Home away={full} focus={focus} city={family.city} dogs={state.family === 'raichand'} aside={entered && card && card.name !== 'tv' && (shown?.left ? 'left' : 'right')} room={at} homeStyle={state.style ?? family.home} cast={cast} still={state.still || stillWanted()} memories={memories} intro={intro} label={labelOf} onPick={spot => (prank && !prank.found ? found() : pick(spot))} homeRef={home} upside={prank?.kind === 'upside' && !prank.found} photos={wall} />
       <ul className="sr-only" aria-label="Who is where">
-        {members.map(m => <li key={m.id}>{m.id === state.viewer ? `${m.name} (you)` : m.name}: {now[m.id]?.doing ?? ROOM_DOING[at]}.</li>)}
+        {members.map(m => <li key={m.id}>{m.id === state.viewer ? `${m.name} (you)` : m.name}: {around[m.id] && m.id !== state.viewer ? `here now, ${ROOM_NAMES[around[m.id]]}` : now[m.id]?.doing ?? ROOM_DOING[at]}.</li>)}
       </ul>
       {stage === 'door' && <Arrival boardRef={setCardEl} name={state.greeted.includes(state.viewer) ? me.name : null} onEnter={enter} onNews={() => { voice.cue('ping'); voice.unlock(); welcomed({ room: 'living', then: 'tv', params: { cold: true } }); }} onTalk={() => { voice.cue('ping'); voice.unlock(); setStage('talkin'); }} invite={invite} onJoin={join} onStay={() => { history.replaceState(null, '', location.pathname); setInvite(null); }} />}
       {stage === 'talkin' && <TalkIn boxRef={setCardEl} known={state.greeted.includes(state.viewer)} onDone={welcomed} onTap={() => setStage('welcome')} />}

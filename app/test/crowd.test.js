@@ -91,6 +91,19 @@ test('12 families of 6 phones talk at once: nothing is lost, doubled or heard ne
     async function heardOnce(p) { p.turn = (p.turn ?? Promise.resolve()).then(() => heard(p)); return p.turn; }
     await Promise.all(phones.map(heardOnce));
 
+    // Everybody is at home at once, each in a room, and each waves to the one beside them.
+    const ROOMS = ['living', 'chai', 'kitchen', 'archive', 'pets', 'bedroom'];
+    const mates = p => phones.filter(q => q.n === p.n), roomOf = p => ROOMS[mates(p).indexOf(p)], next = p => mates(p)[(mates(p).indexOf(p) + 1) % 6];
+    const at = p => ask({ op: 'since', key: p.key, after: p.after, who: true, room: roomOf(p) });
+    await Promise.all(phones.map(at));
+    const sent = await Promise.all(phones.map(p => ask({ op: 'add', key: p.key, thing: { id: `w-${p.id}`, kind: 'wave', to: next(p).id, body: { id: `w-${p.id}` } } })));
+    assert.ok(sent.every(s => s.status === 200));
+    for (const [i, out] of (await Promise.all(phones.map(at))).entries()) {
+      const p = phones[i];
+      assert.deepEqual(out.here, Object.fromEntries(mates(p).filter(q => q !== p).map(q => [q.id, roomOf(q)])), `home ${p.n}, ${p.id}: who is here`);
+      assert.deepEqual(out.waves, mates(p).filter(q => next(q) === p).map(q => q.id));
+    }
+
     // Each home knows its own six are in, and only its own.
     for (const p of phones) {
       const who = await ask({ op: 'since', key: p.key, after: p.after, who: true });
