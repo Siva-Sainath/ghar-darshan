@@ -170,7 +170,6 @@ file/office-typing.jpg: "Day 9 - May 21, 2012" by Sonia Belviso, licence BY 2.0,
   https://www.flickr.com/photos/62604802@N08/7243965740
 file/laptop-hands.jpg: "Hands Typing on Laptop Keyboard" by Image Catalog, licence CC0 (public domain)
   https://www.flickr.com/photos/132795455@N08/21713977623
-file/salary-rupees.jpg: "Indian Rupees" by Monito - Money Transfer Comparison, licence BY 2.0
   https://www.flickr.com/photos/151023674@N04/32190943222
 file/phone-new.jpg: StockSnap photo 1FFGX7HQDE by Design by Matt, licence CC0 (public domain)
   https://stocksnap.io/photo/phone-hand-1FFGX7HQDE
