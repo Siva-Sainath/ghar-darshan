@@ -15,7 +15,7 @@ import actions from '../data/actions.json' with { type: 'json' };
 
 export const SURE = { act: .7, ask: .4 };
 // The screens that are built.
-export const SCREENS = ['rooms', 'poo', 'tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who', 'tell', 'miss', 'compose', 'notes', 'cook', 'picture', 'pictures', 'prank', 'say', 'paper', 'memory', 'remind'];
+export const SCREENS = ['rooms', 'poo', 'tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who', 'tell', 'miss', 'compose', 'notes', 'cook', 'picture', 'pictures', 'prank', 'say', 'paper', 'memory', 'remind', 'almirah'];
 
 const BY_CARD = { tv: 'news', radio: 'radio', see: 'quiet', paper: 'newspaper', year: 'year', react: 'react', cook: 'cooking', study: 'advice', person: 'call', everyone: 'who', court: 'activity', decorate: 'decorate', needs: 'comfort', quiet: 'hush' };
 const ASK = {
@@ -39,6 +39,7 @@ export function shortcut(words) {
   // "Make it a village house", "bigger words", "speak in Telugu": done on the device.
   // Asked of us, not a message for somebody: "tell mum to remind me" is left alone.
   if (/^(?:(?:please|can you|could you|will you|hey|tara)[, ]+)*(?:remind (?:me|us)\b|(?:set|make|add|put) (?:a |an |my )?reminder\b)|\byaad dila(?:na|do|o|iye| do| dena)\b|याद दिला(?:ना|ओ|इए| दो| देना)/.test(t)) return 'remind';
+  if (/^(what'?s|what is|show me what'?s|let me see what'?s) (kept )?in(side)? (the |dadi'?s |our )?(godrej |steel )?(almirah|almari|alamari|almira|cupboard|wardrobe)\??$/.test(t)) return 'almirah';
   if (changeIn(t)) return 'change';
   const place = placeIn(t);
   if (place) return place.room ? 'walk' : place.screen;
@@ -97,7 +98,7 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
     // Only the Raichands have one. Anyone else gets their own news.
     case 'bigshow': return family === 'raichand' ? { say: 'Here’s the big show.', open: 'tv', params: { big: true } } : { say: 'Putting on the TV.', open: 'tv' };
     case 'calls': return family === 'raichand' ? { say: 'Somebody is ringing.', open: 'poo' } : { say: 'Here’s everyone.', open: 'everyone' };
-    case 'help': return { say: 'Try “go to the kitchen”, “what’s the news”, “call Dadi”, “make it a village house”, “keep listening”, “play a prank on Rohan” or “give me a hint”. Any Indian language works.' };
+    case 'help': return { say: 'Try “go to the kitchen”, “what’s the news”, “call Dadi”, “make it a village house”, “keep listening”, “play a prank on Rohan”, “what’s in the almirah” or “give me a hint”. Any Indian language works.' };
     case 'hint': {
       const all = secretsFor(family, viewer), left = all.filter(e => !found.includes(e.id));
       if (!all.length) return { say: 'This home has no secrets yet. You can still play a prank.', open: 'prank' };
@@ -107,6 +108,7 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
     }
     case 'news': return { say: 'Putting on the TV.', open: 'tv', params: named ? { about: named } : {} };
     case 'radio': return { say: 'Turning on the radio.', open: 'radio' };
+    case 'almirah': return { say: 'Opening the almirah. Mind the mothballs.', open: 'almirah' };
     case 'quiet': return { say: 'The news in big words, with no sound.', open: 'see' };
     case 'private':
     case 'tell': {

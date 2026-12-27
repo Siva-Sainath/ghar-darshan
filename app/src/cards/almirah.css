@@ -1,0 +1,15 @@
+/* The steel almirah: a picture of the chosen thing above, the shelves below, like opening both doors. */
+.almirah { display: grid; gap: 14px; }
+.almirah-thing { display: grid; gap: 8px; }
+.almirah-thing h3 { margin: 0; font-size: calc(var(--fs) * 1.2); color: #7d1f2b; }
+.almirah-thing p { margin: 0; }
+.almirah-thing .print { position: relative; }
+.almirah-sample { position: absolute; right: 18px; top: 18px; padding: 2px 8px; border-radius: 999px; font-size: .8em; color: #fffaf0; background: rgb(30 16 24 / .7); }
+.almirah-ask { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: rgb(217 165 60 / .16); box-shadow: inset 0 0 0 1.5px rgb(217 165 60 / .6); }
+.almirah-doors { display: grid; gap: 0; padding: 10px; border-radius: 10px; background: linear-gradient(90deg, #8a98a4, #b9c6cf 48%, #7f8e99 50%, #b9c6cf 52%, #8a98a4); box-shadow: inset 0 0 0 3px #4b5b6b; }
+.almirah-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; padding: 8px 6px 10px; border-bottom: 5px solid #5d6c78; background: rgb(255 250 240 / .55); }
+.almirah-shelf:last-child { border-bottom: 0; }
+.almirah-item { display: grid; justify-items: center; gap: 4px; min-height: 48px; padding: 6px; border: 0; border-radius: 10px; font: inherit; font-size: .85em; line-height: 1.15; text-align: center; color: #3b2418; background: #fffaf0; box-shadow: 0 2px 4px rgb(40 20 30 / .25); cursor: pointer; }
+.almirah-item img, .almirah-blank { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; background: repeating-linear-gradient(45deg, #efe2c8 0 6px, #f6ecd6 6px 12px); }
+.almirah-item[aria-pressed='true'] { box-shadow: inset 0 0 0 3px #8e2238, 0 0 0 3px var(--gold); }
+.almirah-yours { justify-self: center; }
