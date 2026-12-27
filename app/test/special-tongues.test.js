@@ -74,7 +74,7 @@ test('lines are asked for together, then one by one if they do not come back one
 });
 
 test('a language that is not ready is told as English', () => {
-  for (const t of ['te', 'constructor', undefined]) assert.strictEqual(showTongue(t), 'en');
+  for (const t of ['gu', 'constructor', undefined]) assert.strictEqual(showTongue(t), 'en');
 });
 
 test('a voice of their own comes before the voice of their kind, and Station Didi has her own where there is one', () => {
