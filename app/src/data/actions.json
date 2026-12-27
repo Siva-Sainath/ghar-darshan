@@ -1,7 +1,10 @@
 {
  "actions": {
+  "change": {
+   "means": "Change the app itself: the style of the house, bigger or smaller words, stronger colours, sound, speaking speed, things moving, big buttons, the language of the news, or undoing that"
+  },
   "settings": {
-   "means": "Open settings: bigger text, contrast, language, sound"
+   "means": "Only open the settings screen, without saying what to change"
   },
   "help": {
    "means": "Asks what they can say or what this home can do"
@@ -61,7 +64,7 @@
    "means": "Play or do something together: carrom, light a diya"
   },
   "decorate": {
-   "means": "Change or decorate the house"
+   "means": "Decorate the house for a festival, light a lamp. A different kind of house is change, not this"
   },
   "comfort": {
    "means": "Says something is hard to see, hear or follow: too fast, too small, too loud"

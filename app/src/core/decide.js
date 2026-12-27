@@ -1,11 +1,12 @@
 // Words, and what Sarvam Prism made of them, to one thing for the home to do. Pure: no screen, no network,
 // no drawing. Whatever draws the rooms calls this and carries out what comes back:
-//   { say, open?, params?, do?: 'home' | 'go' | 'hush' | 'comfort' | 'react' | 'diya', room?, kind?, offer?: { label, plan }, miss? }
+//   { say, open?, params?, do?: 'home' | 'go' | 'hush' | 'comfort' | 'react' | 'diya' | 'change', change?, room?, kind?, offer?: { label, plan }, miss? }
 // Nothing here ever points at a screen that does not exist.
 import { route, REACTIONS, DISHES } from './intent.js';
 import { peopleIn } from './feed.js';
 import { findTell, findMiss, isPrivate, compose } from './together.js';
 import { placeIn, roomNamed } from './places.js';
+import { changeIn } from './changes.js';
 import { touches } from './audience.js';
 import { secretsFor } from './eggs.js';
 import actions from '../data/actions.json' with { type: 'json' };
@@ -16,7 +17,7 @@ export const SCREENS = ['rooms', 'poo', 'tv', 'radio', 'see', 'chat', 'everyone'
 
 const BY_CARD = { tv: 'news', radio: 'radio', see: 'quiet', paper: 'newspaper', year: 'year', react: 'react', cook: 'cooking', study: 'advice', person: 'call', everyone: 'who', court: 'activity', decorate: 'decorate', needs: 'comfort', quiet: 'hush' };
 const ASK = {
-  calls: 'to see who is ringing', bigshow: 'the big show', settings: 'your settings', help: 'to hear what you can say', hint: 'a hint', walk: 'to walk to another room', news: 'the family news', radio: 'the radio', quiet: 'the news without sound', newspaper: 'the newspaper', year: 'our year', share: 'to tell the family',
+  change: 'to change something here', calls: 'to see who is ringing', bigshow: 'the big show', settings: 'your settings', help: 'to hear what you can say', hint: 'a hint', walk: 'to walk to another room', news: 'the family news', radio: 'the radio', quiet: 'the news without sound', newspaper: 'the newspaper', year: 'our year', share: 'to tell the family',
   react: 'to answer the story', gift: 'to leave a gift', support: 'to send some love', cooking: 'help with cooking', advice: 'some advice',
   call: 'to call someone', who: 'to see who is free', tell: 'to tell them something', picture: 'to share a picture', pictures: 'to see the family pictures', prank: 'to play a prank', miss: 'to tell me what you miss', activity: 'to do something together', decorate: 'to decorate', comfort: 'to make this easier', home: 'to go back',
 };
@@ -31,6 +32,8 @@ export function shortcut(words) {
   if (/\b(hint|easter eggs?)\b|\b(find|where|any|show)\b.*\b(pranks?|secrets?)\b|^(the )?secrets?$/.test(t)) return 'hint';
   if (/^(who('s| is) (ringing|calling)( me)?|(answer|pick up)( the)? (phone|call)|let poo (make a call|ring))$/.test(t)) return 'calls';
   if (/\b(big show|(full|whole) news|p(oo|u)ra (samachar|khabar))\b|पूरा समाचार/.test(t)) return 'bigshow';
+  // "Make it a village house", "bigger words", "speak in Telugu": done on the device.
+  if (changeIn(t)) return 'change';
   const place = placeIn(t);
   if (place) return place.room ? 'walk' : place.screen;
   if (/^(home|go home|back|go back|close|all rooms)$/.test(t)) return 'home';
@@ -79,11 +82,15 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
       const to = placeIn(words, room)?.room ?? pick.room ?? roomNamed(words);
       return to ? { say: 'This way.', do: 'go', room: to } : { say: 'Which room? Kitchen, memories, evening chai, Moti’s courtyard or the living room.', open: 'rooms' };
     }
+    case 'change': {
+      const change = changeIn(words) ?? pick.change;
+      return change ? { say: '', do: 'change', change } : { say: 'What shall I change? Say “village house”, “bigger words”, “sound off” or “speak in Hindi”.', open: 'easy' };
+    }
     case 'tv': return { say: 'Putting on the TV.', open: 'tv' };
     // Only the Raichands have one. Anyone else gets their own news.
     case 'bigshow': return family === 'raichand' ? { say: 'Here’s the big show.', open: 'tv', params: { big: true } } : { say: 'Putting on the TV.', open: 'tv' };
     case 'calls': return family === 'raichand' ? { say: 'Somebody is ringing.', open: 'poo' } : { say: 'Here’s everyone.', open: 'everyone' };
-    case 'help': return { say: 'Try “go to the kitchen”, “what’s the news”, “call Dadi”, “play a prank on Rohan” or “give me a hint”. Any Indian language works.' };
+    case 'help': return { say: 'Try “go to the kitchen”, “what’s the news”, “call Dadi”, “make it a village house”, “play a prank on Rohan” or “give me a hint”. Any Indian language works.' };
     case 'hint': {
       const all = secretsFor(family, viewer), left = all.filter(e => !found.includes(e.id));
       if (!all.length) return { say: 'This home has no secrets yet. You can still play a prank.', open: 'prank' };
@@ -160,8 +167,8 @@ export function decide({ words, answer = null, ...home }) {
   const short = shortcut(words);
   if (short) return plan(short, { words, ...home });
   if (!answer || !(answer.action in actions.actions)) return plan(/\bi miss\b/i.test(words) ? 'miss' : local(words, home.members, home.viewer), { words, ...home });
-  const { action, sure, person, room: to, reaction } = answer;
-  const know = { words, ...home, pick: { person: home.members.some(m => m.id === person) ? person : null, room: to, reaction } };
+  const { action, sure, person, room: to, reaction, change } = answer;
+  const know = { words, ...home, pick: { person: home.members.some(m => m.id === person) ? person : null, room: to, reaction, change } };
   if (sure >= SURE.act) {
     const first = plan(action, know), next = answer.then;
     // "Go to the kitchen and call Dadi": the second thing follows the first.

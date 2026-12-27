@@ -1,6 +1,7 @@
 // The brain's side of a command, as plain rules: what Sarvam 105B is told, the shape it answers in, and what of
 // its answer is believed. Pure. It only ever picks from the home's own actions; it can't send anything or make one up.
 import data from '../data/actions.json' with { type: 'json' };
+import { CHANGES, MEANINGS } from './changes.js';
 
 export const ACTIONS = Object.keys(data.actions);
 export const ROOMS = ['living', 'kitchen', 'archive', 'chai', 'pets'];
@@ -24,12 +25,13 @@ do: the one action they want. unclear if you cannot tell, cannot if the home can
 then: none, unless they asked for two different things joined by words like "and then".
 person: the id of the family member they mean, by name or by what they call them; none if nobody. then_person: the same for the second action.
 room: the room for walk, otherwise none. reaction: the reaction for react, otherwise none.
+change: which change, when do is change, otherwise none. ${Object.entries(MEANINGS).map(([k, v]) => `${k} = ${v}`).join('; ')}.
 reply: one short warm sentence, at most 15 words, saying what you are doing. Write it in ${language}, in its own script, whatever the names in this list look like. Never invent family news, never give medical or money advice, never claim anything was sent.`;
 }
 
 export function shape(people) {
   const ids = [...people.map(p => p.id), 'none'], one = list => ({ type: 'string', enum: list });
-  return { do: one(ACTIONS), then: one([...ACTIONS, 'none']), person: one(ids), then_person: one(ids), room: one([...ROOMS, 'none']), reaction: one([...REACTIONS, 'none']), reply: { type: 'string' } };
+  return { do: one(ACTIONS), then: one([...ACTIONS, 'none']), person: one(ids), then_person: one(ids), room: one([...ROOMS, 'none']), reaction: one([...REACTIONS, 'none']), change: one([...CHANGES, 'none']), reply: { type: 'string' } };
 }
 
 // A second action is only taken when the words really ask for two things.
@@ -45,6 +47,7 @@ export function believe(out, people, said = '') {
     ...step(out.do, out.person), sure: 1,
     room: ROOMS.includes(out.room) ? out.room : null,
     reaction: REACTIONS.includes(out.reaction) ? out.reaction : null,
+    change: CHANGES.includes(out.change) ? out.change : null,
     then: TWO.test(said) && ACTIONS.includes(out.then) && !['unclear', 'cannot', out.do].includes(out.then) ? step(out.then, out.then_person) : null,
     reply: short(out.reply, 160),
   };

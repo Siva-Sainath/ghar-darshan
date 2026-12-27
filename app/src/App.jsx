@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { decide, shortcut } from './core/decide.js';
+import { changeTo } from './core/changes.js';
 import { askAction, homeFor } from './voice/ask.js';
 import { mayAir } from './core/bulletin.js';
 import { listen } from './voice/listen.js';
@@ -216,6 +217,7 @@ export default function App() {
     const aloud = text => how.spoken && !out.then && !['tv', 'radio', 'see', 'poo'].includes(out.open) && !(['tv', 'radio', 'see'].includes(card?.name) && !out.open && out.do !== 'go') && answerAloud(text, how.reply ? how.tongue : 'en');
     setVoiceState(out.miss ? 'error' : 'success');
     if (out.do === 'comfort') return adjust(words);
+    if (out.do === 'change') return changeHome(out, words, how);
     if (out.do === 'home') return goHome();
     if (out.do === 'go') {
       go(out.room);
@@ -242,6 +244,24 @@ export default function App() {
     if (out.then) return carryOut(out.then, words, how);
     say(`Heard: “${tidy(quoted)}”. ${reply}`, offered);
     aloud(reply);
+  }
+  // A change to the home shows at once, and can be taken back.
+  const undone = useRef(null);
+  function changeHome(out, words, how) {
+    const s = get(), me = s.viewer, needs = needsOf(s), back = out.change === 'undo:last';
+    const made = back ? { say: undone.current ? 'Put back the way it was.' : 'There’s nothing to put back.', house: undone.current?.house } : changeTo(out.change, { style: s.style, own: familyNow().home, big: s.big });
+    if (back && undone.current) { set(undone.current.was); undone.current = null; }
+    else if (made.patch || made.pref || made.easy !== undefined) {
+      undone.current = { house: made.house, was: { style: s.style, big: s.big, contrast: s.contrast, muted: s.muted, still: s.still, prefs: s.prefs, needs: s.needs, way: s.way } };
+      if (made.patch) set(made.patch);
+      if (made.pref) set({ prefs: { ...s.prefs, [me]: { ...s.prefs[me], ...made.pref } } });
+      if (made.easy !== undefined) applyNeeds({ ...needs, easy: made.easy });
+    }
+    // The house is behind whatever is open, so close that first.
+    if (made.house && card) goHome();
+    const reply = (how.tongue && how.tongue !== 'en' && how.reply) || made.say;
+    say(`Heard: “${tidy(how.quoted ?? words)}”. ${reply}`, undone.current && { label: 'Undo', run: () => changeHome({ change: 'undo:last' }, 'undo', {}) });
+    if (how.spoken) answerAloud(reply, how.reply ? how.tongue : 'en');
   }
   // Words said inside a card are handled exactly like words said to the bar.
   const hear = words => act(words);

@@ -78,6 +78,16 @@ export const JOURNEYS = [
     },
   },
   {
+    id: 'change-home', feature: 'Change the house and its settings by asking', products: [],
+    async run(t) {
+      await t.comeHome();
+      const style = () => t.page.evaluate(() => JSON.parse(localStorage.getItem('ghar-device-v1') ?? '{}').style ?? null);
+      await t.ask('make it a village house'); await t.sees('Here’s the village house'); t.check(await style() === 'village', 'the house did not change'); await t.shot('village house');
+      await t.click('Undo'); await t.sees('Put back the way it was'); t.check(await style() === null, 'undo did not put the house back');
+      await t.ask('make the words bigger'); await t.sees('The words are bigger now'); await t.shot('bigger words');
+    },
+  },
+  {
     id: 'tv-voice', feature: 'Speak to the home while the news is on (Saaras)', products: [],
     async run(t) {
       // The stand-in always hears one sentence, so the words are set here.

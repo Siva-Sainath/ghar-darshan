@@ -20,7 +20,7 @@ function answer(body) {
   // The brain: the same plain words as the Prism stand-in, plus who and where.
   if (keys.includes('do')) {
     const action = /grandmother|kitchen/i.test(user) && /ring|phone|speak/i.test(user) ? 'call' : ACTIONS.find(([r]) => r.test(user))?.[1] ?? 'unclear';
-    return JSON.stringify({ do: action, then: 'none', person: /grandmother/i.test(user) ? 'dadi' : 'none', then_person: 'none', room: 'none', reaction: 'none', reply: 'Here you go.' });
+    return JSON.stringify({ do: action, then: 'none', person: /grandmother/i.test(user) ? 'dadi' : 'none', then_person: 'none', room: 'none', reaction: 'none', change: 'none', reply: 'Here you go.' });
   }
   if (keys.includes('means')) {
     const who = /Speaker: (.+)/.exec(user)?.[1] ?? 'Someone';
