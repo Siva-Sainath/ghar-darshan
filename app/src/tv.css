@@ -142,6 +142,8 @@
 .dots button:hover::before { background: var(--on-stage); }
 .dots button[aria-current]::before { width: 20px; background: var(--accent); }
 .dots button:focus-visible { outline: 3px solid var(--accent); outline-offset: -2px; border-radius: 8px; }
+/* A finger needs more than the dot: the button reaches above and below, and takes no more room for it. */
+@media (max-width: 759px) { .dots button { height: 44px; margin: -12px 0 -4px; } }
 /* Hung from the top, so nothing in it moves under a finger when the words below grow or shrink. */
 .yourturn { position: absolute; z-index: 3; left: 0; right: 0; top: 80px; margin: 0 auto; width: min(600px, calc(100% - 16px)); max-height: calc(100% - var(--foot, 112px) - 88px); overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 20px 24px 22px; font-size: var(--fs); line-height: 1.35; color: var(--on-surface); background: var(--surface); border-radius: var(--radius-l); box-shadow: inset 0 0 0 3px var(--brand), inset 0 0 0 5px var(--gold), var(--lift-3); animation: card-in .3s both; }
 .yourturn:focus-visible { outline: 3px solid var(--accent); }
