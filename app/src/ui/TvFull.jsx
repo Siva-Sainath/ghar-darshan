@@ -22,6 +22,7 @@ export default function TvFull({ state, app, handed, cold, mark, onMark, more, o
   useEffect(() => { askReady(); }, []);
   // Your own news, seen from someone else's seat.
   const borrowed = state.seat && show.story?.by === state.seat;
+  const whose = borrowed ? `Your own news, so this is ${nameOf(state.viewer)}’s TV.` : '';
   // The news is over once Tara signs off, or somebody stops it. Before it has begun is not "over".
   const begun = useRef(false), last = useRef(null), [tuned, setTuned] = useState(0);
   if (show.at !== 'off') begun.current = true;
@@ -89,11 +90,12 @@ export default function TvFull({ state, app, handed, cold, mark, onMark, more, o
         <button type="button" className={`btn mic${listening ? ' on' : ''}`} aria-pressed={listening} onClick={onMic}><Icon name="mic" size={24} />{listening ? 'Stop' : 'Speak'}</button>
       </header>
       <div className="tvheard" role="status" aria-live="polite">
-        {borrowed && !shown && <p>Your own news, so this is {nameOf(state.viewer)}’s TV.</p>}
+        {/* While the news is being told this is said with the words, where it covers nobody's message. */}
+        {whose && over && !shown && <p>{whose}</p>}
         {shown && <p>{shown}{!listening && feedback?.action && <button type="button" className="btn primary" onClick={feedback.action.run}>{feedback.action.label}</button>}</p>}
       </div>
       {/* The buttons along the top and the answers down the side are kept clear of their message. */}
-      <Picture state={state} mark={mark} foot={foot} side={innerWidth < 760 ? 82 : 110} head={borrowed && innerWidth < 760 ? 140 : 72} />
+      <Picture state={state} mark={mark} foot={foot} side={innerWidth < 760 ? 82 : 110} head={72} />
       <ColdOpen state={state} />
       <TuneIn key={tuned} ms={cold && !tuned ? TUNE_MS : undefined} />
       <Cheers state={state} mark={mark} onMark={onMark} />
@@ -126,7 +128,7 @@ export default function TvFull({ state, app, handed, cold, mark, onMark, more, o
               <button type="button" className="btn small more" aria-expanded={more} onClick={onMore}>{more ? 'Close' : 'Send it on'}</button>
             </div>
           </div>
-        ) : show.at !== 'off' && <Caption state={state} more={more} onMore={onMore} />}
+        ) : show.at !== 'off' && <Caption state={state} more={more} onMore={onMore} note={whose} />}
       </div>
     </section>
   );
