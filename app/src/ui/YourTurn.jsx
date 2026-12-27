@@ -170,7 +170,7 @@ export default function YourTurn({ state, app, handed }) {
             <div className="turn-ways">
               <button type="button" className={`btn big${draft ? '' : ' primary'}`} onClick={() => go('record')}><Icon name="mic" size={24} />Say it</button>
               <button type="button" className="btn big" onClick={() => go('type')}><Icon name="send" size={24} />Type it</button>
-              <label className="btn big file"><Icon name="photo" size={24} />{draft?.photo ? 'Change photo' : 'Add a photo'}<input type="file" accept="image/*" onClick={() => director.hold()} onChange={choose} /></label>
+              <label className="btn big file"><Icon name="photo" size={24} />{draft?.photo ? 'New photo' : 'Add a photo'}<input type="file" accept="image/*" onClick={() => director.hold()} onChange={choose} /></label>
               {ready && <button type="button" className="btn" onClick={() => go('phone')}><Icon name="phone" size={24} />Send from my phone</button>}
               <button type="button" className="btn" onClick={later}>Later</button>
             </div>
