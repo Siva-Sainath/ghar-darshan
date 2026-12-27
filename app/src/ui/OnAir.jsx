@@ -59,8 +59,8 @@ function partFrame(show) {
   const sample = Boolean(big.photo) || big.kind === 'round';
   const frame = {
     big, src: big.photo ? photoSrc(big.photo) : null, sample, hard: big.hard, line: `${big.beat}`, time: clock(),
-    kicker: big.place ?? (big.kind === 'phone' && big.who ? `On the line: ${big.who.name}` : big.title ?? 'Ghar Darshan'),
-    headline: (big.kind !== 'letters' && big.words) || big.title || 'Ghar Darshan',
+    // What a screen reader is told the picture is; the words said are in the caption.
+    kicker: big.place ?? (show.part.caller ? `On the line: ${nameOf(show.part.caller)}` : 'Ghar Darshan'), headline: big.title,
   };
   // A new picture for each tease, a title card on the way in, and otherwise one screen that the part plays on.
   const id = big.kind === 'bumper' ? `bumper-${big.id}` : big.hard ? `${big.id}-${big.beat}` : big.id;
@@ -187,7 +187,7 @@ export function Picture({ state, mark, style, foot = 0, side = 0, head = 0 }) {
   const answer = onAir && show.beat === 'react' ? { id: show.reaction.by, name: nameOf(show.reaction.by), kind: show.reaction.kind } : mark ? { id: state.viewer, name: 'You', kind: mark.kind } : null;
   return (
     <div className="screen" style={style}>
-      <NewsCanvas {...next} label={`${next.frame.kicker}. ${next.frame.headline}${next.frame.msg ? `. ${next.frame.msg.name} wrote: ${next.frame.msg.words}` : ''}${next.frame.sample ? '. Sample photo' : ''}`} />
+      <NewsCanvas {...next} label={`${next.frame.kicker}. ${next.frame.headline}${next.frame.msg ? `. ${next.frame.msg.name} wrote: ${next.frame.msg.words}` : ''}${next.frame.note ? `. ${next.frame.note}` : ''}${next.frame.sample ? '. Sample photo' : ''}`} />
       {video && <video className="news" src={story.video} autoPlay muted loop playsInline onClick={e => { e.currentTarget.muted = !e.currentTarget.muted; }} title="Play its sound" />}
       {answer && <p className="banner" key={`${answer.id}-${answer.kind}`}><Face id={answer.id} size={40} />{answer.name} {reactions.act[answer.kind]}</p>}
     </div>
