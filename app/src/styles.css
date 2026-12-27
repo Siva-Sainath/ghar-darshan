@@ -407,3 +407,12 @@ body { background: #120d26; }
 .spot.here .tag::before, .here-now span { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; background: #2fbf5b; border-radius: 50%; box-shadow: 0 0 0 2px #fff; }
 .spot.here .tag { opacity: 1; }
 .here-now { display: flex; align-items: center; gap: 2px; margin: 0; font-weight: 650; }
+
+/* Settings: the few things used most, then shut drawers. */
+.section { border-top: 1px solid var(--line); }
+.section summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; font-weight: 700; color: var(--maroon); cursor: pointer; list-style: none; }
+.section summary::-webkit-details-marker { display: none; }
+.section summary::after { content: '›'; font-size: 1.6em; line-height: 1; transition: transform .2s; }
+.section[open] summary::after { transform: rotate(90deg); }
+.section > div { display: flex; flex-direction: column; gap: 12px; padding: 4px 0 16px; }
+.sizes .btn { flex: 1 1 30%; padding: 4px 8px; }

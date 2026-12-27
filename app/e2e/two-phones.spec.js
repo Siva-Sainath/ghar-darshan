@@ -6,6 +6,7 @@ import { homeApi } from '../api/home.js';
 import { fakeRedis } from '../test/fake-redis.js';
 import { inviteLink } from '../src/core/invite.js';
 import { inside } from './dock.js';
+import { ask } from './dock.js';
 
 // The same stand-in the server's own tests use, with what was written to any home's log laid out.
 function redis() {
@@ -46,14 +47,16 @@ async function phone(browser, info, handle, screen) {
   it.button = name => it.page.getByRole('button', { name }).first();
   it.click = name => it.button(name).click();
   it.menu = async name => { await it.click(/^More/); await it.click(name); };
-  it.settings = async name => { await it.click(/^Settings/); await it.click(name); };
+  // What is not a button any more is asked for, the way it would be said.
+  it.ask = words => ask(it.page, words);
+  it.updates = () => it.ask('show family updates');
   it.kept = () => it.page.evaluate(() => ({ homes: JSON.parse(localStorage.getItem('ghar-home-v1')), shared: JSON.parse(localStorage.getItem('ghar-shared-v1')), mine: JSON.parse(localStorage.getItem('ghar-darshan-v3')) }));
   return it;
 }
 // Typed into family updates, then asked who should hear it. Nothing leaves before that choice.
 const say = async (p, words, store) => {
   // After a line has gone, the screen is what became of it, so family updates is opened again.
-  if (!(await p.page.locator('#line').isVisible())) { await p.click(/^Close/); await p.settings(/^Updates/); }
+  if (!(await p.page.locator('#line').isVisible())) { await p.click(/^Close/); await p.updates(); }
   await p.page.locator('#line').fill(words);
   await p.click(/^Send$/);
   await expect(p.page.getByRole('heading', { name: 'Who should hear this?' })).toBeVisible();
@@ -120,7 +123,7 @@ test('two phones, one home, and a third that must not hear about itself', async 
   await a.click(/^Back$/);
   await a.click(/Watch tonight/);
   await a.click(/^Back/);
-  await a.settings(/^Updates/);
+  await a.updates();
   await say(a, 'Maa made mango halwa today.', store);
   // The set says JUST IN first, then the line itself.
   await expect(b.page.getByRole('img', { name: /JUST IN\. From Rahul|mango halwa/ })).toBeVisible({ timeout: 6500 });
@@ -133,7 +136,7 @@ test('two phones, one home, and a third that must not hear about itself', async 
 
   // Something for Dadi alone.
   await a.click(/^Close/);
-  await a.settings(/^Tell one person something/);
+  await a.ask('tell them something');
   await a.click(/^Thank you for something/);
   await a.page.getByRole('dialog').getByRole('button', { name: 'Dadi' }).click();
   await a.page.locator('#words').fill('Thank you for the secret recipe.');
@@ -142,7 +145,7 @@ test('two phones, one home, and a third that must not hear about itself', async 
 
   // A big photo is made small enough to travel, and reaches B's wall.
   await a.click(/^Close/);
-  await a.settings(/^Share a picture/);
+  await a.menu(/^Pictures/); await a.click(/^Share a picture/);
   const noisy = await a.page.evaluate(() => {
     const c = Object.assign(document.createElement('canvas'), { width: 1400, height: 1400 }), g = c.getContext('2d'), img = g.createImageData(1400, 1400);
     for (let i = 0; i < img.data.length; i++) img.data[i] = i % 4 === 3 ? 255 : Math.random() * 256;
@@ -168,7 +171,7 @@ test('two phones, one home, and a third that must not hear about itself', async 
   // A refusal is said kindly, leaves the list, and does not hold up what follows.
   a.refuse = { error: 'sensitive', words: 'painted the old gate' };
   await a.click(/^Close/);
-  await a.settings(/^Updates/);
+  await a.updates();
   await say(a, 'Rahul painted the old gate today.', store);
   await expect(a.page.getByText('This is theirs to tell. Send it to one person?')).toBeVisible({ timeout: 8000 });
   await say(a, 'Rahul watered every plant today.', store);
@@ -179,7 +182,7 @@ test('two phones, one home, and a third that must not hear about itself', async 
   // With no connection A keeps it, through a reload, and sends it once when the line is back.
   a.offline = true;
   await a.click(/^Close/);
-  await a.settings(/^Updates/);
+  await a.updates();
   await say(a, 'Rahul finished the marathon today.', store);
   // What waits is the words and the story made of them.
   await expect.poll(async () => (await a.kept()).homes.raichand.out.length).toBe(2);
@@ -236,7 +239,7 @@ test('a server with no shared home shows nothing about one', async ({ browser },
   await expect(a.button(/another phone/)).toHaveCount(0);
   await a.click(/Watch tonight/);
   await a.click(/^Back/);
-  await a.settings(/^Bring your family in/);
+  await a.menu(/^Bring your family in/);
   await expect(a.button(/^Invite/)).toBeVisible();
   await expect(a.button(/another phone/)).toHaveCount(0);
   expect(a.errors).toEqual([]);
@@ -273,7 +276,7 @@ test('a laptop as Rahul and a phone as Dadi, both ways', async ({ browser }, inf
   await rahul.click(/^Back$/);
   await rahul.click(/Watch tonight/);
   await rahul.click(/^Back/);
-  await rahul.settings(/^Updates/);
+  await rahul.updates();
   await say(rahul, 'I finished my first marathon today.', store);
   await expect(onSet(dadi, /JUST IN\. From Rahul|first marathon/)).toBeVisible({ timeout: 6500 });
   await expect(onSet(dadi, /first marathon/)).toBeVisible({ timeout: 12_000 });
@@ -285,7 +288,7 @@ test('a laptop as Rahul and a phone as Dadi, both ways', async ({ browser }, inf
   await rahul.click(/^Close/);
   await watch(rahul);
   await dadi.click(/^Back/);
-  await dadi.settings(/^Updates/);
+  await dadi.updates();
   await say(dadi, 'Rahul sounded tired on the phone.', store);
   await say(dadi, 'I made besan laddoos this morning.', store);
   await expect(onSet(rahul, /besan laddoos/)).toBeVisible({ timeout: 45_000 });
@@ -335,7 +338,7 @@ test('a new story breaks in within ten seconds, and waits politely when the news
   await rahul.click(/^Back$/);
   await rahul.click(/Watch tonight/);
   await rahul.click(/^Back/);
-  await rahul.settings(/^Updates/);
+  await rahul.updates();
 
   // Dadi is watching.
   await dadi.menu(/^News$/);
@@ -409,7 +412,7 @@ test('someone added after the home is shared turns up on the other phone, and jo
   await b.page.locator('.board').getByRole('button', { name: 'Meera', exact: true }).click();
   await expect(inside(b.page)).toBeVisible();
   // Meera talks about Nani before she is there.
-  await b.settings(/^Updates/);
+  await b.updates();
   await say(b, 'Calling Lakshmi tonight.', store);
   await expect.poll(() => store.things().length).toBeGreaterThan(0);
 
@@ -461,7 +464,7 @@ test('someone added after the home is shared turns up on the other phone, and jo
   await n.page.locator('.board').getByRole('button', { name: 'Lakshmi', exact: true }).click();
   await expect(inside(n.page)).toBeVisible();
   await b.click(/^Close/);
-  await b.settings(/^Updates/);
+  await b.updates();
   await say(b, 'Dinner is at eight tonight.', store);
   await expect.poll(() => n.answers.join('\n'), { timeout: 15_000 }).toContain('Dinner is at eight');
   expect(n.answers.join('\n')).not.toContain('Calling Lakshmi');
@@ -577,7 +580,7 @@ test('a new family: one link for the group, each says who they are, and news sti
   await expect(a.page.getByText('Kavya has come home.')).toBeVisible({ timeout: 12_000 });
 
   // Meera's news about Kavya reaches Asha and Suresh, and never Kavya.
-  await b.settings(/^Updates/);
+  await b.updates();
   await say(b, 'Kavya painted the old gate today.', store);
   for (const p of [a, c]) await expect.poll(() => stored(p), { timeout: 15_000 }).toContain('painted the old gate');
   const asked = d.asked.filter(x => x.body.op === 'since').length;
@@ -690,7 +693,7 @@ test('news answered: a laddoo at once, a voice back, and one answer the other wa
   // Nothing sample can be answered: there is nobody at another phone who told it.
   await expect(dadi.button('Answer them')).toHaveCount(0);
 
-  await rahul.settings(/^Updates/);
+  await rahul.updates();
   await say(rahul, 'I finished my first marathon today.', store);
   await rahul.click(/^Close/);
   await expect(dadi.button('Answer them')).toBeVisible({ timeout: 20_000 });

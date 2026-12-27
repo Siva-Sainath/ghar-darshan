@@ -93,3 +93,8 @@ test('the big show is asked for by name, in English or Hindi, and only the Raich
   assert.strictEqual(said('play the big show', null, 0, { family: 'sharma' }).params?.big, undefined);
   assert.strictEqual(shortcut('tell me the news'), null);
 });
+
+test('what was left for you is asked for by voice, with no server', () => {
+  for (const words of ['Left for me.', 'What did they leave for me?', 'show my notes']) assert.strictEqual(shortcut(words), 'notes', words);
+  assert.strictEqual(shortcut('I left my notes on the bus'), null);
+});

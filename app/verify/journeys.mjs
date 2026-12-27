@@ -316,7 +316,7 @@ export const JOURNEYS = [
       };
       states['bedroom call'] = async () => { await pranked(); await t.click(/^More$/); await t.click(/^Call$/); };
       states['bedroom pictures'] = async () => { await pranked(); await t.click(/^More$/); await t.click(/^Pictures/); };
-      states['bedroom left for you'] = async () => { await pranked(); await t.click(/^Settings$/); await t.click(/^Left for you/); };
+      states['bedroom left for you'] = async () => { await pranked(); await t.ask('left for me'); };
       for (const [w, h] of SIZES) {
         const size = `${w}x${h}`;
         for (const [id, go] of Object.entries(states)) {

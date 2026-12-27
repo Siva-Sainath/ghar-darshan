@@ -36,7 +36,7 @@ const asks = async (page, words) => {
   if (words) await expect(page.locator('.say .huge-text')).toContainText(words);
   expect(await sent(page), 'nothing goes before a choice').toEqual([]);
 };
-const updates = async page => { await button(page, /^Settings/).click(); await button(page, /^Updates/).click(); };
+const updates = async page => { await type(page, 'show family updates'); await expect(page.locator('#line')).toBeVisible(); };
 const png = { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWpO3AAAAABJRU5ErkJggg==', 'base64') };
 
 test('private words typed in the main box ask who should hear them', async ({ page }) => {
@@ -97,8 +97,9 @@ test('a line told to everyone is in family updates, once, and not for the person
   await expect(page.locator('.updates li.mine', { hasText: LINE })).toHaveCount(1);
   await button(page, /^Close/).click();
   await button(page, /^Settings/).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Rohan', exact: true }).click();
-  await button(page, /^Updates/).click();
+  await page.getByRole('combobox', { name: 'Who I am' }).selectOption('rohan');
+  await button(page, /^Close/).click();
+  await updates(page);
   await expect(page.locator('.updates li').first()).toBeVisible();
   await expect(page.locator('.updates li', { hasText: LINE })).toHaveCount(0);
 });
@@ -116,8 +117,7 @@ test('a voice note from family updates asks first, with the words written down',
 
 test('a ready line changed into something private asks first', async ({ page }) => {
   await comeHome(page);
-  await button(page, /^Settings/).click();
-  await button(page, 'Tell one person something').click();
+  await type(page, 'tell them something');
   await button(page, 'What I ate today').or(button(page, 'A small win')).first().waitFor();
   await button(page, 'A small win').click();
   await page.locator('#words').fill('A small win today: the doctor says my diabetes is better');

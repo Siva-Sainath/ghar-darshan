@@ -62,7 +62,7 @@ export const CARDS = {
   miss: { title: 'What do you miss?', Body: Miss },
   compose: { title: card => compose(card.type, card.id).title, Body: Compose },
   notes: { title: 'Left for you', Body: Notes },
-  easy: { title: 'Settings', line: 'Change anything. Or just tell me.', Body: Settings },
+  easy: { title: 'Settings', line: 'Say: bigger words', Body: Settings },
   poo: { title: 'Family calls', Body: PooCall },
   look: { title: 'How I look', small: true, Body: Avatars },
   who: { title: 'Who is holding this?', line: 'Each person sees news about the others.', Body: Who },
