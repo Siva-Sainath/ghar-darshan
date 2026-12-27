@@ -21,8 +21,11 @@ function sofa(g, b, K) {
   for (let i = 0; i <= 48; i++) { const k = i / 48; px(g, ax + (zx - ax) * k, ay + (zy - ay) * k + Math.sin(i * 1.1) * 2.6 * m, Math.max(2, 2 * m), Math.max(3, 4 * m), '#2a1614'); }
   const gx = (ax + zx) / 2, gy = (ay + zy) / 2;
   for (const [u, v, r] of [[-20, 6, 3.2], [-13, 1, 4.2], [-5, -3, 5.2], [3, -5, 5], [11, -9, 4.2], [19, -13, 3.2]]) blob(g, gx + u * m, gy + v * m, r * m, STUFF, STUFF_DARK);
-  // Tufts on two of the seat cushions.
-  for (const [y, n] of [[1.55, 3], [2.4, 4]]) { const [x0, y0] = at(.8, y, .52); for (let k = 0; k < n; k++) blob(g, x0 + (k - n / 2) * 4 * m, y0 - (k % 2) * 3 * m, (2.4 + (k % 3)) * m, STUFF, STUFF_DARK); }
+  // And a great hole in the seat front, pale stuffing against the red, facing whoever walks in.
+  const face = (y, z) => at(1.14, y, z), shape = (pts, c) => { g.fillStyle = c; g.beginPath(); pts.forEach(([y, z], i) => g[i ? 'lineTo' : 'moveTo'](...face(y, z))); g.closePath(); g.fill(); };
+  shape([[1.25, .5], [1.6, .38], [1.85, .52], [2.3, .4], [2.75, .55], [3.25, .46], [3.0, .24], [3.15, .06], [2.6, .16], [2.25, .03], [1.9, .18], [1.5, .06], [1.55, .26]], '#2a1614');
+  shape([[1.45, .45], [1.62, .42], [1.87, .46], [2.3, .36], [2.73, .48], [3.05, .43], [2.85, .24], [2.9, .14], [2.55, .22], [2.25, .11], [1.92, .24], [1.65, .15], [1.7, .28]], '#f4ead2');
+  for (const [y, z, r] of [[1.75, .34, 4.5], [2.15, .24, 5.5], [2.5, .36, 5], [2.8, .3, 3.5], [2.05, .42, 3.5]]) { const [x, sy] = face(y, z); blob(g, x, sy, r * m, '#fdf8ec', STUFF); }
   // Bits of it all over the floor, out to where the dog is.
   const [fx, fy] = at(1.35, 2.1, 0), [dxp, dyp] = b.at(K.dog?.x ?? 3.7, K.dog?.y ?? 4, 0);
   for (let k = 0; k < 9; k++) { const t = k / 8; blob(g, fx + (dxp - fx) * t * .85 + Math.sin(k * 2.7) * 7 * m, fy + (dyp - fy) * t * .85 + Math.cos(k * 1.9) * 3 * m, (1.6 + (k % 3) * .6) * m, STUFF, STUFF_DARK); }
@@ -45,27 +48,34 @@ function cup(g, b, K) {
 }
 
 function plant(g, b, t, still) {
-  const m = metre(b) / 40, [x, y] = b.at(PLANT[0], PLANT[1], 0), sway = still ? 0 : Math.sin(t * 1.4) * .8;
-  // A clay pot with a red bow, still on it from the shop.
-  for (let j = 0; j < 12 * m; j++) px(g, x - (6 + j * .25) * m, y - 12 * m + j, (12 + j * .5) * m, 1, j < 2 * m ? '#d2774a' : '#b5563f');
-  px(g, x - 8 * m, y - 8 * m, 16 * m, 2 * m, '#d9323c'); blob(g, x + 7 * m, y - 7 * m, 2 * m, '#e84a4a', '#a8262c');
-  for (const [u, v, r] of [[0, -22, 5], [-6, -18, 4], [6, -17, 4], [-3, -27, 4], [4, -26, 3.5], [-8, -24, 3], [8, -22, 3]]) blob(g, x + (u + sway * (-v / 20)) * m, y + v * m, r * m, '#5fa04a', '#3f7a3a');
+  const m = metre(b) / 30, [x, y] = b.at(PLANT[0], PLANT[1], 0), sway = still ? 0 : Math.sin(t * 1.4) * .8;
+  g.fillStyle = 'rgba(40,20,15,.35)'; g.beginPath(); g.ellipse(x, y, 14 * m, 5 * m, 0, 0, 7); g.fill();
+  // A clay pot with a red bow, still on it from the shop, dark-edged so it stands clear of the floor.
+  for (let j = -1; j <= 13 * m; j++) { const w = (14 + Math.max(0, j) * .5) * m, l = x - (7 + Math.max(0, j) * .25) * m; px(g, l - 1, y - 13 * m + j, w + 2, 1, '#2a1614'); if (j >= 0 && j < 13 * m) px(g, l, y - 13 * m + j, w, 1, j < 3 * m ? '#e08a58' : '#b5563f'); }
+  px(g, x - 9 * m, y - 8 * m, 18 * m, 3 * m, '#d9323c'); blob(g, x + 8 * m, y - 7 * m, 2.4 * m, '#e84a4a', '#a8262c');
+  const leaves = [[0, -22, 6], [-7, -18, 5], [7, -18, 5], [-3, -28, 5], [4, -27, 4.5], [-9, -25, 4], [9, -23, 4]], put = (grow, c, dark) => { for (const [u, v, r] of leaves) blob(g, x + (u + sway * (-v / 20)) * m, y + v * m, r * m + grow, c, dark); };
+  put(1.5, '#1f3d1c'); put(0, '#6db352', '#3f7a3a');
   // A sparkle: it's new.
-  if (!still && Math.sin(t * 2.2) > .2) { const s = Math.round(3 * m), sx = x + 11 * m, sy = y - 30 * m; px(g, sx - s, sy, 2 * s + 1, 1, '#fff3c4'); px(g, sx, sy - s, 1, 2 * s + 1, '#fff3c4'); }
-  return [[x - 12 * m, y - 34 * m], [x + 12 * m, y + 2]];
+  if (!still && Math.sin(t * 2.2) > .2) { const s = Math.round(3 * m), sx = x + 13 * m, sy = y - 33 * m; px(g, sx - s, sy, 2 * s + 1, 1, '#fff3c4'); px(g, sx, sy - s, 1, 2 * s + 1, '#fff3c4'); }
+  return [[x - 14 * m, y - 34 * m], [x + 14 * m, y + 4]];
 }
 
 // In the open floor at the front, where a phone sees it without moving.
-const PLANT = [5.6, 5.9];
+const PLANT = [6.3, 6.4];
 const SOLES = ['#7a4a2c', '#2f5f86', '#b8455f', '#3a3a44', '#c99a3c', '#4f7d3a', '#8a2c44', '#e8743b'];
 function guests(g, b) {
   const m = metre(b) / 40;
   // Chappals and shoes, every which way, the way guests leave them at the door.
   const pts = [];
-  for (let i = 0; i < 8; i++) {
-    const [x, y] = b.at(5.0 + (i % 4) * .4 + (i > 3 ? .18 : 0), 5.7 + Math.floor(i / 4) * .45 + (i % 2) * .1, 0), c = SOLES[i];
-    for (const k of [0, 1]) { const ox = x + k * 9 * m + ((i * 3 + k) % 3) - 1, oy = y + k * 3 * m; px(g, ox, oy, 8 * m, 4 * m, c); px(g, ox, oy + 4 * m - 1, 8 * m, 1, '#2a1614'); px(g, ox + 2 * m, oy, 4 * m, m, '#f2e4c4'); }
-    pts.push([x - 2, y - 2], [x + 18 * m, y + 8 * m]);
+  for (const [i, [X, Y]] of [[5.3, 6.1], [6.2, 5.7], [6.0, 6.7], [6.9, 6.3]].entries()) {
+    const [x, y] = b.at(X, Y, 0), c = SOLES[i * 2 % SOLES.length];
+    // A pair of chappals: rounded soles, each with its V strap.
+    for (const k of [0, 1]) {
+      const cx = x + k * 13 * m + 5 * m, cy = y + k * 5 * m + (i % 2) * 3 * m + 8 * m, sole = (rx, ry, fill) => { g.fillStyle = fill; g.beginPath(); g.ellipse(cx, cy, rx, ry, (i % 2 ? .35 : -.35), 0, 7); g.fill(); };
+      sole(5.6 * m + 1.5, 10 * m + 1.5, '#2a1614'); sole(5.6 * m, 10 * m, c);
+      g.strokeStyle = '#fff3dc'; g.lineWidth = Math.max(1.5, 1.8 * m); g.beginPath(); g.moveTo(cx - 4.5 * m, cy + m); g.lineTo(cx, cy - 6 * m); g.lineTo(cx + 4.5 * m, cy + m); g.stroke();
+    }
+    pts.push([x - 2, y - 2], [x + 23 * m, y + 26 * m]);
   }
   return pts;
 }
@@ -86,6 +96,9 @@ export function drawUnder(g, { b, K, room, events = [], t = 0, still = false }) 
 function guilty(g, b, K, t, still) {
   const m = metre(b) / 40, [x, y] = b.at(K.dog.x, K.dog.y, 0), top = y - (K.dog.big ? 78 : 50) * m + (still ? 0 : Math.round(Math.sin(t * 3) * 1.5));
   px(g, x + 6 * m, top - 2, 22 * m, 18 * m, '#3b2418'); px(g, x + 6 * m + 1, top - 1, 22 * m - 2, 18 * m - 2, '#fff6e2'); px(g, x + 9 * m, top + 16 * m - 2, 3 * m, 3 * m, '#fff6e2');
+  // A strip of the red cover, still in his mouth.
+  const big = K.dog.big ? 1.5 : 1, mx = x - 4 * m * big, my = y - 20 * m * big;
+  for (let j = 0; j < 20 * m; j++) px(g, mx - 6 * m + Math.sin(j / (3 * m)) * 2 * m, my + j, 9 * m - j * .2, 1, j % Math.ceil(5 * m) < 2 ? '#e8b23a' : '#a5232f');
   const cx = x + 17 * m, cy = top + 8 * m; for (let j = -5; j <= 4; j++) { const w = j < 0 ? (j + 6) * .45 : Math.sqrt(Math.max(0, 16 - j * j)) * .9; px(g, cx - w * m, cy + j * m, Math.max(1, 2 * w * m), Math.max(1, m), j > 1 ? '#2f6fb8' : '#5aa8e8'); }
 }
 

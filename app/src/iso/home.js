@@ -102,8 +102,11 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
   // Who sits where. It changes nothing in the picture underneath.
   const torn = () => now.room === 'living' && (now.events ?? []).some(e => e.kind === 'sofa');
   // Nobody sits on a torn sofa. They stand beside it, looking at the damage.
-  const beside = (q, i) => (q.sofa ? { x: q.x + 1.05, y: q.y + (i ? .75 : -.55), dir: 'left' } : q);
-  const seat = () => { const seats = torn() ? K.seats.map(beside) : [...K.seats]; cast = now.cast.filter(p => p.room === now.room).map(p => p.you ? { ...p, ...K.you } : seats.length ? { ...p, ...seats.shift() } : null).filter(Boolean); };
+  const beside = (q, i) => (q.sofa ? { ...(i ? { x: 1.2, y: 5.0, dir: 'up' } : { x: 2.15, y: .65, dir: 'left' }) } : q);
+  const seat = () => {
+    // The dog who did it waits right by the sofa until somebody mends it.
+    if (K.dog) { K.dogHome ??= K.dog; K.dog = torn() ? { ...K.dogHome, x: 2.0, y: 4.1 } : K.dogHome; }
+    const seats = torn() ? K.seats.map(beside) : [...K.seats]; cast = now.cast.filter(p => p.room === now.room).map(p => p.you ? { ...p, ...(torn() ? { x: 4.5, y: 4.7, dir: 'up' } : K.you) } : seats.length ? { ...p, ...seats.shift() } : null).filter(Boolean); };
   // Someone whose phone has just come into this room walks to their place from the open side of it.
   const walks = new Map(), WALK_MS = 1600;
   const arriving = before => { for (const p of cast) if (p.here && !before.has(p.member) && !still) walks.set(p.member, performance.now()); };
@@ -168,7 +171,10 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
     if (evLayer?.key !== evKey) { const c = cv(W, H); evLayer = { key: evKey, c, drawn: drawUnder(c.getContext('2d'), { b, K, room: now.room, events: now.events, t: 0, still: true }) }; }
     if (evLayer.drawn.length) g.drawImage(evLayer.c, 0, 0);
     const drawn = evLayer.drawn;
-    if (JSON.stringify(drawn.map(d => d[0])) !== JSON.stringify(happened.map(d => d[0]))) { happened = drawn; tell(); }
+    if (JSON.stringify(drawn.map(d => d[0])) !== JSON.stringify(happened.map(d => d[0]))) {
+      // On a phone the sofa is off to one side, so the view slides to it when it has just been torn.
+      const fresh = drawn.some(d => d[0] === 'sofa') && !happened.some(d => d[0] === 'sofa');
+      happened = drawn; if (fresh && H > view && !framed) setPan((W / 2 - b.at(1.3, 2.4, .35)[0]) * S); tell(); }
     const sw = K.live.find(l => l.swing)?.swing, list = [];
     const felt = [];
     for (const p of cast) { const walk = p.here ? stepping(p) : null; if (p.swing && !walk) continue;

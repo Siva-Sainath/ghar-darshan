@@ -683,6 +683,8 @@ export default function App() {
   // What a tap on something in the room does.
   function pick(spot) {
     setFocus(spot.id);
+    // Tapping what happened brings it to the middle of a phone.
+    if (spot.id.startsWith('ev-')) homeRef.current?.look(spot.x + spot.w / 2);
     if (spot.kind === 'door') return go(spot.id.slice(5));
     if (spot.kind === 'person') {
       return spot.id === state.viewer ? open('who') : open('person', { person: spot.id });
@@ -716,6 +718,9 @@ export default function App() {
   useEffect(() => { if (!roomPrank) return; const t = setTimeout(found, 11_000); return () => clearTimeout(t); }, [prank?.id, roomPrank]);
   // Opening anything ends it too: nobody has to chase a cow to get on with their evening.
   useEffect(() => { if (roomPrank && card) found(); }, [card?.name]);
+  // So does speaking to the house, or typing to it.
+  useEffect(() => { if (roomPrank && voiceState === 'listening') found(); }, [voiceState]);
+  useEffect(() => { if (!roomPrank) return; const typed = () => found(); document.addEventListener('input', typed, { once: true }); return () => document.removeEventListener('input', typed); }, [prank?.id, roomPrank]);
   // The cousins' own pranks own up after a while, so nobody is left with nine dogs over the house.
   useEffect(() => { if (!prank || prank.found || card || full || !prank.id.startsWith('hello-')) return; const t = setTimeout(found, 9000); return () => clearTimeout(t); }, [prank?.id, prank?.found, Boolean(card), full]);
   function found() { markPrank(prank.id, { found: Date.now(), open: true }); setPrank({ ...prank, found: Date.now() }); voice.cue('laugh'); }
