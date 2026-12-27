@@ -23,7 +23,7 @@ export function createVoice({ isMuted }) {
 
   // The browser can stop a line by itself: a call comes in, or the file never arrives. After STUCK seconds in
   // which nothing moved while the page was being looked at, the line is given up, so the show can never stick.
-  const STUCK = 8;
+  const STUCK = 12;
   const file = (url, signal, rate) => new Promise((done, fail) => {
     let at = -1, still = 0;
     const end = (f, x) => { clearInterval(watch); globalThis.document?.removeEventListener('visibilitychange', back); f(x); };
