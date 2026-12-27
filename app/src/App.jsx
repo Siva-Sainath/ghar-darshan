@@ -207,7 +207,8 @@ export default function App() {
     const [first, ...later] = tasksIn(words, membersOf(get()), get().viewer);
     setQueue([]);
     const rest = later.map(task => ({ words: task, heard: heard && { said: task, tongue: heard.tongue } }));
-    await work(first ?? words, later.length && heard ? { said: first, tongue: heard.tongue } : heard, n, rest);
+    // One job keeps every word and full stop as it was said.
+    await work(later.length ? first : words, later.length && heard ? { said: first, tongue: heard.tongue } : heard, n, rest);
   }
   async function work(words, heard, n, rest = []) {
     setVoiceState('thinking');
