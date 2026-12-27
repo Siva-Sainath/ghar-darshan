@@ -626,6 +626,7 @@ async function twoAtHome(browser, info, handle, screen = {}) {
   await rahul.click(/Watch tonight/);
   await rahul.click(/^Back/);
   // The first prank comes after the first news. It is laughed at and put away.
+  await rahul.click(/What’s going on/);
   await rahul.click(/^Ha ha, okay/);
   return { rahul, dadi, link, join: async () => { await dadi.page.goto(link); await dadi.click(/^Come in as Dadi/); await expect(inside(dadi.page)).toBeVisible(); } };
 }
