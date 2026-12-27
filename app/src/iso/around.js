@@ -21,8 +21,20 @@ export function around(b, K, h, room, R) {
   const grass = (x, y) => { const n = noise(Math.floor(x * 11), Math.floor(y * 11)); return n > .97 ? '#ffd9a0' : n > .84 ? '#54783f' : mix('#3f6038', '#4b6d3d', noise(Math.floor(x), Math.floor(y))); };
   // In front, the floor of the room simply carries on; behind the walls is the garden.
   const floor = typeof K.floor === 'function' ? K.floor : () => K.floor;
+  // What the ground behind the house is depends on where the house stands.
+  const setting = h.setting ?? 'garden', speck = (x, y, a, c, n = 9) => mix(a, c, noise(Math.floor(x * n), Math.floor(y * n)));
+  const GROUND = {
+    garden: (x, y) => mod(x + y, 9) < 1.3 ? '#5a4458' : grass(x, y),
+    towers: (x, y) => mod(x + y, 7) < 1.6 ? (Math.abs(mod(x + y, 7) - .8) < .05 && mod(x - y, 1.2) < .6 ? '#d9c48a' : '#2c2a3c') : speck(x, y, '#4a4660', '#56526c'),
+    lane: (x, y) => mod(x, .9) < .05 || mod(y, .9) < .05 ? '#4a3a4a' : speck(Math.floor(x / .9), Math.floor(y / .9), '#76606a', '#8a7070', 1),
+    palms: (x, y) => mod(x + y, 8) < 2.2 ? speck(x, y, '#d9b98a', '#c9a878') : grass(x, y),
+    fields: (x, y) => { const k = mod(Math.floor((x + y) / 2.6), 3); return mod(x - y, .5) < .14 ? '#7a5a34' : k === 0 ? speck(x, y, '#e2b53c', '#c99a30', 12) : k === 1 ? speck(x, y, '#7f9a48', '#66843f', 12) : speck(x, y, '#93a852', '#7b9244', 12); },
+    tea: (x, y) => mod(x + y, .9) < .28 ? '#7a6a4a' : speck(x, y, '#2c6238', '#5f9a4e', 8),
+    pines: (x, y) => noise(Math.floor(x * 1.6), Math.floor(y * 1.6)) > .82 ? speck(x, y, '#8d8a90', '#a5a2a8') : speck(x, y, '#2f4e40', '#3f6048', 6),
+    desert: (x, y) => mix(speck(x, y, '#d9a870', '#c99660', 10), '#e8c08a', Math.sin((x - y) * 2.2 + Math.sin(x + y)) > .8 ? .6 : 0),
+  };
   obj(); top(-12, -12, 40, 40, 0, (u, v) => { const x = u - 12, y = v - 12; if (x + y < back) return null; if (x >= -TH && x < R && y >= -TH && y < R) return null;
-    if (x < -TH || y < -TH) return mod(x + y, 9) < 1.3 ? '#5a4458' : grass(x, y);
+    if (x < -TH || y < -TH) return (GROUND[setting] ?? GROUND.garden)(x, y);
     return floor(x, y); });
 
   // ---- the walls carry on, left and right
@@ -74,6 +86,8 @@ export function around(b, K, h, room, R) {
   const frames = (wall, p) => K.pictures(wall, [[p, 1.3, .55, .7], [p + .65, 1.55, .5, .45], [p + .66, 1.02, .46, .42], [p + 1.25, 1.35, .62, .55]], 'photos');
   const garland = (wall, p, w) => K.marigolds(wall, p, w, 2.5, Math.max(1, Math.round(w)));
 
+  const fridge = (wall, p) => { obj(); slab(wall, p, .04, 0, .85, .65, 1.75, (u, v, f) => f !== wall ? '#b9c4ca' : Math.abs(v - 1.15) < .02 ? '#7f8f98' : Math.abs(u - .7) < .03 && (Math.abs(v - 1.4) < .16 || Math.abs(v - .8) < .2) ? '#5a6a74' : Math.hypot(u - .25, v - 1.45) < .07 ? '#e8517a' : Math.hypot(u - .42, v - 1.3) < .06 ? '#f0b030' : '#dfe7ea', { solid: false }); };
+  const aquarium = (wall, p) => { obj(); slab(wall, p, .08, 0, 1.3, .5, .7, wood, { solid: false }); obj(); slab(wall, p + .05, .12, .7, 1.2, .42, .65, (u, v, f) => { if (v > .6 || v < .05 || u < .03) return '#2a2a34'; const fish = (a, b) => ((u - a) / .09) ** 2 + ((v - b) / .045) ** 2 < 1; return fish(.3, .42) || fish(.8, .25) ? '#f0961e' : fish(.62, .48) ? '#e8517a' : v < .16 ? '#c9a869' : mod(u + v * 2, .5) < .04 && v < .3 ? '#4f8f52' : '#3f8fb0'; }, { solid: false }); lamp(wall, p + .65, .7, 1.2, 1.8, .45); };
   // ---- what stands where, different in each room
   const L = R + .45;
   const set = {
@@ -92,6 +106,14 @@ export function around(b, K, h, room, R) {
   const urn = (wall, p) => { obj(); slab(wall, p, .1, 0, .34, .34, .55, '#f1e8d6', { solid: false }); K.brass(...at(wall, p + .17, .27), .55, .18, .46); obj(); for (let i = 0; i < 9; i++) round(wall, p + .05 + noise(i, 2) * .2, .15 + noise(i, 3) * .2, .96 + noise(i, 4) * .22, .1, .1, .09, { r: .05 }, () => ['#c4334a', '#e8517a', '#f6e3b4'][i % 3]); };
   const stairs = (wall, p, n = 8) => { for (let i = 0; i < n; i++) { const q = p + i * .3, hh = (i + 1) * .2; obj(); slab(wall, q, .04, 0, .3, 1.0, hh, (u, v, f) => { if (f === 't') { const d = wall === 'y' ? v : u; return d > .28 && d < .87 ? (d < .34 || d > .81 ? '#e9b948' : '#8e2238') : '#f1e6d2'; } return v > hh - .06 ? '#fffaf0' : f === wall ? (v > hh - .2 ? '#e7d5b2' : mod(u + v, .5) < .05 ? '#c99a3c' : '#8a4a3a') : '#6e2a32'; }, { solid: false }); if (i % 2 === 0) { obj(); slab(wall, q + .12, .97, hh, .05, .05, .55, '#e9b948', { solid: false }); } obj(); slab(wall, q, .95, hh + .53, .32, .09, .08, '#6e3b22', { solid: false }); } };
   const runner = () => { obj(); top(R + .02, 3.0, 6.5, 1.5, .012, (u, v) => { const e = Math.min(v, 1.5 - v); return e < .07 ? '#e9b948' : e < .2 ? '#6f1830' : e < .24 ? '#e9b948' : mod(u, .8) < .05 ? '#8e2238' : '#a8283e'; }); };
+  // The living room says most about the home, so each kind furnishes it its own way.
+  const LIVING = {
+    towers: () => { aquarium('x', L + .1); diwan('x', L + 1.75, 2.1); window_('x', L + 4.4, 2.2); fridge('y', L + .1); mandir('y', L + 1.3); shelves('y', L + 2.6, 1.6); frames('y', L + 4.4); window_('y', L + 6.1, 2); },
+    fields: () => { sacks('x', L); window_('x', L + 1.7, 1.1); diwan('x', L + 3.1, 2.1); pots('x', L + 5.6); mandir('y', L); pots('y', L + 1.3); window_('y', L + 3, 1.1); sacks('y', L + 4.4); bicycle('y', L + 5.8); },
+    lane: () => { trunk('x', L); diwan('x', L + 1.45, 2.1); window_('x', L + 4.1); fridge('x', L + 6.2); mandir('y', L); cupboard('y', L + 1.3, 1.4); calendar('y', L + 2.95, 1.4); shoerack('y', L + 3.6); window_('y', L + 5.4); },
+    pines: () => { trunk('x', L); window_('x', L + 1.5, 2); diwan('x', L + 4, 2.1); mandir('y', L); shelves('y', L + 1.3, 1.6); trunk('y', L + 1.6); window_('y', L + 3.6, 2); cupboard('y', L + 6, 1.4); },
+  };
+  if (!open && LIVING[setting]) set.living = LIVING[setting];
   if (h.grand && !open) {
     set.living = () => { portrait('x', L + .35); urn('x', L + 2.55); diwan('x', L + 3.15, 2.1); window_('x', L + 5.7);
       mandir('y', L + .15); stairs('y', L + 1.35); portrait('y', L + 4.1, 1.5); };
@@ -129,8 +151,27 @@ export function around(b, K, h, room, R) {
   const tree = (dx, dy, s) => { const [x, y] = spot(dx, dy); obj(); soft(x - .14, y - .14, 0, .28, .28, 2.2 * s, {}, '#4a2c24', { solid: false }); obj(); for (const [a, e, z, r, c] of [[0, 0, 2.3, 1.0, '#2f5a42'], [.7, -.4, 1.9, .7, '#3a6a46'], [-.5, .6, 2.0, .75, '#2a4f3e'], [.1, .1, 3.0, .66, '#48784a'], [-.7, -.2, 2.6, .55, '#3f6e48']]) soft(x + (a - r) * s, y + (e - r) * s, z * s, 2 * r * s, 2 * r * s, r * 1.3 * s, { puff: r * .55 * s }, (u, v) => noise(Math.floor(u * 9), Math.floor(v * 9)) > .8 ? mix(c, '#ffd48a', .24) : c, { solid: false }); };
   const house = (dx, dy, w, d, hh, c) => { const [x, y] = spot(dx, dy); obj(); box(x - w / 2, y - d / 2, 0, w, d, hh, (u, v, f) => { const a = mod(u, .8), lit = noise(Math.floor(u / .8) + dx, Math.floor(v / .9) + (f === 'x' ? 5 : 0)); if (a > .24 && a < .56 && mod(v, .9) > .3 && mod(v, .9) < .68 && v < hh - .2) return lit > .55 ? '#ffc96a' : '#2a2448'; return v > hh - .12 ? mix(c, '#ffffff', .2) : f === 'x' ? c : mix(c, dark, .18); }, { solid: false }); obj(); for (let i = 0; i < 4; i++) box(x - w / 2 - .12 + i * w * .1, y - d / 2 - .12 + i * d * .1, hh + i * .13, w + .24 - i * w * .2, d + .24 - i * d * .2, .13, (u, v) => mod(u + v, .24) < .07 ? '#6a2c2a' : '#a8483a', { solid: false }); };
   const tank = (dx, dy) => { const [x, y] = spot(dx, dy); obj(); for (const [a, e] of [[0, 0], [.8, 0], [0, .8], [.8, .8]]) box(x + a, y + e, 0, .09, .09, 2.6, '#4a3a4a', { solid: false }); obj(); soft(x - .05, y - .05, 2.6, 1.0, 1.0, 1.0, { inset: t => t > .86 ? (t - .86) * 1.6 : 0 }, (u, v, f, t) => mod(t, .25) < .03 ? '#1c1a24' : '#34303e', { solid: false }); };
-  if (!yard) { house(-520, -20, 2.2, 1.8, 2.4, '#8a5a6a'); house(540, -10, 2.0, 2.2, 2.7, '#5a5a86'); tank(360, 6); }
-  for (const [dx, dy, s] of [[-395, -44, .8], [-250, -84, .55], [-140, -110, .4], [170, -104, .45], [262, -76, .55], [448, -30, .75]]) tree(dx, dy, s);
-  if (yard) for (const [dx, dy, s] of [[-500, 40, 1], [-330, -20, .8], [380, -10, .9], [520, 50, 1]]) tree(dx, dy, s);
+  const palm = (dx, dy, s) => { const [x, y] = spot(dx, dy); obj(); for (let i = 0; i < 14; i++) soft(x - .1 + Math.sin(i / 7) * .12, y - .1, i * .24 * s, .2, .2, .26 * s, {}, i % 2 ? '#7a5236' : '#66432c', { solid: false }); obj(); for (let i = 0; i < 8; i++) K.leaf(x, y, 3.4 * s, 1.7 * s, .42 * s, i * .82 + dx, .8 * s, i % 2 ? '#3f7a44' : '#54914c'); obj(); for (const [a, e] of [[.15, .1], [-.1, .15], [.05, -.12]]) soft(x + a - .12, y + e - .12, 3.15 * s, .24, .24, .24, { r: .12 }, '#8a5a30', { solid: false }); };
+  const pine = (dx, dy, s) => { const [x, y] = spot(dx, dy); obj(); soft(x - .1, y - .1, 0, .2, .2, .8 * s, {}, '#4a2c24', { solid: false }); for (let i = 0; i < 4; i++) { const r = (1.0 - i * .22) * s; obj(); soft(x - r, y - r, (.6 + i * .8) * s, 2 * r, 2 * r, 1.1 * s, { inset: t => r * .92 * t }, (u, v, f, t) => t < .1 ? '#1f4038' : i % 2 ? '#2f5a48' : '#376650', { solid: false }); } };
+  const tower = (dx, dy, hh, c) => { const [x, y] = spot(dx, dy); obj(); box(x - .9, y - .9, 0, 1.8, 1.8, hh, (u, v, f) => { const a = mod(u, .45), lit = noise(Math.floor(u / .45) + dx, Math.floor(v / .5) + (f === 'x' ? 3 : 0)); if (v > hh - .14) return '#c9d2d6'; if (a > .1 && a < .34 && mod(v, .5) > .16 && mod(v, .5) < .38) return lit > .6 ? '#ffd48a' : '#27284a'; return mod(v, .5) < .06 ? mix(c, '#ffffff', .22) : f === 'x' ? c : mix(c, dark, .18); }, { solid: false }); obj(); box(x - .2, y - .2, hh, .4, .4, .35, '#3e5f7a', { solid: false }); };
+  const stack = (dx, dy, s) => { const [x, y] = spot(dx, dy); obj(); soft(x - .8 * s, y - .8 * s, 0, 1.6 * s, 1.6 * s, 1.7 * s, { inset: t => t > .45 ? (t - .45) * 1.3 * s : .05 * (1 - t) }, (u, v, f, t) => noise(Math.floor(u * 14), Math.floor(t * 30)) > .6 ? '#e8c468' : t > .86 ? '#a87a34' : '#c9a048', { solid: false }); };
+  const chhatri = (dx, dy, s) => { const [x, y] = spot(dx, dy); obj(); box(x - .7 * s, y - .7 * s, 0, 1.4 * s, 1.4 * s, .7 * s, '#c97a5a', { solid: false }); for (const [a, e] of [[-.55, -.55], [.4, -.55], [-.55, .4], [.4, .4]]) { obj(); box(x + a * s, y + e * s, .7 * s, .15 * s, .15 * s, 1.0 * s, '#e8b090', { solid: false }); } obj(); box(x - .75 * s, y - .75 * s, 1.7 * s, 1.5 * s, 1.5 * s, .14 * s, '#f0c8a8', { solid: false }); obj(); soft(x - .6 * s, y - .6 * s, 1.84 * s, 1.2 * s, 1.2 * s, .9 * s, { inset: t => .6 * s * t * t }, (u, v, f, t, nx) => nx > .2 && nx < .7 ? '#f6d8bc' : '#d99a7a', { solid: false }); };
+  const spots = [[-395, -44, .8], [-250, -84, .55], [-140, -110, .4], [170, -104, .45], [262, -76, .55], [448, -30, .75]];
+  if (!yard) {
+    const BEHIND = {
+      garden: () => { house(-520, -20, 2.2, 1.8, 2.4, '#8a5a6a'); house(540, -10, 2.0, 2.2, 2.7, '#5a5a86'); tank(360, 6); for (const q of spots) tree(...q); },
+      towers: () => { for (const [dx, dy, hh, c] of [[-470, -14, 5.2, '#6a6a94'], [-300, -60, 3.6, '#8a6a80'], [-150, -100, 2.6, '#5a6a8a'], [170, -96, 3.0, '#7a6a90'], [330, -46, 4.4, '#56688c'], [500, -4, 5.6, '#8a6070']]) tower(dx, dy, hh, c); },
+      lane: () => { for (const [dx, dy, w, hh, c] of [[-500, -4, 2.4, 3.2, '#b0705a'], [-340, -46, 2.0, 2.6, '#5a7a86'], [-190, -90, 1.6, 2.2, '#a58a5a'], [190, -92, 1.6, 2.4, '#8a5a6a'], [350, -40, 2.0, 3.0, '#6a8a6a'], [520, 4, 2.4, 3.4, '#9a6a80']]) house(dx, dy, w, w, hh, c); tank(420, -22); tank(-420, -20); },
+      palms: () => { house(-520, -20, 2.2, 1.8, 2.0, '#c9b48a'); for (const [dx, dy, s] of spots) palm(dx, dy + 14, s + .25); palm(540, 6, 1.0); },
+      pines: () => { for (const [dx, dy, s] of spots) pine(dx, dy, s + .35); for (const q of [[-520, 0, 1.2], [-320, -40, .9], [350, -30, 1.0], [540, 0, 1.2]]) pine(...q); },
+      fields: () => { stack(-440, -20, 1.0); stack(-300, -62, .7); stack(380, -34, .9); house(540, -6, 2.0, 2.0, 1.6, '#b98658'); tree(-520, -10, .9); tree(200, -96, .5); tree(-150, -106, .4); },
+      tea: () => { house(-500, -16, 2.2, 1.8, 1.8, '#e6dfce'); for (const q of spots) tree(...q); },
+      desert: () => { chhatri(-450, -16, 1.2); chhatri(-200, -92, .7); chhatri(330, -44, 1.0); house(540, -6, 2.0, 2.2, 2.6, '#d98a6a'); tree(200, -96, .45); },
+    };
+    (BEHIND[setting] ?? BEHIND.garden)();
+  } else {
+    for (const q of spots) (setting === 'palms' ? palm : setting === 'pines' ? pine : tree)(...q);
+    for (const [dx, dy, s] of [[-500, 40, 1], [-330, -20, .8], [380, -10, .9], [520, 50, 1]]) (setting === 'palms' ? palm : setting === 'pines' ? pine : tree)(dx, dy, s);
+  }
   b.occ.length = solids;
 }

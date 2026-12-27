@@ -76,6 +76,20 @@ const PLACES = {
     if (d > b) return mod(d - b + Math.sin(px / 24) * 3, 6) < 2 ? '#3f6656' : '#58805f';
     return d > a ? (d < a + 5 ? '#8f86ac' : '#776f9c') : null;
   },
+  // Across the bay: towers standing on the far shore, and the lights of the sea road.
+  sea: (px, d, mid) => {
+    const n = Math.floor(px / 19), x = px - n * 19, top = -18 - lattice(n, 8) * 52;
+    if (d < -4) return lattice(n, 9) > .3 && x > 3 && x < 16 && d > top ? (mod(d, 7) < 3 && mod(x, 4) < 2 && lattice(n * 7 + Math.floor(x / 4), Math.floor(d / 7)) > .7 ? '#ffd48a' : '#41406a') : null;
+    if (d < 2) return mod(px, 11) < 2 ? '#ffe2a0' : '#2c2c4e';
+    return lattice(Math.floor(px / 8 + d), Math.floor(d / 2)) > .76 ? '#e79a9a' : mod(Math.floor(d / 2), 3) ? '#55608c' : '#68729c';
+  },
+  // Sandstone forts on low dry hills.
+  forts: (px, d, mid) => {
+    const hill = -14 - flat(px, 90, 40, 4) * 30, x = mod(px - mid, 190) - 95, wall = -48;
+    if (d > hill) return lattice(Math.floor(px / 3), Math.floor(d / 3)) > .8 ? '#8a6a5a' : d > -4 ? '#b98a6a' : '#a5786a';
+    if (Math.abs(x) < 46 && d > wall && !(mod(x, 9) < 3 && d < wall + 4)) return mod(x, 23) < 4 && d > wall + 10 && d < wall + 18 ? '#ffd48a' : '#c98a6a';
+    return (dome(x + 38, d - wall + 2, 7) || dome(x, d - wall + 2, 11) || dome(x - 38, d - wall + 2, 7)) ? '#d9a07a' : null;
+  },
   // The building across the lane: long corridors, doors left open, washing out.
   lane: (px, d, mid) => {
     const x = px - mid; if (d < -74) return Math.abs(mod(x, 92) - 46) < 9 && d > -88 ? '#3a2c4c' : null; if (d < -70) return '#a5786a';

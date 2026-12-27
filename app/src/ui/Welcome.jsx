@@ -3,7 +3,7 @@ import welcome from '../data/welcome.json';
 import { listenTo } from '../core/needs.js';
 import { FAMILIES } from '../core/families.js';
 import { whoAmI, hardIn, colourIn, roomFor, HARD } from '../core/welcome.js';
-import { HOMES } from '../iso/homes.js';
+import HomePicker from './HomePicker.jsx';
 import Avatars from './Avatars.jsx';
 import { get, set, applyNeeds, voice, chooseFamily, watchAs, familyNow, useStore } from '../state/store.js';
 import FamilyPicture from './FamilyPicture.jsx';
@@ -118,7 +118,7 @@ export default function Welcome({ onDone, boxRef }) {
 
         {!reply && step === 'home' && (
           <>
-            <div className="choices">{Object.entries(HOMES).map(([id, h]) => <button type="button" key={id} className="btn" aria-pressed={(state.style ?? family.home) === id} onClick={() => set({ style: id })}>{h.label}</button>)}</div>
+            <HomePicker value={state.style ?? family.home} onPick={id => set({ style: id })} />
             <button type="button" className="btn primary big next" onClick={() => setStep('look')}>This one</button>
           </>
         )}

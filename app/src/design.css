@@ -86,3 +86,9 @@
 .arrival h1::after { content: ''; display: block; width: 120px; height: 10px; margin: 8px auto 0; background: radial-gradient(circle, #f0961e 0 4px, transparent 5px) center / 20px 10px repeat-x; }
 @media (max-width: 759px) { .arrival .board { border-radius: 110px 110px 22px 22px; padding-top: 34px; } .arrival h1::after { margin-top: 4px; height: 8px; } }
 .way, .ways button, .feedback, .clocks, .top .clock { background: rgb(84 18 36 / .92); box-shadow: inset 0 0 0 1.5px rgb(233 185 72 / .6), 0 4px 12px rgb(10 5 25 / .35); }
+
+/* Home styles, chosen by picture. */
+.homes { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; width: 100%; }
+.homes .btn.home { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; padding: 6px 6px 10px; border-radius: var(--radius-m); line-height: 1.2; text-align: center; }
+.homes img { width: 100%; height: auto; border-radius: 10px; background: var(--stage); }
+.homes .btn[aria-pressed='true'] { box-shadow: inset 0 0 0 3px #8e2238, 0 0 0 3px var(--gold); }
