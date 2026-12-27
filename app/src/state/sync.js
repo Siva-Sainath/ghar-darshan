@@ -2,8 +2,7 @@
 // send is asked for while the page is in view. What may be read is decided on the server, never here.
 import { useSyncExternalStore } from 'react';
 import { get, subscribe, familyNow, arrive, chooseFamily, watchAs, set, director, storiesOf, membersOf, consentOf, borrowSeat, returnSeat } from './store.js';
-import { inviteLink } from '../core/invite.js';
-import { familyOf } from '../core/families.js';
+import { inviteLink, inviteFrom } from '../core/invite.js';
 import { concerned, mayAir } from '../core/bulletin.js';
 
 const KEY = 'ghar-home-v1', PENDING = 'ghar-key';
@@ -11,11 +10,13 @@ const FAST = 5000, SLOW = 60_000, QUIET = 10 * 60_000;
 // A little under the server's 200 KB for one thing.
 const MOST = 185_000, MOST_PHOTO = 150_000;
 
-// A door key, or a family door, arrives after the #. It is taken out of the address bar at once, and kept for this tab until it is used.
-const linked = /^(#join=[\w-]+)&(key|door)=([\w.-]+)$/.exec(globalThis.location?.hash ?? '');
-if (linked) {
-  try { sessionStorage.setItem(PENDING, JSON.stringify({ code: linked[1], [linked[2]]: linked[3] })); } catch { /* private mode */ }
-  history.replaceState(null, '', location.pathname + location.search + linked[1]);
+// A door key, or the family's one link, arrives after the #. It is taken out of the address bar at once, and kept for
+// this tab until it is used.
+const linked = /^(#join=[\w-]+)&key=([\w.-]+)$/.exec(globalThis.location?.hash ?? '');
+const doored = /^#door=([\w.-]{1,200})$/.exec(globalThis.location?.hash ?? '');
+if (linked || doored) {
+  try { sessionStorage.setItem(PENDING, JSON.stringify(linked ? { code: linked[1], key: linked[2] } : { code: '', door: doored[1] })); } catch { /* private mode */ }
+  history.replaceState(null, '', location.pathname + location.search + (linked ? linked[1] : ''));
 }
 function pending() {
   try { const p = JSON.parse(sessionStorage.getItem(PENDING)); return p?.code === location.hash ? p : null; } catch { return null; }
@@ -345,37 +346,53 @@ export function joinHome(invite, key) {
   now();
 }
 
-// ---- the family door
+// ---- the family's one link
 const DOOR = {
-  taken: 'taken',
   gone: 'This home has ended. A shared home lasts 14 days. Ask your family for a new link.',
   'bad key': 'That link didn’t work. Ask your family to send it again.',
   'unknown person': 'That link didn’t work. Ask your family to send it again.',
+  'not set up': 'Shared homes aren’t open just now. Please try again in a little while.',
   resting: 'Too many tries just now. Please try again in a little while.',
 };
 const refused = res => ({ ok: false, error: res.error, why: DOOR[res.error] ?? 'The home didn’t answer. Check your connection and try again.' });
+const homeOf = key => key.split('.')[0];
+// The home this device is already in behind a door: [family's key here, record], or nothing.
+const mineBehind = door => Object.entries(all()).find(([, h]) => !h.gone && homeOf(h.key) === door.split('.')[1]) ?? [];
 
-// Which seats are free: { ok, seats: [{ id, taken }] } or { ok: false, why }.
+// A token this phone makes before it claims, and keeps: if the answer is lost, the same token gets the same seat.
+const CLAIMS = 'ghar-claim-v1';
+let claims = null;
+const claimed = door => { try { return claims?.[door] ?? JSON.parse(localStorage.getItem(CLAIMS))?.[door]; } catch { return claims?.[door]; } };
+function claiming(door, person) {
+  const token = claimed(door)?.token ?? Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
+  claims = { ...claims, [door]: { token, as: person } };
+  try { localStorage.setItem(CLAIMS, JSON.stringify({ ...JSON.parse(localStorage.getItem(CLAIMS)), ...claims })); } catch { /* private mode */ }
+  return token;
+}
+
+// What is behind a family's link: the family, which seats are free, and whether this phone is in already or was asking.
 export async function askSeats(door) {
   const res = await call({ op: 'seats', door });
-  return res.status === 200 ? { ok: true, seats: res.seats } : refused(res);
+  if (res.status !== 200) return refused(res);
+  const [family, had] = mineBehind(door);
+  // A typed-in family keeps the name this device already stores it under.
+  const invite = inviteFrom(res, family?.replace(/^own-/, '') ?? door.split('.')[1].slice(0, 8));
+  if (!invite) return refused({ error: 'bad key' });
+  return { ok: true, invite, seats: res.seats, key: had?.key ?? null, tried: claimed(door)?.as ?? null };
 }
 // Takes a seat and comes in as that person.
 export async function claimSeat(invite, door, person) {
-  const res = await call({ op: 'claim', door, as: person });
+  const res = await call({ op: 'claim', door, as: person, token: claiming(door, person) });
+  // Somebody else's for certain, so it is not one this phone is still asking about.
+  if (res.error === 'taken') claiming(door, null);
   if (res.status !== 200) return refused(res);
   joinHome(invite, res.key);
   return { ok: true };
 }
-// The key this device already holds for the home behind a door, when the family link is opened again.
-export function myKeyFor(invite, door) {
-  const had = all()[familyOf(invite.family, invite.own).key];
-  return had && !had.gone && had.key.split('.')[0] === door.split('.')[1] ? had.key : null;
-}
-// The one link for the family group, or null when this phone did not start the home.
+// The one link for the family group, or null when this phone did not start the home. It is short, so its square is easy to scan.
 export function familyLink() {
-  const s = get(), home = homeNow();
-  return home?.door && !home.gone ? inviteLink(location.origin, { family: s.family, own: s.own, as: home.as, door: home.door }) : null;
+  const home = homeNow();
+  return home?.door && !home.gone ? `${location.origin}/#door=${home.door}` : null;
 }
 
 // The link that opens this home as one person, or null when this phone does not hold their key.

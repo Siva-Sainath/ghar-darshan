@@ -35,7 +35,8 @@ async function open(body, redis, secret, request) {
   if (!record || new Set(people.map(p => p.id)).size !== people.length) return json({ error: 'no such family' }, 400);
   if (!people.some(p => p.id === body.as)) return json({ error: 'unknown person' }, 400);
   const home = randomBytes(16).toString('hex');
-  await homes(redis).open(home, record);
+  // `from` is who started it, for whoever comes in by the family's link.
+  await homes(redis).open(home, { ...record, from: body.as });
   await homes(redis).claim(home, body.as);
   const all = Object.fromEntries(people.map(p => [p.id, keyFor(home, p.id, secret)]));
   return json({ key: all[body.as], keys: all, door: doorFor(home, secret), days: KEEP_SECONDS / 86400 });
@@ -52,7 +53,9 @@ async function claim(body, redis, { home }, request, secret) {
   const store = homes(redis), record = await store.family(home);
   if (!record) return json({ error: 'gone' }, 410);
   if (!homePeople(record).some(p => p.id === body.as)) return json({ error: 'unknown person' }, 400);
-  const got = await store.claim(home, body.as);
+  // The token is the phone's own, made before it asked. Only its fingerprint is kept, and it is never told to anyone.
+  const mark = typeof body.token === 'string' && /^[\w-]{20,64}$/.test(body.token) ? createHash('sha256').update(body.token).digest('base64url') : '1';
+  const got = await store.claim(home, body.as, mark);
   if (got < 0) return json({ error: 'gone' }, 410);
   return got ? json({ key: keyFor(home, body.as, secret) }) : json({ error: 'taken' }, 409);
 }

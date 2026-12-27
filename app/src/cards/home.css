@@ -11,6 +11,8 @@
 .roster { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .roster li { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 14px 4px 6px; font-size: 18px; white-space: nowrap; background: rgb(255 255 255 / .6); border-radius: 999px; }
 .roster li.in { background: #ffe9b8; }
+/* A phone shows who is in first. On a wide screen the square comes first, to be held up to other cameras. */
+@media (min-width: 760px) { .family-door .roster { order: 1; } }
 .seats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .seats .btn { width: 100%; justify-content: flex-start; }
 /* The front door draws its other buttons as links. A name to tap has to look like a button. */

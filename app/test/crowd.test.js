@@ -61,10 +61,14 @@ test('12 families of 6 phones talk at once: nothing is lost, doubled or heard ne
       const ids = n % 2 ? Object.keys(h.keys) : people;
       if (!linked(n)) return ids.map(id => ({ n, id, key: h.keys[id] }));
       const starter = n % 2 ? 'own-me' : 'rahul', others = ids.filter(id => id !== starter);
-      const tries = await Promise.all(others.flatMap(id => [id, id]).map(async as => ({ as, ...await ask({ op: 'claim', door: h.door, as }) })));
+      const token = (id, i) => `${h.door.slice(2, 26)}-${id}-${i}`;
+      const tries = await Promise.all(others.flatMap(id => [[id, 0], [id, 1]]).map(async ([as, i]) => ({ as, i, ...await ask({ op: 'claim', door: h.door, as, token: token(as, i) }) })));
       for (const id of others) {
         const two = tries.filter(t => t.as === id);
         assert.deepEqual(two.map(t => t.status).sort(), [200, 409], `home ${n}, ${id}: exactly one wins`);
+        // Its answer lost, the winner asks again and gets the same key; the other still does not.
+        const again = await Promise.all(two.map(t => ask({ op: 'claim', door: h.door, as: id, token: token(id, t.i) })));
+        assert.deepEqual(again.map(x => x.key), two.map(t => t.key));
       }
       const seats = (await ask({ op: 'seats', door: h.door })).seats;
       assert.deepEqual(seats.filter(s => s.taken).map(s => s.id).sort(), [...ids].sort());

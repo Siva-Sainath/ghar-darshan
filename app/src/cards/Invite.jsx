@@ -62,6 +62,14 @@ function FamilyDoor({ state, home, mayAdd, busy, onOpen }) {
     const t = setInterval(keepAsking, 60_000);
     return () => clearInterval(t);
   }, [Boolean(home)]);
+  const roster = home && (
+    <ul className="roster" aria-label="Who is in" aria-live="polite">
+      {family.people.filter(p => p.id !== me).map(p => {
+        const here = home.in?.includes(p.id);
+        return <li key={p.id} className={here ? 'in' : undefined}><Face id={p.id} size={36} /><span>{here ? <><b>{p.name}</b> is in</> : <><b>{p.name}</b>, not yet</>}</span></li>;
+      })}
+    </ul>
+  );
   return (
     <>
       {mayAdd && (
@@ -82,19 +90,13 @@ function FamilyDoor({ state, home, mayAdd, busy, onOpen }) {
               </div>
               {note && <p className="announce wrap" role="status">{note}</p>}
               <p>Anyone with the family link can come in as somebody who is not in yet.</p>
+              {roster}
               <Code link={link} label="A code the whole family can join with" stay />
             </>
           )}
         </section>
       )}
-      {home && (
-        <ul className="roster" aria-label="Who is in" aria-live="polite">
-          {family.people.filter(p => p.id !== me).map(p => {
-            const here = home.in?.includes(p.id);
-            return <li key={p.id} className={here ? 'in' : undefined}><Face id={p.id} size={36} /><span>{here ? <><b>{p.name}</b> is in</> : <><b>{p.name}</b>, not yet</>}</span></li>;
-          })}
-        </ul>
-      )}
+      {!link && roster}
     </>
   );
 }

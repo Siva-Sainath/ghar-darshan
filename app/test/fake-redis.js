@@ -33,12 +33,12 @@ export function fakeRedis(clock = () => 0) {
         return Number(kept.get(field));
       }
       if (script === CLAIM) {
-        const [family, meta] = keys, [field] = args;
+        const [family, meta] = keys, [field, mark] = args;
         if (live(family) === undefined) return -1;
         const kept = make(meta, () => new Map()), had = kept.has(field);
-        if (!had) kept.set(field, '1');
+        if (!had) kept.set(field, mark);
         if (ends.has(family)) ends.set(meta, ends.get(family));
-        return had ? 0 : 1;
+        return !had || (mark !== '1' && kept.get(field) === mark) ? 1 : 0;
       }
       if (script === COUNT) {
         const [hour, day] = keys, [perHour, perDay] = args.map(Number);

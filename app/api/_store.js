@@ -36,11 +36,13 @@ end
 for i = 1, 4 do redis.call('EXPIRE', KEYS[i], ARGV[5]) end
 return n`;
 // A seat is a person in the home. The first to claim it gets it: looked at and taken in one go. Seats live beside the
-// home's counts, so they end with the home.
+// home's counts, so they end with the home. ARGV[2] is what the seat is marked with: the fingerprint of the claiming
+// phone's token, so that a phone whose answer was lost can ask again, or '1' for nobody's.
 export const CLAIM = `
 if redis.call('EXISTS', KEYS[1]) == 0 then return -1 end
-local got = redis.call('HSETNX', KEYS[2], ARGV[1], 1)
+local got = redis.call('HSETNX', KEYS[2], ARGV[1], ARGV[2])
 redis.call('PEXPIRE', KEYS[2], redis.call('PTTL', KEYS[1]))
+if got == 0 and ARGV[2] ~= '1' and redis.call('HGET', KEYS[2], ARGV[1]) == ARGV[2] then return 1 end
 return got`;
 // Things are numbered from 1 for ever, so a number stays right after old ones are trimmed away.
 export const SINCE = `
@@ -103,7 +105,7 @@ export const homes = redis => ({
     return await redis('EVAL', COUNT, 2, `said:${home}:${person}:hour`, `said:${home}:${person}:day`, perHour, perDay) === 1;
   },
   // 1 when the seat is now yours, 0 when somebody has it, -1 when the home has expired.
-  claim: (home, person) => redis('EVAL', CLAIM, 2, keys(home)[0], keys(home)[2], `seat:${person}`),
+  claim: (home, person, mark = '1') => redis('EVAL', CLAIM, 2, keys(home)[0], keys(home)[2], `seat:${person}`, mark),
   // Who is in.
   async taken(home) { return (await redis('HKEYS', keys(home)[2])).filter(f => f.startsWith('seat:')).map(f => f.slice(5)); },
   // Every thing after a number, a page at a time, not yet filtered: { next, things }, and `in` when asked who is in.

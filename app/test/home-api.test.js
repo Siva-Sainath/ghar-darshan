@@ -283,7 +283,8 @@ test('the door lists seats and nothing else, and the one who opened the home is 
   const { door, seats } = await opened();
   assert.match(door, /^f\.[a-f0-9]{32}\.[\w-]{22}$/);
   const got = await seats();
-  assert.deepEqual(Object.keys(got).sort(), ['family', 'seats', 'status']);
+  assert.deepEqual(Object.keys(got).sort(), ['family', 'from', 'seats', 'status']);
+  assert.equal(got.from, 'anjali');
   assert.deepEqual(got.seats.filter(x => x.taken).map(x => x.id), ['anjali']);
   assert.ok(got.seats.every(x => Object.keys(x).join() === 'id,taken'));
   const own = { name: 'The Raos', home: 'modern', city: 'Delhi', you: { name: 'Asha', sex: 'f', city: 'Delhi' }, people: [{ id: 'p1', name: 'Meera', is: 'mother', city: 'Delhi' }] };
@@ -376,4 +377,19 @@ test('with no database a door gets 503, like everything else', async () => {
   const { call } = server({});
   const door = doorFor('0'.repeat(32), ENV.HOME_SECRET);
   for (const op of ['seats', 'claim']) assert.deepEqual(await call({ op, door, as: 'dadi' }), { status: 503, error: 'not set up' });
+});
+
+test('a claim whose answer was lost is given again to the same phone, and to no other', async () => {
+  const { door, call, seats } = await opened();
+  const claim = (as, token) => call({ op: 'claim', door, as, ...(token && { token }) });
+  const mine = 'a'.repeat(48), theirs = 'b'.repeat(48);
+  const first = await claim('rohan', mine);
+  assert.equal(first.status, 200);
+  assert.deepEqual(await claim('rohan', mine), first);
+  for (const token of [theirs, undefined, 'short', mine.toUpperCase(), '1']) assert.deepEqual(await claim('rohan', token), { status: 409, error: 'taken' }, String(token));
+  // Seats nobody claimed with a token, the starter's among them, are never handed out again.
+  for (const token of [mine, '1', undefined]) assert.equal((await claim('anjali', token)).status, 409);
+  assert.ok(!JSON.stringify(await seats()).includes(mine));
+  const race = await Promise.all([claim('dadi', mine), claim('dadi', theirs)]);
+  assert.deepEqual(race.map(x => x.status).sort(), [200, 409]);
 });

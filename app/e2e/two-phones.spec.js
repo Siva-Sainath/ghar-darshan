@@ -36,6 +36,8 @@ async function phone(browser, info, handle, screen) {
     const res = await handle(new Request(request.url(), { method: 'POST', headers: await request.allHeaders(), body }));
     const text = await res.text();
     it.answers.push(text);
+    // Done on the server, and the answer lost on the way back.
+    if (it.lose === JSON.parse(body).op) { it.lose = null; return route.abort('connectionreset'); }
     await route.fulfill({ status: res.status, contentType: 'application/json', body: text });
   });
   it.page = await context.newPage();
@@ -418,7 +420,7 @@ test('a new family: one link for the group, each says who they are, and news sti
   await small(a, info, 'f1-invite-small');
   await a.click(/^Copy the family link/);
   const link = (await a.page.evaluate(() => navigator.clipboard.readText())).split('\n')[1];
-  expect(link).toMatch(/\/#join=[\w-]+&door=f\.[a-f0-9]{32}\.[\w-]{22}$/);
+  expect(link).toMatch(/^https?:\/\/[^/]+\/#door=f\.[a-f0-9]{32}\.[\w-]{22}$/);
   const [, home, seal] = link.split('door=')[1].split('.');
 
   // Back another day with nobody else in yet, the quiet day offers to bring them in.
@@ -427,11 +429,26 @@ test('a new family: one link for the group, each says who they are, and news sti
   await a.click(/^Bring Meera in/);
   await expect(roster).toContainText('Meera, not yet');
 
+  // With no connection it says so, and can be tried again. A link that was never made is turned down.
+  b.offline = true;
+  await b.page.goto(link);
+  await expect(b.page.getByRole('alert')).toContainText('Check your connection');
+  b.offline = false;
+  await b.click(/^Try again/);
+  await expect(b.page.getByText('The Raos. Which one are you?')).toBeVisible();
+  const e = await phone(browser, info, handle);
+  await e.page.goto(link.slice(0, -4) + 'AAAA');
+  await expect(e.page.getByRole('alert')).toContainText('That link didn’t work.');
+  await e.context.close();
+  await b.page.close();
+  b.page = await b.context.newPage();
+  b.page.on('pageerror', err => b.errors.push(err.message));
+
   // B and C open the same link and each say who they are.
   const join = async (p, name) => {
     await p.page.goto(link);
     await expect(p.page.getByText('The Raos. Which one are you?')).toBeVisible();
-    expect(p.page.url()).not.toContain('door=');
+    expect(p.page.url()).not.toContain('#');
     await expect(p.page.getByRole('button', { name, exact: true })).toBeVisible();
   };
   await join(b, 'Meera');
@@ -469,6 +486,11 @@ test('a new family: one link for the group, each says who they are, and news sti
   await a.click(/^Close/);
   await expect(a.page.getByText(/(Meera and Suresh have|Meera has|Suresh has) come home\./)).toBeVisible({ timeout: 8000 });
   await shot(a, info, 'f1-come-home');
+  // Her first tap gets through, but the answer is lost: the seat is still hers, on this phone only.
+  d.lose = 'claim';
+  await d.page.getByRole('button', { name: 'Kavya', exact: true }).click();
+  await expect(d.page.getByRole('alert')).toContainText('The home didn’t answer.');
+  await d.page.reload();
   await d.page.getByRole('button', { name: 'Kavya', exact: true }).click();
   await expect(d.page.locator('#prompt')).toBeVisible();
   await expect(a.page.getByText('Kavya has come home.')).toBeVisible({ timeout: 12_000 });

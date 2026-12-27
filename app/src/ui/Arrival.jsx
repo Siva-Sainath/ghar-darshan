@@ -15,9 +15,9 @@ export default function Arrival({ name, onEnter, onNews, onTalk, boardRef, invit
   // A link with a door key: this phone is that person, with no questions about who they are.
   const key = invite && pendingKey(), family = key && familyOf(invite.family, invite.own);
   const keyed = family?.people.find(p => p.id === key.split('.')[1]);
-  // The family's one link: this phone says which person it is. With no shared home here, it is an ordinary invitation.
-  const door = invite && ready !== false && pendingDoor();
-  const leave = () => { forgetKey(); onStay(); };
+  // The family's one link: this phone says which person it is.
+  const [door, setDoor] = useState(pendingDoor);
+  const leave = () => { forgetKey(); setDoor(null); onStay(); };
   function comeHome() {
     joinHome(invite, key);
     onStay();
@@ -28,7 +28,7 @@ export default function Arrival({ name, onEnter, onNews, onTalk, boardRef, invit
       <div className="board" ref={boardRef}>
         <h1 id="arrival-title">Ghar Darshan</h1>
         {door ? (
-          ready && <WhoAreYou invite={invite} door={door} onIn={() => { onStay(); onEnter(); }} onLeave={leave} />
+          <WhoAreYou door={door} onIn={() => { setDoor(null); onStay(); onEnter(); }} onLeave={leave} />
         ) : invite ? (
           <>
             <p className="lead">{keyed ? `${keyed.name}, your family is waiting. ${family.name}.` : own ? `${me?.name ?? 'You'}, your family is here. ${own.name}.` : 'Your family has called you home.'}</p>
@@ -55,7 +55,7 @@ export default function Arrival({ name, onEnter, onNews, onTalk, boardRef, invit
           </>
         )}
         {!share && !door && <p className="note">{keyed ? 'What you share with everyone travels to the others. Nobody sees news about themselves.' : own ? 'What you choose is kept on this device.' : 'Meet the Raichands, a pretend family with sample stories. Their house is full of secrets. What you choose is kept on this device.'}</p>}
-        {!own && !share && <p className="fineprint">The Raichand names are a fan tribute to Kabhi Khushi Kabhie Gham. Not connected with the film or its makers.</p>}
+        {!own && !share && !door && <p className="fineprint">The Raichand names are a fan tribute to Kabhi Khushi Kabhie Gham. Not connected with the film or its makers.</p>}
       </div>
     </section>
   );
