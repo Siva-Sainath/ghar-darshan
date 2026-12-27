@@ -3,6 +3,7 @@
 // Only this device's own settings move; nothing is sent to anyone.
 import { HOMES } from '../iso/homes.js';
 import { TONGUES } from './tongues.js';
+import families from '../data/families.json' with { type: 'json' };
 
 // What people call each kind of home. A new style in iso/homes.js can bring its own `words`.
 const CALLED = {
@@ -11,7 +12,13 @@ const CALLED = {
 };
 const namesOf = id => [...new Set([HOMES[id].label.toLowerCase(), ...(CALLED[id] ?? []), ...(HOMES[id].words ?? [])])];
 
+const FAMILIES = Object.fromEntries(families.families.map(f => [f.id, f.name]));
+const COLOURS = ['blue', 'maroon', 'green', 'mustard'];
+
 const FIXED = {
+  'wear:blue': 'wear blue', 'wear:maroon': 'wear maroon', 'wear:green': 'wear green', 'wear:mustard': 'wear mustard', 'wear:usual': 'my usual colours',
+  'avatar:next': 'give me another look or avatar', 'avatar:own': 'my usual look again',
+  'listen:on': 'keep listening without tapping, hands-free', 'listen:off': 'stop listening',
   'home:next': 'show another style of home', 'home:own': 'the family’s own home again', 'words:bigger': 'bigger words', 'words:smaller': 'smaller words',
   'colours:strong': 'stronger colours', 'colours:soft': 'usual colours', 'sound:off': 'sound off', 'sound:on': 'sound on', 'pace:slow': 'speak slowly', 'pace:normal': 'speak at the usual speed',
   'motion:still': 'stop things moving', 'motion:on': 'let things move', 'buttons:big': 'four big buttons', 'buttons:usual': 'the usual buttons', 'undo:last': 'put the last change back',
@@ -19,6 +26,7 @@ const FIXED = {
 export const MEANINGS = {
   ...Object.fromEntries(Object.keys(HOMES).map(id => [`home:${id}`, `make the house a ${HOMES[id].label}`])),
   ...Object.fromEntries(Object.entries(TONGUES).map(([id, t]) => [`tongue:${id}`, `tell the news in ${t.name}`])),
+  ...Object.fromEntries(Object.entries(FAMILIES).map(([id, name]) => [`family:${id}`, `step into another demo family, ${name}`])),
   ...FIXED,
 };
 export const CHANGES = Object.keys(MEANINGS);
@@ -36,7 +44,15 @@ const home = id => [
 ];
 const LANGUAGE = () => Object.entries(TONGUES).map(([id, t]) => [id, any([t.name.toLowerCase(), t.own])]);
 
+const WEAR = '(?:(?:wear|put on)(?: a| the| my)?|(?:make|change|turn)(?: my)? (?:clothes|shirt|kurta|dress|outfit)(?: to| into)?)';
 const PLAIN = [
+  ...COLOURS.map(c => [`wear:${c}`, new RegExp(`^${WEAR} ${c}(?: (?:one|clothes|shirt|kurta|dress|colou?r))?$`)]),
+  ...Object.entries(FAMILIES).map(([id, name]) => [`family:${id}`, new RegExp(`^(?:(?:show|switch|change|go|take)(?: me| us)?(?: over)?(?: to| into)? )(?:the )?${name.toLowerCase().replace(/^the /, '').replace(/s$/, 's?')}(?: family| house| home)?$`)]),
+  ['wear:usual', /^(wear )?(my )?(usual|own) (colou?rs|clothes)$/],
+  ['avatar:next', /^((change|switch)( my)? (avatar|character|look)|(give me |show me )?(another|a different|new) (avatar|look|character))$/],
+  ['avatar:own', /^((my|the) (usual|own) (avatar|look)( again)?|be myself( again)?)$/],
+  ['listen:on', /^((keep|stay) listening|(turn on )?hands[ -]?free( mode)?( on)?|listen to me)$/],
+  ['listen:off', /^(stop listening|hands[ -]?free( mode)? off|turn off hands[ -]?free)$/],
   ['undo:last', /^(undo( that| it)?|(change|put|turn) (it|that) back)$/],
   ['home:own', /^((go|change|switch) back to |show (me )?|give me )?(my|our|the) (own|old|original|usual) (house|home)( back)?$/],
   ['home:next', /^((show|try|give)( me)? (another|a different|the next)( kind of| style of)? (house|home|style)|(change|switch)( the| my| our)? (house|home)( style)?|(next|another|different) (house|home|style)( style)?)$/],
@@ -68,7 +84,8 @@ export function changeIn(words) {
 const SIZES = ['the usual size', 'bigger', 'as big as they go'];
 
 // What moves, given how things are now. `now` holds the device's settings; `own` is the family's own kind of home.
-// Gives { say, patch?, pref?, easy?, house? }: patch for the device, pref for this person, house when it shows in the rooms.
+// `look` is this person's chosen sprite and colour, `avatars` the sprites there are.
+// Gives { say, patch?, pref?, easy?, house?, family?, listen?, look? }: patch for the device, pref for this person, house when it shows in the rooms.
 export function changeTo(change, now) {
   const [kind, value] = String(change).split(':');
   const at = now.style ?? now.own;
@@ -79,6 +96,18 @@ export function changeTo(change, now) {
     if (id === at) return { say: `This already is the ${HOMES[id].label.toLowerCase()}.`, house: true };
     return { say: `Here’s the ${HOMES[id].label.toLowerCase()}.`, patch: { style: id === now.own ? null : id }, house: true };
   }
+  if (kind === 'family') {
+    if (!FAMILIES[value]) return { say: 'I don’t know that family.' };
+    return value === now.family ? { say: `You’re with ${FAMILIES[value]} already.` } : { say: `Here are ${FAMILIES[value]}.`, family: value, house: true };
+  }
+  if (kind === 'wear' || kind === 'avatar') {
+    const parts = (now.look ?? '').split('~').filter(Boolean), colour = parts.find(p => COLOURS.includes(p)), sprite = parts.find(p => !COLOURS.includes(p));
+    const sprites = [undefined, ...(now.avatars ?? [])];
+    const as = kind === 'wear' ? sprite : value === 'own' ? undefined : sprites[(sprites.indexOf(sprite) + 1) % sprites.length];
+    const tint = kind === 'wear' ? (value === 'usual' ? undefined : value) : colour;
+    return { say: kind === 'wear' ? (tint ? `You’re in ${tint} now.` : 'Back to your usual colours.') : 'Here’s your new look.', look: [as, tint].filter(Boolean).join('~') || null, house: true };
+  }
+  if (kind === 'listen') return { say: value === 'on' ? 'I’m listening. Say “stop listening” when you’re done.' : 'All right. Tap Speak when you want me.', listen: value === 'on' };
   if (kind === 'words') {
     const big = Math.max(0, Math.min(2, now.big + (value === 'bigger' ? 1 : -1)));
     return big === now.big ? { say: `The words are already ${SIZES[big]}.` } : { say: `The words are ${SIZES[big]} now.`, patch: { big } };

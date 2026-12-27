@@ -85,6 +85,21 @@ export const JOURNEYS = [
       await t.ask('make it a village house'); await t.sees('Here’s the village house'); t.check(await style() === 'village', 'the house did not change'); await t.shot('village house');
       await t.click('Undo'); await t.sees('Put back the way it was'); t.check(await style() === null, 'undo did not put the house back');
       await t.ask('make the words bigger'); await t.sees('The words are bigger now'); await t.shot('bigger words');
+      await t.ask('wear green'); await t.sees('You’re in green now'); await t.shot('in green');
+      await t.ask('show me the Menons'); await t.sees('Here are The Menons'); await t.shot('menons');
+      await t.click('Undo'); await t.sees('Put back the way it was');
+    },
+  },
+  {
+    id: 'hands-free', feature: 'Keep listening without tapping Speak', products: [],
+    async run(t) {
+      await t.page.route('**/api/hear', r => r.fulfill({ json: { text: 'Stop listening.', tongue: 'en' } }));
+      await t.comeHome();
+      await t.ask('keep listening'); await t.sees('I’m listening');
+      // The mic opens again by itself. Nobody taps Speak.
+      await t.page.getByRole('button', { name: /^Stop$/ }).waitFor({ timeout: 8000 }); await t.shot('listening by itself');
+      await t.click(/^Stop$/); await t.sees('Tap Speak when you want me'); await t.page.waitForTimeout(2000);
+      t.check(await t.page.getByRole('button', { name: /^Speak$/ }).count() > 0, 'the mic opened again after stop listening');
     },
   },
   {

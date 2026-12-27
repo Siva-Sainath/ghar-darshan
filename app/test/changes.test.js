@@ -14,6 +14,8 @@ test('a change asked for in so many words is understood on the device', () => {
     ['house in the hills', 'home:hills'], ['try the chawl', 'home:chawl'], ['show me another home', 'home:next'], ['change the house', 'home:next'], ['give me my own house back', 'home:own'],
     ['Can you make the words bigger?', 'words:bigger'], ['smaller letters', 'words:smaller'], ['mute', 'sound:off'], ['turn the sound on', 'sound:on'], ['speak slowly', 'pace:slow'],
     ['stop the animations', 'motion:still'], ['big buttons', 'buttons:big'], ['speak in Telugu', 'tongue:te'], ['talk to me in Tamil from now on', 'tongue:ta'], ['tell me the news in Hindi', 'tongue:hi'], ['change it back', 'undo:last'],
+    ['wear blue', 'wear:blue'], ['change my kurta to maroon', 'wear:maroon'], ['another avatar', 'avatar:next'], ['show me the Menons', 'family:menon'], ['switch to the Sarafs family', 'family:saraf'],
+    ['keep listening', 'listen:on'], ['stop listening', 'listen:off'],
   ]) assert.equal(changeIn(words), change, words);
 });
 
@@ -31,6 +33,10 @@ test('the change is worked out from how things are now', () => {
   assert.deepEqual(changeTo('words:bigger', now).patch, { big: 1 });
   assert.equal(changeTo('words:smaller', now).patch, undefined);
   assert.deepEqual(changeTo('tongue:ta', now).pref, { tongue: 'ta' });
+  assert.equal(changeTo('wear:green', { ...now, look: 'zoya~blue' }).look, 'zoya~green');
+  assert.equal(changeTo('avatar:own', { ...now, look: 'zoya~blue' }).look, 'blue');
+  assert.equal(changeTo('avatar:next', { ...now, look: 'blue', avatars: ['zoya'] }).look, 'zoya~blue');
+  assert.equal(changeTo('family:menon', { ...now, family: 'raichand' }).family, 'menon');
   for (const change of CHANGES.filter(c => c !== 'undo:last')) assert.notEqual(changeTo(change, now).say, 'I can’t change that.', change);
 });
 

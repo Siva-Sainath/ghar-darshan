@@ -95,7 +95,7 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
     // Only the Raichands have one. Anyone else gets their own news.
     case 'bigshow': return family === 'raichand' ? { say: 'Here’s the big show.', open: 'tv', params: { big: true } } : { say: 'Putting on the TV.', open: 'tv' };
     case 'calls': return family === 'raichand' ? { say: 'Somebody is ringing.', open: 'poo' } : { say: 'Here’s everyone.', open: 'everyone' };
-    case 'help': return { say: 'Try “go to the kitchen”, “what’s the news”, “call Dadi”, “make it a village house”, “play a prank on Rohan” or “give me a hint”. Any Indian language works.' };
+    case 'help': return { say: 'Try “go to the kitchen”, “what’s the news”, “call Dadi”, “make it a village house”, “keep listening”, “play a prank on Rohan” or “give me a hint”. Any Indian language works.' };
     case 'hint': {
       const all = secretsFor(family, viewer), left = all.filter(e => !found.includes(e.id));
       if (!all.length) return { say: 'This home has no secrets yet. You can still play a prank.', open: 'prank' };

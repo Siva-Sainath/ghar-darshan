@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { decide, shortcut } from './core/decide.js';
 import { changeTo } from './core/changes.js';
+import { AVATARS } from './art/people.js';
 import { tasksIn } from './core/tasks.js';
 import { allMemories } from './core/memories.js';
 import { askAction, homeFor } from './voice/ask.js';
@@ -224,7 +225,7 @@ export default function App() {
   // Voice first: what you said out loud is answered out loud, unless what opens has a voice of its own.
   function answerAloud(text, tongue) {
     talk.current?.abort(); talk.current = new AbortController();
-    voice.say({ text, role: 'tara', tongue: tongue === 'en' ? undefined : tongue }, talk.current.signal);
+    spoken.current = voice.say({ text, role: 'tara', tongue: tongue === 'en' ? undefined : tongue }, talk.current.signal);
   }
   function carryOut(out, words, how = {}) {
     const quoted = how.quoted ?? words;
@@ -282,20 +283,35 @@ export default function App() {
   const undone = useRef(null);
   function changeHome(out, words, how) {
     const s = get(), me = s.viewer, needs = needsOf(s), back = out.change === 'undo:last';
-    const made = back ? { say: undone.current ? 'Put back the way it was.' : 'There’s nothing to put back.', house: undone.current?.house } : changeTo(out.change, { style: s.style, own: familyNow().home, big: s.big });
-    if (back && undone.current) { set(undone.current.was); undone.current = null; }
-    else if (made.patch || made.pref || made.easy !== undefined) {
-      undone.current = { house: made.house, was: { style: s.style, big: s.big, contrast: s.contrast, muted: s.muted, still: s.still, prefs: s.prefs, needs: s.needs, way: s.way } };
+    const made = back ? { say: undone.current ? 'Put back the way it was.' : 'There’s nothing to put back.', house: undone.current?.house } : changeTo(out.change, { style: s.style, own: familyNow().home, big: s.big, family: s.family, look: s.look[me], avatars: AVATARS });
+    if (back && undone.current) {
+      if (undone.current.family) moveTo(undone.current.family); else set(undone.current.was);
+      undone.current = null;
+    } else if (made.family) {
+      undone.current = { house: true, family: s.family };
+      moveTo(made.family);
+    } else if (made.listen !== undefined) setHandsFree(made.listen);
+    else if (made.patch || made.pref || made.easy !== undefined || made.look !== undefined) {
+      undone.current = { house: made.house, was: { style: s.style, big: s.big, contrast: s.contrast, muted: s.muted, still: s.still, prefs: s.prefs, needs: s.needs, way: s.way, look: s.look } };
       if (made.patch) set(made.patch);
       if (made.pref) set({ prefs: { ...s.prefs, [me]: { ...s.prefs[me], ...made.pref } } });
       if (made.easy !== undefined) applyNeeds({ ...needs, easy: made.easy });
+      if (made.look !== undefined) set({ look: { ...s.look, [me]: made.look } });
     }
     // The house is behind whatever is open, so close that first.
-    if (made.house && card) goHome();
+    if (made.house && (card || made.family)) goHome();
     const reply = (how.tongue && how.tongue !== 'en' && how.reply) || made.say;
     say(`Heard: “${tidy(how.quoted ?? words)}”. ${reply}`, undone.current && { label: 'Undo', run: () => changeHome({ change: 'undo:last' }, 'undo', {}) });
     if (how.spoken) answerAloud(reply, how.reply ? how.tongue : 'en');
   }
+  // Another family, without being welcomed all over again.
+  function moveTo(id) {
+    chooseFamily(id);
+    set({ greeted: [...new Set([...get().greeted, get().viewer])] });
+  }
+  // Hands-free: once an answer has been said, the mic opens again by itself, until you stop it or stop talking.
+  const [handsFree, setHandsFree] = useState(false);
+  const spoken = useRef(null);
   // Words said inside a card are handled exactly like words said to the bar.
   const hear = words => act(words);
 
@@ -313,7 +329,13 @@ export default function App() {
     stopListening.current = listen({
       onInterim: setHeard,
       onWords: (words, heard) => { voice.release(); act(words, heard); },
-      onFail: why => { voice.release(); setVoiceState('error'); say(HEARING[why] ?? HEARING.mic); inputRef.current?.focus(); },
+      onFail: why => {
+        voice.release(); setVoiceState('error');
+        // Nothing more to say ends hands-free, so the mic is never left opening on an empty room.
+        setHandsFree(false);
+        if (handsFree && why === 'silent') return say('I’ll stop listening now. Tap Speak when you want me.');
+        say(HEARING[why] ?? HEARING.mic); inputRef.current?.focus();
+      },
       onLevel: () => {},
     });
   }
@@ -371,6 +393,15 @@ export default function App() {
     if (room === 'living') offer();
   }
 
+  const reopen = useRef(null);
+  reopen.current = mic;
+  useEffect(() => {
+    // Not over the news, the radio or a call: it would only hear them.
+    if (!handsFree || !['success', 'error'].includes(voiceState) || ['tv', 'radio', 'see', 'poo', 'person', 'cook'].includes(card?.name)) return;
+    let live = true, t = 0;
+    Promise.resolve(spoken.current).catch(() => {}).then(() => { if (live) t = setTimeout(() => reopen.current(), 700); });
+    return () => { live = false; clearTimeout(t); };
+  }, [handsFree, voiceState, card]);
   useEffect(() => () => { stopListening.current?.cancel(); voice.release(); }, []);
   useEffect(() => { document.documentElement.toggleAttribute('data-one', Boolean(needs.oneThing)); document.documentElement.toggleAttribute('data-talk', Boolean(needs.voiceOnly)); }, [needs.oneThing, needs.voiceOnly]);
   useEffect(() => {
