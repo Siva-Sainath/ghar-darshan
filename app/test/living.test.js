@@ -34,12 +34,12 @@ test('who is at home is told only to members who ask, and only known rooms are b
   assert.ok(!JSON.stringify([...redis.data]).includes('last'));
 });
 
-test('a room is believed for 20 seconds, and presence never makes a home last longer', async () => {
+test('a room is believed for 45 seconds, and presence never makes a home last longer', async () => {
   const { ask, wait, ends, redis, id } = await home();
   const till = ends();
   await ask('dadi', { room: 'chai' });
   assert.equal(ends(), till);
-  wait(19_000);
+  wait(44_000);
   assert.deepEqual((await ask('rahul', { room: 'living' })).here, { dadi: 'chai' });
   wait(2_000);
   assert.equal((await ask('rahul')).here, undefined);
