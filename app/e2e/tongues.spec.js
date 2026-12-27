@@ -1,6 +1,7 @@
 // The big show in another language: a Hindi viewer from door to ending, switching in the middle, a language that is
 // not ready, and lists and captions that leave the buttons where they are. No Sarvam: Hindi stands in as the second
 // language (some of its recordings are still to be made, and those lines are read in silence).
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import hindi from '../src/data/special.hi.json' with { type: 'json' };
@@ -101,13 +102,13 @@ test('the first evening is in Hindi, through their turn to the ending', async ({
   await expect(page.locator('.cold-words')).toHaveText(line('cold', 1));
 });
 
-test('the longest Hindi lines in the largest text leave every button on the screen', async ({ page }, info) => {
+test('the longest lines of every language, in the largest text, leave every button on the screen', async ({ page }, info) => {
   await inHindi(page, { big: 2 });
   await button(page, /Watch tonight|Come in/).click();
   await dot(page, 'CASE FILE').click();
   await expect(words(page)).toContainText(line('case', 1), { timeout: 15_000 });
   const sizes = info.project.name === 'phone' ? [[390, 844], [360, 640]] : [[1366, 768]];
-  const all = Object.entries(hindi).filter(([id]) => id !== 'cold').flatMap(([, lines]) => lines.map(l => l.text));
+  const all = ['hi', 'ta', 'te', 'bn', 'mr'].flatMap(t => Object.entries(JSON.parse(readFileSync(`src/data/special.${t}.json`))).filter(([id]) => id !== 'cold').flatMap(([, lines]) => lines.map(l => l.text)));
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(500);
