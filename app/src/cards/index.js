@@ -28,6 +28,7 @@ import Remind from './Remind.jsx';
 import { createElement, lazy, Suspense } from 'react';
 import { compose } from '../core/together.js';
 import { jarsFor } from '../core/cooking.js';
+import Avatars from '../ui/Avatars.jsx';
 import { nameOf, familyNow } from '../state/store.js';
 
 // The paper is fetched when it is first asked for, so the home opens no slower for it.
@@ -63,5 +64,6 @@ export const CARDS = {
   notes: { title: 'Left for you', Body: Notes },
   easy: { title: 'Settings', line: 'Change anything. Or just tell me.', Body: Settings },
   poo: { title: 'Family calls', Body: PooCall },
+  look: { title: 'How I look', small: true, Body: Avatars },
   who: { title: 'Who is holding this?', line: 'Each person sees news about the others.', Body: Who },
 };

@@ -4,7 +4,7 @@ import { skyOver } from './sky.js';
 import { HOMES } from './homes.js';
 import { ROOMS, LABELS, ROOM_NAMES, WALK } from './rooms.js';
 import { around } from './around.js';
-import { person, tallness } from '../art/people.js';
+import { inRoom, person, tallness, ROOM_SCALE } from '../art/people.js';
 import { remaster } from '../art/remaster.js';
 
 const mod = (v, m) => ((v % m) + m) % m, SIDE = 7.9, UP = 3.42; // the room's side and height with its roof edge, in metres
@@ -108,9 +108,12 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
   const toCss = (x, y, w, h) => ({ x: x * S - limit() + pan, y: y * S, w: w * S, h: h * S });
   // Where each movable thing is on the screen, and how far one metre along the floor goes from there.
   const pieces = () => onPieces((K.pieces ?? []).map(p => { const [x, y] = b.at(...p.at), v = b.view; return { ...p, ...toCss(x, y, 0, 0), ex: [v.a * S, v.b * S], ey: [v.c * S, v.d * S] }; }));
+  // Nobody sits like a statue: every so often each one does something for a couple of seconds, each on their own clock.
+  const MOODS = ['wave', 'speak', 'laugh', 'think', 'clap'], hello = new Map();
+  const mood = (p, t) => { if (still || framed || p.pose && p.pose !== 'sit' && p.pose !== 'stand') return null; if ((hello.get(p.member) ?? 0) > performance.now()) return 'wave'; const seed = (p.x * 7 + p.y * 13) % 11, every = 11 + seed % 5, at = t + seed * 1.7; return !p.you && at % every < 2.2 ? MOODS[(Math.floor(at / every) + Math.floor(seed)) % MOODS.length] : null; };
   const pups = () => (now.dogs && !framed ? PUPS.filter(d => d.at[now.room]).map(d => ({ ...d, x: d.at[now.room][0], y: d.at[now.room][1] })) : []);
   function tell() { if (!b || zoomed || framed) return onSpots([]); pieces(); const found = Object.entries(boxes(b)).filter(([, q]) => q[2] - q[0] > 2), list = (glints = found.filter(([id]) => !id.startsWith('door-')).map(([, q]) => [Math.round(q[0] * .3 + q[2] * .7), Math.round(q[1] * .75 + q[3] * .25)]), found).map(([id, [x0, y0, x1, y1]]) => { const door = id.startsWith('door-'), m = now.memories?.find(q => q.id === id); return { id, kind: door ? 'door' : 'thing', label: door ? `Go to ${ROOM_NAMES[id.slice(5)]}` : m ? `${m.title}, ${m.year}` : LABELS[id] ?? (id.startsWith('m-new') ? 'Add a memory' : id), ...toCss(x0, y0, x1 - x0 + 1, y1 - y0 + 1) }; });
-    for (const p of cast) { const [x, y] = b.at(p.x, p.y, p.z ?? 0); const tall = tallness(p.id, p.pose) * 2; list.push({ id: p.member ?? p.id, you: p.you, kind: 'person', here: p.here, label: p.label ?? p.name ?? p.id, ...toCss(x - 24, y - tall, 48, tall + 2) }); } if (K.dog && (K.dog.big || now.room === 'living')) { const [x, y] = b.at(K.dog.x, K.dog.y, 0); list.push({ id: 'moti', kind: 'thing', label: LABELS.moti, ...toCss(x - 30, y - (K.dog.big ? 72 : 44), 60, K.dog.big ? 76 : 48) }); }
+    for (const p of cast) { const [x, y] = b.at(p.x, p.y, p.z ?? 0); const tall = Math.round(tallness(p.id, p.pose) * 2 * ROOM_SCALE); list.push({ id: p.member ?? p.id, you: p.you, kind: 'person', here: p.here, label: p.label ?? p.name ?? p.id, ...toCss(x - 24, y - tall, 48, tall + 2) }); } if (K.dog && (K.dog.big || now.room === 'living')) { const [x, y] = b.at(K.dog.x, K.dog.y, 0); list.push({ id: 'moti', kind: 'thing', label: LABELS.moti, ...toCss(x - 30, y - (K.dog.big ? 72 : 44), 60, K.dog.big ? 76 : 48) }); }
     for (const d of pups()) { const [x, y] = b.at(d.x, d.y, 0); list.push({ id: d.id, kind: 'thing', label: d.label, ...toCss(x - 30, y - (d.big ? 72 : 44), 60, d.big ? 76 : 48) }); } onSpots(list); }
 
   // A person in the room: hidden behind what stands in front, and lit by the same lamps.
@@ -139,8 +142,8 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
     g.drawImage(base, 0, 0);
     if (tvPix.length) { const src = now.tv && now.tv.width ? now.tv.getContext('2d').getImageData(0, 0, now.tv.width, now.tv.height) : null, im = (screen ??= base.getContext('2d').getImageData(...tvBox)), o = im.data; for (const [x, y, u, v] of tvPix) { const k = ((y - tvBox[1]) * tvBox[2] + x - tvBox[0]) * 4; if (src) { const q = (Math.min(src.height - 1, Math.floor((1 - v) * src.height)) * src.width + Math.min(src.width - 1, Math.floor(u * src.width))) * 4; o[k] = src.data[q]; o[k + 1] = src.data[q + 1]; o[k + 2] = src.data[q + 2]; } else { const c = rgb(ident(u, v, still ? 6 : t)); o[k] = c[0]; o[k + 1] = c[1]; o[k + 2] = c[2]; } } g.putImageData(im, tvBox[0], tvBox[1]); }
     const sw = K.live.find(l => l.swing)?.swing, list = [];
-    for (const p of cast) { const walk = p.here ? stepping(p) : null; if (p.swing && !walk) continue; const q = walk ?? p, c = person(p.id, walk ? 'up' : p.dir ?? 'down', !still && !walk && Math.sin(t * .9 + p.x * 9) > .965 ? 2 : 0, walk ? 'stand' : p.pose ?? 'stand'); list.push({ k: b.near(q.x, q.y, q.z ?? 0), f: () => { if (!q.z) shadow(g, q.x, q.y); blit(g, c, q.x, q.y, (q.z ?? 0) + (walk?.bob ?? 0), q.z ? .5 : .1); } }); }
-    if (sw) { const p = cast.find(q => q.swing && !walks.has(q.member)); list.push({ k: b.near(sw.X, sw.Y + 1, 0), f: () => { const dx = swing(g, sw, t); if (p) blit(g, person(p.id, 'down', 0, 'sit'), p.x + dx, p.y, p.z, 1.1); } }); }
+    for (const p of cast) { const walk = p.here ? stepping(p) : null; if (p.swing && !walk) continue; const q = walk ?? p, seated = (p.pose ?? 'stand') === 'sit', m = walk ? null : mood(p, t), dir = walk ? 'up' : m ? 'down' : p.dir ?? 'down', frame = m ? Math.floor(t * 4) % 2 : !still && !walk && Math.sin(t * .9 + p.x * 9) > .965 ? 2 : 0, c = (framed ? person : inRoom)(p.id, dir, frame, walk ? 'stand' : m ? (seated ? `sit-${m}` : m) : p.pose ?? 'stand'), breath = still || framed || walk ? 0 : Math.sin(t * 2.1 + p.x * 5 + p.y) > .35 ? .035 : 0, hop = m === 'laugh' && !seated && frame ? .05 : 0; list.push({ k: b.near(q.x, q.y, q.z ?? 0), f: () => { if (!q.z) shadow(g, q.x, q.y, 20); blit(g, c, q.x, q.y, (q.z ?? 0) + (walk?.bob ?? 0) + breath + hop, q.z ? .5 : .1); } }); }
+    if (sw) { const p = cast.find(q => q.swing && !walks.has(q.member)); list.push({ k: b.near(sw.X, sw.Y + 1, 0), f: () => { const dx = swing(g, sw, t); if (p) blit(g, (framed ? person : inRoom)(p.id, 'down', 0, 'sit'), p.x + dx, p.y, p.z, 1.1); } }); }
     if (K.dog && (K.dog.big || now.room === 'living')) list.push({ k: b.near(K.dog.x, K.dog.y, 0), f: () => { shadow(g, K.dog.x, K.dog.y, 26); blit(g, moti(still ? 0 : Math.floor(t * 4) % 2, K.dog.big), K.dog.x, K.dog.y); } }); if (K.cat) list.push({ k: b.near(K.cat.x, K.cat.y, K.cat.z), f: () => blit(g, cat(!still && Math.sin(t) > .8 ? 1 : 0), K.cat.x, K.cat.y, K.cat.z, .3) });
     for (const d of pups()) list.push({ k: b.near(d.x, d.y, 0), f: () => { shadow(g, d.x, d.y, d.big ? 26 : 20); blit(g, moti(still ? 0 : Math.floor(t * 3 + d.x) % 2, d.big, d.coat), d.x, d.y); } });
     list.sort((a, c) => a.k - c.k).forEach(q => q.f());
@@ -153,7 +156,7 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
     if (!still && glints.length) { const n = Math.floor(t / 2.6), u = t / 2.6 - n, [x, y] = glints[Math.floor(noise(n, 7) * glints.length)], r = Math.sin(Math.min(1, u * 2.4) * Math.PI) * 9; if (r > .5) { g.fillStyle = '#fff3c4'; g.fillRect(x - Math.round(r), y, Math.round(r) * 2 + 1, 1); g.fillRect(x, y - Math.round(r), 1, Math.round(r) * 2 + 1); g.fillRect(x - 2, y - 2, 5, 5); } }
     // Dust in the lamplight indoors, fireflies outside.
     if (!still) for (let i = 0; i < 16; i++) { const o = K.outside, u = mod(t * (o ? .03 : .016) + noise(i, 2), 1), [x, y] = b.at(.6 + noise(i, 3) * 6.4, .6 + noise(i, 4) * 6.4, .4 + u * 2.1), a = Math.sin(u * Math.PI) * (o ? .5 + .5 * Math.sin(t * 3 + i * 2) : .4); g.fillStyle = `rgba(255,${o ? 232 : 214},${o ? 120 : 160},${Math.max(0, a).toFixed(2)})`; g.fillRect(Math.round(x + Math.sin(t * .6 + i) * 9), Math.round(y), 2, 2); }
-    const me = cast.find(p => p.you); if (me) { const [x, y] = b.at(me.x, me.y, me.z ?? 0).map(Math.round), by = y - tallness(me.id, me.pose) * 2 - 18 + (still ? 0 : Math.round(Math.sin(t * 3) * 2)); g.fillStyle = '#3b2418'; for (let i = 0; i < 11; i++) g.fillRect(x - 10 + i, by - 2 + i, 21 - 2 * i, 1); g.fillStyle = '#ffc648'; for (let i = 0; i < 8; i++) g.fillRect(x - 7 + i, by + i, 15 - 2 * i, 1); }
+    const me = cast.find(p => p.you); if (me) { const [x, y] = b.at(me.x, me.y, me.z ?? 0).map(Math.round), by = y - Math.round(tallness(me.id, me.pose) * 2 * ROOM_SCALE) - 18 + (still ? 0 : Math.round(Math.sin(t * 3) * 2)); g.fillStyle = '#3b2418'; for (let i = 0; i < 11; i++) g.fillRect(x - 10 + i, by - 2 + i, 21 - 2 * i, 1); g.fillStyle = '#ffc648'; for (let i = 0; i < 8; i++) g.fillRect(x - 7 + i, by + i, 15 - 2 * i, 1); }
   }
   // Ten frames a second is enough for steam and lamps. The loop stops altogether while there is nothing to draw: a still
   // house with nothing changed, or a house with something covering it. A browser asked for every frame stays busy even
@@ -178,6 +181,7 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
       if (moved && !still) { const old = cv(W, H); old.getContext('2d').drawImage(canvas, 0, 0); slide = { old, t0: performance.now(), dir: (WALK.indexOf(next.room) - WALK.indexOf(now.room) + WALK.length) % WALK.length <= WALK.length / 2 ? 1 : -1 }; } now = next; unpainted = true; if (moved) fresh = true; if (redraw) build(); else if (recast) { const before = new Set(cast.map(p => p.member)); seat(); arriving(before); tell(); } if (still && rebuilt) { paint(ctx, 0); unpainted = false; } else wake(); if (moved) onRoom(now.room); },
     rest(on) { resting = on; if (!on) { unpainted = true; wake(); } },
     // Slide a wide room so that a point now at `x` on the screen comes to the middle.
+    greet(id) { if (!still) hello.set(id, performance.now() + 1800); },
     look(x) { if (b && !zoomed) { setPan(pan + (canvas.parentElement.clientWidth || innerWidth) / 2 - x); tell(); } },
     hover(id) { hot = id; if (still && base) paint(ctx, 0); },
     // Into the television, until it is all there is; the page then shows the picture itself.

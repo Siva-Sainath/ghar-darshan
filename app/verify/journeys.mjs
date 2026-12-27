@@ -113,6 +113,25 @@ export const JOURNEYS = [
     },
   },
   {
+    id: 'mic-iphone', feature: 'A phone that records MP4 is sent to Sarvam as WAV', products: [],
+    async run(t) {
+      await t.page.addInitScript(() => { const Real = window.MediaRecorder; window.MediaRecorder = class extends Real { constructor(stream) { super(stream, { mimeType: 'audio/mp4' }); } }; });
+      let sent;
+      await t.page.route('**/api/hear', r => { sent = r.request().headers()['content-type']; return r.fulfill({ json: { text: 'Go to the kitchen.', tongue: 'en' } }); });
+      await t.comeHome();
+      await t.click(/^Speak$/); await t.page.waitForTimeout(1500); await t.click(/^Stop$/);
+      await t.sees('Kitchen. Look in the jars'); t.check(sent === 'audio/wav', `the recording went as ${sent}`); await t.shot('heard from mp4');
+    },
+  },
+  {
+    id: 'mic-blocked', feature: 'A blocked mic says how to allow it', products: [],
+    async run(t) {
+      await t.page.addInitScript(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError')); });
+      await t.comeHome();
+      await t.click(/^Speak$/); await t.sees('The mic is blocked for this site'); await t.shot('mic blocked');
+    },
+  },
+  {
     id: 'many-things', feature: 'Several things asked in one breath, with a named prank and a named day', products: [],
     async run(t) {
       await t.comeHome();
