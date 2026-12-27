@@ -314,12 +314,12 @@ function live(g, s) {
   const asking = Boolean(b.talking) && !talking;
   if (b.by === 'tara') {
     const r = s.wide ? Math.min(high * .17, 100 * px) : Math.min(w * .16, 74 * px);
-    window_(g, w - r * 1.35, top + r * (s.wide ? 1.2 : 1.15) + (s.wide ? 0 : size * 2), r, t, asking, s.still);
+    window_(g, w - r * 1.35, top + r * (s.wide ? 1.2 : 1.05), r, t, asking, s.still);
   }
   const sample = sampleTag(g, w - 10 * px, floor - 10 * px, 13 * px, true);
   if (b.stamp) {
     const sz = s.wide ? 58 * px : Math.min(w * .085, 56 * px);
-    stamp(g, b.stamp.words, s.wide ? w * .66 : w * .58, top + high * (s.wide ? .34 : .3), sz, stampNow(s, b.stamp.after));
+    stamp(g, b.stamp.words, s.wide ? w * .66 : w * .58, top + high * (s.wide ? .34 : .37), sz, stampNow(s, b.stamp.after));
   }
   return { person: { x: rx - 34 * unit, y: floor - tall, w: 68 * unit, h: tall }, sample };
 }
