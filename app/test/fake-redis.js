@@ -82,7 +82,7 @@ export function fakeRedis(clock = () => 0) {
         return n;
       }
       if (script === SINCE) {
-        const [family, log, meta, hereKey, waveKey, today, yesterday] = keys, [after, budget] = args.map(Number), [, , person, who, room, now, have, day, before] = args;
+        const [family, log, meta, hereKey, waveKey, today, yesterday, lampKey] = keys, [after, budget] = args.map(Number), [, , person, who, room, now, have, day, before, lit] = args;
         if (live(family) === undefined) return null;
         if (person && !live(meta)?.has(`seat:${person}`)) {
           make(meta, () => new Map()).set(`seat:${person}`, '1');
@@ -120,7 +120,12 @@ export function fakeRedis(clock = () => 0) {
             }
           }
         }
-        return [at - 1, out, ins, here, waves, answered, answers];
+        let lamps = [];
+        if (who === '1' && person) {
+          if (lit === '1' && !live(lampKey)?.has(person)) { make(lampKey, () => new Set()).add(person); expire(lampKey, Math.min(172800, ends.has(family) ? (ends.get(family) - clock()) / 1000 : 172800)); }
+          lamps = [...(live(lampKey) ?? [])];
+        }
+        return [at - 1, out, ins, here, waves, answered, answers, lamps];
       }
       throw new Error('a script this fake does not know');
     },

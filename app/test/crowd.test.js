@@ -139,6 +139,13 @@ test('12 families of 6 phones talk at once: nothing is lost, doubled or heard ne
       assert.deepEqual(out.answers.map(t => t.body.text).sort(), mates(p).map(q => `home ${p.n} day from ${q.id}`).sort(), `home ${p.n}, ${p.id}: the day`);
     }
 
+    // Every phone lights its lamp at once; each home counts its own six.
+    await Promise.all(phones.map(p => ask({ op: 'since', key: p.key, after: p.after, who: true, lamp: day })));
+    for (const p of phones) {
+      const out = await ask({ op: 'since', key: p.key, after: p.after, who: true, lamp: day });
+      assert.deepEqual(out.lamps.sort(), mates(p).map(q => q.id).sort(), `home ${p.n}: lamps`);
+    }
+
     for (const p of phones) {
       const want = lines.filter(l => l.n === p.n && (l.by === p.id || l.about !== p.id)).map(l => l.words).sort();
       assert.deepEqual(p.got.map(t => t.body.headline).sort(), want, `home ${p.n}, ${p.id}`);

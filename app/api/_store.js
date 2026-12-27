@@ -118,7 +118,14 @@ if ARGV[4] == '1' and ARGV[3] ~= '' then
     end
   end
 end
-return { at - 1, out, ins, here, waves, answered, answers }`;
+-- Lamps: one a day each, kept beside the home for two days and never longer than the home. ARGV[10] says this phone's
+-- is lit today.
+local lamps = {}
+if ARGV[4] == '1' and ARGV[3] ~= '' then
+  if ARGV[10] == '1' and redis.call('SADD', KEYS[8], ARGV[3]) == 1 then redis.call('PEXPIRE', KEYS[8], math.min(172800000, redis.call('PTTL', KEYS[1]))) end
+  lamps = redis.call('SMEMBERS', KEYS[8])
+end
+return { at - 1, out, ins, here, waves, answered, answers, lamps }`;
 // An answer is kept once a day for each person, beside the home and for three days. Writing one keeps the home going,
 // as anything sent does. KEYS: the home's four, then the day. ARGV: who, the thing, who it is about, keep, day keep.
 export const ANSWER = `
@@ -179,12 +186,12 @@ export const homes = redis => ({
   answer: (home, day, thing) => redis('EVAL', ANSWER, 5, ...keys(home), `home:${home}:answers:${day}`, thing.by, JSON.stringify(thing), `,${thing.about.join(',')},`, KEEP_SECONDS, 3 * 86400),
   // Every thing after a number, a page at a time, not yet filtered: { next, things }. `person` has their seat marked.
   // With `who`, also who is in, who is at home now and in which room (`here`), and who has waved. null when gone.
-  async since(home, after, { person = '', who = false, room = '', now = 0, have = [] } = {}) {
+  async since(home, after, { person = '', who = false, room = '', now = 0, have = [], lamp = '' } = {}) {
     const day = dayIn(now), before = dayBefore(day);
-    const got = await redis('EVAL', SINCE, 7, ...keys(home).slice(0, 3), `home:${home}:here`, `home:${home}:waves`, `home:${home}:answers:${day}`, `home:${home}:answers:${before}`,
-      after, PAGE_BYTES, person, who ? '1' : '0', room, now, `,${have.join(',')},`, day, before);
+    const got = await redis('EVAL', SINCE, 8, ...keys(home).slice(0, 3), `home:${home}:here`, `home:${home}:waves`, `home:${home}:answers:${day}`, `home:${home}:answers:${before}`, `home:${home}:lamps:${day}`,
+      after, PAGE_BYTES, person, who ? '1' : '0', room, now, `,${have.join(',')},`, day, before, lamp === day ? '1' : '0');
     if (!got) return null;
-    const [next, things, ins, here = [], waves = [], answered = [], answers = []] = got;
-    return { next, things: things.map(t => JSON.parse(t)), ...(who && { in: ins, here: Object.fromEntries(here.flatMap((x, i) => (i % 2 ? [] : [[x, here[i + 1]]]))), waves, day, answered, answers: answers.map(t => JSON.parse(t)) }) };
+    const [next, things, ins, here = [], waves = [], answered = [], answers = [], lamps = []] = got;
+    return { next, things: things.map(t => JSON.parse(t)), ...(who && { in: ins, here: Object.fromEntries(here.flatMap((x, i) => (i % 2 ? [] : [[x, here[i + 1]]]))), waves, day, answered, answers: answers.map(t => JSON.parse(t)), lamps }) };
   },
 });

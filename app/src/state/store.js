@@ -28,7 +28,7 @@ const DEVICE_KEYS = ['family', 'own', 'muted', 'quiet', 'big', 'contrast', 'stil
 const KEY = 'ghar-darshan-v3';
 // The things in the house everyone shares; other tabs on this device see them change.
 const SHARED = 'ghar-shared-v1';
-const MINE = ['viewer', 'seat', 'room', 'sent', 'arrived', 'results', 'yes', 'off', 'prefs', 'silent', 'way', 'heard', 'needs', 'greeted', 'look', 'notify', 'visited', 'noticed', 'asked', 'seenPics', 'held', 'settled'];
+const MINE = ['viewer', 'seat', 'room', 'sent', 'arrived', 'results', 'yes', 'off', 'prefs', 'silent', 'way', 'heard', 'needs', 'greeted', 'look', 'notify', 'visited', 'noticed', 'asked', 'seenPics', 'held', 'settled', 'lamp', 'glowed'];
 const OURS = ['decor', 'diyas', 'notes', 'gifts', 'reactions', 'memories', 'here', 'recipes', 'sat', 'moti', 'pictures', 'pranks', 'noPranks', 'read', 'eggs', 'replies', 'daily'];
 // The Raichands keep the names these were first saved under.
 const under = (key, family) => (family === 'raichand' ? key : `${key}:${family}`);
@@ -40,7 +40,7 @@ const device = () => ({ family: 'raichand', own: null, muted: false, quiet: fals
 function load(id, own) {
   const f = familyOf(id, own);
   const start = {
-    viewer: f.you, seat: null, room: [], sent: [], arrived: [], results: {}, yes: f.yes, off: [], prefs: {}, silent: [], way: {}, heard: [], needs: {}, greeted: [], look: {}, notify: {}, visited: [], noticed: [], asked: false, seenPics: [], held: [], settled: [],
+    viewer: f.you, seat: null, room: [], sent: [], arrived: [], results: {}, yes: f.yes, off: [], prefs: {}, silent: [], way: {}, heard: [], needs: {}, greeted: [], look: {}, notify: {}, visited: [], noticed: [], asked: false, seenPics: [], held: [], settled: [], lamp: '', glowed: '',
     decor: f.decor, diyas: f.diyas, notes: [], gifts: [], reactions: [], memories: [], here: {}, recipes: [], sat: {}, moti: [], pictures: f.pictures ?? [], pranks: f.pranks ?? [], noPranks: [], read: {}, eggs: [], replies: [], daily: [],
   };
   const saved = { ...start, ...pick(read(under(KEY, f.key)), MINE), ...pick(read(under(SHARED, f.key)), OURS) };

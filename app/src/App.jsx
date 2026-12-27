@@ -16,7 +16,7 @@ import Card from './ui/Card.jsx';
 import Home from './ui/Home.jsx';
 import TvFull from './ui/TvFull.jsx';
 import Waiting, { MineCame } from './ui/Waiting.jsx';
-import Today, { listed } from './ui/Today.jsx';
+import Today, { listed, useLamps } from './ui/Today.jsx';
 import Ways from './ui/Ways.jsx';
 import PrankShow from './ui/PrankShow.jsx';
 import Secret from './ui/Secret.jsx';
@@ -26,7 +26,7 @@ import { ROOM_NAMES, beside, QUIRKS } from './iso/rooms.js';
 import { firstView } from './iso/draw.js';
 import { picturesFor, waitingPrank, prankNews, newFor, makePrank, PRANKS } from './core/share.js';
 import { readInvite } from './core/invite.js';
-import { askReady, useHome, homeNow, heardCame, inRoom, heardArrivals, heardWaves, wave } from './state/sync.js';
+import { askReady, useHome, homeNow, lightLamp, heardCame, inRoom, heardArrivals, heardWaves, wave } from './state/sync.js';
 import { whoIs } from './ui/OnAir.jsx';
 import Arrival from './ui/Arrival.jsx';
 import Welcome, { lineFor, speak } from './ui/Welcome.jsx';
@@ -253,7 +253,7 @@ export default function App() {
     }
     if (out.do === 'hush') set({ quiet: true });
     // The lamp stands in the living room, so that is where you see it lit.
-    if (out.do === 'diya') { lightDiya(get().viewer); voice.cue('ping'); go('living'); return say(`Heard: “${tidy(words)}”. ${out.say}`); }
+    if (out.do === 'diya') { lightDiya(get().viewer); lightLamp(); voice.cue('ping'); go('living'); return say(`Heard: “${tidy(words)}”. ${out.say}`); }
     if (out.do === 'react') open('react', { kind: out.kind });
     let reply = out.say, offered = out.offer && { label: out.offer.label, run: () => carryOut(out.offer.plan, words, how) };
     if (out.open) {
@@ -373,6 +373,16 @@ export default function App() {
     else say(`${listed(shared.arrivals)} just came home.`);
     if (joined?.length) heardCame(); else heardArrivals();
   }, [quietRoom, joined?.join(), shared.arrivals.join()]);
+  // When everybody who has joined has lit a lamp, the living room glows, and Tara says so once that day.
+  const lamps = useLamps();
+  useEffect(() => {
+    if (!lamps?.all || !quietRoom || state.glowed === lamps.day) return;
+    set({ glowed: lamps.day });
+    const words = 'Every lamp is lit tonight. The whole house is glowing.';
+    say(words);
+    talk.current?.abort(); talk.current = new AbortController();
+    voice.say({ text: words, role: 'tara' }, talk.current.signal);
+  }, [lamps?.all, lamps?.day, quietRoom]);
   // A wave shows at once, wherever you are in the house.
   useEffect(() => {
     if (!entered || !shared.waves.length) return;
@@ -654,7 +664,7 @@ export default function App() {
     if (spot.id.startsWith('jar-')) return open('jar', { id: spot.id.slice(4) });
     if (spot.id === 'plate') return open('compose', { type: 'miss', id: 'eating' });
     if (spot.id === 'paper') return open('paper');
-    if (spot.id === 'diya' || spot.id === 'tulsi') { lightDiya(state.viewer); voice.cue('ping'); return say('Your lamp is lit. Anyone using this home here will find it.'); }
+    if (spot.id === 'diya' || spot.id === 'tulsi') { lightDiya(state.viewer); voice.cue('ping'); return say(lightLamp() ? 'Your lamp is lit. The family can see it.' : 'Your lamp is lit. Anyone using this home here will find it.'); }
     // Whatever else is drawn in the memory room holds a memory.
     if (at === 'archive') return open('memory', { id: spot.id });
   }
@@ -695,6 +705,7 @@ export default function App() {
     <>
       {/* Behind the full screen TV the room can be neither tabbed to nor read out. */}
       <Home away={full} focus={focus} city={family.city} dogs={state.family === 'raichand'} aside={entered && card && card.name !== 'tv' && (shown?.left ? 'left' : 'right')} room={at} homeStyle={state.style ?? family.home} cast={cast} still={state.still || stillWanted()} memories={memories} intro={intro} label={labelOf} onPick={spot => (prank && !prank.found ? found() : pick(spot))} homeRef={home} upside={prank?.kind === 'upside' && !prank.found} photos={wall} />
+      {lamps?.all && !full && at === 'living' && <div className="glow" aria-hidden="true" />}
       <ul className="sr-only" aria-label="Who is where">
         {members.map(m => <li key={m.id}>{m.id === state.viewer ? `${m.name} (you)` : m.name}: {around[m.id] && m.id !== state.viewer ? `here now, ${ROOM_NAMES[around[m.id]]}` : now[m.id]?.doing ?? ROOM_DOING[at]}.</li>)}
       </ul>

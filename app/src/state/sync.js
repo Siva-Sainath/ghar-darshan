@@ -229,10 +229,21 @@ export async function wave(to) {
 // ---- the question of the day: which day it is in India, and who has answered. What they said stays on the server
 // until this person has answered too.
 let today = null;
-function heardToday(family, day, answered) {
-  if (today?.family === family && today.day === day && answered.join() === today.answered.join()) return;
-  today = { family, day, answered };
+function heardToday(family, day, answered, lit) {
+  if (today?.family === family && today.day === day && answered.join() === today.answered.join() && lit.join() === today.lit.join()) return;
+  today = { family, day, answered, lit };
   changed();
+}
+// This phone's diya for today, in the shared home. It rides on the next asking, and on every one after it until
+// midnight, so a lost request loses nothing.
+export function lightLamp() {
+  const home = homeNow(), s = get();
+  if (!home || home.gone || today?.family !== familyNow().key || home.as !== s.viewer || s.lamp === today.day) return false;
+  set({ lamp: today.day });
+  askedAt = 0; lively = Date.now();
+  changed();
+  now();
+  return true;
 }
 offerExtra(audience => {
   const home = homeNow(), s = get();
@@ -324,12 +335,12 @@ async function askSince(family, home) {
   askedAt = Date.now();
   const here = !document.hidden && using() && showsMe() ? room : undefined;
   const have = get().daily.map(a => `${a.day}:${a.from}`);
-  const res = await call({ op: 'since', key: home.key, after: home.after, who: true, ...(here && { room: here }), ...(have.length && { have }) });
+  const res = await call({ op: 'since', key: home.key, after: home.after, who: true, ...(here && { room: here }), ...(have.length && { have }), ...(get().lamp && { lamp: get().lamp }) });
   if (res.status === 410 || res.error === 'bad key') return over(family);
   if (res.status !== 200 || familyNow().key !== family) return nobodyHere();
   if (res.in) whoIsIn(family, res.in);
   nowHere(res.here ?? {});
-  if (res.day) heardToday(family, res.day, res.answered ?? []);
+  if (res.day) heardToday(family, res.day, res.answered ?? [], res.lamps ?? []);
   if (res.answers) {
     lively = Date.now();
     keepAnswers(res.answers.map(t => ({ day: t.body.day, from: t.by, text: t.body.text, clip: t.body.clip, seconds: t.body.seconds, means: t.body.means, at: t.at, about: t.about, received: true })));
@@ -393,7 +404,7 @@ export async function askAgent(renew = false) {
 function begin(family, record) {
   // Answers belong to the home they were given in.
   today = null;
-  set({ daily: [] });
+  set({ daily: [], lamp: '' });
   const s = get();
   const seen = Object.fromEntries(familyNow().people.flatMap(p => outgoing(s, p.id)).map(c => [c.id, 1]));
   askedAt = 0; retryAt = 0; failures = 0; lively = Date.now();

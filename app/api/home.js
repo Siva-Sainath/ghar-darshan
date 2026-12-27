@@ -111,12 +111,12 @@ async function since(body, redis, who, now) {
   const room = ROOM_IDS.includes(body.room) ? body.room : '';
   // Which sealed answers the phone holds already, so that they are not sent every few seconds.
   const have = Array.isArray(body.have) ? body.have.filter(x => typeof x === 'string' && /^\d{4}-\d\d-\d\d:[\w-]{1,40}$/.test(x)).slice(0, 40) : [];
-  const got = await homes(redis).since(who.home, after, { person: who.person, who: body.who === true, room, now: now(), have });
+  const got = await homes(redis).since(who.home, after, { person: who.person, who: body.who === true, room, now: now(), have, lamp: typeof body.lamp === 'string' ? body.lamp : '' });
   if (!got) return json({ error: 'gone' }, 410);
   // `next` passes over what was held back too, and nothing else here says that anything was.
   return json({ next: got.next, things: got.things.filter(t => visibleTo(t, who.person)), ...(got.in && { in: got.in }),
     ...(got.here && Object.keys(got.here).length && { here: got.here }), ...(got.waves?.length && { waves: got.waves }),
-    ...(got.day && { day: got.day }), ...(got.answered?.length && { answered: got.answered }), ...(got.answers?.length && { answers: got.answers.filter(t => visibleTo(t, who.person)) }) });
+    ...(got.day && { day: got.day }), ...(got.lamps?.length && { lamps: got.lamps }), ...(got.answered?.length && { answered: got.answered }), ...(got.answers?.length && { answers: got.answers.filter(t => visibleTo(t, who.person)) }) });
 }
 
 // A key for the same person's own assistant, and the address to give it. `renew` cancels the one before.

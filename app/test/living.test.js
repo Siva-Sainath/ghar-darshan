@@ -175,3 +175,20 @@ test('the answers do not fill the news log, and a home with them still ends', as
   wait(14 * DAY + 1);
   assert.equal((await ask('dadi')).status, 410);
 });
+
+// ---- lamps
+test('one lamp a day each: who has lit theirs, by India’s day, and a lamp does not make the home last longer', async () => {
+  const { ask, wait, call, door } = await home(Date.parse('2026-12-27T23:58:00+05:30'));
+  assert.equal((await ask('rahul')).lamps, undefined);
+  assert.deepEqual((await ask('rahul', { lamp: D })).lamps, ['rahul']);
+  await ask('rahul', { lamp: D });
+  assert.deepEqual((await ask('dadi', { lamp: D })).lamps.sort(), ['dadi', 'rahul']);
+  assert.deepEqual((await ask('yash')).lamps.sort(), ['dadi', 'rahul']);
+  assert.equal((await call({ op: 'since', key: door, lamp: D })).status, 403);
+  wait(3 * 60_000);
+  // A new day: yesterday's lamps are out, and a phone still saying yesterday lights nothing.
+  assert.equal((await ask('yash', { lamp: D })).lamps, undefined);
+  assert.deepEqual((await ask('yash', { lamp: NEXT })).lamps, ['yash']);
+  wait(14 * DAY);
+  assert.equal((await ask('yash', { lamp: NEXT })).status, 410);
+});

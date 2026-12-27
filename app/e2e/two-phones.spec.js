@@ -718,3 +718,31 @@ test('the question of the day: sealed until you answer, then everybody’s, and 
   expect([...rahul.errors, ...dadi.errors, ...maa.errors]).toEqual([]);
   for (const p of [rahul, dadi, maa]) await p.context.close();
 });
+
+test('lamps together: one each, and the house glows when all are lit', async ({ browser }, info) => {
+  test.setTimeout(180_000);
+  const store = redis(), handle = homeApi({ env: ENV, send: store.send });
+  const { rahul, dadi, join } = await twoAtHome(browser, info, handle);
+  const panel = p => p.page.getByRole('region', { name: 'Today’s question' });
+  const shelf = p => p.page.getByRole('list', { name: 'Lamps today' });
+  // Alone, there is no shelf to be empty.
+  await expect(panel(rahul)).toBeVisible({ timeout: 12_000 });
+  await expect(shelf(rahul)).toHaveCount(0);
+  await join();
+  await expect(shelf(rahul)).toBeVisible({ timeout: 15_000 });
+  await expect(rahul.page.locator('.glow')).toHaveCount(0);
+  await panel(dadi).getByRole('button', { name: 'Light your lamp' }).click();
+  await expect(shelf(rahul)).toContainText('Dadi’s lamp is lit', { timeout: 15_000 });
+  await expect(shelf(rahul)).toContainText('Your lamp is not lit yet');
+  await accessible(rahul, '.room-notes');
+  await shot(rahul, info, 'f2-lamps-half');
+  await small(rahul, info, 'f2-lamps-small');
+  await panel(rahul).getByRole('button', { name: 'Light your lamp' }).click();
+  await expect(rahul.page.locator('.glow')).toBeVisible();
+  await expect(rahul.page.getByText('Every lamp is lit tonight. The whole house is glowing.')).toBeVisible();
+  await expect(dadi.page.locator('.glow')).toBeVisible({ timeout: 15_000 });
+  await rahul.page.waitForTimeout(600);
+  await shot(rahul, info, 'f2-glow');
+  expect([...rahul.errors, ...dadi.errors]).toEqual([]);
+  for (const p of [rahul, dadi]) await p.context.close();
+});
