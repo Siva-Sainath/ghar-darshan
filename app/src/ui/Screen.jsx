@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { drawNews, newsOf, cachedImage } from './broadcast.js';
+import { photoSrc } from './photo.js';
 
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.hasAttribute('data-still');
 
@@ -12,6 +13,8 @@ export function NewsCanvas({ id, frame, gag = false, label, className = 'news' }
     const canvas = ref.current, g = canvas.getContext('2d'), prev = document.createElement('canvas');
     let raf = 0, last = 0, on = null, since = 0, swiped = -1e9, gagAt = 0, drawn = '', fonts = false, held = null, told = '';
     document.fonts.ready.then(() => { fonts = true; });
+    // Which line of a part is on screen, and since when.
+    let line = null, lineAt = 0;
     // How far the news has cut to the photograph: 0 pinned up in the house, 1 filling the picture.
     let cut = 0, cutFrom = 0, cutTo = 0, cutAt = 0, cutSince = 0;
     const tick = now => {
@@ -27,9 +30,10 @@ export function NewsCanvas({ id, frame, gag = false, label, className = 'news' }
       const w = Math.round(canvas.clientWidth * k), h = Math.round(canvas.clientHeight * k);
       if (changed) {
         // The cold open covers the set, so there is nothing to swipe away from.
-        if (on !== null && on !== 'cold' && !quiet && canvas.width) { prev.width = canvas.width; prev.height = canvas.height; prev.getContext('2d').drawImage(canvas, 0, 0); swiped = now; }
+        if (on !== null && on !== 'cold' && !quiet && !next.frame.hard && canvas.width) { prev.width = canvas.width; prev.height = canvas.height; prev.getContext('2d').drawImage(canvas, 0, 0); swiped = now; }
         on = next.id; since = now; gagAt = 0; cut = cutTo = 0;
       }
+      if (changed || next.frame.line !== line) { line = next.frame.line; lineAt = now; }
       const to = next.frame.full ? 1 : 0;
       if (to !== cutTo) { cutFrom = cut; cutTo = to; cutAt = now; if (to) cutSince = now; }
       // A quiet story cross-fades slowly; the others grow quickly and ease to a stop.
@@ -38,9 +42,9 @@ export function NewsCanvas({ id, frame, gag = false, label, className = 'news' }
       if (!next.gag) gagAt = 0; else if (!gagAt) gagAt = now;
       const resized = canvas.width !== w || canvas.height !== h;
       if (resized) { canvas.width = w; canvas.height = h; drawn = ''; }
-      const frame = { ...next.frame, foot: (next.frame.foot ?? 0) * k, side: (next.frame.side ?? 0) * k, head: (next.frame.head ?? 0) * k, img: next.img, cut, drift: quiet ? 0 : (now - cutSince) / 1000, t: quiet ? 14 : (now - since) / 1000, gagOn: !gagAt ? 0 : quiet ? 1 : Math.min(1, (now - gagAt) / 520) };
+      const frame = { ...next.frame, foot: (next.frame.foot ?? 0) * k, side: (next.frame.side ?? 0) * k, head: (next.frame.head ?? 0) * k, img: next.img, cut, drift: quiet ? 0 : (now - cutSince) / 1000, t: quiet ? 14 : (now - since) / 1000, beatT: quiet ? 14 : (now - lineAt) / 1000, still: quiet, px: k, gagOn: !gagAt ? 0 : quiet ? 1 : Math.min(1, (now - gagAt) / 520) };
       if (quiet) {
-        const key = JSON.stringify([next.id, next.frame, Boolean(next.img), Boolean(next.frame.stage && cachedImage(next.frame.stage.room)), frame.gagOn, w, h, fonts]);
+        const key = JSON.stringify([next.id, next.frame, Boolean(next.img), Boolean(next.frame.stage && cachedImage(next.frame.stage.room)), frame.gagOn, w, h, fonts, next.frame.big?.photos.map(p => Boolean(cachedImage(photoSrc(p))))]);
         if (key === drawn) return;
         drawn = key;
       }

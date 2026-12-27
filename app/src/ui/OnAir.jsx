@@ -7,6 +7,7 @@ import endcard from '../data/endcard.json';
 import { familyNow } from '../state/store.js';
 import { NewsCanvas } from './Screen.jsx';
 import { drawNews, newsOf, cachedImage } from './broadcast.js';
+import { sceneFor } from '../core/scene.js';
 import { personFor } from './channel.js';
 import { stageOf } from './stage.js';
 import { roomSrc } from '../core/stage.js';
@@ -51,19 +52,19 @@ const restingCard = (state, over) => {
   return { kicker: card.kicker, headline: over ? card.done : card.headline };
 };
 
-// One line of the big show on the set as it stands: the part's name, the latest photo and whoever is speaking.
-// The part's own screens are still to be drawn.
-function partFrame(show, state) {
-  const { part, beat, speaker } = show;
-  const photo = part.beats.slice(0, beat + 1).findLast(b => b.photo)?.photo;
-  const family = familyNow(), who = part.caller ?? part.reporter ?? (family.sprites[speaker] ? speaker : null);
-  const person = who && personFor(lookId(family.sprites[who], state.look[who]), nameOf(who), speaker === who ? 'speak' : 'stand');
+// One line of the big show on the set: scene.js says what is in the picture, and bigshow.js paints it.
+function partFrame(show) {
+  const family = familyNow(), big = sceneFor(show, { people: family.people, clocks: family.clocks });
+  if (!big) return null;
+  const sample = Boolean(big.photo) || big.kind === 'round';
   const frame = {
-    kicker: part.place ?? (part.caller ? `On the line: ${nameOf(part.caller)}` : 'Ghar Darshan'),
-    headline: part.note ?? part.title, src: photo ? photoSrc(photo) : null, sample: Boolean(photo),
-    ...(person && (photo ? { person } : { cast: [person] })), time: clock(),
+    big, src: big.photo ? photoSrc(big.photo) : null, sample, hard: big.hard, line: `${big.beat}`, time: clock(),
+    kicker: big.place ?? (big.kind === 'phone' && big.who ? `On the line: ${big.who.name}` : big.title ?? 'Ghar Darshan'),
+    headline: (big.kind !== 'letters' && big.words) || big.title || 'Ghar Darshan',
   };
-  return { id: `${part.id}-${photo ?? ''}`, frame };
+  // A new picture for each tease, a title card on the way in, and otherwise one screen that the part plays on.
+  const id = big.kind === 'bumper' ? `bumper-${big.id}` : big.hard ? `${big.id}-${big.beat}` : big.id;
+  return { id, frame };
 }
 
 // The small set in the living room: what is on air, or else tonight's photos, one after another.
@@ -114,7 +115,9 @@ export function Picture({ state, mark, style, foot = 0, side = 0, head = 0 }) {
     else if (show.beat === 'react') setAnswered(story?.id);
     else if (show.beat === 'headline') { setJoke(null); setAnswered(null); }
   }, [show.beat, story?.id]);
-  const inPart = show.at === 'part';
+  // A story the script tells as news is drawn like any other story; the other parts have screens of their own.
+  const told = show.at === 'part' && show.part.kind === 'story';
+  const part = show.part ? partFrame(show) : null;
   useEffect(() => { for (const b of show.part?.beats ?? []) if (b.photo) cachedImage(photoSrc(b.photo)); }, [show.part?.id]);
   // Tonight's photos are fetched before they are needed.
   useEffect(() => { for (const x of tonight(state)) if (x.story.photo) cachedImage(photoSrc(x.story.photo)); }, [state]);
@@ -132,14 +135,18 @@ export function Picture({ state, mark, style, foot = 0, side = 0, head = 0 }) {
 
   const old = tape && (show.beat === 'tape' || show.beat === 'turn') ? tape : null;
   let next;
-  if (onAir) {
+  if (told) {
+    const tara = show.part.beats[show.beat].by === 'tara';
+    const frame = newsOf(story, { justIn: true, by: `From ${whoIs(state, story.by)}` });
+    next = { id: `${show.part.id}`, frame: { ...frame, full: tara && show.beat === 0, msg: bubbleFor(story, state), note: show.part.note, ticker: tickerFor(state, story.id), time: clock() }, gag: Boolean(show.part.beats[show.beat].joke) };
+  } else if (onAir) {
     const frame = newsOf(story, { tape: old, justIn: show.justIn, by: story.by === 'desk' ? '' : `From ${whoIs(state, story.by)}` });
     // While Tara tells it, the picture is the photograph. After the family has answered it stays in the house,
     // rather than cutting away again for the last moment.
     const full = !old && (show.beat === 'anchor' || (show.beat === 'ask' && answered !== story.id));
     const gentle = story.show === 'tender' || Boolean(story.sensitive);
     next = { id: (old ?? story).id, frame: { ...frame, full, gentle, msg: old ? null : bubbleFor(story, state), landing: flown.current === story.id, ticker: tickerFor(state, story.id), time: clock() }, gag: !old && joke === story.id };
-  } else if (inPart) next = partFrame(show, state);
+  } else if (part) next = part;
   else if (show.at === 'between' && held.current) next = held.current;
   else {
     const quiet = show.at === 'idle' || show.at === 'off';
@@ -158,6 +165,9 @@ export function Picture({ state, mark, style, foot = 0, side = 0, head = 0 }) {
   if (show.at === 'justin' && story.by !== 'desk') {
     const stage = stageOf(story, familyNow(), { look: state.look, name: nameOf });
     if (stage.who) next = { ...next, frame: { ...next.frame, stage } };
+  } else if (told) {
+    const stage = stageOf(story, familyNow(), { look: state.look, name: nameOf, pose: show.speaker === story.by ? 'speak' : undefined });
+    next = { ...next, frame: { ...next.frame, person: personFor(sprite(story.by), nameOf(story.by), 'wave'), stage } };
   } else if (onAir && !old) {
     const id = story.by === 'desk' ? story.people.find(p => p !== 'desk') : story.by;
     const react = show.beat === 'react' && show.reaction;
@@ -166,7 +176,7 @@ export function Picture({ state, mark, style, foot = 0, side = 0, head = 0 }) {
     // A picture somebody really sent keeps the whole screen. Everything else is filmed in the house.
     const stage = !story.picture && !story.video && stageOf(story, familyNow(), { look: state.look, name: nameOf, pose: pose === 'stand' ? undefined : pose });
     if (person) next = { ...next, frame: { ...next.frame, person, ...(stage && { stage }) } };
-  } else if (!onAir && !inPart && show.at !== 'justin') {
+  } else if (!onAir && !part && show.at !== 'justin') {
     // Between shows, everyone in tonight's news stands in the studio.
     const ids = [...new Set(tonight(state).map(x => x.story.by).filter(id => id !== 'desk'))].slice(0, 6);
     // They stand in their own living room.
@@ -197,7 +207,7 @@ export function Caption({ state, style, more, onMore, onTell }) {
         {onAir && !tape && story.video && <h3>{story.headline}</h3>}
         {onAir && !tape && needsOf(state).whoIsWho && story.by !== 'desk' && <p className="who"><Face id={story.by} size={32} />From {whoIs(state, story.by)}</p>}
         <p className="speaker">{show.part && familyNow(state).sprites[show.speaker] && <Face id={show.speaker} size={32} />}{teller ?? 'Ghar Darshan'} <Bars on={Boolean(show.speaker)} /></p>
-        {idle ? <p>Watch it again, or call someone who made you smile.</p> : show.line !== story?.headline && <p>{show.line}</p>}
+        {idle ? <p>Watch it again, or call someone who made you smile.</p> : show.line !== story?.headline && <p className={show.at === 'part' && show.part.quiet ? 'sr-only' : undefined}>{show.line}</p>}
         {onAir && show.beat === 'voice' && show.own && <p className="means">{nameOf(story.by)}’s own voice, put into {TONGUES[show.own].name} by Sarvam.</p>}
         {onAir && show.beat === 'voice' && !show.own && story.means && !story.tongue && needsReading(story.source) && <p className="means">{story.means}</p>}
       </div>

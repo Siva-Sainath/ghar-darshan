@@ -7,6 +7,7 @@ import { mayLeave } from '../core/bulletin.js';
 import { motif, reporter, lineUp } from './channel.js';
 import { backdrop, air, confetti, actor, snapshot, cutTo } from './stage.js';
 import { sizeBubble, drawBubble } from './bubble.js';
+import { drawShow } from './bigshow.js';
 
 const MAROON = '#7d1f2b', MARIGOLD = '#f5b63f', CREAM = '#fbf1da', NIGHT = '#1a1638', RED = '#c92532';
 
@@ -185,7 +186,7 @@ function mark(g, w, u, t, live) {
   font(g, size * .85, 700); g.fillStyle = MARIGOLD; g.fillText('LIVE', dx + 1.5 * u, y + high / 2);
 }
 
-function ticker(g, w, y, high, u, t, text, time) {
+export function ticker(g, w, y, high, u, t, text, time) {
   if (!text && !time) return;
   g.fillStyle = MARIGOLD; g.fillRect(0, y, w, high);
   const size = high * .5;
@@ -272,6 +273,8 @@ function sticker(g, text, x, y, width, u, on, { keep, floor, right, head = 0 }) 
 
 // frame: { img, headline, kicker, by, gag, gagOn, words, ticker, time, t, sample, live, small }
 export function drawNews(g, w, h, frame) {
+  // The big show has screens of its own.
+  if (frame.big) return drawShow(g, w, h, frame);
   const programme = programmeFor(frame.show);
   // The set is used once its picture has arrived; until then the story is shown as before.
   const room = frame.stage && !frame.small && cachedImage(frame.stage.room) || null;
@@ -285,6 +288,8 @@ export function drawNews(g, w, h, frame) {
   const msg = small || words ? null : frame.msg;
   const shared = { img, headline, kicker, by: msg ? '' : by, gag, gagOn, t, sample, live, cut: frame.cut ?? 0, drift: frame.drift ?? 0, gentle: frame.gentle, ticker: frame.ticker, time: frame.time, foot: frame.foot, side: frame.side, head: frame.head, landing: frame.landing, msg };
   const boxes = h > w * 1.05 ? tall(g, w, h, { ...extra, ...shared, words }) : wide(g, w, h, { ...extra, ...shared, small });
+  // How a story came to be told, where the script says so.
+  if (frame.note) chip(g, frame.note, 12 * (frame.px || 1), (frame.head ?? 0) + 34 * (frame.px || 1), 16 * (frame.px || 1), 4 * (frame.px || 1));
   g.restore();
   return boxes;
 }
