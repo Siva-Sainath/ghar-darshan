@@ -6,6 +6,7 @@ import { homeApi } from '../api/home.js';
 import { newsApi } from '../api/_news.js';
 import { sarvam } from '../test/raichand-server.js';
 import { fakeRedis } from '../test/fake-redis.js';
+import { inside, typeIn } from './dock.js';
 
 test.use({ permissions: ['microphone'], launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] } });
 
@@ -189,7 +190,7 @@ test('a reload in the middle keeps the words', async ({ page }) => {
   await button(page, /Watch tonight|Come in/).click();
   await expect(async () => {
     if (await page.locator('.tvfull').isVisible()) await button(page, /^Back/).click();
-    await expect(page.locator('#prompt')).toBeVisible({ timeout: 500 });
+    await expect(inside(page)).toBeVisible({ timeout: 500 });
   }).toPass();
   await button(page, /^Tell family/).click();
   await expect(page.getByRole('textbox', { name: 'Or type it' })).toHaveValue(WORDS);
@@ -294,7 +295,7 @@ test('the big show is asked for from the news and by name', async ({ page }) => 
   await button(page, 'Watch the big show').click();
   await expect(dot(page, 'YOUR TURN')).toBeVisible({ timeout: 15_000 });
   await button(page, /^Back/).click();
-  await page.locator('#prompt').fill('poora samachar');
+  await typeIn(page, 'poora samachar');
   await button(page, /^Send$/).click();
   await expect(dot(page, 'YOUR TURN')).toBeVisible({ timeout: 15_000 });
 });

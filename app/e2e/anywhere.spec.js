@@ -9,6 +9,7 @@ import { agentApi } from '../api/agent.js';
 import { inviteLink } from '../src/core/invite.js';
 import { fakeRedis } from '../test/fake-redis.js';
 import { sarvam } from '../test/raichand-server.js';
+import { ask } from './dock.js';
 
 const ENV = { KV_REST_API_URL: 'https://redis.example', KV_REST_API_TOKEN: 't', HOME_SECRET: 'x'.repeat(43) };
 const LAPTOP = { viewport: { width: 1366, height: 768 }, hasTouch: false, isMobile: false };
@@ -67,7 +68,7 @@ test('a phone that scanned the code sends news, and private news waits for a yes
   const rahul = await device(browser, info, api, LAPTOP), phone = await device(browser, info, api, PHONE);
   const card = () => rahul.page.getByRole('dialog');
   const toRoom = async () => { await rahul.click(/^Back/); };
-  const openCard = async () => { await rahul.click(/^Settings/); await rahul.click(/^Send news from anywhere/); };
+  const openCard = async () => { await rahul.click(/^More/); await rahul.click(/^Bring your family in/); await rahul.click(/^Let my AI assistant send news/); };
 
   // The cousins' pranks would pop up over the room in the middle of this.
   await rahul.page.addInitScript(() => { if (!localStorage.getItem('ghar-shared-v1')) localStorage.setItem('ghar-shared-v1', JSON.stringify({ noPranks: ['rahul'] })); });
@@ -184,14 +185,16 @@ test('a phone that scanned the code sends news, and private news waits for a yes
   await rahul.page.setViewportSize(LAPTOP.viewport);
   // From Dadi's seat it is not there, in the room or in Updates.
   await rahul.click(/^Settings/);
-  await card().getByRole('button', { name: 'Dadi', exact: true }).click();
-  await rahul.click(/^Updates/);
+  await card().getByRole('combobox', { name: 'Who I am' }).selectOption('dadi');
+  await rahul.click(/^Close/);
+  await ask(rahul.page, 'show family updates');
   await expect(card().getByText(PRIVATE, { exact: false })).toHaveCount(0);
   await rahul.click(/^Close/);
   await expect(waiting).toHaveCount(0);
   await rahul.click(/^Settings/);
-  await card().getByRole('button', { name: 'Rahul', exact: true }).click();
-  await rahul.click(/^Updates/);
+  await card().getByRole('combobox', { name: 'Who I am' }).selectOption('rahul');
+  await rahul.click(/^Close/);
+  await ask(rahul.page, 'show family updates');
   await expect(card().getByRole('region', { name: 'Your phone wants to tell the family:' })).toBeVisible();
   await expect(card().getByText('From Rahul’s phone').first()).toBeVisible();
   await shot(rahul, info, 'laptop-updates');

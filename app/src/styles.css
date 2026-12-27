@@ -37,7 +37,7 @@ h1, h2, h3, p { margin: 0; }
 .clocks { display: flex; gap: 16px; padding: 6px 16px; font-size: 18px; color: #fbeed6; background: var(--night); border-radius: 999px; box-shadow: inset 0 0 0 1px var(--night-line); backdrop-filter: blur(8px); }
 .top nav { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .top .btn { min-height: 48px; font-size: 18px; padding: 2px 16px; }
-.top .btn, .dock .sound, .bar .mic, .bar .btn:not(.primary) { color: #fbeed6; background: var(--night); box-shadow: inset 0 0 0 1px var(--night-line); backdrop-filter: blur(8px); }
+.top .btn, .dock .sound, .bar .btn:not(.primary) { color: #fbeed6; background: var(--night); box-shadow: inset 0 0 0 1px var(--night-line); backdrop-filter: blur(8px); }
 
 .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; justify-items: center; padding: 8px 12px calc(14px + env(safe-area-inset-bottom)); pointer-events: none; }
 .dock > * { pointer-events: auto; }
@@ -48,10 +48,13 @@ h1, h2, h3, p { margin: 0; }
 .feedback.is-listening { background: rgb(125 31 43 / .92); }
 .feedback .btn { flex: none; }
 .bar { display: flex; gap: 8px; width: min(820px, 100%); padding: 8px; background: var(--night); border-radius: 999px; box-shadow: inset 0 0 0 1px var(--night-line), var(--soft); backdrop-filter: blur(10px); }
-.bar .mic, .bar .btn:not(.primary) { background: rgb(255 236 200 / .1); box-shadow: none; }
+.bar .btn:not(.primary) { background: rgb(255 236 200 / .1); box-shadow: none; }
 .bar input { flex: 1; min-width: 0; min-height: 52px; padding: 0 18px; font: inherit; font-size: var(--fs); color: #3b1c1c; background: var(--paper); border: 0; border-radius: 999px; box-shadow: inset 0 2px 5px rgb(60 30 20 / .22); }
 .bar input::placeholder { color: #75513f; opacity: 1; }
 .bar .btn { min-height: 52px; }
+/* Speaking is the main thing here: the biggest button and the gold one. */
+.bar .btn.mic { min-height: 68px; min-width: 150px; font-size: calc(var(--fs) * 1.15); }
+.bar { align-items: center; }
 .btn.mic.on, .bar .btn.mic.on { background: #d6336c; color: #fff; animation: hear 1.2s infinite; }
 @keyframes hear { 50% { box-shadow: 0 0 0 10px rgb(214 51 108 / .25); } }
 
@@ -164,6 +167,15 @@ div.person-row > img, div.person-row > .face { flex: none; }
   .bar { border-radius: 26px; padding: 6px; }
   .bar .btn { min-height: 54px; padding: 2px 10px; font-size: 15px; flex-direction: column; gap: 0; border-radius: 20px; }
   .bar .icon { width: 24px; height: 24px; }
+  .bar .btn { font-size: clamp(15px, calc(var(--fs) * .7), 19px); }
+  .bar .btn.mic, :root[data-talk] .bar .btn.mic { min-width: 108px; min-height: 76px; border-radius: 26px; font-size: clamp(19px, calc(var(--fs) * .9), 24px); }
+  .bar .mic .icon { width: 32px; height: 32px; }
+  /* Speak in the middle, with a side of the same width each way. */
+  .bar.thumbs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .thumbs > .tell-family { min-width: 0; text-align: center; }
+  .thumbs > div { display: flex; gap: 2px; min-width: 0; }
+  .thumbs > div .btn { flex: 1 1 0; min-width: 44px; padding: 2px 0; }
+  .bar.typing .btn { min-height: 52px; }
   .card-head { flex-wrap: nowrap; padding: 14px 14px 6px 20px; }
   .card-body { padding: 6px 18px 20px; }
   .card-head h2 { font-size: calc(var(--fs) * 1.2); }
@@ -335,7 +347,7 @@ body { background: #120d26; }
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .btn.tile { position: relative; flex-direction: column; gap: 6px; min-height: 96px; padding: 12px 6px; border-radius: 20px; font-size: 18px; line-height: 1.15; }
 .tile em { position: absolute; right: 8px; top: 8px; min-width: 24px; padding: 2px 6px; border-radius: 99px; font: 700 15px/1.3 var(--read); color: #fff3dc; background: var(--maroon); }
-/* A short phone keeps all eight in view. */
+/* A short phone keeps all six in view. */
 @media (max-height: 700px) { .btn.tile { min-height: 72px; gap: 2px; padding: 6px 4px; } }
 .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .shot { margin: 0; display: grid; gap: 10px; padding: 12px 12px 14px; background: #fff; border-radius: 20px; box-shadow: 0 6px 20px rgb(60 30 20 / .14); }
@@ -396,7 +408,27 @@ body { background: #120d26; }
 .spot.here .tag { opacity: 1; }
 .here-now { display: flex; align-items: center; gap: 2px; margin: 0; font-weight: 650; }
 
+/* Settings: the few things used most, then shut drawers. */
+.section { border-top: 1px solid var(--line); }
+.section summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; font-weight: 700; color: var(--maroon); cursor: pointer; list-style: none; }
+.section summary::-webkit-details-marker { display: none; }
+.section summary::after { content: '›'; font-size: 1.6em; line-height: 1; transition: transform .2s; }
+.section[open] summary::after { transform: rotate(90deg); }
+.section > div { display: flex; flex-direction: column; gap: 12px; padding: 4px 0 16px; }
+.sizes .btn { flex: 1 1 30%; padding: 4px 8px; }
+
 /* Something the family said happened at home has just shown up in the house. */
 .happened { position: fixed; left: 50%; top: 76px; z-index: 25; transform: translateX(-50%); width: max-content; max-width: min(560px, calc(100% - 24px)); margin: 0; padding: 10px 16px; border-radius: 999px; text-align: center; color: #fffaf0; background: linear-gradient(rgb(112 30 48 / .96), rgb(60 14 28 / .96)); box-shadow: inset 0 0 0 1.5px var(--gold, #d9a53c), 0 8px 20px rgb(20 8 14 / .35); animation: happened-in .4s ease-out; pointer-events: none; }
 @keyframes happened-in { from { opacity: 0; transform: translate(-50%, -8px); } }
 @media (prefers-reduced-motion: reduce) { .happened { animation: none; } }
+/* The voice note is as wide as the call over it. */
+.voice-row { display: flex; flex-direction: column; gap: 8px; }
+.voice-row .btn { min-height: 60px; }
+/* The question keeps no rule of its own inside a drawer. */
+.section .before { padding-top: 0; border: 0; }
+/* The rest of what can be said about a picture, out of the way. */
+.shot-more summary { display: inline-flex; list-style: none; }
+.shot-more summary::-webkit-details-marker { display: none; }
+.shot-more[open] summary { margin-bottom: 10px; }
+@media (max-height: 700px) { .person { gap: 10px; } .person .who-is .face { width: 64px; height: 64px; } }
+@media (max-width: 360px) { .btn.tile { font-size: 16px; padding-inline: 2px; } }

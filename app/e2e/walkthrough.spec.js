@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { ask } from './dock.js';
 
 const button = (page, name) => page.getByRole('button', { name }).first();
 let errors;
@@ -61,7 +62,7 @@ test('calling a made-up family member is never a dead end', async ({ page }) => 
   await button(page, /Watch tonight/).click();
   await button(page, /^Back/).click();
   await button(page, /^More/).click();
-  await expect(page.locator('.card .tile')).toHaveText(['News', 'Tell family', 'Call', /^Pictures/, 'Radio', 'Prank', 'Bring your family in', 'Family newspaper']);
+  await expect(page.locator('.card .tile')).toHaveText(['News', 'Call', /^Pictures/, 'Family newspaper', 'Prank', 'Bring your family in']);
   await accessible(page, 'more');
   await button(page, 'Family newspaper').click();
   await expect(page.locator('.card .paper-sheet')).toBeVisible();
@@ -83,7 +84,7 @@ test('calling a made-up family member is never a dead end', async ({ page }) => 
   await expect(page.getByText('A practice call')).toBeHidden();
 });
 
-test('one tap plays three stories to the end, and everything else is still in Settings', async ({ page }) => {
+test('one tap plays three stories to the end, Settings is short, and everything else can still be asked for', async ({ page }) => {
   test.setTimeout(180_000);
   await pastTheFirst(page);
   await button(page, /Watch tonight/).click();
@@ -102,5 +103,24 @@ test('one tap plays three stories to the end, and everything else is still in Se
   await expect(button(page, /Now you say something/)).toBeVisible();
   await button(page, /^Back/).click();
   await button(page, /^Settings/).click();
-  for (const name of ['Updates', 'Share a picture', 'Left for you', 'Tell one person something', 'What do you miss?', 'Memories', 'Bring your family in']) await expect(button(page, name)).toBeVisible();
+  const settings = page.getByRole('dialog');
+  for (const name of ['Tara tells me the news in', 'Who I am']) await expect(settings.getByRole('combobox', { name })).toBeVisible();
+  for (const name of [/^Sound:/, 'Normal words', 'Bigger words', 'Biggest words', /^Speak slowly/, 'Bring your family in']) await expect(settings.getByRole('button', { name })).toBeVisible();
+  const sections = settings.locator('details.section');
+  await expect(sections.locator('summary')).toHaveText(['How I look', 'The house', 'Family', 'Tell me when', 'Easier to see and hear', 'Start again']);
+  await expect(sections.locator('button:visible')).toHaveCount(0);
+  expect(await settings.locator('button:visible, select:visible, input:visible, summary:visible').count()).toBeLessThanOrEqual(15);
+  // One open at a time.
+  await sections.getByText('The house').click();
+  await expect(settings.getByRole('button', { name: 'Move the furniture' })).toBeVisible();
+  await sections.getByText('Easier to see and hear').click();
+  await expect(settings.getByRole('button', { name: /^Stay still/ })).toBeVisible();
+  await expect(settings.getByRole('button', { name: 'Move the furniture' })).toBeHidden();
+  await accessible(page, 'settings');
+  await button(page, /^Close/).click();
+  for (const [words, title] of [['show family updates', 'Family updates'], ['share a picture', 'Share a picture'], ['what did they leave for me', 'Left for you'], ['tell them something', 'Tell them something'], ['what do you miss', 'What do you miss?']]) {
+    await ask(page, words);
+    await expect(page.getByRole('dialog', { name: title })).toBeVisible();
+    await button(page, /^Close/).click();
+  }
 });

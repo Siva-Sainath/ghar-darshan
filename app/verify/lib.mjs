@@ -81,9 +81,13 @@ export function makeContext(page, { app, dir, id, viewport }) {
       await page.addInitScript(x => { if (!localStorage.getItem('ghar-darshan-v3')) localStorage.setItem('ghar-darshan-v3', JSON.stringify({ viewer: 'rahul', greeted: ['rahul'], visited: ['living', 'kitchen', 'chai', 'archive', 'pets'], ...x })); }, extra);
       await t.arrive();
       await t.click(/^Come in as/);
-      await page.locator('#prompt').waitFor();
+      await page.locator('.dock .bar').first().waitFor();
     },
-    ask: async words => { await page.fill('#prompt', words); await page.keyboard.press('Enter'); },
+    async ask(words) {
+      const keys = page.getByRole('button', { name: 'Type instead' });
+      if (await keys.isVisible()) await keys.click();
+      await page.fill('#prompt', words); await page.keyboard.press('Enter');
+    },
     async menu(name) { await t.click(/^More$/); await t.click(name); },
   };
   return t;

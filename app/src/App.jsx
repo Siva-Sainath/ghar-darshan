@@ -190,15 +190,17 @@ export default function App() {
   useEffect(() => { if (card?.name !== 'tv') returnSeat(); }, [card?.name]);
 
   // Back from the news, the next cousin has a prank ready. The first is Poo’s: too many Motis.
+  const teased = useRef(false);
   function leaveTv() {
     close();
     setCard(null);
     say('Back in the living room. Try saying “go to the kitchen” or “give me a hint”.');
     const s = get();
-    if (familyNow().id !== 'raichand' || needsOf(s).easy || s.noPranks.includes(s.viewer) || waitingPrank(s.pranks, s.viewer, at, s.noPranks)) return;
+    // The cousins tease once a visit. Anything more is somebody playing it on purpose.
+    if (teased.current || familyNow().id !== 'raichand' || needsOf(s).easy || s.noPranks.includes(s.viewer) || waitingPrank(s.pranks, s.viewer, at, s.noPranks)) return;
     const next = nextPrank(s.viewer, s.pranks);
     const prank = next && makePrank({ ...next, at: Date.now() });
-    if (prank) set({ pranks: [...s.pranks, prank] });
+    if (prank) { teased.current = true; set({ pranks: [...s.pranks, prank] }); }
   }
 
   // A secret of the house: say what it has to say, once counted.
@@ -217,6 +219,7 @@ export default function App() {
   const asked = useRef(0);
   // `heard` is there when the words were spoken: what was said, and in which language.
   async function act(words, heard) {
+    endPrank();
     const n = ++asked.current;
     // Short orders for whatever is open need no help.
     const command = words.toLowerCase().match(/^(next|back|again|slower|pause|stop)[.!]?$/)?.[1];
@@ -357,6 +360,7 @@ export default function App() {
     if (voiceState === 'listening') { stopListening.current?.(); return; }
     voice.unlock();
     talk.current?.abort();
+    endPrank();
     // The set holds its breath, so the mic hears you and not the news. "Next" and "laugh at that" still mean this story.
     voice.hold();
     // Speaking during your turn is your turn: it does not run out while you talk.
@@ -712,16 +716,23 @@ export default function App() {
 
   // A prank waits until you are in its room with nothing else open. It never cuts into the news.
   const [prank, setPrank] = useState(null);
-  const waiting = entered && !card && !prank && !state.quiet && !busy ? waitingPrank(state.pranks, state.viewer, at, state.noPranks) : null;
+  // Never while somebody is watching, speaking or being answered.
+  const talking = busy || voiceState === 'listening' || voiceState === 'thinking';
+  const waiting = entered && !card && !full && !talking && !easy && !prank && !state.quiet ? waitingPrank(state.pranks, state.viewer, at, state.noPranks) : null;
   useEffect(() => { if (!waiting) return; const t = setTimeout(() => { voice.cue('ping'); setPrank(waiting); }, 2600); return () => clearTimeout(t); }, [waiting?.id]);
   useEffect(() => { setPrank(null); }, [state.viewer]);
-  // The ones that happen to the room itself end by themselves.
+  // The ones that happen to the room itself.
   const roomPrank = prank && !prank.found && ROOM_PRANKS.includes(prank.kind) ? prank.kind : null;
-  useEffect(() => { if (!roomPrank) return; const t = setTimeout(found, 11_000); return () => clearTimeout(t); }, [prank?.id, roomPrank]);
-  // Opening anything ends it too: nobody has to chase a cow to get on with their evening.
-  useEffect(() => { if (roomPrank && card) found(); }, [card?.name]);
-  // The cousins' own pranks own up after a while, so nobody is left with nine dogs over the house.
-  useEffect(() => { if (!prank || prank.found || card || full || !prank.id.startsWith('hello-')) return; const t = setTimeout(found, 9000); return () => clearTimeout(t); }, [prank?.id, prank?.found, Boolean(card), full]);
+  // One that fills the screen gets out of the way: at once when somebody speaks, types or opens something,
+  // and by itself after twelve seconds. It doesn't come back.
+  function endPrank() { if (!prank || prank.found) return; markPrank(prank.id, { found: Date.now(), open: false }); setPrank(null); }
+  useEffect(() => { endPrank(); }, [card?.name, at, talking, easy]);
+  useEffect(() => {
+    if (!prank || prank.found) return;
+    const by = prank.from;
+    const t = setTimeout(() => { endPrank(); say(`${nameOf(by)} played a prank on you.`, { label: `Get ${nameOf(by)} back`, run: () => open('prank', { to: by }) }); }, 12_000);
+    return () => clearTimeout(t);
+  }, [prank?.id, prank?.found]);
   function found() { markPrank(prank.id, { found: Date.now(), open: true }); setPrank({ ...prank, found: Date.now() }); voice.cue('laugh'); }
   function afterPrank(what) { const p = prank; markPrank(p.id, { open: false }); if (what === 'laugh') { markPrank(p.id, { laughed: true }); voice.cue('laugh'); } setPrank(null); if (what === 'call') open('person', { person: p.from }); else if (what === 'back') open('prank', { to: p.from }); else say(what === 'laugh' ? `${nameOf(p.from)} will hear that you laughed.` : ''); }
   // The one who set it up hears that it worked, and new pictures are mentioned once.
@@ -750,6 +761,7 @@ export default function App() {
   };
   const guestLabel = spot => (spot.kind !== 'person' ? spot.label : !behind && spot.id === visit.as ? 'You' : guest.people.find(p => p.id === spot.id)?.name ?? spot.label);
   const shown = card && CARDS[card.name];
+  const someone = members.find(m => m.id !== state.viewer)?.name;
   const app = { open, hear, home: goHome, go, room: at, say, card, fly, chatOpened, closeMore: () => setMore(false), mark: throwIt, taken: () => setHanded(null) };
 
   // The family's memories, then the ones added here; and the newest pictures this person may see.
@@ -787,7 +799,7 @@ export default function App() {
             </div>
           )}
           {shown && (card.name !== 'tv' || full) && (
-            <Card key={card.name + (card.person ?? '') + (card.id ?? '')} over={Boolean(card.back)} folded={card.name === 'tv' && !more} title={typeof shown.title === 'function' ? shown.title(card) : shown.title} line={shown.line} wide={shown.wide} small={shown.small} left={shown.left} onHome={close} cardRef={setCardEl}>
+            <Card key={card.name + (card.person ?? '') + (card.id ?? '')} over={Boolean(card.back)} folded={card.name === 'tv' && !more} title={typeof shown.title === 'function' ? shown.title(card) : shown.title} line={typeof shown.line === 'function' ? shown.line(card) : shown.line} wide={shown.wide} small={shown.small} left={shown.left} onHome={close} cardRef={setCardEl}>
               {shown.Body && <shown.Body state={state} app={app} card={card} />}
             </Card>
           )}
@@ -798,7 +810,7 @@ export default function App() {
           {prank && !card && !full && <PrankShow prank={prank} relation={family.relation(state.viewer, prank.from)} still={state.still || stillWanted()} onFound={found} onDone={afterPrank} />}
           <Dock easy={needs.easy && !card} fresh={fresh.length} onOpen={open} dockRef={dockRef} inputRef={inputRef} card={card?.name ?? null}
             // One thing to press: the other offer to watch steps aside while news is waiting.
-            feedback={came.length && feedback.action?.news ? { text: '' } : feedback} voiceState={voiceState} heard={heard}
+            feedback={came.length && feedback.action?.news ? { text: '' } : feedback} hint={card || !someone ? '' : `Say: call ${someone}`} voiceState={voiceState} heard={heard}
             onSend={words => { voice.unlock(); act(words); }} onMic={mic} onRooms={() => open('rooms')} muted={state.muted} onSound={() => set({ muted: !state.muted })} />
         </>
       )}

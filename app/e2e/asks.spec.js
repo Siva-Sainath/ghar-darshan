@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { inviteLink } from '../src/core/invite.js';
+import { ask, inside } from './dock.js';
 
 const button = (page, name) => page.getByRole('button', { name }).first();
 const BLOOD = 'my blood test came back and the doctor says I have diabetes';
@@ -22,9 +23,9 @@ const comeHome = async (page, extra = {}) => {
   await page.addInitScript(x => { if (!localStorage.getItem('ghar-darshan-v3')) localStorage.setItem('ghar-darshan-v3', JSON.stringify({ viewer: 'rahul', greeted: ['rahul'], visited: ['living', 'kitchen', 'chai', 'archive', 'pets'], ...x })); }, extra);
   await page.goto('/');
   await button(page, /^Come in as/).click();
-  await expect(page.locator('#prompt')).toBeVisible();
+  await expect(inside(page)).toBeVisible();
 };
-const type = async (page, words) => { await page.fill('#prompt', words); await page.keyboard.press('Enter'); };
+const type = ask;
 // Everything this device has sent to the family: chat lines, and pictures or voices that were not samples.
 const sent = page => page.evaluate(() => {
   const read = key => JSON.parse(localStorage.getItem(key) ?? '{}');
@@ -35,7 +36,7 @@ const asks = async (page, words) => {
   if (words) await expect(page.locator('.say .huge-text')).toContainText(words);
   expect(await sent(page), 'nothing goes before a choice').toEqual([]);
 };
-const updates = async page => { await button(page, /^Settings/).click(); await button(page, /^Updates/).click(); };
+const updates = async page => { await type(page, 'show family updates'); await expect(page.locator('#line')).toBeVisible(); };
 const png = { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWpO3AAAAABJRU5ErkJggg==', 'base64') };
 
 test('private words typed in the main box ask who should hear them', async ({ page }) => {
@@ -96,8 +97,9 @@ test('a line told to everyone is in family updates, once, and not for the person
   await expect(page.locator('.updates li.mine', { hasText: LINE })).toHaveCount(1);
   await button(page, /^Close/).click();
   await button(page, /^Settings/).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Rohan', exact: true }).click();
-  await button(page, /^Updates/).click();
+  await page.getByRole('combobox', { name: 'Who I am' }).selectOption('rohan');
+  await button(page, /^Close/).click();
+  await updates(page);
   await expect(page.locator('.updates li').first()).toBeVisible();
   await expect(page.locator('.updates li', { hasText: LINE })).toHaveCount(0);
 });
@@ -115,8 +117,7 @@ test('a voice note from family updates asks first, with the words written down',
 
 test('a ready line changed into something private asks first', async ({ page }) => {
   await comeHome(page);
-  await button(page, /^Settings/).click();
-  await button(page, 'Tell one person something').click();
+  await type(page, 'tell them something');
   await button(page, 'What I ate today').or(button(page, 'A small win')).first().waitFor();
   await button(page, 'A small win').click();
   await page.locator('#words').fill('A small win today: the doctor says my diabetes is better');
@@ -230,5 +231,5 @@ test('a new family starts with two, says the rest can come later, and they can',
   const names = () => page.evaluate(() => { const own = JSON.parse(localStorage.getItem('ghar-device-v1')).own; return [own.fid, own.people.map(p => `${p.id} ${p.name}`)]; });
   const [, people] = await names();
   expect(people).toEqual(['own-me Asha', 'p1 Meera', 'p2 Suresh']);
-  await expect(page.locator('.card').getByRole('button', { name: 'Suresh', exact: true })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Who I am' }).getByRole('option', { name: 'Suresh', exact: true })).toHaveCount(1);
 });

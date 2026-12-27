@@ -1,5 +1,6 @@
 // The first seconds, and the message that stays in the picture.
 import { test, expect } from '@playwright/test';
+import { ask } from './dock.js';
 
 // The first evening on a device opens the big show, with Krish's message.
 const FIRST = '11 laddoos last night. 9 this morning. I am opening a case.';
@@ -258,8 +259,7 @@ test('a story you type is filmed in the house, for Rahul and for Dadi, at three 
     await page.evaluate(who => { localStorage.clear(); localStorage.setItem('ghar-darshan-v3', JSON.stringify({ viewer: who, greeted: [who], visited: ['living'] })); }, who);
     await page.goto('/');
     await button(page, /Come in as/).click();
-    await button(page, /^Settings/).click();
-    await button(page, /^Updates/).click();
+    await ask(page, 'show family updates');
     await page.locator('#line').fill('I finished counting every stair in this house today, and there are far more of them than anybody ever told me.');
     await button(page, /^Send$/).click();
     await expect(page.getByRole('heading', { name: 'Who should hear this?' })).toBeVisible();

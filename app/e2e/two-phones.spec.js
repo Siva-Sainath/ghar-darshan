@@ -5,6 +5,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { homeApi } from '../api/home.js';
 import { fakeRedis } from '../test/fake-redis.js';
 import { inviteLink } from '../src/core/invite.js';
+import { inside } from './dock.js';
+import { ask } from './dock.js';
 
 // The same stand-in the server's own tests use, with what was written to any home's log laid out.
 function redis() {
@@ -45,14 +47,16 @@ async function phone(browser, info, handle, screen) {
   it.button = name => it.page.getByRole('button', { name }).first();
   it.click = name => it.button(name).click();
   it.menu = async name => { await it.click(/^More/); await it.click(name); };
-  it.settings = async name => { await it.click(/^Settings/); await it.click(name); };
+  // What is not a button any more is asked for, the way it would be said.
+  it.ask = words => ask(it.page, words);
+  it.updates = () => it.ask('show family updates');
   it.kept = () => it.page.evaluate(() => ({ homes: JSON.parse(localStorage.getItem('ghar-home-v1')), shared: JSON.parse(localStorage.getItem('ghar-shared-v1')), mine: JSON.parse(localStorage.getItem('ghar-darshan-v3')) }));
   return it;
 }
 // Typed into family updates, then asked who should hear it. Nothing leaves before that choice.
 const say = async (p, words, store) => {
   // After a line has gone, the screen is what became of it, so family updates is opened again.
-  if (!(await p.page.locator('#line').isVisible())) { await p.click(/^Close/); await p.settings(/^Updates/); }
+  if (!(await p.page.locator('#line').isVisible())) { await p.click(/^Close/); await p.updates(); }
   await p.page.locator('#line').fill(words);
   await p.click(/^Send$/);
   await expect(p.page.getByRole('heading', { name: 'Who should hear this?' })).toBeVisible();
@@ -103,7 +107,7 @@ test('two phones, one home, and a third that must not hear about itself', async 
   await b.page.reload();
   await shot(b, info, 'arriving');
   await b.click(/^Come in as Dadi/);
-  await expect(b.page.locator('#prompt')).toBeVisible();
+  await expect(inside(b.page)).toBeVisible();
   expect(b.page.url()).not.toContain('#');
   expect((await b.kept()).homes.raichand.as).toBe('dadi');
   await b.menu(/^News$/);
@@ -113,13 +117,13 @@ test('two phones, one home, and a third that must not hear about itself', async 
   // C is Maa, whom the line is about.
   await c.page.goto(inviteLink(base, { family: 'raichand', as: 'nandini', key: keys.nandini }));
   await c.click(/^Come in as/);
-  await expect(c.page.locator('#prompt')).toBeVisible();
+  await expect(inside(c.page)).toBeVisible();
 
   // A says a line. B has it on TV within six seconds.
   await a.click(/^Back$/);
   await a.click(/Watch tonight/);
   await a.click(/^Back/);
-  await a.settings(/^Updates/);
+  await a.updates();
   await say(a, 'Maa made mango halwa today.', store);
   // The set says JUST IN first, then the line itself.
   await expect(b.page.getByRole('img', { name: /JUST IN\. From Rahul|mango halwa/ })).toBeVisible({ timeout: 6500 });
@@ -132,7 +136,7 @@ test('two phones, one home, and a third that must not hear about itself', async 
 
   // Something for Dadi alone.
   await a.click(/^Close/);
-  await a.settings(/^Tell one person something/);
+  await a.ask('tell them something');
   await a.click(/^Thank you for something/);
   await a.page.getByRole('dialog').getByRole('button', { name: 'Dadi' }).click();
   await a.page.locator('#words').fill('Thank you for the secret recipe.');
@@ -141,7 +145,7 @@ test('two phones, one home, and a third that must not hear about itself', async 
 
   // A big photo is made small enough to travel, and reaches B's wall.
   await a.click(/^Close/);
-  await a.settings(/^Share a picture/);
+  await a.menu(/^Pictures/); await a.click(/^Share a picture/);
   const noisy = await a.page.evaluate(() => {
     const c = Object.assign(document.createElement('canvas'), { width: 1400, height: 1400 }), g = c.getContext('2d'), img = g.createImageData(1400, 1400);
     for (let i = 0; i < img.data.length; i++) img.data[i] = i % 4 === 3 ? 255 : Math.random() * 256;
@@ -167,7 +171,7 @@ test('two phones, one home, and a third that must not hear about itself', async 
   // A refusal is said kindly, leaves the list, and does not hold up what follows.
   a.refuse = { error: 'sensitive', words: 'painted the old gate' };
   await a.click(/^Close/);
-  await a.settings(/^Updates/);
+  await a.updates();
   await say(a, 'Rahul painted the old gate today.', store);
   await expect(a.page.getByText('This is theirs to tell. Send it to one person?')).toBeVisible({ timeout: 8000 });
   await say(a, 'Rahul watered every plant today.', store);
@@ -178,7 +182,7 @@ test('two phones, one home, and a third that must not hear about itself', async 
   // With no connection A keeps it, through a reload, and sends it once when the line is back.
   a.offline = true;
   await a.click(/^Close/);
-  await a.settings(/^Updates/);
+  await a.updates();
   await say(a, 'Rahul finished the marathon today.', store);
   // What waits is the words and the story made of them.
   await expect.poll(async () => (await a.kept()).homes.raichand.out.length).toBe(2);
@@ -235,7 +239,7 @@ test('a server with no shared home shows nothing about one', async ({ browser },
   await expect(a.button(/another phone/)).toHaveCount(0);
   await a.click(/Watch tonight/);
   await a.click(/^Back/);
-  await a.settings(/^Bring your family in/);
+  await a.menu(/^Bring your family in/);
   await expect(a.button(/^Invite/)).toBeVisible();
   await expect(a.button(/another phone/)).toHaveCount(0);
   expect(a.errors).toEqual([]);
@@ -265,14 +269,14 @@ test('a laptop as Rahul and a phone as Dadi, both ways', async ({ browser }, inf
   const link = (await rahul.page.evaluate(() => navigator.clipboard.readText())).split('\n')[1];
   await dadi.page.goto(link);
   await dadi.click(/^Come in as Dadi/);
-  await expect(dadi.page.locator('#prompt')).toBeVisible();
+  await expect(inside(dadi.page)).toBeVisible();
   await watch(dadi);
 
   // Laptop to phone.
   await rahul.click(/^Back$/);
   await rahul.click(/Watch tonight/);
   await rahul.click(/^Back/);
-  await rahul.settings(/^Updates/);
+  await rahul.updates();
   await say(rahul, 'I finished my first marathon today.', store);
   await expect(onSet(dadi, /JUST IN\. From Rahul|first marathon/)).toBeVisible({ timeout: 6500 });
   await expect(onSet(dadi, /first marathon/)).toBeVisible({ timeout: 12_000 });
@@ -284,7 +288,7 @@ test('a laptop as Rahul and a phone as Dadi, both ways', async ({ browser }, inf
   await rahul.click(/^Close/);
   await watch(rahul);
   await dadi.click(/^Back/);
-  await dadi.settings(/^Updates/);
+  await dadi.updates();
   await say(dadi, 'Rahul sounded tired on the phone.', store);
   await say(dadi, 'I made besan laddoos this morning.', store);
   await expect(onSet(rahul, /besan laddoos/)).toBeVisible({ timeout: 45_000 });
@@ -294,7 +298,7 @@ test('a laptop as Rahul and a phone as Dadi, both ways', async ({ browser }, inf
 
   // Dadi just talks, and her voice arrives with the words.
   await dadi.click(/^Close/);
-  await dadi.menu(/^Tell family$/);
+  await dadi.click(/^Tell family$/);
   await dadi.click(/^Start talking/);
   await dadi.page.waitForTimeout(1800);
   await dadi.click(/^Stop/);
@@ -330,11 +334,11 @@ test('a new story breaks in within ten seconds, and waits politely when the news
   await rahul.click(/^Copy the link/);
   await dadi.page.goto((await rahul.page.evaluate(() => navigator.clipboard.readText())).split('\n')[1]);
   await dadi.click(/^Come in as Dadi/);
-  await expect(dadi.page.locator('#prompt')).toBeVisible();
+  await expect(inside(dadi.page)).toBeVisible();
   await rahul.click(/^Back$/);
   await rahul.click(/Watch tonight/);
   await rahul.click(/^Back/);
-  await rahul.settings(/^Updates/);
+  await rahul.updates();
 
   // Dadi is watching.
   await dadi.menu(/^News$/);
@@ -406,16 +410,16 @@ test('someone added after the home is shared turns up on the other phone, and jo
   const link = (await a.page.evaluate(() => navigator.clipboard.readText())).split('\n')[1];
   await b.page.goto(link);
   await b.page.locator('.board').getByRole('button', { name: 'Meera', exact: true }).click();
-  await expect(b.page.locator('#prompt')).toBeVisible();
+  await expect(inside(b.page)).toBeVisible();
   // Meera talks about Nani before she is there.
-  await b.settings(/^Updates/);
+  await b.updates();
   await say(b, 'Calling Lakshmi tonight.', store);
   await expect.poll(() => store.things().length).toBeGreaterThan(0);
 
   // Meera is in the middle of Settings while Asha adds her.
   await b.click(/^Close/);
   await b.click(/^Settings/);
-  const who = p => p.page.locator('.card').getByRole('button', { name: /^Lakshmi$/ });
+  const who = p => p.page.locator('.card').getByRole('option', { name: /^Lakshmi$/ });
   await expect(who(b)).toHaveCount(0);
   // Only Asha, who started the home, can add: Meera is told to ask her.
   const ask = b.page.getByText('To add someone, ask Asha.');
@@ -445,7 +449,7 @@ test('someone added after the home is shared turns up on the other phone, and jo
   await small(a, info, 'n1-settings-asha-small');
 
   // No reload: Meera's Settings, still open, has her.
-  await expect(who(b)).toBeVisible({ timeout: 12_000 });
+  await expect(who(b)).toHaveCount(1, { timeout: 12_000 });
   await shot(b, info, 'n1-settings-meera');
   const fid = Object.keys((await b.kept()).homes)[0];
   expect((await b.page.evaluate(k => JSON.parse(localStorage.getItem(`ghar-darshan-v3:${k}`)), fid)).viewer).toBe('p1');
@@ -458,9 +462,9 @@ test('someone added after the home is shared turns up on the other phone, and jo
   // Lakshmi opens the family link and picks her own name. What was said before she came is not sent to her.
   await n.page.goto(link);
   await n.page.locator('.board').getByRole('button', { name: 'Lakshmi', exact: true }).click();
-  await expect(n.page.locator('#prompt')).toBeVisible();
+  await expect(inside(n.page)).toBeVisible();
   await b.click(/^Close/);
-  await b.settings(/^Updates/);
+  await b.updates();
   await say(b, 'Dinner is at eight tonight.', store);
   await expect.poll(() => n.answers.join('\n'), { timeout: 15_000 }).toContain('Dinner is at eight');
   expect(n.answers.join('\n')).not.toContain('Calling Lakshmi');
@@ -537,7 +541,7 @@ test('a new family: one link for the group, each says who they are, and news sti
   await accessible(b, '.board');
   await small(b, info, 'f1-who-small');
   await b.page.locator('.board').getByRole('button', { name: 'Meera', exact: true }).click();
-  await expect(b.page.locator('#prompt')).toBeVisible();
+  await expect(inside(b.page)).toBeVisible();
   expect(b.page.url()).not.toContain('#');
   // C's screen still shows Meera as free; tapping her is turned down kindly, and they pick again.
   await c.page.locator('.board').getByRole('button', { name: 'Meera', exact: true }).click();
@@ -545,7 +549,7 @@ test('a new family: one link for the group, each says who they are, and news sti
   await expect(c.page.getByText('Meera is already in')).toBeVisible();
   await shot(c, info, 'f1-taken-late');
   await c.page.locator('.board').getByRole('button', { name: 'Suresh', exact: true }).click();
-  await expect(c.page.locator('#prompt')).toBeVisible();
+  await expect(inside(c.page)).toBeVisible();
 
   // D sees those two as taken, and takes the last seat.
   await join(d, 'Kavya');
@@ -572,11 +576,11 @@ test('a new family: one link for the group, each says who they are, and news sti
   await expect(d.page.getByRole('alert')).toContainText('The home didn’t answer.');
   await d.page.reload();
   await d.page.locator('.board').getByRole('button', { name: 'Kavya', exact: true }).click();
-  await expect(d.page.locator('#prompt')).toBeVisible();
+  await expect(inside(d.page)).toBeVisible();
   await expect(a.page.getByText('Kavya has come home.')).toBeVisible({ timeout: 12_000 });
 
   // Meera's news about Kavya reaches Asha and Suresh, and never Kavya.
-  await b.settings(/^Updates/);
+  await b.updates();
   await say(b, 'Kavya painted the old gate today.', store);
   for (const p of [a, c]) await expect.poll(() => stored(p), { timeout: 15_000 }).toContain('painted the old gate');
   const asked = d.asked.filter(x => x.body.op === 'since').length;
@@ -589,7 +593,7 @@ test('a new family: one link for the group, each says who they are, and news sti
   again.on('pageerror', e => b.errors.push(e.message));
   await again.goto(link);
   await again.getByRole('button', { name: 'Come in as Meera' }).click();
-  await expect(again.locator('#prompt')).toBeVisible();
+  await expect(inside(again)).toBeVisible();
 
   // Neither half of the door was ever part of an address that reached the server.
   for (const x of [a, b, c, d].flatMap(p => p.asked)) { expect(x.url).not.toContain(home); expect(x.url).not.toContain(seal); }
@@ -622,8 +626,9 @@ async function twoAtHome(browser, info, handle, screen = {}) {
   await rahul.click(/Watch tonight/);
   await rahul.click(/^Back/);
   // The first prank comes after the first news. It is laughed at and put away.
+  await rahul.click(/What’s going on/);
   await rahul.click(/^Ha ha, okay/);
-  return { rahul, dadi, link, join: async () => { await dadi.page.goto(link); await dadi.click(/^Come in as Dadi/); await expect(dadi.page.locator('#prompt')).toBeVisible(); } };
+  return { rahul, dadi, link, join: async () => { await dadi.page.goto(link); await dadi.click(/^Come in as Dadi/); await expect(inside(dadi.page)).toBeVisible(); } };
 }
 const hidden = (p, on) => p.page.evaluate(on => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => on }); document.dispatchEvent(new Event('visibilitychange')); }, on);
 
@@ -652,6 +657,7 @@ test('two at home see each other, and wave', async ({ browser }, info) => {
 
   await rahul.button('Dadi, here now').dispatchEvent('click');
   await expect(rahul.page.getByText('Dadi is here now.')).toBeVisible();
+  await rahul.page.getByText('Ask, send or tease').click();
   await expect(rahul.button(/^Play a prank/)).toBeVisible();
   await expect(rahul.button(/^Call Dadi/)).toBeVisible();
   await rahul.click(/^Wave$/);
@@ -689,7 +695,7 @@ test('news answered: a laddoo at once, a voice back, and one answer the other wa
   // Nothing sample can be answered: there is nobody at another phone who told it.
   await expect(dadi.button('Answer them')).toHaveCount(0);
 
-  await rahul.settings(/^Updates/);
+  await rahul.updates();
   await say(rahul, 'I finished my first marathon today.', store);
   await rahul.click(/^Close/);
   await expect(dadi.button('Answer them')).toBeVisible({ timeout: 20_000 });

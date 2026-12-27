@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import data from '../src/data/raichand.json' with { type: 'json' };
 import actions from '../src/data/actions.json' with { type: 'json' };
 import { decide, shortcut, SCREENS } from '../src/core/decide.js';
+import { familyOf } from '../src/core/families.js';
 import { compose } from '../src/core/together.js';
 
 const home = { members: data.people, viewer: 'rahul', cooks: { dal: ['dadi', 'nandini'] }, advisers: { Career: ['yash'], Money: ['rahul', 'yash'] } };
@@ -92,4 +93,29 @@ test('the big show is asked for by name, in English or Hindi, and only the Raich
   assert.strictEqual(said('everything that happened', 'bigshow', .9, { family: 'raichand' }).params.big, true);
   assert.strictEqual(said('play the big show', null, 0, { family: 'sharma' }).params?.big, undefined);
   assert.strictEqual(shortcut('tell me the news'), null);
+});
+
+test('what was left for you is asked for by voice, with no server', () => {
+  for (const words of ['Left for me.', 'What did they leave for me?', 'show my notes']) assert.strictEqual(shortcut(words), 'notes', words);
+  assert.strictEqual(shortcut('I left my notes on the bus'), null);
+});
+
+// Each of these once turned on the TV: they have the word "news" in them, or nothing a matcher knew.
+for (const said of ['Send news from my assistant.', 'Connect my assistant.', 'Let Claude send news.']) {
+  test(`“${said}” opens the way in for an assistant, not the TV`, () => {
+    assert.strictEqual(shortcut(said), 'anywhere');
+    assert.strictEqual(decide({ words: said, members: [], viewer: 'rahul' }).open, 'anywhere');
+  });
+}
+
+test('an assistant is connected in other words too, and news about one is not an order', () => {
+  for (const words of ['send news from Claude', 'please connect Claude', 'let my AI assistant send news']) assert.strictEqual(shortcut(words), 'anywhere', words);
+  assert.strictEqual(shortcut('Claude sent news about the dog'), null);
+});
+
+test('what the screens say can be said, does what it says with no server', () => {
+  const members = familyOf('raichand').people;
+  for (const [words, opens] of [['call Dadi', 'person'], ['radio', 'radio'], ['send Dadi a picture', 'picture'], ['share a picture', 'picture'], ['connect my assistant', 'anywhere']])
+    assert.strictEqual(decide({ words, members, viewer: 'rahul' }).open, opens, words);
+  assert.strictEqual(decide({ words: 'bigger words', members, viewer: 'rahul' }).do, 'change');
 });

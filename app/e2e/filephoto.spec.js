@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { typeIn } from './dock.js';
 
 const fixture = JSON.parse(readFileSync(new URL('../test/filephotos.fixture.json', import.meta.url)));
 const at = name => new URL(`../public/photos/${name}`, import.meta.url).pathname;
@@ -56,7 +57,7 @@ async function paper(page, info, name) {
   });
   await page.reload();
   await button(page, /^Come in as/).click();
-  await page.fill('#prompt', 'newspaper');
+  await typeIn(page, 'newspaper');
   await page.keyboard.press('Enter');
   // A story told in parts keeps the top of the page, so theirs may be further down.
   const theirs = page.locator('.card .paper-sheet section').filter({ has: page.locator('.paper-byline', { hasText: 'From Rahul' }) });
