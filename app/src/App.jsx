@@ -571,7 +571,8 @@ export default function App() {
   const wall = useMemo(() => [...picturesFor(state.pictures, state.viewer).filter(p => p.photo && p.about !== 'moti').map(p => p.photo), ...tonight(state).map(x => x.story.photo).filter(Boolean)].filter((p, i, all) => all.indexOf(p) === i).slice(0, 6), [state.pictures, state.viewer, family]);
   return (
     <>
-      <Home focus={focus} city={family.city} aside={entered && card && card.name !== 'tv' && (shown?.left ? 'left' : 'right')} room={at} homeStyle={state.style ?? family.home} cast={cast} still={state.still || stillWanted()} memories={memories} intro={intro} label={labelOf} onPick={spot => (prank && !prank.found ? found() : pick(spot))} homeRef={home} upside={prank?.kind === 'upside' && !prank.found} photos={wall} />
+      {/* Behind the full screen TV the room can be neither tabbed to nor read out. */}
+      <Home away={full} focus={focus} city={family.city} aside={entered && card && card.name !== 'tv' && (shown?.left ? 'left' : 'right')} room={at} homeStyle={state.style ?? family.home} cast={cast} still={state.still || stillWanted()} memories={memories} intro={intro} label={labelOf} onPick={spot => (prank && !prank.found ? found() : pick(spot))} homeRef={home} upside={prank?.kind === 'upside' && !prank.found} photos={wall} />
       <ul className="sr-only" aria-label="Who is where">
         {members.map(m => <li key={m.id}>{m.id === state.viewer ? `${m.name} (you)` : m.name}: {now[m.id]?.doing ?? ROOM_DOING[at]}.</li>)}
       </ul>

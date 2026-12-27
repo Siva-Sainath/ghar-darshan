@@ -30,7 +30,7 @@ function useCovered() {
 }
 
 // The room that fills the screen, with a real button over everything in it that can be tapped.
-export default function Home({ aside, room, homeStyle, cast, still, memories, intro, label, onPick, homeRef, upside, photos = [], city, focus }) {
+export default function Home({ away, aside, room, homeStyle, cast, still, memories, intro, label, onPick, homeRef, upside, photos = [], city, focus }) {
   const view = useRef(null), home = useRef(null), dragged = useRef(0);
   const [spots, setSpots] = useState([]);
   const covered = useCovered();
@@ -94,7 +94,7 @@ export default function Home({ aside, room, homeStyle, cast, still, memories, in
     return { transform: `translate(${cx - x * k}px, ${Math.min(0, Math.max(h * (tall ? 1.2 : 1) * (1 - k) - (tall ? h * .2 : 0), cy - y * k))}px) scale(${k})` };
   }, [near?.id, aside]);
   return (
-    <main className={`stage${aside ? ` aside ${aside}` : ''}${upside ? ' upside' : ''}`} style={camera} onPointerDown={down} aria-label="The home">
+    <main className={`stage${aside ? ` aside ${aside}` : ''}${upside ? ' upside' : ''}`} style={camera} onPointerDown={down} aria-label="The home" inert={away}>
       <canvas ref={view} aria-hidden="true" />
       {[...spots].sort((a, b) => a.x - b.x).map(s => (
         <button type="button" key={`${s.kind}-${s.id}`} data-spot={s.id} className={`spot ${s.kind}${named(s) ? ' named' : ''}`} style={box(s)}
