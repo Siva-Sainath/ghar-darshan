@@ -882,7 +882,8 @@ test('three phones talking at once: every voice arrives once, in one order, and 
   await Promise.all([a, b, c].map(p => p.click(/^Send to everyone/)));
 
   // Every phone's wall has all three, once each, in the same order.
-  const wall = async (p, among) => (await p.kept()).shared.pictures.map(x => x.words).filter(w => among.includes(w));
+  // In the order the wall shows them (picturesFor), which is by when each was said.
+  const wall = async (p, among) => (await p.kept()).shared.pictures.sort((x, y) => y.at - x.at).map(x => x.words).filter(w => among.includes(w));
   const three = [...words.values()];
   for (const p of [a, b, c]) await expect.poll(async () => (await wall(p, three)).length, { timeout: 20_000 }).toBe(3);
   const order = await wall(a, three);
