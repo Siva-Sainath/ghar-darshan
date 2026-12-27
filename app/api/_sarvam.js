@@ -22,11 +22,26 @@ export async function sarvam(path, init, cost = .1, tries = 3) {
   } catch { return { error: json({ error: 'sarvam is slow or down' }, 504) }; }
 }
 
-// Sarvam 105B on Token Factory (/v2). If that ever refuses a request, the older address answers it instead.
+// The chat models on Sarvam's Token Factory that this app can ask, with what turns each one's long thinking off
+// (or as low as it goes): a spoken command can't wait for it.
+export const MODELS = {
+  'sarvam-105b-conversations': { name: 'Sarvam 105B', ask: {} },
+  'sarvam-105b': { name: 'Sarvam 105B (full)', ask: { reasoning_effort: null } },
+  'deepseekv4.1-flash-1017-interactive': { name: 'DeepSeek V4.1 Flash', ask: { reasoning_effort: 'none' } },
+  'deepseekv4.1-flash-1214': { name: 'DeepSeek V4.1 Flash (1214)', ask: { reasoning_effort: 'none' } },
+  'qwen38-27b': { name: 'Qwen 3.8 27B', ask: { reasoning_effort: 'none' } },
+  gemma4: { name: 'Gemma 4', ask: {} },
+  'glm5.3-flash': { name: 'GLM 5.3 Flash', ask: { reasoning_effort: 'low' }, thinks: 1000 },
+};
+
+// Sarvam 105B and the rest on Token Factory (/v2). If that ever refuses a 105B request, the older address answers it
+// instead; only 105B is served there. `api` says which one answered.
 export async function completions(body) {
   const ask = path => sarvam(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   const first = await ask('/v2/chat/completions');
-  return first.error?.status === 502 ? ask('/v1/chat/completions') : first;
+  if (first.error?.status !== 502 || !String(body.model).startsWith('sarvam-105b')) return { ...first, api: 'v2' };
+  console.warn('Token Factory /v2 refused; asking /v1');
+  return { ...await ask('/v1/chat/completions'), api: 'v1' };
 }
 
 // The object only, whatever it comes wrapped in (a code fence, a word before it, a stray brace).
@@ -39,12 +54,13 @@ export function objectIn(said) {
   return null;
 }
 
-// One question to Sarvam 105B, answered as a small object of the shape asked for. Null when it can't.
-export async function chat(system, user, shape, size = 400) {
+// One question to a Token Factory model (Sarvam 105B unless told otherwise), answered as a small object of the shape asked for. Null when it can't.
+export async function chat(system, user, shape, size = 400, { model = 'sarvam-105b-conversations', info = {} } = {}) {
   const schema = { type: 'object', properties: shape, required: Object.keys(shape), additionalProperties: false };
-  const { data } = await completions({ model: 'sarvam-105b-conversations', temperature: 0.2, max_tokens: size, response_format: { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema } },
+  const { data, api, error } = await completions({ model, temperature: 0.2, max_tokens: size + (MODELS[model]?.thinks ?? 0), ...MODELS[model]?.ask, response_format: { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema } },
       messages: [{ role: 'system', content: system }, { role: 'user', content: user }] });
   const found = objectIn(data?.choices?.[0]?.message?.content);
-  if (!found && data) console.warn('105B gave no usable object', data.choices?.[0]?.finish_reason);
+  Object.assign(info, { model, api, ...(error && { failed: error.status }) });
+  if (!found && data) console.warn(model, 'gave no usable object', data.choices?.[0]?.finish_reason);
   return found;
 }
