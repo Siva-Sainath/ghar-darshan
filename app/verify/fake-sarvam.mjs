@@ -55,8 +55,10 @@ export function installSarvam(log, { live = false, fail = () => false } = {}) {
     const path = u.pathname, product = productOf(path);
     const form = init.body instanceof FormData ? init.body : null;
     const body = typeof init.body === 'string' ? JSON.parse(init.body) : null;
+    // Token Factory serves more than one model on the same address.
+    const made = body?.model?.startsWith('deepseek') ? 'DeepSeek' : product;
     const request = form ? Object.fromEntries([...form].map(([k, v]) => [k, typeof v === 'string' ? v.slice(0, 120) : `file ${v.size} bytes`])) : body && JSON.parse(JSON.stringify(body, (k, v) => (typeof v === 'string' && v.length > 2000 ? `${v.slice(0, 2000)}…` : v)));
-    const entry = { product, path, request, keyed: Boolean(init.headers?.['api-subscription-key']) };
+    const entry = { product: made, path, request, keyed: Boolean(init.headers?.['api-subscription-key']) };
     log.push(entry);
     if (live) { const res = await real(url, init); entry.status = res.status; return res; }
     if (fail(product)) { entry.status = 500; return json({ error: 'planted failure' }, 500); }

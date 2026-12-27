@@ -25,11 +25,11 @@ Before you ring someone, their card gives you a question you have probably never
 | Instant Voice Cloning | Says the sender's own message in your language, in their own voice, only if they tick yes, only for that message |
 | Mayura | Gives you one line to say in their language before you call, and the grand Hindi of the railway prank |
 | Saaras | Hears what you ask the home to do, in any language, and backs up Dictate |
-| Sarvam 105B | Is the brain behind anything you say or type: picks the action, the person and the room, answers aloud in your language. It also writes the news, checks it, and puts the news into eleven languages, ten of them Indian |
+| Sarvam 105B | Takes over the deciding if the first model cannot. It writes the news, checks it, and puts the news into eleven languages, ten of them Indian |
 | Document AI | Reads a photo of an old handwritten letter or recipe into the memory room |
 | Bulbul | Reads it aloud, with a voice for each language |
-| Sarvam Prism | Stands in if 105B cannot answer, turning what you said into one action |
-| Token Factory | Serves Sarvam 105B to the app (`/v2/chat/completions`, with the older address as a fallback) |
+| Sarvam Prism | Stands in if neither model can answer, turning what you said into one action |
+| Token Factory | Serves both chat models (`/v2/chat/completions`). DeepSeek V4.1 Flash on it is the brain behind anything you say or type: it picks the action, the person and the room, and answers in your language ([how it was chosen](docs/MODEL_CHOICE.md)) |
 | Voice Agents (not switched on yet) | Would make Poo's call to Dadi a live conversation once [set up](docs/POO_AGENT.md). Today that call runs on Saaras, 105B and Bulbul |
 
 Without Sarvam the sample shows still play from recordings, but nobody's own news can be made. The [team of agents](docs/ARCHITECTURE.md#the-newsroom-a-small-team-of-agents) and what each does when it fails is in the architecture page.

@@ -42,18 +42,18 @@ export const JOURNEYS = [
     },
   },
   {
-    id: 'ask-home', feature: 'Type what you want (105B picks the action)', products: ['Sarvam 105B'],
+    id: 'ask-home', feature: 'Type what you want (the Token Factory brain picks the action)', products: ['DeepSeek'],
     async run(t) {
       await t.comeHome(); await t.shot('room');
-      await t.ask('who is free'); await t.reached('Sarvam 105B'); await t.sees('Call your family'); await t.shot('answered');
+      await t.ask('who is free'); await t.reached('DeepSeek'); await t.sees('Call your family'); await t.shot('answered');
     },
   },
   {
-    id: 'ask-home-voice', feature: 'Say what you want (Saaras, then 105B)', products: ['Saaras', 'Sarvam 105B'],
+    id: 'ask-home-voice', feature: 'Say what you want (Saaras, then the Token Factory brain)', products: ['Saaras', 'DeepSeek'],
     async run(t) {
       await t.comeHome();
       await t.click(/^Speak$/); await t.page.waitForTimeout(1800); await t.shot('listening'); await t.click(/^Stop$/);
-      await t.reached('Saaras'); await t.reached('Sarvam 105B'); await asksWho(t, HEARD); await t.shot('heard');
+      await t.reached('Saaras'); await t.reached('DeepSeek'); await asksWho(t, HEARD); await t.shot('heard');
     },
   },
   {
@@ -67,12 +67,12 @@ export const JOURNEYS = [
     },
   },
   {
-    id: 'brain', feature: 'Any way of saying it is understood by Sarvam 105B', products: ['Sarvam 105B'],
+    id: 'brain', feature: 'Any way of saying it is understood by the Token Factory brain', products: ['DeepSeek'],
     async run(t) {
       await t.comeHome();
       // No name and no button word: only the brain can tell that this means ringing Dadi.
-      await t.ask('I want to hear my grandmother, ring her'); await t.reached('Sarvam 105B');
-      const asked = t.calls('Sarvam 105B').at(-1)?.request;
+      await t.ask('I want to hear my grandmother, ring her'); await t.reached('DeepSeek');
+      const asked = t.calls('DeepSeek').at(-1)?.request;
       t.check(/dadi: Dadi, grandmother/.test(JSON.stringify(asked)), 'the family did not go with the question');
       await t.sees('Here’s Dadi'); await t.shot('rang dadi');
     },
