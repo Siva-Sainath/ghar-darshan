@@ -68,7 +68,7 @@ test('a phone that scanned the code sends news, and private news waits for a yes
   const rahul = await device(browser, info, api, LAPTOP), phone = await device(browser, info, api, PHONE);
   const card = () => rahul.page.getByRole('dialog');
   const toRoom = async () => { await rahul.click(/^Back/); };
-  const openCard = async () => { await rahul.click(/^Settings/); await rahul.click(/^Send news from anywhere/); };
+  const openCard = async () => { await rahul.click(/^More/); await rahul.click(/^Bring your family in/); await rahul.click(/^Let my AI assistant send news/); };
 
   // The cousins' pranks would pop up over the room in the middle of this.
   await rahul.page.addInitScript(() => { if (!localStorage.getItem('ghar-shared-v1')) localStorage.setItem('ghar-shared-v1', JSON.stringify({ noPranks: ['rahul'] })); });

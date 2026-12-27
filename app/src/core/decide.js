@@ -15,7 +15,7 @@ import actions from '../data/actions.json' with { type: 'json' };
 
 export const SURE = { act: .7, ask: .4 };
 // The screens that are built.
-export const SCREENS = ['rooms', 'poo', 'tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who', 'tell', 'miss', 'compose', 'notes', 'cook', 'picture', 'pictures', 'prank', 'say', 'paper', 'memory', 'remind'];
+export const SCREENS = ['rooms', 'poo', 'tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who', 'tell', 'miss', 'compose', 'notes', 'cook', 'picture', 'pictures', 'prank', 'say', 'paper', 'memory', 'remind', 'anywhere'];
 
 const BY_CARD = { tv: 'news', radio: 'radio', see: 'quiet', paper: 'newspaper', year: 'year', react: 'react', cook: 'cooking', study: 'advice', person: 'call', everyone: 'who', court: 'activity', decorate: 'decorate', needs: 'comfort', quiet: 'hush' };
 const ASK = {
@@ -137,6 +137,7 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
     }
     case 'settings': return { say: 'Here are your settings.', open: 'easy' };
     case 'chat': return { say: 'Here are the family updates.', open: 'chat' };
+    case 'anywhere': return { say: 'Here is how your assistant can send news.', open: 'anywhere' };
     case 'notes': return { say: 'Here is what was left for you.', open: 'notes' };
     // Nothing is told from here. The next screen asks who should hear it.
     case 'share': return asking(words.replace(SHARE, '').trim() || undefined);

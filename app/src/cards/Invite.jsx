@@ -202,9 +202,15 @@ function Links({ state }) {
   );
 }
 
-export default function Invite({ state }) {
+export default function Invite({ state, app }) {
   const { ready } = useHome();
   useEffect(() => { askReady(); }, []);
   if (ready === null) return <p>One moment.</p>;
-  return ready ? <HomeShare state={state} group /> : <Links state={state} />;
+  return (
+    <>
+      {/* First, so news from an assistant is not buried under everybody's links. */}
+      <button type="button" className="btn" onClick={() => app.open('anywhere')}>Let my AI assistant send news</button>
+      {ready ? <HomeShare state={state} group /> : <Links state={state} />}
+    </>
+  );
 }

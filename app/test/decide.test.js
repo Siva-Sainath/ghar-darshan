@@ -98,3 +98,8 @@ test('what was left for you is asked for by voice, with no server', () => {
   for (const words of ['Left for me.', 'What did they leave for me?', 'show my notes']) assert.strictEqual(shortcut(words), 'notes', words);
   assert.strictEqual(shortcut('I left my notes on the bus'), null);
 });
+
+test('an assistant is connected by asking, with no server', () => {
+  for (const words of ['Connect my assistant.', 'send news from Claude', 'Send news from my assistant', 'please connect Claude', 'let my AI assistant send news']) assert.strictEqual(shortcut(words), 'anywhere', words);
+  assert.strictEqual(shortcut('Claude sent news about the dog'), null);
+});

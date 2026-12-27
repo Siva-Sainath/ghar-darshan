@@ -15,6 +15,8 @@ const SCREENS = {
   radio: 'radio',
   pictures: '(family )?(pictures|photos)',
   chat: '(family )?(updates|chat|messages)',
+  // "Connect my assistant", "send news from Claude": the way in for another AI.
+  anywhere: '(connect|add|set up) (my |an |the )?(ai )?(assistant|claude|chatgpt|grok)|(let my (ai )?assistant )?send (the |my )?news (from|with) (my |an )?((ai )?assistant|claude|chatgpt|grok|anywhere)|let my (ai )?assistant send (the )?news',
 };
 
 // Politeness and throat-clearing around an order, which change nothing.
