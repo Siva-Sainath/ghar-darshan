@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useShow, bubbleFor } from './OnAir.jsx';
 import { still } from './Screen.jsx';
 import Face from './Face.jsx';
+import { htmlLang } from '../core/showtongues.js';
 import { director, familyNow } from '../state/store.js';
 import { roomSrc } from '../core/stage.js';
 import { FLY_MS } from '../core/coldopen.js';
@@ -81,7 +82,7 @@ export default function ColdOpen({ state }) {
               <>
                 <div className="cold-bubble" ref={bubble}>
                   <p className="cold-who"><Face id={msg.by} size={64} /><span><b>{story.via || story.clip ? msg.from : msg.name}</b>{msg.time && <time>{msg.time}</time>}</span></p>
-                  <p className="cold-words" lang={show.lang}>{msg.words}</p>
+                  <p className="cold-words" lang={htmlLang(show.lang)}>{msg.words}</p>
                 </div>
                 <p className="cold-line">{LINE}</p>
               </>

@@ -18,6 +18,8 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
   let waiting = [], current = null, hurried = false, wake = null;
   // The big show being played, or null on every other evening; and your turn in it, while it lasts.
   let big = null, gate = null, straight = false;
+  // News being told in the middle of the big show, and whether your turn was being kept open, for `retell`.
+  let telling = null, kept = false;
   // Your own news, told from another seat: how to give the seat back, once it has been told or left.
   let owed = null;
   const pay = () => { const f = owed?.after; owed = null; f?.(); };
@@ -200,7 +202,8 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
     if (part.kind === 'cold') return coldLine(part, signal);
     gate = part.kind === 'turn' ? openGate() : null;
     const mine = gate;
-    set(onPart(part, { at: 'part', beat, line: b.text, lang: b.tongue, turn: mine && 'open' }));
+    if (mine) { mine.held = kept; kept = false; }
+    set(onPart(part, { at: 'part', beat, line: b.text, lang: b.tongue, turn: mine && (mine.held ? 'held' : 'open') }));
     await line(b.text, b.by, b.audio, signal, b.tongue, part.quiet);
     if (mine) await theirTurn(mine, signal);
     else await pause(part.quiet ? HUSH : AFTER[part.kind] ?? BREATH, signal);
@@ -228,7 +231,9 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
           current = urgent ?? { story };
           on = null;
           set({ part: null, beat: null, onLine: null, turn: null });
+          telling = { story, justIn: Boolean(urgent?.justIn) };
           await tell(story, urgent && !urgent.justIn ? 'You asked for it' : 'Just in from the family', Boolean(urgent?.justIn), signal, false);
+          telling = null;
         }
         if (owed?.id === story.id) pay();
         continue;
@@ -301,7 +306,7 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
     } catch (e) { if (!signal.aborted) throw e; }
   }
 
-  function begin(opening, cold) { abort?.abort(); abort = new AbortController(); current = null; return run(opening, abort.signal, cold); }
+  function begin(opening, cold) { abort?.abort(); abort = new AbortController(); current = null; telling = null; return run(opening, abort.signal, cold); }
   // What was being brought in and had not reached its headline is kept for later.
   function keep() {
     if (!current) return;
@@ -323,8 +328,25 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
       seen = new Set(); usedTapes = []; aired = []; only = false; queue = queue.filter(x => x.justIn); counted();
       big = { script, only: just, told: new Set(), watchers: new Set(), outline: null };
       straight = false;
+      kept = false;
       set({ ...OFF, special: true, at: 'open' });
       return begin(false);
+    },
+    // The show in other words, while it is on: the line on air is said again in them, and it goes on from there.
+    async retell(script) {
+      const show = big, next = await script;
+      if (!next || !show || big !== show || ['off', 'idle'].includes(now.at)) return false;
+      big.script = next;
+      kept = now.turn === 'held';
+      // News being told is told again from its top.
+      if (telling) {
+        seen.delete(telling.story.id);
+        queue = [telling, ...queue.filter(x => x.story.id !== telling.story.id)];
+        counted();
+      }
+      straight = true;
+      begin(false);
+      return true;
     },
     // Keeps your turn open while you record or type. `goOn` carries the show on.
     hold() {

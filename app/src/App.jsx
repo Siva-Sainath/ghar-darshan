@@ -8,7 +8,7 @@ import { askAction, homeFor } from './voice/ask.js';
 import { phraseIn } from './voice/phrase.js';
 import { mayAir } from './core/bulletin.js';
 import { listen } from './voice/listen.js';
-import { useStore, get, set, membersOf, audienceOf, consentOf, storiesOf, messagesOf, storyFor, tonight, receive, nameOf, applyNeeds, needsOf, director, voice, familyNow, watchAgain, watchBigShow, lightDiya, markPrank, chooseFamily, watchAs, returnSeat, canAir } from './state/store.js';
+import { useStore, get, set, membersOf, audienceOf, consentOf, storiesOf, messagesOf, storyFor, tonight, receive, nameOf, applyNeeds, needsOf, director, voice, familyNow, watchAgain, watchBigShow, chooseTongue, lightDiya, markPrank, chooseFamily, watchAs, returnSeat, canAir } from './state/store.js';
 import { readDraft } from './state/saying.js';
 import TopBar from './ui/TopBar.jsx';
 import Dock from './ui/Dock.jsx';
@@ -300,7 +300,9 @@ export default function App() {
     else if (made.patch || made.pref || made.easy !== undefined || made.look !== undefined) {
       undone.current = { house: made.house, was: { style: s.style, big: s.big, contrast: s.contrast, muted: s.muted, still: s.still, prefs: s.prefs, needs: s.needs, way: s.way, look: s.look, view: s.view ?? firstView() } };
       if (made.patch) set(made.patch);
-      if (made.pref) set({ prefs: { ...s.prefs, [me]: { ...s.prefs[me], ...made.pref } } });
+      // The language belongs to whoever is really watching, not to a borrowed seat.
+      if (made.pref?.tongue) chooseTongue(made.pref.tongue);
+      else if (made.pref) set({ prefs: { ...s.prefs, [me]: { ...s.prefs[me], ...made.pref } } });
       if (made.easy !== undefined) applyNeeds({ ...needs, easy: made.easy });
       if (made.look !== undefined) set({ look: { ...s.look, [me]: made.look } });
     }

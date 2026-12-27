@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useHome, askReady } from '../state/sync.js';
-import { set, get, chooseFamily, watchAs, familyNow, applyNeeds, needsOf, reset } from '../state/store.js';
+import { set, get, chooseFamily, watchAs, familyNow, applyNeeds, needsOf, reset, askedTongue, chooseTongue } from '../state/store.js';
+import { htmlLang } from '../core/showtongues.js';
 import { FAMILIES } from '../core/families.js';
 import { HARD, hardIn } from '../core/welcome.js';
 import { listenTo } from '../core/needs.js';
@@ -73,7 +74,7 @@ export default function Settings({ state, app }) {
       <div className="choices">{WALK.map(id => <button type="button" key={id} className="btn small" aria-current={app.room === id ? 'page' : undefined} onClick={() => app.go(id)}>{ROOM_NAMES[id]}</button>)}</div>
 
       <h3>Tara tells me the news in</h3>
-      <div className="choices tongues">{Object.entries(TONGUES).map(([id, t]) => <button type="button" key={id} className="btn" lang={id} aria-label={t.name} aria-pressed={(state.prefs[state.viewer]?.tongue ?? 'en') === id} onClick={() => set({ prefs: { ...state.prefs, [state.viewer]: { ...state.prefs[state.viewer], tongue: id } } })}>{t.own}</button>)}</div>
+      <div className="choices tongues">{Object.entries(TONGUES).map(([id, t]) => <button type="button" key={id} className="btn" lang={htmlLang(id)} aria-label={t.name} aria-pressed={askedTongue(state) === id} onClick={() => chooseTongue(id)}>{t.own}</button>)}</div>
       <p className="by">Everyone speaks in their own language. You hear it in yours.</p>
 
       <h3>How I look</h3>

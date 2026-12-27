@@ -1,10 +1,11 @@
-// A viewer whose news is in Hindi: the first evening, their turn and the ending, and captions that leave the buttons
-// where they are. No Sarvam: the recordings are the app's own.
+// The big show in another language: a Hindi viewer from door to ending, switching in the middle, a language that is
+// not ready, and lists and captions that leave the buttons where they are. No Sarvam: Hindi stands in as the second
+// language (some of its recordings are still to be made, and those lines are read in silence).
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import hindi from '../src/data/special.hi.json' with { type: 'json' };
 
-test.use({ launchOptions: { args: ['--autoplay-policy=no-user-gesture-required'] } });
+test.use({ permissions: ['microphone'], launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] } });
 
 const button = (page, name) => page.getByRole('button', { name }).first();
 const tv = page => page.locator('.tvfull canvas.news');
@@ -18,24 +19,36 @@ test.beforeEach(async ({ page }) => {
   errors = []; asked = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('request', r => asked.push(r.url().split('/').pop()));
+  await offered(page, ['en', 'hi']);
   await page.clock.setFixedTime(new Date('2026-12-26T19:00:00+05:30'));
 });
 test.afterEach(() => expect(errors).toEqual([]));
 
-async function inHindi(page, device) {
-  await page.addInitScript(d => {
-    localStorage.setItem('ghar-darshan-v3', JSON.stringify({ viewer: 'rahul', prefs: { rahul: { tongue: 'hi' } } }));
+// The languages the show is offered in, as if their recordings were made.
+async function offered(page, list) {
+  await page.addInitScript(l => { globalThis.GHAR_READY_TONGUES = l; }, list);
+}
+async function speaking(page, tongue, device) {
+  await page.addInitScript(([t, d]) => {
+    if (sessionStorage.getItem('set')) return;
+    sessionStorage.setItem('set', '1');
+    localStorage.setItem('ghar-darshan-v3', JSON.stringify({ viewer: 'rahul', prefs: { rahul: { tongue: t } } }));
     if (d) localStorage.setItem('ghar-device-v1', JSON.stringify(d));
-  }, device);
+  }, [tongue, device]);
   await page.goto('/');
 }
+const inHindi = (page, device) => speaking(page, 'hi', device);
+const prefs = page => page.evaluate(() => JSON.parse(localStorage.getItem('ghar-darshan-v3')).prefs);
+const pick = page => page.getByRole('button', { name: /, language of the show$/ });
+const list = page => page.getByRole('list', { name: 'Language of the show' });
+const enter = page => button(page, /Watch tonight|Come in/).click();
 // Frames for a person to look at.
 async function frame(page, info, name) {
   if (!process.env.FRAMES) return;
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${process.env.FRAMES}/${name}-${page.viewportSize().width}.png` });
 }
-const hindiWords = () => asked.filter(n => n.startsWith('special.hi'));
+const hindiWords = () => asked.filter(n => /^special\.[a-z]+-/.test(n));
 
 test('an English viewer downloads none of the Hindi', async ({ page }) => {
   await page.goto('/');
@@ -111,5 +124,100 @@ test('the longest Hindi lines in the largest text leave every button on the scre
     }, all);
     expect(bad, `${width}x${height}`).toEqual([]);
     await frame(page, info, 'largest');
+  }
+});
+
+test('switched on the show’s own screen, the same line is said again in that language, and back by asking', async ({ page }, info) => {
+  await speaking(page, 'en');
+  await enter(page);
+  await dot(page, 'CASE FILE').click();
+  await expect(words(page)).toContainText('Last night there were eleven laddoos.', { timeout: 15_000 });
+  await expect(pick(page)).toHaveText('English');
+  expect(hindiWords(), 'none before it is chosen').toEqual([]);
+  await pick(page).click();
+  await expect(list(page).getByRole('button')).toHaveText(['English', 'हिन्दी']);
+  await expect(list(page).getByRole('button', { name: 'English' })).toBeFocused();
+  await frame(page, info, 'list');
+  await page.keyboard.press('Escape');
+  await expect(list(page)).toHaveCount(0);
+  await expect(pick(page)).toBeFocused();
+  await expect(tv(page), 'Escape put the list away and not the TV').toBeVisible();
+  await pick(page).click();
+  await list(page).getByRole('button', { name: 'हिन्दी, Hindi' }).click();
+  await expect(words(page)).toContainText(line('case', 1), { timeout: 10_000 });
+  await expect(dot(page, 'CASE FILE')).toHaveAttribute('aria-current', /.+/);
+  expect(asked.filter(n => n.startsWith('big-hi-case-1-')).length).toBeGreaterThan(0);
+  expect((await prefs(page)).rahul.tongue).toBe('hi');
+  await expect(pick(page)).toHaveText('हिन्दी');
+  await frame(page, info, 'switched');
+  // By asking, the same way the home's language has always been changed.
+  await page.route('**/api/hear', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ text: 'speak in English', by: 'Dictate' }) }));
+  await page.route('**/api/route', route => route.fulfill({ status: 503, body: '{}' }));
+  await page.locator('.tvfull header').getByRole('button', { name: 'Speak' }).click();
+  await page.waitForTimeout(1200);
+  await page.locator('.tvfull header > button').filter({ hasText: 'Stop' }).click();
+  await expect(pick(page)).toHaveText('English', { timeout: 15_000 });
+  await expect(words(page)).toContainText(/laddoo|newspaper|Krish/, { timeout: 15_000 });
+  expect((await prefs(page)).rahul.tongue).toBe('en');
+});
+
+test('from Dadi’s seat the language chosen is your own, not hers', async ({ page }) => {
+  await speaking(page, 'en');
+  await enter(page);
+  await dot(page, 'Goodnight').click();
+  await button(page, 'See what Dadi saw').click({ timeout: 20_000 });
+  await expect(words(page)).toContainText('Dadu has packed', { timeout: 15_000 });
+  await pick(page).click();
+  await list(page).getByRole('button', { name: 'हिन्दी, Hindi' }).click();
+  await expect(words(page)).toContainText(line('secret', 1), { timeout: 10_000 });
+  const chosen = await prefs(page);
+  expect([chosen.rahul.tongue, chosen.dadi?.tongue]).toEqual(['hi', undefined]);
+});
+
+test('a language that is not ready gets the English show, one line saying so, and no speech is made', async ({ page }, info) => {
+  test.setTimeout(150_000);
+  const calls = [];
+  page.on('request', r => r.url().includes('/api/speak') && calls.push(r.postData()));
+  await speaking(page, 'te');
+  await enter(page);
+  await expect(words(page)).toContainText('The big show isn’t in తెలుగు yet, so this one is in English.', { timeout: 15_000 });
+  await expect(words(page)).toContainText('Laddoos are missing');
+  await expect(pick(page)).toHaveText('English');
+  await frame(page, info, 'unready');
+  for (const title of ['CASE FILE', 'ON THE LINE', 'WARDROBE WATCH', 'FAMILY WEATHER', 'SPORT', 'JUST IN', 'PICTURE ROUND', 'FROM HOME', 'CASE CLOSED', 'Goodnight']) {
+    await dot(page, title).click();
+    await page.waitForTimeout(2500);
+  }
+  expect(calls).toEqual([]);
+  expect(hindiWords()).toEqual([]);
+  await expect(page.locator('.ending')).toBeVisible();
+});
+
+test('with every language listed, the button and its list fit, in the largest text', async ({ page }, info) => {
+  await offered(page, ['en', 'hi', 'te', 'ta', 'ml', 'kn', 'mr', 'gu', 'pa', 'bn', 'od']);
+  await speaking(page, 'ml', { big: 2 });
+  await enter(page);
+  await dot(page, 'CASE FILE').click();
+  await expect(pick(page)).toHaveText('മലയാളം', { timeout: 15_000 });
+  const sizes = info.project.name === 'phone' ? [[390, 844], [360, 640]] : [[1366, 768]];
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(500);
+    const header = await page.locator('.tvfull header > *:not(h1)').evaluateAll(all => all.map(e => e.getBoundingClientRect().toJSON()));
+    for (const [i, a] of header.entries()) {
+      expect(a.right, `${width}: header`).toBeLessThanOrEqual(width);
+      for (const b of header.slice(i + 1)) expect(a.right <= b.left + 1 || b.right <= a.left + 1, `${width}: header buttons apart`).toBe(true);
+    }
+    await frame(page, info, 'button');
+    await pick(page).click();
+    await expect(list(page).getByRole('button')).toHaveCount(11);
+    const box = await list(page).boundingBox(), bar = await page.locator('.tvwords').boundingBox();
+    expect(box.x >= 0 && box.x + box.width <= width && box.y >= 0, JSON.stringify(box)).toBe(true);
+    expect(box.y + box.height, `${width}: the list ends above the words`).toBeLessThanOrEqual(bar.y);
+    expect(await list(page).evaluate(e => e.scrollHeight <= e.clientHeight + 1), `${width}: all eleven without scrolling`).toBe(true);
+    await frame(page, info, 'all-languages');
+    const { violations } = await new AxeBuilder({ page }).include('.tvfull header').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(violations.map(v => v.id)).toEqual([]);
+    await page.keyboard.press('Escape');
   }
 });

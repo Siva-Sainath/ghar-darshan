@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Picture, Caption, useShow } from './OnAir.jsx';
-import { director, voice, get, set, borrowSeat, returnSeat, storiesOf, membersOf, consentOf, familyNow, nameOf, watchAgain, watchBigShow } from '../state/store.js';
+import { director, voice, get, set, borrowSeat, returnSeat, storiesOf, membersOf, consentOf, familyNow, nameOf, watchAgain, watchBigShow, askedTongue } from '../state/store.js';
 import { endingFor, PEEK } from '../core/ending.js';
 import { readDraft } from '../state/saying.js';
 import YourTurn from './YourTurn.jsx';
@@ -9,6 +9,9 @@ import { hearAs } from '../core/episode.js';
 import Cheers from './Cheers.jsx';
 import Icon from './Icon.jsx';
 import TuneIn from './TuneIn.jsx';
+import Tongues from './Tongues.jsx';
+import { htmlLang, showTongue } from '../core/showtongues.js';
+import { TONGUES } from '../core/tongues.js';
 import ColdOpen from './ColdOpen.jsx';
 import { TUNE_MS } from '../core/coldopen.js';
 import { useHome, askReady } from '../state/sync.js';
@@ -69,6 +72,17 @@ export default function TvFull({ state, app, handed, cold, mark, onMark, more, o
     return () => watch.disconnect();
   }, []);
   const listening = voiceState === 'listening';
+  // A language the big show is not ready in: it is in English, and says so as it starts and when that language is chosen.
+  const asked = askedTongue(state), english = show.special && showTongue(asked) !== asked;
+  const [just, setJust] = useState(false), was = useRef(asked);
+  useEffect(() => {
+    if (was.current === asked) return;
+    was.current = asked;
+    setJust(true);
+    const t = setTimeout(() => setJust(false), 10_000);
+    return () => clearTimeout(t);
+  }, [asked]);
+  const unready = english && (just || show.part?.id === 'teases') ? `The big show isn’t in ${TONGUES[asked].own} yet, so this one is in English.` : '';
   // What the home heard, said over the picture for a few seconds, since the bar is behind the TV.
   const told = listening ? heard || 'Listening. Say “next”, “laugh at that” or “go to the kitchen”.' : feedback?.text;
   const [shown, setShown] = useState('');
@@ -88,6 +102,7 @@ export default function TvFull({ state, app, handed, cold, mark, onMark, more, o
         <h1 className="sr-only">Family TV</h1>
         <button type="button" className="btn" aria-pressed={!state.muted} onClick={onSound}><Icon name={state.muted ? 'soundOff' : 'soundOn'} size={24} />{state.muted ? 'Sound off' : 'Sound on'}</button>
         <button type="button" className={`btn mic${listening ? ' on' : ''}`} aria-pressed={listening} onClick={onMic}><Icon name="mic" size={24} />{listening ? 'Stop' : 'Speak'}</button>
+        {big.current && <Tongues state={state} />}
       </header>
       <div className="tvheard" role="status" aria-live="polite">
         {/* While the news is being told this is said with the words, where it covers nobody's message. */}
@@ -106,7 +121,7 @@ export default function TvFull({ state, app, handed, cold, mark, onMark, more, o
         {!over && <Dots show={show} />}
         {ending ? (
           <div className="ending of-big">
-            <p role="status" lang={!ending.line && show.at === 'signoff' ? show.lang : undefined}>{ending.line ?? (show.at === 'signoff' ? show.line : 'That’s the news from home.')}</p>
+            <p role="status" lang={!ending.line && show.at === 'signoff' ? htmlLang(show.lang) : undefined}>{ending.line ?? (show.at === 'signoff' ? show.line : 'That’s the news from home.')}</p>
             {ending.buttons.filter(b => b.big).map(choice)}
             <div className="ending-more">
               {ending.buttons.filter(b => !b.big).map(choice)}
@@ -128,7 +143,7 @@ export default function TvFull({ state, app, handed, cold, mark, onMark, more, o
               <button type="button" className="btn small more" aria-expanded={more} onClick={onMore}>{more ? 'Close' : 'Send it on'}</button>
             </div>
           </div>
-        ) : show.at !== 'off' && <Caption state={state} more={more} onMore={onMore} note={whose} />}
+        ) : show.at !== 'off' && <Caption state={state} more={more} onMore={onMore} note={whose || unready} />}
       </div>
     </section>
   );
