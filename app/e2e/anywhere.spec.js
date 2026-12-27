@@ -25,6 +25,8 @@ function server() {
 
 async function device(browser, info, api, screen) {
   const context = await browser.newContext({ ...info.project.use, ...screen, permissions: ['clipboard-read', 'clipboard-write', 'microphone'] });
+  // Sending from anywhere is looked at on an ordinary evening, past the big show a device opens with.
+  await context.addInitScript(() => { if (!localStorage.getItem('ghar-device-v1')) localStorage.setItem('ghar-device-v1', JSON.stringify({ watched: true })); });
   const it = { context, answers: [], urls: [], logged: [], errors: [], ops: [] };
   const serve = handle => async route => {
     const request = route.request(), method = request.method();
