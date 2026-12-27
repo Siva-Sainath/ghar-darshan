@@ -25,6 +25,7 @@ export function endingFor({ viewer, relation, name, heldBack, peeked, draft }) {
       ...(heldBack ? [{ id: 'peek', label: `See what ${name(PEEK.as)} saw`, big: true }] : []),
       { id: 'tell', label: draft ? 'Finish telling your news' : 'Tell your own news', big: !heldBack },
       { id: 'again', label: 'Watch again' },
+      { id: 'paper', label: 'Read the paper' },
     ],
   };
 }

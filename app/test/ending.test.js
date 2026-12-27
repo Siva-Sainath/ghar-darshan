@@ -13,11 +13,11 @@ test('you call him what you call him', () => {
   assert.deepEqual(['rahul', 'anjali', 'krish', 'dadi', 'nandini', 'poo'].map(word), ['Papa', 'Papa', 'Dada', 'Yash', 'Yash', 'Yash']);
 });
 
-test('the big show ends with a call, then what Dadi saw, then your news, then again: at most two large', () => {
+test('the big show ends with a call, then what Dadi saw, then your news, then again and the paper: at most two large', () => {
   const out = end();
-  assert.deepEqual(out.buttons.map(b => [b.id, b.label, Boolean(b.big)]), [['call', 'Call Papa', true], ['peek', 'See what Dadi saw', true], ['tell', 'Tell your own news', false], ['again', 'Watch again', false]]);
+  assert.deepEqual(out.buttons.map(b => [b.id, b.label, Boolean(b.big)]), [['call', 'Call Papa', true], ['peek', 'See what Dadi saw', true], ['tell', 'Tell your own news', false], ['again', 'Watch again', false], ['paper', 'Read the paper', false]]);
   assert.equal(out.buttons[0].person, 'yash');
-  assert.deepEqual(end({ heldBack: false }).buttons.map(b => [b.id, Boolean(b.big)]), [['call', true], ['tell', true], ['again', false]]);
+  assert.deepEqual(end({ heldBack: false }).buttons.map(b => [b.id, Boolean(b.big)]), [['call', true], ['tell', true], ['again', false], ['paper', false]]);
   assert.equal(end({ draft: true }).buttons.find(b => b.id === 'tell').label, 'Finish telling your news');
 });
 

@@ -44,6 +44,7 @@ export default function TvFull({ state, app, handed, cold, mark, onMark, more, o
     peek: () => { voice.unlock(); peek.current = true; borrowSeat(PEEK.as); watchBigShow(PEEK.part); },
     back: () => { peek.current = false; returnSeat(); },
     tell: onTell,
+    paper: onPaper,
     again: () => { peek.current = false; watchAgain(); },
   };
   const ICONS = { call: 'phone', tell: 'mic', again: 'play' };
