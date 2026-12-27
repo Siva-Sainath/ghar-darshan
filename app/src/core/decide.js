@@ -41,6 +41,8 @@ export function shortcut(words) {
   // Asked of us, not a message for somebody: "tell mum to remind me" is left alone.
   if (/^(?:(?:please|can you|could you|will you|hey|tara)[, ]+)*(?:remind (?:me|us)\b|(?:set|make|add|put) (?:a |an |my )?reminder\b)|\byaad dila(?:na|do|o|iye| do| dena)\b|याद दिला(?:ना|ओ|इए| दो| देना)/.test(t)) return 'remind';
   if (/^(what'?s|what is|show me what'?s|let me see what'?s) (kept )?in(side)? (the |dadi'?s |our )?(godrej |steel )?(almirah|almari|alamari|almira|cupboard|wardrobe)\??$/.test(t)) return 'almirah';
+  // Only the plain ask: "invite Dadi for lunch" is something to tell her.
+  if (/^(?:please |can you |i want to )?(?:(?:invite|add) (?:my )?(?:family|mum|mom|mother|maa|dad|father|papa)|bring (?:my )?family)(?: (?:in|here|to (?:the|our|this) home))?$/.test(t)) return 'invite';
   if (changeIn(t)) return 'change';
   const place = placeIn(t);
   if (place) return place.room ? 'walk' : place.screen;
@@ -99,7 +101,13 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
     // Only the Raichands have one. Anyone else gets their own news.
     case 'bigshow': return family === 'raichand' ? { say: 'Here’s the big show.', open: 'tv', params: { big: true } } : { say: 'Putting on the TV.', open: 'tv' };
     case 'calls': return family === 'raichand' ? { say: 'Somebody is ringing.', open: 'poo' } : { say: 'Here’s everyone.', open: 'everyone' };
-    case 'help': return { say: 'Try “go to the kitchen”, “what’s the news”, “call Dadi”, “make it a village house”, “keep listening”, “play a prank on Rohan”, “what’s in the almirah” or “give me a hint”. Any Indian language works.' };
+    case 'help': {
+      // The examples name this family's own people.
+      const others = members.filter(m => m.id !== viewer).map(m => m.name);
+      const [ring, tease] = family === 'raichand' ? ['Dadi', 'Rohan'] : [others[0], others[1] ?? others[0]];
+      return { say: `Try “go to the kitchen”, “what’s the news”, ${ring ? `“call ${ring}”, ` : ''}“make it a village house”, “keep listening”, ${tease ? `“play a prank on ${tease}”` : '“read me the paper”'}, “what’s in the almirah” or “give me a hint”. Any Indian language works.` };
+    }
+    case 'invite': return { say: 'Here’s how to bring your family in.', open: 'invite' };
     case 'hint': {
       const all = secretsFor(family, viewer), left = all.filter(e => !found.includes(e.id));
       if (!all.length) return { say: 'This home has no secrets yet. You can still play a prank.', open: 'prank' };

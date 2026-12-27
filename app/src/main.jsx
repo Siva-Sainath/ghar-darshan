@@ -17,5 +17,5 @@ addEventListener('hashchange', () => location.hash.startsWith('#send') && locati
 
 if (sending || history.state?.send) {
   try { sent ??= JSON.parse(sessionStorage.getItem('ghar-send')); } catch { /* private mode */ }
-  import('./send/SendPage.jsx').then(page => page.default(sent));
-} else import('./root.jsx');
+  import('./send/SendPage.jsx').then(page => page.default(sent), () => dispatchEvent(new Event('ghar-failed')));
+} else import('./root.jsx').catch(() => dispatchEvent(new Event('ghar-failed')));
