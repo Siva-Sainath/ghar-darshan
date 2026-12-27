@@ -214,5 +214,59 @@ file/bus-red.jpg: "bus_panning2" by Thejas Panarkandy, licence BY 2.0
   https://www.flickr.com/photos/52985555@N00/2400214347
 file/classroom.jpg: "school classroom with desks" by EU-Ukraine Cooperation, licence BY-SA 2.0
   https://www.flickr.com/photos/149400054@N04/31140743965
+file/temple-bell.jpg: "Bell" by Rob Oo, licence BY 4.0, cropped
+  https://www.flickr.com/photos/105105658@N03/49903972776
+file/wedding-mehndi.jpg: "Beautiful Mehndi Design" by Sameer Goyal, licence BY-SA 2.0
+  https://www.flickr.com/photos/104309165@N05/10302077755
+file/engagement-ring.jpg: "Kate's Engagement Ring" by William Warby, licence BY 2.0, cropped
+  https://www.flickr.com/photos/26782864@N00/4859185569
+file/birthday-cake.jpg: StockSnap photo W7T1J6B7DM by Altered Reality, licence CC0 (public domain)
+  https://stocksnap.io/photo/birthday-cake-W7T1J6B7DM
+file/birthday-cake-hands.jpg: "birthday cake" by Roco Julie, licence BY-SA 2.0
+  https://www.flickr.com/photos/73175123@N02/11402031013
+file/baby-feet.jpg: StockSnap photo 0LMXQSCJNY by Matt Bango, licence CC0 (public domain), cropped
+  https://stocksnap.io/photo/baby-foot-0LMXQSCJNY
+file/baby-feet-held.jpg: StockSnap photo CX86NMD6C1 by Bonnie Kittle, licence CC0 (public domain)
+  https://stocksnap.io/photo/hands-feet-CX86NMD6C1
+file/house-key-door.jpg: StockSnap photo Z1TKDI29FZ by WDnet Studio, licence CC0 (public domain)
+  https://stocksnap.io/photo/keys-door-Z1TKDI29FZ
+file/keys-table.jpg: StockSnap photo FSQ4YT6HBY by Beauty and Fashion, licence CC0 (public domain)
+  https://stocksnap.io/photo/flowers-desk-FSQ4YT6HBY
+file/plants-balcony.jpg: "Balcony Plants" by greckor, licence BY 2.0
+  https://www.flickr.com/photos/12531571@N00/3684451437
+file/plants-pots.jpg: "the start" by Maggie Hoffman, licence BY 2.0
+  https://www.flickr.com/photos/8830972@N08/3603287019
+file/tulsi-plant.jpg: "Tulsi" by carrotmadman6, licence BY 2.0
+  https://www.flickr.com/photos/23512070@N08/4687835335
+file/garden-flowers.jpg: "Flowers in Sullia" by Avinash Bhat, licence BY-SA 2.0
+  https://www.flickr.com/photos/68177867@N00/37777010855
+file/rain-window.jpg: StockSnap photo 1AGVMUXMYI by Markus Spiske, licence CC0 (public domain)
+  https://stocksnap.io/photo/rain-raining-1AGVMUXMYI
+file/rain-glass-lights.jpg: StockSnap photo 3SEGDBCEQF by Negative Space, licence CC0 (public domain)
+  https://stocksnap.io/photo/rain-raining-3SEGDBCEQF
+file/summer-sun.jpg: "మండే సూర్యుడు ~ fiery sun" by { pranav }, licence BY 2.0
+  https://www.flickr.com/photos/29220600@N08/4533242849
+file/powercut-candle.jpg: "candles in the dark" by g4ll4is, licence BY-SA 2.0
+  https://www.flickr.com/photos/77281252@N02/8058703111
+file/clothes-line.jpg: StockSnap photo BD2F94946C by Jay Mantri, licence CC0 (public domain)
+  https://stocksnap.io/photo/clothes-shirts-BD2F94946C
+file/diwali-diyas.jpg: "Diwali Diyas" by Praful Schroff, licence BY 2.0, cropped
+  https://www.flickr.com/photos/114305093@N05/11951829556
+file/rangoli-kolam.jpg: "Rangoli" by Niranjan Patil, licence BY 2.0
+  https://www.flickr.com/photos/96737640@N00/4375102051
+file/rangoli-colour.jpg: "India - Kolam - 15" by McKay Savage, licence BY 2.0
+  https://www.flickr.com/photos/56796376@N00/2576736293
+file/holi-hands.jpg: "Intercanvi de color" by Jordi Cucurull, licence BY-SA 2.0
+  https://www.flickr.com/photos/9694016@N03/8653086494
+file/kite-sky.jpg: StockSnap photo 5WT72DGOZ9 by Aaron Burden, licence CC0 (public domain), cropped
+  https://stocksnap.io/photo/kite-play-5WT72DGOZ9
+file/fan-table.jpg: StockSnap photo RX7FLY9B2K by Michal Kulesza, licence CC0 (public domain)
+  https://stocksnap.io/photo/white-fan-RX7FLY9B2K
+file/washing-drum.jpg: "Washing machine DISCO POGO" by Hauke Musicaloris, licence BY 2.0
+  https://www.flickr.com/photos/125008237@N07/52795888014
+file/plumber-wrench.jpg: "Plumbing Pipe Wrench Plumber Edited 2020" by Tool Dude8mm, licence BY 2.0
+  https://www.flickr.com/photos/188454520@N02/49917730697
+file/broken-glass.jpg: "broken glass" by davetoaster, licence BY 2.0
+  https://www.flickr.com/photos/92221315@N00/3539819391
 
 small/: smaller copies of the photos above with the same name, under the same licences.
