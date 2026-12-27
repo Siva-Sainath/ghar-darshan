@@ -287,10 +287,21 @@ export const JOURNEYS = [
         album: async () => { await toMemories(t); await t.click(/Yash and the sea/); },
         hang: async () => { await toMemories(t); await t.click(/Yash and the sea/); await t.page.locator('article.album > button.btn', { hasText: 'Hang a new memory' }).click(); },
       };
+      // The bedroom's own cards, opened while a prank is going on there. The prank's button must not lie over theirs.
+      const pranked = async () => {
+        await t.page.evaluate(() => localStorage.setItem('ghar-shared-v1', JSON.stringify({ pranks: [{ id: 'seeded-prank', from: 'anjali', to: 'rahul', kind: 'chappal', words: '', at: Date.now() - 1000, found: null, laughed: false, told: false }] })));
+        await t.page.reload(); await t.click(/^Come in as/);
+        await t.ask('go to the bedroom'); await t.page.locator('.huh').waitFor({ timeout: 10000 });
+      };
+      states['bedroom call'] = async () => { await pranked(); await t.click(/^More$/); await t.click(/^Call$/); };
+      states['bedroom pictures'] = async () => { await pranked(); await t.click(/^More$/); await t.click(/^Pictures/); };
+      states['bedroom left for you'] = async () => { await pranked(); await t.click(/^Settings$/); await t.click(/^Left for you/); };
       for (const [w, h] of SIZES) {
         const size = `${w}x${h}`;
         for (const [id, go] of Object.entries(states)) {
           await t.page.setViewportSize({ width: w, height: h });
+          // A prank seeded for one screen is not left over the next.
+          await t.page.evaluate(() => localStorage.removeItem('ghar-shared-v1')).catch(() => {});
           await t.comeHome();
           await t.page.waitForTimeout(300);
           try { await go(); } catch (e) { t.failures.push(`${size} ${id}: could not open (${e.message.split('\n')[0]})`); continue; }
