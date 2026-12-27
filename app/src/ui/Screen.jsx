@@ -71,7 +71,7 @@ export function NewsCanvas({ id, frame, gag = false, label, className = 'news' }
 // One story's picture, for the screens that show a story at a time.
 export function Scene({ story, tape }) {
   const frame = newsOf(story, { tape });
-  return <NewsCanvas id={(tape ?? story).id} frame={frame} label={`${frame.headline}${frame.sample ? '. Sample photo' : ''}`} className="scene" />;
+  return <NewsCanvas id={(tape ?? story).id} frame={frame} label={`${frame.headline}${frame.sample ? `. ${frame.sample}` : ''}`} className="scene" />;
 }
 // The photo is now part of the picture itself.
 export const Photo = () => null;

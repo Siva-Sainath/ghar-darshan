@@ -17,7 +17,8 @@ export const photoSrc = photo => (/^(data|blob):/.test(photo) ? photo : `/photos
 // Photos large enough to fill the news have a small copy beside them, for the walls and the living room set,
 // so the door page does not fetch the large one.
 export const SMALL_COPIES = new Set(['dal', 'voice-mic', 'outfits', 'homework', 'letters', 'marathon', 'sunday', 'sweet-hands', 'kheer', 'station', 'dhaniya', 'laddoo-box', 'laddoo-clue', 'laddoo-last', 'lehenga', 'pickle', 'dabba', 'newspaper', 'fan', 'london-rain', 'kite-stuck', 'spelling-letters', 'salary-notes', 'walk-path', 'resolutions', 'scooter-key', 'driving-hands', 'puppies', 'dance-feet'].map(name => `${name}.jpg`));
-export const smallSrc = photo => photoSrc(SMALL_COPIES.has(photo) ? `small/${photo}` : photo);
+// Every file photo has one, in a folder of its own.
+export const smallSrc = photo => photoSrc(photo.startsWith('file/') ? photo.replace('file/', 'file/small/') : SMALL_COPIES.has(photo) ? `small/${photo}` : photo);
 
 // Hands a file to the phone's own share sheet (WhatsApp and the rest), or saves it where there is none.
 // Answers 'shared', 'saved' or 'stopped'.

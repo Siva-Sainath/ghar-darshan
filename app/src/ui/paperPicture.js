@@ -5,6 +5,7 @@ import { portrait, LOOK } from '../art/people.js';
 import { lookId } from './looks.js';
 import { familyNow, get } from '../state/store.js';
 import { photoSrc } from './photo.js';
+import { pictureOf } from '../core/filephoto.js';
 
 const PAPER = '#fdf6e8', INK = '#35191b', MAROON = '#7d1f2b', MARIGOLD = '#f5b63f';
 const CELL = 5;
@@ -73,13 +74,14 @@ function byline(g, story, x, y, size) {
   return y + side + 12;
 }
 async function photograph(g, story, x, y, width) {
-  const dot = story.story.photo && await halftone(story.story.photo);
+  const photo = pictureOf(story.story), dot = photo && await halftone(photo);
   if (!dot) return y;
   const h = width * dot.height / dot.width;
   g.drawImage(dot, x, y, width, h);
   g.strokeStyle = INK; g.lineWidth = 2; g.strokeRect(x, y, width, h);
   y += h + 8;
-  return story.story.sample ? words(g, 'Sample photo', x, y, width, { size: 24 }) + 8 : y + 8;
+  const label = story.story.sample ? 'Sample photo' : !story.story.photo && 'File photo';
+  return label ? words(g, label, x, y, width, { size: 24 }) + 8 : y + 8;
 }
 async function item(g, story, x, y, width, { head, body, cap }) {
   y = words(g, story.headline, x, y, width, { size: head, weight: 800, lead: 1.12 }) + 10;

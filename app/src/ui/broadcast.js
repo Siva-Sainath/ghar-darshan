@@ -2,6 +2,7 @@
 // a shared picture and a shared video all come from drawNews, so they always match.
 import { cover, wrap, READ } from './postcard.js';
 import { photoSrc } from './photo.js';
+import { pictureOf } from '../core/filephoto.js';
 import { programmeFor } from '../core/programmes.js';
 import { mayLeave } from '../core/bulletin.js';
 import { motif, reporter, lineUp } from './channel.js';
@@ -45,12 +46,13 @@ export const gagFor = story => (story && story.show !== 'tender' ? story.gag ?? 
 export function newsOf(story, { tape, justIn, by = '' } = {}) {
   const item = tape ?? story;
   return {
-    src: item.photo ? photoSrc(item.photo) : null,
+    src: pictureOf(item) ? photoSrc(pictureOf(item)) : null,
     kicker: kickerFor(story, { tape, justIn }),
     headline: item.headline,
     by: tape ? '' : by,
     gag: tape ? '' : gagFor(story),
-    sample: Boolean(item.sample),
+    // What the picture says it is, when it is not the sender's own.
+    sample: item.sample ? 'Sample photo' : !item.photo && pictureOf(item) ? 'File photo' : '',
     show: tape || story.prank || story.picture || story.series || story.voices ? null : story.show ?? null,
   };
 }
@@ -121,7 +123,7 @@ function onSet(g, w, h, f, area, u, tall, lay = {}) {
   if (f.img) {
     const across = w * (tall ? .44 : .27), half = across * .405;
     // Never up under the buttons.
-    const up = snapshot(g, f.img, w * (tall ? .59 : .66), Math.max(area * (tall ? .3 : .4), tall ? (f.head ?? 0) + half : 0), across, f.sample ? 'Sample photo' : '', u, t, font, hidden);
+    const up = snapshot(g, f.img, w * (tall ? .59 : .66), Math.max(area * (tall ? .3 : .4), tall ? (f.head ?? 0) + half : 0), across, f.sample, u, t, font, hidden);
     boxes.photo = up.box;
     boxes.sample = up.label;
     lay.pin = up.pin;
@@ -138,7 +140,7 @@ function cutaway(g, w, h, f, boxes, pin, u) {
 // A sample photo goes on saying so just above their message, where no button or answer ever lands.
 const sampled = (g, f, bubble, pad, u) => {
   const size = Math.max(13, 2.6 * u);
-  return f.sample ? chip(g, 'Sample photo', bubble?.at.x ?? pad, bubble ? bubble.at.y - .9 * u : (f.head ?? 0) + size * 1.75 + u, size, u) : undefined;
+  return f.sample ? chip(g, f.sample, bubble?.at.x ?? pad, bubble ? bubble.at.y - .9 * u : (f.head ?? 0) + size * 1.75 + u, size, u) : undefined;
 };
 
 // Where their message goes on a wide screen: under the photo and just above the headline, or, with no photo,
@@ -333,7 +335,7 @@ function wide(g, w, h, f) {
     if (cut) { boxes.sample = sampled(g, f, bubble, pad, u); if (bubble && f.cut > .5) bubble.tail = null; }
     if (f.person && !small) reporter(g, f.person, f.programme, pad, strapY - tabH - 2 * u, 25 * u, u, t, font);
     else if (f.by && !small && t > .4) chip(g, f.by, pad + tabW + 1.4 * u, strapY - .8 * u, 3 * u, u);
-    if (f.sample && !small && !staged) boxes.sample = chip(g, 'Sample photo', w - pad - (f.foot ? 100 : 0), strapY - .8 * u, Math.max(11, 2.4 * u), u, true);
+    if (f.sample && !small && !staged) boxes.sample = chip(g, f.sample, w - pad - (f.foot ? 100 : 0), strapY - .8 * u, Math.max(11, 2.4 * u), u, true);
   } else {
     const head = fit(g, f.headline, w * .82, 2, 13 * u, 800), block = head.lines.length * head.size * 1.12;
     const y = (tickerY - block) / 2 + 3 * u;
@@ -448,7 +450,7 @@ function tall(g, w, h, f) {
   if (f.cast?.length && !f.words) lineUp(g, f.cast, w / 2, tickerY - 3 * u, Math.min(22 * u, tickerY - y - 8 * u), w - 2 * pad, u * 1.2, t);
   if (f.words && f.by) chip(g, f.by, pad, (pictured ? ph : top - 2 * u) - tabH - 2 * u, 3.8 * u, u);
   // Under the picture, clear of the answers that sit along its side.
-  if (f.sample && f.img && !staged) boxes.sample = chip(g, 'Sample photo', f.person ? pad : w - pad, f.person ? ph - 12.5 * u : Math.min(y + 2 * u, ph + room), 3 * u, u, !f.person);
+  if (f.sample && f.img && !staged) boxes.sample = chip(g, f.sample, f.person ? pad : w - pad, f.person ? ph - 12.5 * u : Math.min(y + 2 * u, ph + room), 3 * u, u, !f.person);
   if (foot) { g.fillStyle = NIGHT; g.fillRect(0, h - foot, w, foot); }
   ticker(g, w, tickerY, tickerH, u, t, f.ticker, f.time);
   // On the TV of an upright phone or tablet the buttons have the top of the screen, so the mark stays off it.

@@ -6,6 +6,7 @@ import { paperFor, beforeSending } from '../core/paper.js';
 import { PROGRAMMES } from '../core/programmes.js';
 import { paperPicture, halftone } from '../ui/paperPicture.js';
 import { photoSrc, shareFile } from '../ui/photo.js';
+import { pictureOf } from '../core/filephoto.js';
 import Face from '../ui/Face.jsx';
 import Icon from '../ui/Icon.jsx';
 import './paper.css';
@@ -40,16 +41,17 @@ function pageOf(state) {
 }
 
 function Photo({ story }) {
-  const [src, setSrc] = useState(null);
+  const [src, setSrc] = useState(null), photo = pictureOf(story);
+  const label = story.sample ? 'Sample photo' : !story.photo && 'File photo';
   useEffect(() => {
     let live = true;
-    halftone(story.photo).then(c => { if (live && c) setSrc(c.toDataURL()); });
+    halftone(photo).then(c => { if (live && c) setSrc(c.toDataURL()); });
     return () => { live = false; };
-  }, [story.photo]);
+  }, [photo]);
   return (
     <figure>
-      <img className={src ? undefined : 'waiting'} src={src ?? photoSrc(story.photo)} alt={story.sample ? 'Sample photo for this story' : 'Photo from the sender'} />
-      {story.sample && <figcaption>Sample photo</figcaption>}
+      <img className={src ? undefined : 'waiting'} src={src ?? photoSrc(photo)} alt={label ? `${label} for this story` : 'Photo from the sender'} />
+      {label && <figcaption>{label}</figcaption>}
     </figure>
   );
 }
@@ -60,7 +62,7 @@ function Story({ item, label, className }) {
       {label && <p className="paper-label">{label}</p>}
       <h4>{item.headline}</h4>
       <p className="paper-byline">{item.story.by !== 'desk' && <Face id={item.story.by} size={44} />}<span>{item.from}</span></p>
-      {item.story.photo && !label && <Photo story={item.story} />}
+      {pictureOf(item.story) && !label && <Photo story={item.story} />}
       <p className="paper-text">{item.anchor}</p>
     </section>
   );

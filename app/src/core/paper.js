@@ -35,7 +35,7 @@ export function paperFor(viewer, stories, members, state = {}, { answers = [], t
   const outfits = pool.length > 1 ? pool.find(s => s.show === 'style') ?? null : null;
   const rest = pool.filter(s => s !== outfits);
   // A story still being told is what everyone wants to read first.
-  const lead = rest.find(s => s.series && s.photo) ?? rest.find(s => s.photo) ?? rest[0] ?? null;
+  const lead = rest.find(s => s.series && s.photo) ?? rest.find(s => s.photo) ?? rest.find(s => s.filePhoto) ?? rest[0] ?? null;
   const seconds = rest.filter(s => s !== lead).slice(0, SECONDS);
   const printed = [lead, ...seconds, outfits].filter(Boolean);
   const found = news.length ? pranks.slice(0, PRANKS) : [];
