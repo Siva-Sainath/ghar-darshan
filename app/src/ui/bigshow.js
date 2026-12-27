@@ -634,7 +634,7 @@ function weather(g, s) {
   if (b.photo && b.city) {
     const wide = s.wide ? Math.min(w * .2, high * .48) : w * .43, tall = wide * .8;
     const at = s.wide
-      ? b.city === 'London' ? { x: wide / 2 + 20 * px, y: top + high * .62 } : { x: w * .535, y: top + high * .7 }
+      ? b.city === 'London' ? { x: wide / 2 + 20 * px, y: top + high * .62 } : { x: w * .57, y: top + high * .72 }
       : b.city === 'London' ? { x: w - wide / 2 - 14 * px, y: top + high * .21 } : { x: wide / 2 + 12 * px, y: top + high * .76 };
     const picture = img(b.photo), k = s.still ? 1 : settle(f.beatT / .4);
     const sheet = layer(`pin ${b.photo} ${Math.round(wide)} ${Boolean(picture)}`, wide * 1.2, tall * 1.2, c => {
