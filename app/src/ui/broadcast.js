@@ -175,15 +175,17 @@ function mark(g, w, u, t, live) {
   font(g, size * .85, 700);
   const liveW = live ? g.measureText('LIVE').width + 3.8 * u : 0;
   const width = nameW + liveW + pad * 2, x = w - width - 2.4 * u, y = 2.4 * u;
+  const box = { x, y, w: width, h: high };
   rounded(g, x, y, width, high, high / 2, 'rgba(26,22,56,.78)');
   g.textBaseline = 'middle'; g.textAlign = 'left';
   font(g, size, 800); g.fillStyle = CREAM; g.fillText(name, x + pad, y + high / 2);
-  if (!live) return;
+  if (!live) return box;
   const dx = x + pad + nameW + 2 * u;
   g.globalAlpha = .55 + .45 * Math.abs(Math.cos(t * 2.4));
   g.fillStyle = '#ff4450'; g.beginPath(); g.arc(dx, y + high / 2, .85 * u, 0, 7); g.fill();
   g.globalAlpha = 1;
   font(g, size * .85, 700); g.fillStyle = MARIGOLD; g.fillText('LIVE', dx + 1.5 * u, y + high / 2);
+  return box;
 }
 
 export function ticker(g, w, y, high, u, t, text, time) {
@@ -286,7 +288,7 @@ export function drawNews(g, w, h, frame) {
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   // The small set in the living room has no room for the message, and a sent picture or video keeps its words.
   const msg = small || words ? null : frame.msg;
-  const shared = { img, headline, kicker, by: msg ? '' : by, gag, gagOn, t, sample, live, cut: frame.cut ?? 0, drift: frame.drift ?? 0, gentle: frame.gentle, ticker: frame.ticker, time: frame.time, foot: frame.foot, side: frame.side, head: frame.head, landing: frame.landing, msg };
+  const shared = { px: frame.px, img, headline, kicker, by: msg ? '' : by, gag, gagOn, t, sample, live, cut: frame.cut ?? 0, drift: frame.drift ?? 0, gentle: frame.gentle, ticker: frame.ticker, time: frame.time, foot: frame.foot, side: frame.side, head: frame.head, landing: frame.landing, msg };
   const boxes = h > w * 1.05 ? tall(g, w, h, { ...extra, ...shared, words }) : wide(g, w, h, { ...extra, ...shared, small });
   // How a story came to be told, where the script says so.
   if (frame.note) chip(g, frame.note, 12 * (frame.px || 1), (frame.head ?? 0) + 34 * (frame.px || 1), 16 * (frame.px || 1), 4 * (frame.px || 1));
@@ -353,7 +355,7 @@ function wide(g, w, h, f) {
   // Under the ticker is where the words are said.
   if (foot) { g.fillStyle = NIGHT; g.fillRect(0, h - foot, w, foot); }
   ticker(g, w, tickerY, tickerH, u, t, small ? '' : f.ticker, small ? '' : f.time);
-  mark(g, w, u * (small ? .95 : 1), t, f.live);
+  boxes.mark = mark(g, w, u * (small ? .95 : 1), t, f.live);
   if (bubble) boxes.bubble = pin(g, f, bubble);
   // The sticker never sits on their words.
   const big = bubble && !f.img;
@@ -449,7 +451,8 @@ function tall(g, w, h, f) {
   if (f.sample && f.img && !staged) boxes.sample = chip(g, 'Sample photo', f.person ? pad : w - pad, f.person ? ph - 12.5 * u : Math.min(y + 2 * u, ph + room), 3 * u, u, !f.person);
   if (foot) { g.fillStyle = NIGHT; g.fillRect(0, h - foot, w, foot); }
   ticker(g, w, tickerY, tickerH, u, t, f.ticker, f.time);
-  mark(g, w, u * 1.15, t, f.live);
+  // On the TV of a narrow phone the buttons have the top of the screen, so the channel's mark stays off it.
+  if (!(f.head && w / (f.px || 1) < 600)) boxes.mark = mark(g, w, u * 1.15, t, f.live);
   if (bubble) boxes.bubble = pin(g, f, bubble);
   const big = bubble && staged && !f.img;
   boxes.sticker = sticker(g, f.gag, w * .66, big ? ph * .62 : f.img ? ph * .34 : h * .17, w * .5, u * 1.15, f.gagOn,
