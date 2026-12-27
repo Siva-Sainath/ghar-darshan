@@ -95,7 +95,7 @@ export default function TvFull({ state, app, handed, cold, mark, onMark, more, o
         {shown && <p>{shown}{!listening && feedback?.action && <button type="button" className="btn primary" onClick={feedback.action.run}>{feedback.action.label}</button>}</p>}
       </div>
       {/* The buttons along the top and the answers down the side are kept clear of their message. */}
-      <Picture state={state} mark={mark} foot={foot} side={innerWidth < 760 ? 82 : 110} head={72} />
+      <Picture state={state} mark={mark} foot={foot} side={innerWidth < 760 ? 82 : 110} head={innerHeight <= 500 ? 56 : 72} />
       <ColdOpen state={state} />
       <TuneIn key={tuned} ms={cold && !tuned ? TUNE_MS : undefined} />
       <Cheers state={state} mark={mark} onMark={onMark} />

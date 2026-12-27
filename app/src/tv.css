@@ -186,3 +186,17 @@
   .ending.of-big .ending-more .btn { min-height: 44px; padding: 2px 12px; font-size: 15px; }
   .ending.of-big .ending-more .icon { display: none; }
 }
+
+/* A phone on its side has little height: the words take one short band, and the picture keeps the rest. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .tvfull header { top: 8px; }
+  .tvfull header .btn { min-height: 44px; }
+  .tvwords .caption { flex-direction: row; min-height: 0; gap: 12px; padding: 4px 16px 8px; font-size: 18px; }
+  .tvwords .choices { flex: none; }
+  .tvwords .choices .btn { min-height: 44px; }
+  .dots button { height: 24px; margin: 0; }
+  .yourturn { top: 58px; max-height: calc(100% - var(--foot, 112px) - 64px); gap: 8px; padding: 10px 16px 12px; }
+  .turn-head { min-height: 0; }
+  .turn-ways { grid-template-columns: repeat(3, 1fr); }
+  .yourturn .turn-ways .btn:last-child:nth-child(odd) { grid-column: auto; }
+}
