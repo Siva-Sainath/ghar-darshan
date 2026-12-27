@@ -840,3 +840,78 @@ test('lamps together: one each, and the house glows when all are lit', async ({ 
   expect([...rahul.errors, ...dadi.errors]).toEqual([]);
   for (const p of [rahul, dadi]) await p.context.close();
 });
+
+// Voice first, with many phones: everybody talks at the same moment, and one of them then has no network.
+test('three phones talking at once: every voice arrives once, in one order, and one made with no network goes by itself', async ({ browser }, info) => {
+  test.setTimeout(240_000);
+  const store = redis(), handle = homeApi({ env: ENV, send: store.send });
+  const [a, b, c] = [await phone(browser, info, handle), await phone(browser, info, handle), await phone(browser, info, handle)];
+  const base = info.project.use.baseURL;
+  // What each phone's voice is written down as, by a stand-in. It goes when the rest of the network does.
+  const words = new Map([[a, 'The rain has started here.'], [b, 'The tulsi has new leaves today.'], [c, 'Dinner is nearly ready.']]);
+  for (const p of [a, b, c]) await p.context.route('**/api/hear', route => (p.offline ? route.abort('internetdisconnected') : route.fulfill({ contentType: 'application/json', body: JSON.stringify({ text: words.get(p), by: 'Dictate' }) })));
+
+  await a.page.goto(base);
+  await a.click(/^Open this on another phone/);
+  await a.click(/^Open this on another phone/);
+  await expect(a.page.getByRole('img', { name: 'A code that opens the home as Dadi' })).toBeVisible();
+  const { keys } = (await a.kept()).homes.raichand;
+  for (const [p, as] of [[b, 'dadi'], [c, 'nandini']]) {
+    await p.page.goto(inviteLink(base, { family: 'raichand', as, key: keys[as] }));
+    await p.click(/^Come in as/);
+    await expect(p.page.locator('#prompt')).toBeVisible();
+  }
+  // Rahul comes in from the door.
+  await a.click(/^Back$/);
+  await a.click(/Watch tonight/);
+  await a.click(/^Back/);
+
+  const talk = async p => {
+    await p.menu(/^Tell family$/);
+    await p.click(/^Start talking/);
+    await p.page.waitForTimeout(1500);
+    await p.click(/^Stop/);
+  };
+  await Promise.all([a, b, c].map(talk));
+  await Promise.all([a, b, c].map(p => p.click(/^Send to everyone/)));
+
+  // Every phone's wall has all three, once each, in the same order.
+  const wall = async (p, among) => (await p.kept()).shared.pictures.map(x => x.words).filter(w => among.includes(w));
+  const three = [...words.values()];
+  for (const p of [a, b, c]) await expect.poll(async () => (await wall(p, three)).length, { timeout: 20_000 }).toBe(3);
+  const order = await wall(a, three);
+  for (const p of [b, c]) expect(await wall(p, three)).toEqual(order);
+  const voices = () => store.things().filter(t => t.kind === 'picture' && t.body.clip);
+  expect(voices().map(t => t.body.words).sort()).toEqual([...three].sort());
+
+  // With no network Maa's next voice waits, and says so, even after a reload.
+  words.set(c, 'I will call after the news.');
+  c.offline = true;
+  await c.click(/^Say one more thing/);
+  await c.click(/^Start talking/);
+  await c.page.waitForTimeout(1500);
+  await c.click(/^Stop/);
+  await c.click(/^Everyone/);
+  await c.click(/^Send to everyone/);
+  await expect(c.page.getByText('Saved. It is waiting for the network, and will go by itself.')).toBeVisible({ timeout: 12_000 });
+  await shot(c, info, 'voice-waiting');
+  await c.page.reload();
+  await expect(c.page.getByText('No network. What you said is waiting, and will go by itself.')).toBeVisible({ timeout: 12_000 });
+  await shot(c, info, 'voice-waiting-after-reload');
+  expect(voices()).toHaveLength(3);
+
+  // The network is back, and it goes with nothing pressed.
+  c.offline = false;
+  await c.page.evaluate(() => dispatchEvent(new Event('online')));
+  const later = () => voices().filter(t => t.body.words === 'I will call after the news.');
+  await expect.poll(() => later().length, { timeout: 30_000 }).toBe(1);
+  expect(later()[0].body.clip).toMatch(/^data:audio\//);
+  for (const p of [a, b]) await expect.poll(async () => (await wall(p, ['I will call after the news.'])).length, { timeout: 12_000 }).toBe(1);
+  await expect(c.page.getByText('No network.', { exact: false })).toHaveCount(0);
+  await c.page.waitForTimeout(3000);
+  expect(later()).toHaveLength(1);
+  for (const p of [a, b]) expect(await wall(p, ['I will call after the news.'])).toHaveLength(1);
+
+  expect([...a.errors, ...b.errors, ...c.errors]).toEqual([]);
+  for (const p of [a, b, c]) await p.context.close();
+});

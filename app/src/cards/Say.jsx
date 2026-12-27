@@ -137,7 +137,7 @@ export default function Say({ state, app, card }) {
   const asking = useRef(0), top = useRef(null);
   // Something that was waiting for a yes, while it is being sent from here.
   const waiting = useRef(null);
-  const { ready } = useHome();
+  const { ready, waiting: unsent } = useHome();
   useEffect(() => { askReady(); }, []);
   const members = membersOf(state), me = members.find(m => m.id === state.viewer);
   const [reader, read] = useReader(me);
@@ -242,7 +242,7 @@ export default function Say({ state, app, card }) {
 
   if (step === 'done') return (
     <div className="say" ref={top}>
-      <p className="huge-text" role="status"><b>{out.mode === 'all' ? !isShared() ? 'Thank you. It’s family news now, on this device.' : out.clip ? 'Thank you. Your family can hear you now.' : 'Thank you. Your family has it now.' : out.mode === 'one' ? `Left for ${nameOf(out.to)}. Only ${nameOf(out.to)} gets it.${isShared() ? '' : ' It’s kept on this device.'}` : 'Kept. It is only on this phone.'}</b></p>
+      <p className="huge-text" role="status"><b>{unsent && out.mode !== 'keep' ? 'Saved. It is waiting for the network, and will go by itself.' : out.mode === 'all' ? !isShared() ? 'Thank you. It’s family news now, on this device.' : out.clip ? 'Thank you. Your family can hear you now.' : 'Thank you. Your family has it now.' : out.mode === 'one' ? `Left for ${nameOf(out.to)}. Only ${nameOf(out.to)} gets it.${isShared() ? '' : ' It’s kept on this device.'}` : 'Kept. It is only on this phone.'}</b></p>
       {out.words && <p className="huge-text">“{out.words}”</p>}
       {out.mode === 'all' && out.id && <News key={`news-${out.id}`} state={state} id={out.id} how={out.how} worded={Boolean(out.words)} />}
       {out.mode === 'one' && <><Steps steps={[[out.how, true], ['Checked', Boolean(out.words)], [`Left for ${nameOf(out.to)}`, true]]} /><p className="note">It is not on TV and nobody else is told. {nameOf(out.to)} finds it under “Left for you”.</p></>}

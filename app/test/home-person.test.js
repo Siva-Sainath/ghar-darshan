@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { homeApi } from '../api/home.js';
 import { newsApi } from '../api/_news.js';
-import { fakeRedis } from './fake-redis.js';
+import { redisFor } from './redis.js';
 import { ADD, ANSWER } from '../api/_store.js';
 import { readKey } from '../api/_key.js';
 import { customFamily, familyOf } from '../src/core/families.js';
@@ -15,7 +15,7 @@ const NANI = { name: 'Lakshmi', is: 'nani', call: 'Nani', city: 'Kochi' };
 
 async function raos(own = RAOS) {
   let now = 1_700_000_000_000;
-  const redis = fakeRedis(() => now), handle = homeApi({ env: ENV, send: (...a) => redis.fetch(...a), now: () => now });
+  const redis = redisFor(() => now), handle = homeApi({ env: ENV, send: (...a) => redis.fetch(...a), now: () => now });
   const call = async body => {
     const res = await handle(new Request('https://ghar.example/api/home', { method: 'POST', body: JSON.stringify(body) }));
     return { status: res.status, ...(await res.json()) };

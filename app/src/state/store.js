@@ -6,6 +6,7 @@ import { peopleIn } from '../core/feed.js';
 import { needsReading } from '../core/tongues.js';
 import { dayBefore } from '../core/daily.js';
 import { createDirector } from '../core/director.js';
+import { floor } from '../voice/floor.js';
 import { inTongue } from '../core/intongue.js';
 import { showTongue } from '../core/showtongues.js';
 import { mayAir, concerned } from '../core/bulletin.js';
@@ -129,6 +130,7 @@ export const voice = createVoice({ isMuted: () => state.muted });
 let extraPart = null;
 export const offerExtra = f => { extraPart = f; };
 export const director = createDirector({
+  floor,
   say: voice.say,
   cue: voice.cue,
   context: () => {
@@ -199,13 +201,16 @@ export function remoteWriter(message, sender) {
   }
   return answers.get(body);
 }
+// The recordings that could not be sent to be written down, because there was no network.
+const unreached = new Set();
 export async function hearClip(clip) {
   try {
     const said = await (await fetch(clip)).blob();
     const res = await fetch('/api/hear', { method: 'POST', headers: { 'content-type': said.type, 'x-names': encodeURIComponent(JSON.stringify(familyNow().people.map(p => p.name))) }, body: said, signal: AbortSignal.timeout(16_000) });
     const { text, by } = res.ok ? await res.json() : {};
+    unreached.delete(clip);
     return { words: text?.trim() ?? '', by };
-  } catch { return { words: '' }; }
+  } catch { unreached.add(clip); return { words: '', lost: true }; }
 }
 
 // The file photos told so far, oldest first. One just chosen counts before its story is saved.
@@ -228,9 +233,33 @@ function readShared() {
     if (!samples.has(thing.id) && (state.read[thing.id]?.kind ?? 'unread') === 'unread') readOnce(thing.id, () => readThing(thing));
   }
   for (const m of state.sent) if (state.results[m.id]?.kind === 'unread') readOnce(m.id, () => readMessage(m));
+  for (const a of state.daily) if (a.waiting) readOnce(`ans:${a.day}:${a.from}`, () => hearAnswer(a));
+}
+// Asked again as soon as the network is back.
+export const readAgain = () => readShared();
+// A voice recorded with no network has no words yet. It is written down once it can be, and waits till then. Answers
+// the thing with its words, or null while there is still no network.
+async function wordsFor(thing, members, family) {
+  const { words, by, lost } = await hearClip(thing.clip);
+  if (lost || familyNow().key !== family) return null;
+  if (!words) return thing;
+  // Whoever it names is not shown it, as with a voice that was written down at once.
+  const found = checkPicture({ from: thing.by, to: 'all', words, people: members });
+  const hide = [...new Set([...(thing.hide ?? []), ...(found.hide ?? found.about ?? [])])];
+  set(s => ({ pictures: s.pictures.map(p => (p.id === thing.id ? { ...p, words, wrote: by, hide } : p)) }));
+  return { ...thing, text: words, hide };
 }
 async function readThing(thing) {
   const family = familyNow().key, members = membersOf(state);
+  if (thing.clip && !thing.text?.trim() && (unreached.has(thing.clip) || state.read[thing.id]?.lost)) {
+    const heard = await wordsFor(thing, members, family);
+    if (!heard) {
+      const waits = { kind: 'unread', lost: true, trace: [] };
+      if (familyNow().key === family) set(s => ({ read: { ...s.read, [thing.id]: waits } }));
+      return waits;
+    }
+    thing = heard;
+  }
   const { kind, why, story, trace } = await newsFrom(thing, members, { writer: remoteWriter, ...filePhotos });
   const result = { kind, why, trace, story: story && { ...story, photo: undefined } };
   if (familyNow().key !== family) return result;
@@ -405,16 +434,38 @@ export const dropAnswer = (day, from) => set(s => ({ daily: s.daily.filter(a => 
 // their English meaning. Answers { ok } or { ok: false, why }.
 export async function answerToday(day, { text = '', clip, seconds }) {
   const me = state.viewer, members = membersOf(state), family = familyNow().key;
-  const words = text.trim() || (clip ? (await hearClip(clip)).words : '');
+  const heard = !text.trim() && clip ? await hearClip(clip) : null;
+  const words = text.trim() || (heard?.words ?? '');
+  // With no network the voice is kept, to be written down and sent later.
+  if (heard?.lost) {
+    if (familyNow().key !== family || state.viewer !== me) return { ok: false };
+    keepAnswers([{ day, from: me, text: '', clip, seconds, at: Date.now(), about: [], waiting: true }]);
+    return { ok: true };
+  }
   if (!words) return { ok: false, why: 'Tara couldn’t write down your words. You can type your answer.' };
+  const read = await answerRead(day, words, me, members);
+  if (!read) return { ok: false, why: 'Tara couldn’t read this one just now. Please try again.' };
+  if (familyNow().key !== family || state.viewer !== me) return { ok: false };
+  keepAnswers([{ day, from: me, text: words, clip, seconds, ...read, at: Date.now() }]);
+  return { ok: true };
+}
+// What an answer's words mean and whom they name: { means, about }, or null when they could not be read.
+async function answerRead(day, words, me, members) {
   let means;
   if (needsReading(words)) {
     means = (await newsFrom({ id: `ans-${day}`, by: me, text: words, at: Date.now() }, members, { writer: remoteWriter })).story?.means;
-    if (!means) return { ok: false, why: 'Tara couldn’t read this one just now. Please try again.' };
+    if (!means) return null;
   }
-  if (familyNow().key !== family || state.viewer !== me) return { ok: false };
-  keepAnswers([{ day, from: me, text: words, clip, seconds, means, at: Date.now(), about: peopleIn(means ?? words, members, me).filter(id => id !== me) }]);
-  return { ok: true };
+  return { means, about: peopleIn(means ?? words, members, me).filter(id => id !== me) };
+}
+async function hearAnswer({ day, from, clip }) {
+  const family = familyNow().key, members = membersOf(state);
+  const { words, lost } = await hearClip(clip);
+  if (lost || familyNow().key !== family) return;
+  // With nothing to write down it stays on this phone, and the sender is told.
+  const found = words ? await answerRead(day, words, from, members) : { stays: true };
+  if (!found || familyNow().key !== family) return;
+  set(s => ({ daily: s.daily.map(a => (a.day === day && a.from === from ? { ...a, ...found, text: words, waiting: undefined } : a)) }));
 }
 // News that came from somebody else's phone, which can be answered.
 export const cameIn = (s, story) => Boolean(story) && (Boolean(story.remote) || s.sent.some(m => m.storyId === story.id && m.remote));

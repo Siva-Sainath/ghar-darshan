@@ -1,14 +1,15 @@
 // Two phones, one home. Off until someone opens a home; then every new thing is sent once, and what the others
 // send is asked for while the page is in view. What may be read is decided on the server, never here.
 import { useSyncExternalStore } from 'react';
-import { get, subscribe, familyNow, arrive, chooseFamily, watchAs, set, director, storiesOf, membersOf, consentOf, borrowSeat, returnSeat, keepAnswers, dropAnswer, offerExtra, growFamily } from './store.js';
+import { get, subscribe, familyNow, arrive, chooseFamily, watchAs, set, director, storiesOf, membersOf, consentOf, borrowSeat, returnSeat, keepAnswers, dropAnswer, offerExtra, growFamily, readAgain } from './store.js';
+import { floor } from '../voice/floor.js';
 import { inviteLink, inviteFrom } from '../core/invite.js';
 import { concerned, mayAir } from '../core/bulletin.js';
 import { familyPart } from '../core/daily.js';
 import { onlyKnown } from '../core/filephoto.js';
+import { gap, asking as askFor, heardFrom, SLOW, QUIET } from '../core/asking.js';
 
 const KEY = 'ghar-home-v1', PENDING = 'ghar-key';
-const FAST = 5000, SLOW = 60_000, QUIET = 10 * 60_000;
 // A little under the server's 200 KB for one thing.
 const MOST = 185_000, MOST_PHOTO = 150_000;
 
@@ -46,17 +47,34 @@ function changed() { version += 1; listeners.forEach(f => f()); }
 const watch = f => (listeners.add(f), () => listeners.delete(f));
 export function useHome() {
   useSyncExternalStore(watch, () => version);
-  return { home: homeNow(), notice, ready, mine, around, arrivals, waves, today: today?.family === familyNow().key ? today : null };
+  return { home: homeNow(), waiting: held(), notice, ready, mine, around, arrivals, waves, today: today?.family === familyNow().key ? today : null };
 }
 export function tellSender(text, gone) { notice = { text, gone, at: Date.now() }; changed(); }
 export const dismiss = () => { notice = null; changed(); };
+
+// True while the server cannot be reached at all.
+let lost = false;
+function reached(yes) {
+  if (lost === !yes) return;
+  lost = !yes;
+  changed();
+  // What could not be written down or read is tried again.
+  if (yes) readAgain();
+}
+// Something made here that has not gone, because there is no network.
+function held() {
+  const home = homeNow(), s = get();
+  if (!lost || !home || home.gone) return false;
+  return home.out.length > 0 || s.daily.some(a => a.waiting) || s.pictures.some(p => p.from === home.as && !p.received && !home.seen[p.id] && s.read[p.id]?.kind === 'unread');
+}
 
 async function call(body) {
   try {
     const res = await fetch('/api/home', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(15_000) });
     const out = await res.json().catch(() => ({}));
+    reached(true);
     return { ...out, status: res.status };
-  } catch { return { status: 0 }; }
+  } catch { reached(false); return { status: 0 }; }
 }
 
 // Is there a shared home on this server at all? When there is not, nothing about sharing is shown.
@@ -144,7 +162,8 @@ function outgoing(s, me) {
     const body = only({ ...n, about: typeof n.about === 'string' ? n.about : undefined, ask: n.ask === true ? true : undefined }, ['id', 'text', 'clip', 'seconds', 'room', 'private', 'about', 'ask']);
     withClip(n.id, n.at, 'note', other(n.to) ? n.to : undefined, body);
   }
-  for (const a of s.daily) if (a.from === me && !a.received) add(`ans:${a.day}`, a.at, { kind: 'answer', body: only({ ...a, id: `ans:${a.day}` }, ['id', 'day', 'text', 'clip', 'seconds', 'means', 'at']) });
+  for (const a of s.daily) if (a.from === me && !a.received) add(`ans:${a.day}`, a.at, { kind: 'answer', body: only({ ...a, id: `ans:${a.day}` }, ['id', 'day', 'text', 'clip', 'seconds', 'means', 'at']) },
+    a.waiting ? { ready: false } : a.stays ? { ready: false, why: SENTENCE['no-words'] } : {});
   for (const r of s.replies) if (r.from === me && !r.received) add(r.id, r.at, { kind: 'reply', to: r.to, body: only(r, ['id', 'storyId', 'text', 'clip', 'seconds']) });
   for (const r of s.reactions) if (r.from === me && !r.received) add(r.id, undefined, { kind: 'react', body: only(r, ['id', 'storyId', 'kind']) });
   for (const p of s.pranks) {
@@ -198,8 +217,18 @@ export const inRoom = id => { room = id; };
 // Someone is using it: a tab left open and forgotten does not count.
 const using = () => Date.now() - touched < QUIET || director.get().at !== 'off';
 export const showsMe = (s = get()) => s.prefs[s.viewer]?.show !== false;
-// With somebody at the phone, the news on, or just after someone asked for a code, it keeps asking often.
-const every = () => (Date.now() - lively > QUIET && !using() ? SLOW : FAST);
+// With somebody at the phone, the news on, or just after someone asked for a code, it keeps asking often, and oftener
+// still with somebody else at home or the show on.
+const every = () => gap({ quiet: Date.now() - lively > QUIET && !using(), company: Object.keys(around).length > 0, onAir: director.get().at !== 'off' });
+// What the server last said it had told this phone, so that the next ask can be a cheap one.
+let heard = null;
+// The key this phone last said its room under, while the others may still believe it.
+let inside = null;
+// Said as the page goes away, when nothing slower would get there.
+function leave() {
+  if (inside) navigator.sendBeacon?.('/api/home', JSON.stringify({ op: 'leave', key: inside }));
+  inside = null;
+}
 
 // ---- who is at home now: { person: room }. Held only while the page is open; there is no "last seen" anywhere.
 let around = {}, arrivals = [], waves = [];
@@ -249,7 +278,7 @@ export function lightLamp() {
 offerExtra(audience => {
   const home = homeNow(), s = get();
   if (!home || home.gone || today?.family !== familyNow().key || s.viewer !== home.as) return null;
-  return familyPart({ answers: s.daily, day: today.day, me: s.viewer, joined: home.in, audience });
+  return familyPart({ answers: s.daily.filter(a => !a.waiting && !a.stays), day: today.day, me: s.viewer, joined: home.in, audience });
 });
 const ANSWER_REFUSED = {
   sensitive: 'That is theirs to tell, so it stayed with you. You can answer another way.',
@@ -273,6 +302,24 @@ export function showMine(story) {
   const { at, special } = director.get();
   director.play(story, { justIn: true, ...(special && !['off', 'idle', 'signoff'].includes(at) && { after: returnSeat }) });
 }
+
+// The same, for news that arrives by itself: it waits while somebody has the floor or a family voice is on, so that
+// no seat changes under them.
+const mineLater = [];
+const floorBusy = () => floor.taken() || director.get().beat === 'voice';
+function mineArrived(story) {
+  if (floorBusy()) mineLater.push(story);
+  else showMine(story);
+}
+function showWaiting() {
+  if (!mineLater.length || floorBusy()) return;
+  const [first, ...rest] = mineLater.splice(0);
+  if (director.get().at === 'off') { mine = first.id; changed(); return; }
+  showMine(first);
+  for (const story of rest) director.breaking(story);
+}
+floor.on(() => queueMicrotask(showWaiting));
+director.subscribe(() => { if (mineLater.length) queueMicrotask(showWaiting); });
 
 function over(family) {
   nobodyHere();
@@ -355,9 +402,14 @@ async function askSince(family, home) {
   const have = get().daily.map(a => `${a.day}:${a.from}`);
   // How many of the family this phone has, or has keys for, so that it is told of anyone added.
   const knows = familyNow().id === 'own' ? Math.min(familyNow().people.length, home.keys ? Object.keys(home.keys).length : Infinity) : undefined;
-  const res = await call({ op: 'since', key: home.key, after: home.after, who: true, ...(knows && { knows }), ...(knows && !home.keys && !home.from && { whose: true }), ...(here && { room: here }), ...(have.length && { have }), ...(get().lamp && { lamp: get().lamp }) });
+  const asked = askFor({ op: 'since', key: home.key, after: home.after, who: true, ...(knows && { knows }), ...(knows && !home.keys && !home.from && { whose: true }), ...(here && { room: here }), ...(have.length && { have }), ...(get().lamp && { lamp: get().lamp }) }, heard, askedAt);
+  if (here) inside = home.key; else leave();
+  const res = await call(asked.body);
   if (res.status === 410 || res.error === 'bad key') return over(family);
-  if (res.status !== 200 || familyNow().key !== family) return nobodyHere();
+  if (res.status !== 200 || familyNow().key !== family) { heard = null; return nobodyHere(); }
+  if (res.same) return;
+  // Not remembered until all of it has been taken in.
+  heard = null;
   // Before anything else, so that news from somebody new has their name on it.
   if (res.own) grow(family, res);
   if (res.from) { patch(family, () => ({ from: res.from })); changed(); }
@@ -380,11 +432,12 @@ async function askSince(family, home) {
       const story = storiesOf(get()).find(x => x.id === id);
       if (!story) continue;
       if (story.by !== get().viewer || !story.via) director.breaking(story);
-      else if (director.get().at !== 'off') showMine(story);
+      else if (director.get().at !== 'off') mineArrived(story);
       else { mine = story.id; changed(); }
     }
   }
   patch(family, () => ({ after: res.next }));
+  heard = heardFrom(asked, res);
   // There may be another page.
   if (res.next > home.after && res.things.length) askedAt = 0;
 }
@@ -432,7 +485,7 @@ function begin(family, record) {
   set({ daily: [], lamp: '' });
   const s = get();
   const seen = Object.fromEntries(familyNow().people.flatMap(p => outgoing(s, p.id)).map(c => [c.id, 1]));
-  askedAt = 0; retryAt = 0; failures = 0; lively = Date.now();
+  askedAt = 0; retryAt = 0; failures = 0; lively = Date.now(); heard = null;
   save(family, { ...record, after: 0, seen, out: [] });
   now();
 }
@@ -520,8 +573,10 @@ export function linkFor(person, talk) {
 if (globalThis.window) {
   subscribe(() => { collect(); if (homeNow()?.out.length && !busy && Date.now() >= retryAt) now(); else schedule(); });
   // A page out of sight is not at home, and what it last saw is not shown when it comes back.
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(timer); nobodyHere(); } else { askedAt = 0; touched = Date.now(); now(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(timer); leave(); nobodyHere(); heard = null; } else { askedAt = 0; heard = null; touched = Date.now(); now(); } });
+  addEventListener('pagehide', leave);
   for (const kind of ['pointerdown', 'keydown']) addEventListener(kind, () => { const idle = !using(); touched = Date.now(); if (idle) schedule(); }, { capture: true, passive: true });
-  addEventListener('online', () => { askedAt = 0; retryAt = 0; failures = 0; now(); });
+  addEventListener('online', () => { heard = null; askedAt = 0; retryAt = 0; failures = 0; now(); readAgain(); });
+  addEventListener('offline', () => reached(false));
   setTimeout(() => { collect(); now(); });
 }

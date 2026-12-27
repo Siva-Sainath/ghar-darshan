@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { homeApi } from '../api/home.js';
-import { fakeRedis } from './fake-redis.js';
+import { redisFor } from './redis.js';
 import { ROOM_IDS, check, homePeople } from '../src/core/homelog.js';
 import { ROOMS } from '../src/iso/rooms.js';
 
@@ -10,7 +10,7 @@ const ENV = { KV_REST_API_URL: 'https://redis.example', KV_REST_API_TOKEN: 't', 
 const DAY = 86400_000;
 async function home(start = Date.parse('2026-12-27T10:00:00+05:30')) {
   let now = start;
-  const redis = fakeRedis(() => now), handle = homeApi({ env: ENV, send: redis.fetch, now: () => now });
+  const redis = redisFor(() => now), handle = homeApi({ env: ENV, send: redis.fetch, now: () => now });
   const call = async body => { const res = await handle(new Request('https://ghar.example/api/home', { method: 'POST', body: JSON.stringify(body) })); return { status: res.status, ...(await res.json()) }; };
   const { keys, door } = await call({ op: 'open', family: 'raichand', as: 'rahul' });
   const ask = (who, more = {}) => call({ op: 'since', key: keys[who], after: 0, who: true, ...more });
@@ -34,12 +34,12 @@ test('who is at home is told only to members who ask, and only known rooms are b
   assert.ok(!JSON.stringify([...redis.data]).includes('last'));
 });
 
-test('a room is believed for 20 seconds, and presence never makes a home last longer', async () => {
+test('a room is believed for 45 seconds, and presence never makes a home last longer', async () => {
   const { ask, wait, ends, redis, id } = await home();
   const till = ends();
   await ask('dadi', { room: 'chai' });
   assert.equal(ends(), till);
-  wait(19_000);
+  wait(44_000);
   assert.deepEqual((await ask('rahul', { room: 'living' })).here, { dadi: 'chai' });
   wait(2_000);
   assert.equal((await ask('rahul')).here, undefined);

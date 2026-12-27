@@ -1,4 +1,4 @@
-// The shared home, so two phones can be in one family. { op: 'open' | 'add' | 'since' | 'person' | 'agent' | 'seats' | 'claim', ... }
+// The shared home, so two phones can be in one family. { op: 'open' | 'add' | 'since' | 'leave' | 'person' | 'agent' | 'seats' | 'claim', ... }
 // Who you are comes from your key alone, and what you may read is decided here, never on the phone.
 import { createHash, randomBytes } from 'node:crypto';
 import { guard } from './_guard.js';
@@ -12,8 +12,8 @@ import { dayIn, dayBefore } from '../src/core/daily.js';
 import { fileLibrary, onlyKnown } from '../src/core/filephoto.js';
 
 const BIGGEST = 250_000;
-// Per visitor and hour. A phone asks `since` every five seconds, and a family may share one address.
-const OFTEN = { open: 5, add: 300, since: 10_000, person: 40, ready: 600, agent: 30, seats: 120, claim: 20 };
+// Per visitor and hour. A phone asks `since` every few seconds, and a family may share one address.
+const OFTEN = { open: 5, add: 300, since: 10_000, person: 40, ready: 600, agent: 30, seats: 120, claim: 20, leave: 600 };
 
 // The family is cleaned by the same rules as an invitation link, because it is made into one and read back.
 function familyFrom({ family, own }) {
@@ -144,6 +144,8 @@ async function person(body, redis, who, now, secret) {
 async function since(body, redis, who, now, secret) {
   const after = body.after ?? 0;
   if (!Number.isSafeInteger(after) || after < 0) return json({ error: 'bad number' }, 400);
+  // Nothing has changed since this phone last heard: one look, and no more.
+  if (Number.isSafeInteger(body.v) && await homes(redis).version(who.home) === body.v) return json({ same: true, v: body.v });
   // Nothing but a known room is taken from the phone about where it is.
   const room = ROOM_IDS.includes(body.room) ? body.room : '';
   // Which sealed answers the phone holds already, so that they are not sent every few seconds.
@@ -160,7 +162,7 @@ async function since(body, redis, who, now, secret) {
   // A phone that doesn't know who started the home asks once.
   const from = body.whose === true ? (await homes(redis).family(who.home))?.from : undefined;
   // `next` passes over what was held back too, and nothing else here says that anything was.
-  return json({ next: got.next, things: got.things.filter(t => visibleTo(t, who.person)), ...grown, ...(from && { from }), ...(got.in && { in: got.in }),
+  return json({ next: got.next, things: got.things.filter(t => visibleTo(t, who.person)), ...(body.who === true && got.v && { v: got.v }), ...grown, ...(from && { from }), ...(got.in && { in: got.in }),
     ...(got.here && Object.keys(got.here).length && { here: got.here }), ...(got.waves?.length && { waves: got.waves }),
     ...(got.day && { day: got.day }), ...(got.lamps?.length && { lamps: got.lamps }), ...(got.answered?.length && { answered: got.answered }), ...(got.answers?.length && { answers: got.answers.filter(t => visibleTo(t, who.person)) }) });
 }
@@ -194,6 +196,7 @@ export const homeApi = ({ env = process.env, send, now = Date.now, library = fil
     const who = atDoor ? readDoor(body.door, secret) : readKey(body.key, secret);
     if (!who) return json({ error: 'bad key' }, 403);
     if (op === 'add') return await add(body, redis, who, now, library);
+    if (op === 'leave') { await homes(redis).leave(who.home, who.person); return json({ ok: true }); }
     if (op === 'since' || op === 'person') return await { since, person }[op](body, redis, who, now, secret);
     return await { agent, seats, claim }[op](body, redis, who, request, secret);
   } catch { return json({ error: 'resting' }, 503); }

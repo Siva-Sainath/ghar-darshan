@@ -1,5 +1,5 @@
 // A Redis in memory for the tests of the server.
-import { ADD, SINCE, AGENT, COUNT, CLAIM, WAVE, ANSWER, GROW } from '../api/_store.js';
+import { ADD, SINCE, AGENT, COUNT, CLAIM, WAVE, ANSWER, GROW, LEAVE } from '../api/_store.js';
 import { SWAP } from '../api/_spend.js';
 
 // A Redis in memory behind a stand-in for fetch, speaking the REST shape. Each script is played here in
@@ -9,6 +9,7 @@ export function fakeRedis(clock = () => 0) {
   const live = k => { if (ends.has(k) && ends.get(k) <= clock()) { data.delete(k); ends.delete(k); } return data.get(k); };
   const make = (k, empty) => live(k) ?? (data.set(k, empty()), data.get(k));
   const expire = (k, s) => { if (live(k) !== undefined) ends.set(k, clock() + s * 1000); };
+  const changed = k => { const kept = make(k, () => new Map()), v = Number(kept.get('v') ?? 0) + 1; kept.set('v', String(v)); return v; };
   const run = {
     GET: k => live(k) ?? null,
     SET(k, v, ...opts) {
@@ -30,6 +31,7 @@ export function fakeRedis(clock = () => 0) {
         data.set(family, next);
         const kept = make(meta, () => new Map());
         kept.set(`from:${who}`, kept.get('n') ?? '0').set('people', people);
+        changed(meta);
         dayKeys.forEach((k, i) => { for (const f of live(k)?.keys() ?? []) if (f.startsWith('a:')) kept.set(`old:${who}:${days[i]}:${f.slice(2)}`, '1'); });
         if (ends.has(family)) ends.set(meta, ends.get(family));
         return 1;
@@ -47,17 +49,22 @@ export function fakeRedis(clock = () => 0) {
         const [family, meta] = keys, [field, mark] = args;
         if (live(family) === undefined) return -1;
         const kept = make(meta, () => new Map()), had = kept.has(field);
-        if (!had) kept.set(field, mark);
+        if (!had) { kept.set(field, mark); changed(meta); }
         if (ends.has(family)) ends.set(meta, ends.get(family));
         return !had || (mark !== '1' && kept.get(field) === mark) ? 1 : 0;
       }
       if (script === WAVE) {
-        const [family, waves, last] = keys, [pair, now] = args;
+        const [family, waves, last, meta] = keys, [pair, now] = args;
         if (live(family) === undefined) return -1;
         if (live(last) !== undefined) return 0;
         data.set(last, '1'); expire(last, 10);
         make(waves, () => new Map()).set(pair, String(Number(now) + 60000));
         expire(waves, 60);
+        changed(meta);
+        return 1;
+      }
+      if (script === LEAVE) {
+        if (live(keys[0])?.delete(args[0])) changed(keys[1]);
         return 1;
       }
       if (script === ANSWER) {
@@ -65,7 +72,7 @@ export function fakeRedis(clock = () => 0) {
         if (live(family) === undefined) return -1;
         if (live(meta)?.has('people') && live(meta).get('people') !== many) return -2;
         const kept = make(day, () => new Map());
-        if (!kept.has(`a:${who}`)) { kept.set(`a:${who}`, thing); kept.set(`n:${who}`, about); }
+        if (!kept.has(`a:${who}`)) { kept.set(`a:${who}`, thing); kept.set(`n:${who}`, about); changed(meta); }
         for (const k of [family, log, meta, ids]) expire(k, Number(keep));
         expire(day, Number(dayKeep));
         return 1;
@@ -88,6 +95,7 @@ export function fakeRedis(clock = () => 0) {
         let size = Number(count_.get('bytes') ?? 0) + Buffer.byteLength(thing);
         list.push(thing);
         known.set(sent, String(n));
+        changed(meta);
         for (let i = 0; i < refs.length; i += 2) if (!known.has(refs[i])) known.set(refs[i], refs[i + 1]);
         while (list.length > Number(most) || (size > Number(bytes) && list.length > 1)) size -= Buffer.byteLength(list.shift());
         count_.set('n', String(n)); count_.set('bytes', String(size));
@@ -97,7 +105,9 @@ export function fakeRedis(clock = () => 0) {
       if (script === SINCE) {
         const [family, log, meta, hereKey, waveKey, today, yesterday, lampKey] = keys, [after, budget] = args.map(Number), [, , person, who, room, now, have, day, before, lit] = args;
         if (live(family) === undefined) return null;
+        let news = false;
         if (person && !live(meta)?.has(`seat:${person}`)) {
+          news = true;
           make(meta, () => new Map()).set(`seat:${person}`, '1');
           if (ends.has(family)) ends.set(meta, ends.get(family));
         }
@@ -112,7 +122,11 @@ export function fakeRedis(clock = () => 0) {
         }
         const here = [], waves = [];
         if (who === '1' && person) {
-          if (room) { make(hereKey, () => new Map()).set(person, `${room}|${Number(now) + 20000}`); expire(hereKey, 20); }
+          if (room) {
+            const [was, till] = (live(hereKey)?.get(person) ?? '').split('|');
+            if (was !== room || !(Number(till) > Number(now))) news = true;
+            make(hereKey, () => new Map()).set(person, `${room}|${Number(now) + 45000}`); expire(hereKey, 45);
+          }
           for (const [other, value] of live(hereKey) ?? []) { const [r, till] = value.split('|'); if (other !== person && Number(till) > Number(now)) here.push(other, r); }
           for (const [pair, till] of live(waveKey) ?? []) {
             const [to, from] = pair.split('|');
@@ -122,6 +136,7 @@ export function fakeRedis(clock = () => 0) {
           }
         }
         const answered = [], answers = [];
+        let more = at <= n;
         if (who === '1' && person) {
           let held = 0;
           for (const [key, name] of [[today, day], [yesterday, before]]) {
@@ -130,16 +145,19 @@ export function fakeRedis(clock = () => 0) {
               const other = /^a:(.+)$/.exec(field)?.[1];
               if (!other || live(meta)?.has(`old:${person}:${name}:${other}`) || (other !== person && kept.get(`n:${other}`).includes(`,${person},`))) continue;
               if (key === today) answered.push(other);
-              if (mine && !have.includes(`,${name}:${other},`) && (!answers.length || held + Buffer.byteLength(thing) <= budget)) { answers.push(thing); held += Buffer.byteLength(thing); }
+              if (mine && !have.includes(`,${name}:${other},`)) {
+                if (!answers.length || held + Buffer.byteLength(thing) <= budget) { answers.push(thing); held += Buffer.byteLength(thing); } else more = true;
+              }
             }
           }
         }
         let lamps = [];
         if (who === '1' && person) {
-          if (lit === '1' && !live(lampKey)?.has(person)) { make(lampKey, () => new Set()).add(person); expire(lampKey, Math.min(172800, ends.has(family) ? (ends.get(family) - clock()) / 1000 : 172800)); }
+          if (lit === '1' && !live(lampKey)?.has(person)) { make(lampKey, () => new Set()).add(person); news = true; expire(lampKey, Math.min(172800, ends.has(family) ? (ends.get(family) - clock()) / 1000 : 172800)); }
           lamps = [...(live(lampKey) ?? [])];
         }
-        return [at - 1, out, ins, here, waves, answered, answers, lamps, live(meta)?.get('people') ?? null];
+        const v = news || !live(meta)?.has('v') ? changed(meta) : Number(live(meta).get('v'));
+        return [at - 1, out, ins, here, waves, answered, answers, lamps, live(meta)?.get('people') ?? null, more ? null : v];
       }
       throw new Error('a script this fake does not know');
     },

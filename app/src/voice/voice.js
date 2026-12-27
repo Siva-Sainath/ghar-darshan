@@ -3,6 +3,7 @@
 import { createSounds } from './sounds.js';
 import { soundOf } from './speech.js';
 import { audioSession } from './session.js';
+import { floor } from './floor.js';
 
 // A moment of nothing. An iPhone lets an <audio> element speak later only if it was first played inside a tap.
 const QUIET = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
@@ -58,12 +59,15 @@ export function createVoice({ isMuted }) {
 
   async function say({ text, role, audio, clip, seconds, pace, tongue }, signal) {
     if (signal.aborted) return;
-    // A family member's own recording is played as it is, or waited out in silence.
+    // A family member's own recording is played as it is, or waited out in silence. Whoever hears it has the floor.
     if (clip) {
-      if (!isMuted() && ctx) {
-        try { return await file(clip, signal, 1); } catch { if (signal.aborted) return; }
-      }
-      return silent('', signal, pace, (seconds ?? 0) * 1000);
+      const done = floor.take();
+      try {
+        if (!isMuted() && ctx) {
+          try { return await file(clip, signal, 1); } catch { if (signal.aborted) return; }
+        }
+        return await silent('', signal, pace, (seconds ?? 0) * 1000);
+      } finally { done(); }
     }
     if (isMuted() || !ctx) return silent(text, signal, pace);
     // A phone call or a locked screen can leave it asleep.
@@ -80,15 +84,18 @@ export function createVoice({ isMuted }) {
   }
 
   // While someone is speaking to the home, whatever is being said waits, then carries on where it was.
-  const hold = () => { held = true; player?.pause(); };
+  let spoken = null;
+  const hold = () => { held = true; spoken ??= floor.take(); player?.pause(); };
   const release = () => {
     if (!held) return;
     held = false;
     if (player?.src && !player.ended) player.play().catch(() => {});
+    spoken?.();
+    spoken = null;
   };
 
   // Sound off or on in the middle of a line: the line carries on, silently or not.
   const hush = () => { if (player) player.muted = isMuted(); };
 
-  return { say, unlock, hold, release, hush, cue: name => { if (ctx && !isMuted()) sounds(name); }, get analyser() { return analyser; } };
+  return { say, unlock, hold, release, hush, cue: name => { if (ctx && !isMuted() && !floor.taken()) sounds(name); }, get analyser() { return analyser; } };
 }

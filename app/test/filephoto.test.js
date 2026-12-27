@@ -5,7 +5,7 @@ import { pickPhoto, mayHaveFilePhoto, onlyKnown, pictureOf } from '../src/core/f
 import { newsFrom } from '../src/core/submissions.js';
 import { check, homePeople } from '../src/core/homelog.js';
 import { homeApi } from '../api/home.js';
-import { fakeRedis } from './fake-redis.js';
+import { redisFor } from './redis.js';
 import { ENV } from './raichand-server.js';
 
 const json = path => JSON.parse(readFileSync(new URL(path, import.meta.url)));
@@ -97,7 +97,7 @@ test('a line with no photo gets one when it is made, and the reader’s meaning 
 });
 
 test('the shared home keeps only a file photo the library has, on news for everyone that may have one', async () => {
-  const redis = fakeRedis(), home = homeApi({ env: ENV, send: redis.fetch, library });
+  const redis = redisFor(), home = homeApi({ env: ENV, send: redis.fetch, library });
   const call = async body => (await home(new Request('https://ghar.example/api/home', { method: 'POST', body: JSON.stringify(body) }))).json();
   const { keys } = await call({ op: 'open', family: 'raichand', as: 'rahul' });
   const story = (id, body, to) => call({ op: 'add', key: keys.rahul, thing: { id, kind: 'story', ...(to && { to }), body: { id, headline: 'Rahul made kheer', anchor: 'Rahul made kheer.', ...body } } });
