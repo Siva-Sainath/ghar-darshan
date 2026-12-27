@@ -195,6 +195,17 @@ test('a reload in the middle keeps the words', async ({ page }) => {
   await expect(page.getByRole('textbox', { name: 'Or type it' })).toHaveValue(WORDS);
 });
 
+test('with no shared home, news is said to be on this device, and not that the family has it', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('ghar-darshan-v3', JSON.stringify({ viewer: 'rahul', greeted: ['rahul'] })));
+  await page.goto('/');
+  await button(page, /^Come in as/).click();
+  await button(page, /^Tell family/).click();
+  await page.locator('.ready-lines .btn').first().click();
+  await button(page, /^Send to everyone/).click();
+  await expect(page.getByText('Thank you. It’s family news now, on this device.')).toBeVisible();
+  await expect(page.getByText('Your family has it now')).toHaveCount(0);
+});
+
 test('the keyboard is not rushed, and Escape is Later', async ({ page }) => {
   await myTurn(page);
   await page.keyboard.press('Tab');

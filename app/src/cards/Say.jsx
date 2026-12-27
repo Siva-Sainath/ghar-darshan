@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ownFor, hearClip, nameOf, membersOf, familyNow, consentOf, storiesOf, sayYes, borrowSeat, director, voice, settle } from '../state/store.js';
 import { sendLine, readKept, writeKept, readDraft, saveDraft } from '../state/saying.js';
 import WhoHears, { useReader } from '../ui/WhoHears.jsx';
-import { useHome, askReady } from '../state/sync.js';
+import { useHome, askReady, isShared } from '../state/sync.js';
 import { toldFor } from '../state/telling.js';
 import { mayAir } from '../core/bulletin.js';
 import { readyLines, tonguesFor, became } from '../core/audience.js';
@@ -241,7 +241,7 @@ export default function Say({ state, app, card }) {
 
   if (step === 'done') return (
     <div className="say" ref={top}>
-      <p className="huge-text" role="status"><b>{out.mode === 'all' ? out.clip ? 'Thank you. Your family can hear you now.' : 'Thank you. Your family has it now.' : out.mode === 'one' ? `Left for ${nameOf(out.to)}. Only ${nameOf(out.to)} gets it.` : 'Kept. It is only on this phone.'}</b></p>
+      <p className="huge-text" role="status"><b>{out.mode === 'all' ? !isShared() ? 'Thank you. It’s family news now, on this device.' : out.clip ? 'Thank you. Your family can hear you now.' : 'Thank you. Your family has it now.' : out.mode === 'one' ? `Left for ${nameOf(out.to)}. Only ${nameOf(out.to)} gets it.${isShared() ? '' : ' It’s kept on this device.'}` : 'Kept. It is only on this phone.'}</b></p>
       {out.words && <p className="huge-text">“{out.words}”</p>}
       {out.mode === 'all' && out.id && <News key={`news-${out.id}`} state={state} id={out.id} how={out.how} worded={Boolean(out.words)} />}
       {out.mode === 'one' && <><Steps steps={[[out.how, true], ['Checked', Boolean(out.words)], [`Left for ${nameOf(out.to)}`, true]]} /><p className="note">It is not on TV and nobody else is told. {nameOf(out.to)} finds it under “Left for you”.</p></>}
