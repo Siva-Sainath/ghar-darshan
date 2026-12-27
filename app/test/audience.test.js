@@ -93,3 +93,29 @@ test('big news waits for its own yes: yours is asked for, somebody else’s is t
   assert.match(theirs.why, /about Dadi\. Dadi decides/);
   assert.equal(theirs.ask, undefined);
 });
+
+const HAPPY_WORK = [
+  'I got the job today', 'I got a new job!', 'My new job starts on Monday', 'I got my first salary today', 'First salary came, sweets for everyone',
+  'I got a raise', 'My boss gave me a raise today', 'I got a bonus this Diwali', 'The bonus came in today', 'I got promoted!',
+  'I got the promotion', 'Anjali got a promotion at work', 'I was selected for the job', 'They offered me the job', 'My salary went up',
+  'Finally got a job', 'मेरी नौकरी लग गई', 'naukri mil gayi', 'मेरी पहली सैलरी आई', 'I start my new job tomorrow',
+];
+const PRIVATE_MONEY = [
+  'I lost my job last week', 'I got fired today', 'I was laid off from my job', 'I have to take a loan', 'The loans are piling up',
+  'We are in debt', 'I got a pay cut', 'My salary was cut this month', 'The EMI is due and I cannot pay', 'The rent is late again',
+  'I did not get the job', 'I didn’t get a raise', 'No bonus this year', 'My first salary is 45000 rupees', 'I got a raise of ₹5,000',
+  'The bonus was 2 lakh', 'Can you lend me money for the new job', 'I quit my job today', 'papa ko karz hai', 'नौकरी नहीं मिली',
+];
+
+test('good news about work goes to everyone first, with no money warning', () => {
+  assert.equal(HAPPY_WORK.length, 20);
+  for (const words of HAPPY_WORK) {
+    assert.equal(touches(words), null, words);
+    assert.equal(suggest({ words, reader: { sensitive: false } }).to, 'all', words);
+  }
+});
+
+test('money trouble and exact amounts are still private', () => {
+  assert.equal(PRIVATE_MONEY.length, 20);
+  for (const words of PRIVATE_MONEY) assert.equal(touches(words), 'money', words);
+});

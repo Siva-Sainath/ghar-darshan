@@ -1,7 +1,7 @@
 // Who should hear what you said: the suggestion, the ready lines, and which private road it takes. Pure.
 // Suggesting one person too often is the safe mistake, so the word lists lean that way.
 import { peopleIn, needsYes } from './feed.js';
-import { topicsOf } from './topics.js';
+import { topicsOf, goodWork } from './topics.js';
 import { needsReading } from './tongues.js';
 import { mayAir, concerned } from './bulletin.js';
 
@@ -22,7 +22,7 @@ export function touches(words = '') {
   if (secretNumber(words)) return 'a private number';
   const topics = topicsOf(words), found = name => TOUCHY[name].test(words);
   if (topics.includes('health') || found('health')) return 'health';
-  if (topics.includes('money') || found('money')) return 'money';
+  if ((topics.includes('money') || found('money')) && !goodWork(words)) return 'money';
   if (needsYes(words) || found('marriage')) return 'marriage';
   return found('a quarrel') ? 'a quarrel' : null;
 }
