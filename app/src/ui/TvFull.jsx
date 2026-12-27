@@ -97,7 +97,7 @@ export default function TvFull({ state, app, handed, cold, mark, onMark, more, o
       <TuneIn key={tuned} ms={cold && !tuned ? TUNE_MS : undefined} />
       <Cheers state={state} mark={mark} onMark={onMark} />
       {/* What Next leads to, for someone who cannot see the dots. */}
-      <p className="sr-only" id="up-next" role="status">{!over && show.outline ? `Next: ${onward}` : ''}</p>
+      <p className="sr-only" id="up-next" aria-live="polite">{!over && show.outline ? `Next: ${onward}` : ''}</p>
       {show.turn && <YourTurn state={state} app={app} handed={handed} />}
       <div className="tvwords" ref={words}>
         {!over && <Dots show={show} />}
