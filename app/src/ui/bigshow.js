@@ -606,6 +606,15 @@ const SKY = {
     for (const [dx, k] of [[-.7, 0], [.85, .55]]) { const fall = (t * .5 + k) % 1; samosa(g, x + dx * r, y + r * (1.15 + fall * .9), r * .36, Math.sin(t * 2 + k * 9) * .5); }
   },
 };
+// A little window of daytime sky on the night map.
+function today(g, x, y, r, size) {
+  // The word is along the top, so the clocks below never hide it.
+  const half = r * 2, up = r * 1.7, down = r * 1.75, label = size * 1.7;
+  box(g, x - half - 3, y - up - label, 2 * half + 6, up + label + down + 3, r * .5, CREAM);
+  box(g, x - half, y - up, 2 * half, up + down, r * .4, '#6fc0e4');
+  text(g, 'Today', x, y - up - label / 2 + 2, size, INK, { weight: 800, align: 'center' });
+  return { x: x - half - 3, y: y - up - label, w: 2 * half + 6, h: up + label + down + 3 };
+}
 function weather(g, s) {
   const { w, f, px, top, bottom, t } = s, b = f.big, tickerH = 34 * px, floor = bottom - tickerH, high = floor - top;
   // London up and to the left, Delhi down and to the right, however the screen is turned.
@@ -643,10 +652,14 @@ function weather(g, s) {
   const still = s.still ? 1 : t, r = size * (s.wide ? .13 : .14);
   const where = s.wide
     ? { sun: ['Delhi', .2, -.62], wind: ['Delhi', -.62, -.3], rain: ['London', -.1, -.6] }
-    : { sun: ['Delhi', .36, -.5], wind: ['Delhi', -.72, -.17], rain: ['London', -.14, -.52] };
+    : { sun: ['Delhi', .36, -.36], wind: ['Delhi', -.66, 0], rain: ['London', -.14, -.52] };
+  let dayCard;
   for (const sky of b.skies) {
     const [city, dx, dy] = where[sky];
-    SKY[sky](g, dot[city].x + dx * size, Math.max(top + r * 1.6, dot[city].y + dy * size), r, still);
+    const x = Math.min(dot[city].x + dx * size, w - r * 2 - 8 * px), y = Math.max(top + r * 1.6 + (sky === 'sun' ? 40 * px : 0), dot[city].y + dy * size);
+    // A sun over a city where it is night is the day that has gone, and says so.
+    if (sky === 'sun' && (city === 'Delhi' ? delhi : london).night) dayCard = today(g, x, y, r, (s.wide ? 22 : 18) * px);
+    SKY[sky](g, x, y, r, still);
   }
   // Each city's name and its own clock.
   const label = (s.wide ? 24 : 18) * px;
@@ -662,10 +675,10 @@ function weather(g, s) {
   // The photograph, pinned by the city being told.
   let sample;
   if (b.photo && b.city) {
-    const wide = s.wide ? Math.min(w * .2, high * .48) : w * .43, tall = wide * .8;
+    const wide = s.wide ? Math.min(w * .2, high * .48) : Math.min(w * .43, high * (w / px > 600 ? .34 : .48)), tall = wide * .8;
     const at = s.wide
       ? b.city === 'London' ? { x: wide / 2 + 20 * px, y: top + high * .62 } : { x: w * .57, y: top + high * .72 }
-      : b.city === 'London' ? { x: w - wide / 2 - 14 * px, y: top + high * .21 } : { x: wide / 2 + 12 * px, y: top + high * .76 };
+      : b.city === 'London' ? { x: w - wide / 2 - 14 * px, y: top + high * .19 } : { x: wide / 2 + 12 * px, y: top + high * .81 };
     const picture = img(b.photo), k = s.still ? 1 : settle(f.beatT / .4);
     const sheet = layer(`pin ${b.photo} ${Math.round(wide)} ${Boolean(picture)}`, wide * 1.2, tall * 1.2, c => {
       const pad = wide * .1, rim = wide * .035;
@@ -685,7 +698,7 @@ function weather(g, s) {
   const tall = s.wide ? high * .66 : Math.min(high * .26, w * .42);
   stand(g, 'tara', s.wide ? w - tall * .42 : w - tall * .28, floor, tall, 82, mood('tara', t, b.talking === 'tara', s.still));
   bug(g, s, t);
-  return { photo: sample };
+  return { photo: sample, today: dayCard };
 }
 
 // ---- the letters: everything still ----
