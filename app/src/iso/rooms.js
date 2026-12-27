@@ -57,10 +57,22 @@ function living(b, h, R) {
   K.piece('plant', 'Plant', [.55, 4.05, .8], [-.1, 6, -2, 3], () => K.plant(.55, 4.05, 0, 1.15, '#4c8a49', '#c4623a', 10)); if (h.banana) { K.pot(.75, 7.45, 0, .24, '#8d8279', .36); obj(); for (let i = 0; i < 7; i++) K.leaf(.75, 7.45, .34, 1.05, .3, i * .95 + .3, 1.65, i % 2 ? '#5fa04a' : '#7dba58'); } else K.plant(.7, 7.5, 0, 1.4, '#5b9a4b', '#2f6f78', 12);
   if (h.lampTall) { const x = 5.15, y = .75; obj(); soft(x - .17, y - .17, 0, .34, .34, 1.05, { inset: t => t < .08 ? 0 : t > .93 ? .02 : t > .62 && t < .67 ? .05 : .13 + .02 * Math.sin(t * 40) }, (u, v, f, t, nx) => nx > .2 && nx < .8 ? '#ffe08a' : '#cf952f'); for (const [a, c] of [[.1, .1], [-.1, .1], [.1, -.1], [0, 0]]) live.push({ flame: [x + a, y + c, 1.07] }); lamps.push({ x: x + .1, y: y + .2, z: 1.4, r: 2.6, i: .9, shadow: false }); } else K.lamp(1.0, .42);
   if (h.kolam) kolam(b, 3.3, 5.5);
+  if (h.grand) {
+    // A toran of mango leaves and marigolds over the arch the television sits in.
+    obj(); sideY(.2, 1.55, 3.3, 2.3, .26, (u, v) => { const x = mod(u, .22) - .11, len = .2 - Math.abs(mod(u, .66) - .33) * .16; if (v > .21) return '#f0961e'; return v > .21 - len && Math.abs(x) < .07 * (1 - (.21 - v) / len) + .012 ? (mod(u, .44) < .22 ? '#3f7a34' : '#5b9a4b') : null; }, 1);
+    // Brass bells on chains either side of it.
+    for (const x of [1.36, 4.98]) { obj(); sideY(.2, x, .2, 1.55, .95, (u, v) => { if (v > .3) return Math.abs(u - .1) < .018 ? (mod(v, .07) < .045 ? '#e7b84a' : '#8a5a24') : null; const w = .035 + (.3 - v) * .24; return v > .06 ? (Math.abs(u - .1) < w ? (u < .1 ? '#f0c25a' : '#b9832c') : null) : Math.hypot(u - .1, v - .035) < .035 ? '#8a5a24' : null; }, 1); }
+    // A samai, the tall brass lamp, by the television, and a tanpura resting by the shelves.
+    K.brass(5.2, .62, 0, .2, .12); obj(); soft(5.165, .585, .1, .07, .07, .82, {}, '#cf952f', { solid: false }); K.brass(5.2, .62, .9, .15, .1); K.diya(5.2, .62, 1.0);
+    obj(); soft(7.32, .2, 0, .42, .36, .46, { r: .17, puff: .05 }, (u, v) => (Math.abs(v - .23) < .025 ? '#e7bd55' : '#9a5326'), { solid: false }); obj(); soft(7.49, .32, .42, .08, .08, 1.12, {}, (u, v) => (v > .9 && mod(v, .09) < .035 ? '#e7bd55' : '#5a2c14'), { solid: false });
+    // A rangoli on the marble with a brass bowl of water and flowers in the middle of it.
+    kolam(b, 4.9, 5.55); obj(); soft(4.6, 5.25, 0, .6, .6, .15, { inset: t => .09 * (1 - t) }, (u, v, f) => (f !== 't' ? '#b9832c' : Math.hypot(u, v) > .24 ? '#f0c25a' : '#3f7d8a'), { solid: false });
+    obj(); for (let i = 0; i < 8; i++) { const a = i * 2.4, r = .05 + .13 * noise(i, 4); soft(4.85 + Math.cos(a) * r, 5.5 + Math.sin(a) * r, .14, .1, .1, .05, { r: .05 }, ['#f0961e', '#fff0c4', '#e8517a'][i % 3], { solid: false }); }
+  }
   for (let i = 0; i < (h.many ? 7 : 3); i++) for (const k of [0, .14]) { obj('shoes'); soft(6.9 + (i % 4) * .3 + k, 1.0 + Math.floor(i / 4) * .42, 0, .11, .27, .07, { r: .05, puff: .02 }, ['#7a4a2c', '#c9405f', '#34407f', '#e8b23a', '#4f7d3a', '#f0e2c4', '#5a3526'][i], { solid: false }); }
   K.marigolds('x', win.at - .1, win.w + .2);
   lamps.push({ x: 3.2, y: 1.5, z: 1.4, r: 4.6, i: .62, c: [.5, .74, 1.12], shadow: false }, { x: 3.4, y: 3.2, z: 3.1, r: 10, i: .74 }, { x: .5, y: 5.8, z: 1.7, r: 3.2, i: .42, shadow: false }, { x: 3.2, y: .7, z: 1.5, r: 2.2, i: .38, shadow: false }, { x: 6.4, y: 6.2, z: 2.8, r: 8, i: .5, shadow: false });
-  K.seats = [...seats, { x: 2.35, y: 3.85, pose: 'sit' }, { x: 1.55, y: 5.45, dir: 'right' }, { x: 3.9, y: 5.4 }, { x: 6.7, y: 1.6 }, { x: 2.7, y: 6.3, dir: 'right' }]; K.you = { x: 4.7, y: 3.45 }; K.dog = { x: 3.75, y: 4.05 }; quirks(b, K, h, 'living'); return K;
+  K.seats = [...seats, { x: 2.35, y: 3.85, pose: 'sit' }, { x: 1.55, y: 5.45, dir: 'right' }, { x: 3.9, y: 5.4 }, { x: 6.7, y: 1.6 }, { x: 2.7, y: 6.3, dir: 'right' }]; K.you = h.seat === 'swing' ? { x: 2.55, y: 4.55 } : { x: 4.7, y: 3.45 }; K.dog = { x: 3.75, y: 4.05 }; quirks(b, K, h, 'living'); return K;
 }
 const kolam = (b, kx, ky, s = .9) => { b.obj(); b.top(kx - s, ky - s, 2 * s, 2 * s, .006, (u, v) => { const x = (u - s) / s, y = (v - s) / s, r = Math.hypot(x, y), p = Math.abs(Math.cos(Math.atan2(y, x) * 4)) ** .6; return r < .14 ? '#ffc648' : r < .2 ? '#fff6e2' : r < .2 + .3 * p ? '#e8517a' : r < .3 + .32 * p ? '#fff6e2' : r < .4 + .46 * p ? '#f0961e' : r < .5 + .5 * p ? '#fff6e2' : null; }); };
 

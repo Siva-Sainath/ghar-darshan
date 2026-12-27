@@ -141,8 +141,8 @@ export function around(b, K, h, room, R) {
   };
   if (!open && LIVING[setting]) set.living = LIVING[setting];
   if (h.grand && !open) {
-    set.living = () => { portrait('x', L + .35); diwan('x', L + 3.15, 2.1); window_('x', L + 5.7);
-      portrait('y', L + .5, 1.6); mandir('y', L + 2.8); stairs('y', L + 4.3); };
+    set.living = () => { portrait('x', L + .35); mandir('x', L + 2.7); window_('x', L + 5.2);
+      portrait('y', L + .5, 1.6); diwan('y', L + 2.6, 2.0); stairs('y', L + 4.6); };
     for (const wall of ['x', 'y']) for (const p of [R + .05, R + 3.2, R + 6.3]) if (!(wall === 'y' && room === 'living' && p === R + 3.2)) column(wall, p);
     runner();
   }
@@ -151,11 +151,21 @@ export function around(b, K, h, room, R) {
   if (!yard) { K.photo(R + .5, -.02, 2.2); }
 
   // ---- in front of the walls: what a lived-in floor has on it
+  // The family's own little temple of carved wood: a plinth, four posts, a tiered roof with a brass pot on top.
+  const temple = (x, y) => { const w = 1.45, d = .75, wood = '#8a4a26', dark = '#5a2e18', gold = '#f0c25a';
+    obj(); box(x, y, 0, w, d, .5, (u, v, f) => (f === 't' ? '#b9783e' : v > .42 ? gold : f === 'y' && Math.abs(mod(u, w / 2) - w / 4) < .2 && v > .1 && v < .34 ? dark : wood));
+    obj(); box(x + .06, y + .02, .5, w - .12, .08, 1.0, (u, v, f) => { if (f !== 'y') return wood; const c = u - (w - .12) / 2, arch = .68 + .24 * Math.sqrt(Math.max(0, 1 - (c / .55) ** 2)); if (v > arch || Math.abs(c) > .55) return v > arch + .03 ? wood : gold;
+      const halo = Math.hypot(c, v - .48); if (Math.hypot(c, v - .55) < .1 || (Math.abs(c) < .2 - (v - .1) * .3 && v > .08 && v < .48)) return '#ffd86a'; return halo < .3 ? '#d9652e' : '#8e2238'; }, { solid: false });
+    for (const px of [x + .03, x + w - .13]) { obj(); soft(px, y + d - .14, .5, .1, .1, 1.0, { inset: t => (t < .08 || t > .9 ? 0 : .018 + .012 * Math.sin(t * 24)) }, wood, { solid: false }); }
+    obj(); box(x - .06, y - .03, 1.5, w + .12, d + .06, .14, (u, v, f) => (f === 't' ? '#a86434' : v < .045 ? (mod(u, .12) < .06 ? gold : dark) : wood), { solid: false });
+    for (const [k, z] of [[.2, 1.64], [.38, 1.8], [.54, 1.96]]) { obj(); box(x + k, y + k * .4, z, w - 2 * k, d - k * .8, .16, (u, v, f) => (f === 't' ? '#a86434' : v > .11 ? gold : wood), { solid: false }); }
+    K.brass(x + w / 2, y + d / 2, 2.12, .11, .26); for (const q of [.24, w - .24]) K.diya(x + q, y + d - .16, .5); urli(x + w / 2, y + d + .45, 0); };
   const things = () => {
     if (open) { for (const [x, y, s, c] of [[1.0, R + 1.0, 1.1, '#4c8a49'], [.7, R + 3.4, 1.35, '#5b9a4b'], [R + 1.0, 1.0, 1.0, '#6aa552'], [R + 3.2, .7, 1.3, '#4c8a49'], [R + 5.6, .8, 1.1, '#5b9a4b']]) K.plant(x, y, 0, s, c, '#c4623a', 10);
       K.washing(R + 2.6, .4, 4.2, 1.7); obj(); for (const x of [.4, 4.3]) box(x, R + 2.6, 0, .07, .07, 1.75, '#4a3444', { solid: false }); K.tulsi(R + 1.6, 2.4, 0); return; }
     // Beside the room: one rug, one low table with the brass bowl, a lamp at its side and a plant in the corner.
-    K.rug(R + .6, 1.7, 2.4, 2.2, h.rug); K.table(R + 1.3, 2.35, 1.0, 1.0, .36, .3); urli(R + 1.8, 2.85, .36);
+    K.rug(R + .6, 1.7, 2.4, 2.2, h.rug);
+    if (h.grand && room === 'living') temple(R + 1.05, 2.0); else { K.table(R + 1.3, 2.35, 1.0, 1.0, .36, .3); urli(R + 1.8, 2.85, .36); }
     if (h.kin !== 'flat') samai(R + 3.3, 1.0); else K.lamp(R + 3.3, 1.0, .7);
     K.plant(R + 3.4, 4.2, 0, 1.25, '#5b9a4b', h.kin === 'flat' ? '#e8e4da' : '#b9832c', 11);
     // In front: the way in, with flowers drawn at it where that is the custom, and two plants to frame it.
