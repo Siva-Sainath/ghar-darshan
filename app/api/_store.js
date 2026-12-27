@@ -35,9 +35,18 @@ while redis.call('LLEN', KEYS[2]) > tonumber(ARGV[3]) or (bytes > tonumber(ARGV[
 end
 for i = 1, 4 do redis.call('EXPIRE', KEYS[i], ARGV[5]) end
 return n`;
+// A seat is a person in the home. The first to claim it gets it: looked at and taken in one go. Seats live beside the
+// home's counts, so they end with the home.
+export const CLAIM = `
+if redis.call('EXISTS', KEYS[1]) == 0 then return -1 end
+local got = redis.call('HSETNX', KEYS[2], ARGV[1], 1)
+redis.call('PEXPIRE', KEYS[2], redis.call('PTTL', KEYS[1]))
+return got`;
 // Things are numbered from 1 for ever, so a number stays right after old ones are trimmed away.
 export const SINCE = `
 if redis.call('EXISTS', KEYS[1]) == 0 then return false end
+-- A personal link marks its seat the first time it is used.
+if ARGV[3] ~= '' and redis.call('HSETNX', KEYS[3], 'seat:' .. ARGV[3], 1) == 1 then redis.call('PEXPIRE', KEYS[3], redis.call('PTTL', KEYS[1])) end
 local n = tonumber(redis.call('HGET', KEYS[3], 'n') or '0')
 local first = n - redis.call('LLEN', KEYS[2]) + 1
 local after = math.min(tonumber(ARGV[1]), n)
@@ -50,7 +59,13 @@ while at <= n do
   size = size + string.len(thing)
   at = at + 1
 end
-return { at - 1, out }`;
+local ins = {}
+if ARGV[4] == '1' then
+  for _, field in ipairs(redis.call('HKEYS', KEYS[3])) do
+    if string.sub(field, 1, 5) == 'seat:' then ins[#ins + 1] = string.sub(field, 6) end
+  end
+end
+return { at - 1, out, ins }`;
 
 // An agent key works only while its version is the one kept here, beside the home's counts, so it ends with the home.
 // ARGV: the field, then '1' to cancel the old key by raising the version.
@@ -87,9 +102,14 @@ export const homes = redis => ({
   async allow(home, person, perHour, perDay) {
     return await redis('EVAL', COUNT, 2, `said:${home}:${person}:hour`, `said:${home}:${person}:day`, perHour, perDay) === 1;
   },
-  // Every thing after a number, a page at a time, not yet filtered: { next, things }. null when the home is gone.
-  async since(home, after) {
-    const got = await redis('EVAL', SINCE, 3, ...keys(home).slice(0, 3), after, PAGE_BYTES);
-    return got ? { next: got[0], things: got[1].map(t => JSON.parse(t)) } : null;
+  // 1 when the seat is now yours, 0 when somebody has it, -1 when the home has expired.
+  claim: (home, person) => redis('EVAL', CLAIM, 2, keys(home)[0], keys(home)[2], `seat:${person}`),
+  // Who is in.
+  async taken(home) { return (await redis('HKEYS', keys(home)[2])).filter(f => f.startsWith('seat:')).map(f => f.slice(5)); },
+  // Every thing after a number, a page at a time, not yet filtered: { next, things }, and `in` when asked who is in.
+  // `person` has their seat marked. null when the home is gone.
+  async since(home, after, { person = '', who = false } = {}) {
+    const got = await redis('EVAL', SINCE, 3, ...keys(home).slice(0, 3), after, PAGE_BYTES, person, who ? '1' : '0');
+    return got ? { next: got[0], things: got[1].map(t => JSON.parse(t)), ...(who && { in: got[2] }) } : null;
   },
 });

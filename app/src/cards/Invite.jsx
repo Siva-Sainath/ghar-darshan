@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { familyNow } from '../state/store.js';
-import { askReady, useHome, openHome, linkFor } from '../state/sync.js';
+import { askReady, useHome, openHome, linkFor, familyLink, keepAsking } from '../state/sync.js';
 import { inviteLink } from '../core/invite.js';
 import Face from '../ui/Face.jsx';
 import './home.css';
@@ -36,8 +36,70 @@ export function Code({ link, label }) {
   );
 }
 
-// The shared home: open it, then give each person their own door.
-export function HomeShare({ state }) {
+// The link is handed to the share sheet or copied, never put in a web address.
+async function copyLink(words, link, done, setNote) {
+  try { await navigator.clipboard.writeText(`${words}\n${link}`); setNote(done); }
+  catch { setNote(link); }
+}
+async function shareLink(words, link, sent, copied, setNote) {
+  if (navigator.share) {
+    try { await navigator.share({ text: words, url: link }); return setNote(sent); } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  window.open('https://wa.me/', '_blank', 'noopener');
+  copyLink(words, link, copied, setNote);
+}
+
+// One link for the family group, and who has come in by it or by their own.
+function FamilyDoor({ state, home, mayAdd, busy, onOpen }) {
+  const family = familyNow(state), me = home?.as ?? state.viewer;
+  const [note, setNote] = useState('');
+  const link = mayAdd && home ? familyLink() : null;
+  const words = `Our family’s home is on Ghar Darshan. Open this and tap your name. ${family.people.find(p => p.id === me)?.name}`;
+  useEffect(() => {
+    if (!home) return;
+    keepAsking();
+    const t = setInterval(keepAsking, 60_000);
+    return () => clearInterval(t);
+  }, [Boolean(home)]);
+  return (
+    <>
+      {mayAdd && (
+        <section className="door family-door" aria-labelledby="family-door-title">
+          <h3 id="family-door-title">One link for the family group</h3>
+          {!home && (
+            <>
+              <p>Send it to your family’s group. Each person opens it and taps their name.</p>
+              <button type="button" className="btn primary big" disabled={busy} onClick={onOpen}>{busy ? 'One moment' : 'Get the family link'}</button>
+              <p className="note">Nothing leaves this phone before you do. {SHARING}</p>
+            </>
+          )}
+          {link && (
+            <>
+              <div className="choices">
+                <button type="button" className="btn primary" onClick={() => shareLink(words, link, 'Sent to your family.', 'Copied. Paste it in your family group.', setNote)}>Send on WhatsApp</button>
+                <button type="button" className="btn" onClick={() => copyLink(words, link, 'Copied. Paste it in your family group.', setNote)}>Copy the family link</button>
+              </div>
+              {note && <p className="announce wrap" role="status">{note}</p>}
+              <p>Anyone with the family link can come in as somebody who is not in yet.</p>
+              <Code link={link} label="A code the whole family can join with" />
+            </>
+          )}
+        </section>
+      )}
+      {home && (
+        <ul className="roster" aria-label="Who is in" aria-live="polite">
+          {family.people.filter(p => p.id !== me).map(p => {
+            const here = home.in?.includes(p.id);
+            return <li key={p.id} className={here ? 'in' : undefined}><Face id={p.id} size={36} /><span>{here ? <><b>{p.name}</b> is in</> : <><b>{p.name}</b>, not yet</>}</span></li>;
+          })}
+        </ul>
+      )}
+    </>
+  );
+}
+
+// The shared home: open it, then give each person their own door. `group` leads with the one link for everybody.
+export function HomeShare({ state, group }) {
   const { home } = useHome();
   const family = familyNow(state);
   const open = home && !home.gone ? home : null;
@@ -55,16 +117,16 @@ export function HomeShare({ state }) {
   const link = shown && linkFor(shown.id, talks);
   const my = family.people.find(p => p.id === me);
 
-  async function show(id) {
+  async function start() {
     setNote('');
-    if (!open) {
-      setBusy(true);
-      const out = await openHome();
-      setBusy(false);
-      if (!out.ok) return setNote(out.why);
-    }
-    setWho(id);
+    if (open) return true;
+    setBusy(true);
+    const out = await openHome();
+    setBusy(false);
+    if (!out.ok) setNote(out.why);
+    return out.ok;
   }
+  async function show(id) { if (await start()) setWho(id); }
   // The quick way in is for trying it: that phone goes straight into the home. "Add Dadi" still has Tara talk her in.
   function another() {
     const id = mayAdd ? (others.find(p => elder(p.id)) ?? others[0])?.id ?? me : me;
@@ -72,23 +134,15 @@ export function HomeShare({ state }) {
     return show(id);
   }
   const words = () => (shown.id === me ? `${my.name}’s own door.` : talks ? `${shown.name}, open this and just talk. Tara will help you. ${my.name}` : `${shown.name}, come home. Everyone’s here. ${my.name}`);
-  async function copy() {
-    try { await navigator.clipboard.writeText(`${words()}\n${link}`); setNote(`Copied. Paste it to ${shown.name}.`); }
-    catch { setNote(link); }
-  }
-  // The link is handed to the share sheet or copied, never put in a web address.
-  async function whatsapp() {
-    if (navigator.share) {
-      try { await navigator.share({ text: words(), url: link }); return setNote(`Sent to ${shown.name}.`); } catch (e) { if (e.name === 'AbortError') return; }
-    }
-    window.open('https://wa.me/', '_blank', 'noopener');
-    copy();
-  }
+  const copy = () => copyLink(words(), link, `Copied. Paste it to ${shown.name}.`, setNote);
+  const whatsapp = () => shareLink(words(), link, `Sent to ${shown.name}.`, `Copied. Paste it to ${shown.name}.`, setNote);
 
   return (
     <div className="home-share">
       {home?.gone && <p className="announce" role="status">The last shared home has ended. It lasts 14 days. Start a new one below.</p>}
-      <button type="button" className="btn primary big" disabled={busy} onClick={another}>{busy ? 'One moment' : 'Open this on another phone'}</button>
+      {group && <FamilyDoor state={state} home={open} mayAdd={mayAdd} busy={busy} onOpen={start} />}
+      {group && mayAdd && <><h3>One person at a time</h3><p>Their own link opens straight in as them. Good for elders.</p></>}
+      <button type="button" className={group ? 'btn' : 'btn primary big'} disabled={busy} onClick={another}>{busy && !group ? 'One moment' : 'Open this on another phone'}</button>
       {link && (
         <div className="door">
           <p><b>{shown.id === me ? 'Your own phone: point its camera here.' : `${shown.name}’s phone: point its camera here.`}</b></p>
@@ -149,5 +203,5 @@ export default function Invite({ state }) {
   const { ready } = useHome();
   useEffect(() => { askReady(); }, []);
   if (ready === null) return <p>One moment.</p>;
-  return ready ? <HomeShare state={state} /> : <Links state={state} />;
+  return ready ? <HomeShare state={state} group /> : <Links state={state} />;
 }

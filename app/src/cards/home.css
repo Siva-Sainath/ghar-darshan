@@ -5,6 +5,15 @@
 .home-share .door p { margin: 0; }
 .home-share .qr { width: min(100%, 300px); height: auto; border-radius: var(--radius-s); box-shadow: var(--lift-1); }
 .home-share .wrap { overflow-wrap: anywhere; }
+.home-share h3 { margin: 0; text-align: center; }
+.home-share .family-door { padding: 14px; background: rgb(255 255 255 / .6); border-radius: var(--radius-m); }
+.home-share .choices { justify-content: center; }
+.roster { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.roster li { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 12px 4px 6px; font-size: 18px; background: rgb(255 255 255 / .6); border-radius: 999px; }
+.roster li.in { background: #ffe9b8; }
+.seats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.seats .btn { width: 100%; justify-content: flex-start; padding: 4px 14px 4px 8px; }
+.seats .in { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 12px 4px 8px; font-size: 16px; line-height: 1.2; text-align: left; border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(125 60 40 / .25); }
 .home-note { position: fixed; z-index: 30; top: 76px; left: 50%; translate: -50% 0; width: min(440px, calc(100vw - 24px)); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 14px 16px; text-align: center; font-size: var(--fs); color: var(--on-surface); background: var(--surface); border-radius: var(--radius-m); box-shadow: var(--lift-3); }
 .home-note p { margin: 0; flex: 1 1 100%; }
 .home-sheet .card { z-index: 29; }

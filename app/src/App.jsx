@@ -25,6 +25,7 @@ import { ROOM_NAMES, beside, QUIRKS } from './iso/rooms.js';
 import { firstView } from './iso/draw.js';
 import { picturesFor, waitingPrank, prankNews, newFor, makePrank, PRANKS } from './core/share.js';
 import { readInvite } from './core/invite.js';
+import { askReady, useHome, homeNow, heardCame } from './state/sync.js';
 import { whoIs } from './ui/OnAir.jsx';
 import Arrival from './ui/Arrival.jsx';
 import Welcome, { lineFor, speak } from './ui/Welcome.jsx';
@@ -350,8 +351,25 @@ export default function App() {
     const waiting = get().notes.filter(n => n.to === get().viewer && !n.thanked).length;
     if (waiting) return say(waiting === 1 ? 'Something has been left for you.' : `${waiting} things have been left for you.`, { label: 'Open', run: () => open('notes') });
     const count = tonight(get()).length, w = WAYS[get().way[get().viewer] ?? 'watch'];
-    say(count ? `${count} stories came in while you were away. ${w.offer}?` : 'It’s quiet today. A nice time to call someone.', { label: w.offer, run: () => { talk.current?.abort(); open(w.card); } });
+    const usual = () => say(count ? `${count} stories came in while you were away. ${w.offer}?` : 'It’s quiet today. A nice time to call someone.', { label: w.offer, run: () => { talk.current?.abort(); open(w.card); } });
+    if (count || !familyNow().custom) return usual();
+    // A typed-in home with nobody else in it yet: the thing to do is bring them in.
+    askReady().then(shares => {
+      const home = homeNow(), alone = !home || home.gone || (home.door && !home.in?.some(id => id !== home.as));
+      const first = familyNow().people.find(p => p.id !== get().viewer);
+      if (!shares || !alone || !first) return usual();
+      say('It’s quiet today. Nobody else is in yet.', { label: `Bring ${first.name} in`, run: () => open('invite') });
+    });
   }
+  // Somebody has joined the shared home. It is said once, in the room, and never on the TV.
+  const joined = useHome().home?.came;
+  useEffect(() => {
+    if (!entered || card || !joined?.length) return;
+    const names = joined.map(nameOf);
+    voice.cue('ping');
+    say(`${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)} have` : `${names[0]} has`} come home.`);
+    heardCame();
+  }, [entered, card, joined?.join()]);
   // Said at any time: "it's too fast", "I can't see this". The change shows at once, and Tara answers.
   async function adjust(words) {
     const out = listenTo(words, needsOf(get()));

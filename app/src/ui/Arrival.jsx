@@ -1,7 +1,8 @@
 // The first screen: a name board and one way in. With an invitation, it says who it is from.
 import { useEffect, useState } from 'react';
 import { useStore } from '../state/store.js';
-import { askReady, useHome, pendingKey, forgetKey, joinHome } from '../state/sync.js';
+import { askReady, useHome, pendingKey, pendingDoor, forgetKey, joinHome } from '../state/sync.js';
+import WhoAreYou from './WhoAreYou.jsx';
 import { familyOf } from '../core/families.js';
 import { HomeShare } from '../cards/Invite.jsx';
 
@@ -14,6 +15,9 @@ export default function Arrival({ name, onEnter, onNews, onTalk, boardRef, invit
   // A link with a door key: this phone is that person, with no questions about who they are.
   const key = invite && pendingKey(), family = key && familyOf(invite.family, invite.own);
   const keyed = family?.people.find(p => p.id === key.split('.')[1]);
+  // The family's one link: this phone says which person it is. With no shared home here, it is an ordinary invitation.
+  const door = invite && ready !== false && pendingDoor();
+  const leave = () => { forgetKey(); onStay(); };
   function comeHome() {
     joinHome(invite, key);
     onStay();
@@ -23,11 +27,13 @@ export default function Arrival({ name, onEnter, onNews, onTalk, boardRef, invit
     <section className="arrival" aria-labelledby="arrival-title">
       <div className="board" ref={boardRef}>
         <h1 id="arrival-title">Ghar Darshan</h1>
-        {invite ? (
+        {door ? (
+          ready && <WhoAreYou invite={invite} door={door} onIn={() => { onStay(); onEnter(); }} onLeave={leave} />
+        ) : invite ? (
           <>
             <p className="lead">{keyed ? `${keyed.name}, your family is waiting. ${family.name}.` : own ? `${me?.name ?? 'You'}, your family is here. ${own.name}.` : 'Your family has called you home.'}</p>
             <button type="button" className="btn primary big" onClick={keyed ? comeHome : onJoin}>{keyed ? `Come in as ${keyed.name}` : 'Come in'}</button>
-            <button type="button" className="btn fine" onClick={() => { forgetKey(); onStay(); }}>Not now</button>
+            <button type="button" className="btn fine" onClick={leave}>Not now</button>
           </>
         ) : share ? (
           <>
@@ -48,7 +54,7 @@ export default function Arrival({ name, onEnter, onNews, onTalk, boardRef, invit
             {ready && state.family === 'raichand' && <button type="button" className="btn" onClick={() => setShare(true)}>Open this on another phone</button>}
           </>
         )}
-        {!share && <p className="note">{keyed ? 'What you share with everyone travels to the others. Nobody sees news about themselves.' : own ? 'What you choose is kept on this device.' : 'Meet the Raichands, a pretend family with sample stories. Their house is full of secrets. What you choose is kept on this device.'}</p>}
+        {!share && !door && <p className="note">{keyed ? 'What you share with everyone travels to the others. Nobody sees news about themselves.' : own ? 'What you choose is kept on this device.' : 'Meet the Raichands, a pretend family with sample stories. Their house is full of secrets. What you choose is kept on this device.'}</p>}
         {!own && !share && <p className="fineprint">The Raichand names are a fan tribute to Kabhi Khushi Kabhie Gham. Not connected with the film or its makers.</p>}
       </div>
     </section>

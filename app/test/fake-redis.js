@@ -1,5 +1,5 @@
 // A Redis in memory for the tests of the server.
-import { ADD, SINCE, AGENT, COUNT } from '../api/_store.js';
+import { ADD, SINCE, AGENT, COUNT, CLAIM } from '../api/_store.js';
 import { SWAP } from '../api/_spend.js';
 
 // A Redis in memory behind a stand-in for fetch, speaking the REST shape. Each script is played here in
@@ -20,6 +20,7 @@ export function fakeRedis(clock = () => 0) {
     DEL: k => (ends.delete(k), data.delete(k) ? 1 : 0),
     INCR(k) { const n = Number(live(k) ?? 0) + 1; data.set(k, String(n)); return n; },
     HGET: (k, f) => live(k)?.get(f) ?? null,
+    HKEYS: k => [...(live(k)?.keys() ?? [])],
     EVAL(script, count, ...rest) {
       const keys = rest.slice(0, count), args = rest.slice(count).map(String);
       if (script === AGENT) {
@@ -30,6 +31,14 @@ export function fakeRedis(clock = () => 0) {
         if (renew === '1') kept.set(field, String(Number(kept.get(field)) + 1));
         if (ends.has(family)) ends.set(meta, ends.get(family));
         return Number(kept.get(field));
+      }
+      if (script === CLAIM) {
+        const [family, meta] = keys, [field] = args;
+        if (live(family) === undefined) return -1;
+        const kept = make(meta, () => new Map()), had = kept.has(field);
+        if (!had) kept.set(field, '1');
+        if (ends.has(family)) ends.set(meta, ends.get(family));
+        return had ? 0 : 1;
       }
       if (script === COUNT) {
         const [hour, day] = keys, [perHour, perDay] = args.map(Number);
@@ -55,8 +64,13 @@ export function fakeRedis(clock = () => 0) {
         return n;
       }
       if (script === SINCE) {
-        const [family, log, meta] = keys, [after, budget] = args.map(Number);
+        const [family, log, meta] = keys, [after, budget] = args.map(Number), [, , person, who] = args;
         if (live(family) === undefined) return null;
+        if (person && !live(meta)?.has(`seat:${person}`)) {
+          make(meta, () => new Map()).set(`seat:${person}`, '1');
+          if (ends.has(family)) ends.set(meta, ends.get(family));
+        }
+        const ins = who === '1' ? run.HKEYS(meta).filter(f => f.startsWith('seat:')).map(f => f.slice(5)) : [];
         const n = Number(live(meta)?.get('n') ?? 0), list = live(log) ?? [], first = n - list.length + 1, out = [];
         let at = Math.max(Math.min(after, n) + 1, first), size = 0;
         for (; at <= n; at++) {
@@ -64,7 +78,7 @@ export function fakeRedis(clock = () => 0) {
           if (out.length && size + Buffer.byteLength(thing) > budget) break;
           out.push(thing); size += Buffer.byteLength(thing);
         }
-        return [at - 1, out];
+        return [at - 1, out, ins];
       }
       throw new Error('a script this fake does not know');
     },

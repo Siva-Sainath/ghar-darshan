@@ -6,6 +6,7 @@ import { whoAmI, hardIn, colourIn, roomFor, HARD } from '../core/welcome.js';
 import HomePicker from './HomePicker.jsx';
 import Avatars from './Avatars.jsx';
 import { get, set, applyNeeds, voice, chooseFamily, watchAs, familyNow, useStore } from '../state/store.js';
+import { askReady, useHome } from '../state/sync.js';
 import FamilyPicture from './FamilyPicture.jsx';
 import OwnFamily from './OwnFamily.jsx';
 import TalkRow from './TalkRow.jsx';
@@ -24,6 +25,11 @@ export default function Welcome({ onDone, boxRef }) {
   const [picked, setPicked] = useState(false);
   const [note, setNote] = useState('');
   const [reply, setReply] = useState(null);
+  // A family just typed in can be brought in straight away, where the server has a shared home.
+  const [made, setMade] = useState(false);
+  const { ready } = useHome();
+  const bring = made && Boolean(ready) && state.family === 'own';
+  useEffect(() => { askReady(); }, []);
   const talk = useRef(null), timer = useRef(0);
   const hush = () => { talk.current?.abort(); talk.current = new AbortController(); return talk.current.signal; };
   const say = async (...lines) => { const signal = hush(); for (const line of lines) if (!signal.aborted) await speak(line, signal); };
@@ -41,6 +47,7 @@ export default function Welcome({ onDone, boxRef }) {
     chooseFamily(id, entry);
     setOwn(false);
     setPicked(true);
+    setMade(Boolean(entry));
   }
   function who(words) {
     const found = whoAmI(words, get().family);
@@ -72,16 +79,18 @@ export default function Welcome({ onDone, boxRef }) {
     const shown = line ?? welcome.fine;
     setReply(shown);
     say(shown);
-    const signal = talk.current.signal;
     // Long enough to read the line, then in we go.
-    timer.current = setTimeout(() => done(list, settings, signal), 2600);
+    // With the family still to be brought in, it waits to be told which.
+    if (!bring) timer.current = setTimeout(() => done(list, settings), 2600);
   }
-  function done(list, settings) {
+  function done(list, settings, then) {
     clearTimeout(timer.current);
     const speaking = talk.current;
     talk.current = null;
-    onDone({ room: roomFor(list), hard: list, voiceOnly: Boolean(settings.voiceOnly && settings.listen), speaking });
+    onDone({ room: roomFor(list), hard: list, voiceOnly: Boolean(settings.voiceOnly && settings.listen), speaking, then });
   }
+
+  const come = then => done(get().needs[get().viewer]?.hard ?? [], get().needs[get().viewer] ?? {}, then);
 
   const me = family.people.find(p => p.id === state.viewer);
   return (
@@ -146,7 +155,16 @@ export default function Welcome({ onDone, boxRef }) {
           </>
         )}
 
-        {reply && <button type="button" className="btn primary big next" onClick={() => done(get().needs[get().viewer]?.hard ?? [], get().needs[get().viewer] ?? {})}>Come in</button>}
+        {reply && !bring && <button type="button" className="btn primary big next" onClick={() => come()}>Come in</button>}
+        {reply && bring && (
+          <>
+            <p className="note">One link brings the whole family in.</p>
+            <div className="choices">
+              <button type="button" className="btn primary big" onClick={() => come('invite')}>Bring them in</button>
+              <button type="button" className="btn" onClick={() => come()}>Later</button>
+            </div>
+          </>
+        )}
         {!reply && !own && step !== 'hard' && <button type="button" className="skip" onClick={() => setStep('hard')}>Skip</button>}
       </div>
     </section>

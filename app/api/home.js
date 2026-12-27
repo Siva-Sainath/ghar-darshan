@@ -1,17 +1,17 @@
-// The shared home, so two phones can be in one family. { op: 'open' | 'add' | 'since' | 'agent', ... }
+// The shared home, so two phones can be in one family. { op: 'open' | 'add' | 'since' | 'agent' | 'seats' | 'claim', ... }
 // Who you are comes from your key alone, and what you may read is decided here, never on the phone.
 import { createHash, randomBytes } from 'node:crypto';
 import { guard } from './_guard.js';
 import { json } from './_sarvam.js';
 import { redisFrom, homes, KEEP_SECONDS } from './_store.js';
-import { keyFor, readKey, secretFrom, agentKeyFor } from './_key.js';
+import { keyFor, readKey, secretFrom, agentKeyFor, doorFor, readDoor } from './_key.js';
 import { inviteLink, readInvite } from '../src/core/invite.js';
 import { FAMILIES, familyOf } from '../src/core/families.js';
 import { check, homePeople, visibleTo } from '../src/core/homelog.js';
 
 const BIGGEST = 250_000;
 // Per visitor and hour. A phone asks `since` every five seconds, and a family may share one address.
-const OFTEN = { open: 5, add: 300, since: 3000, ready: 600, agent: 30 };
+const OFTEN = { open: 5, add: 300, since: 10_000, ready: 600, agent: 30, seats: 120, claim: 20 };
 
 // The family is cleaned by the same rules as an invitation link, because it is made into one and read back.
 function familyFrom({ family, own }) {
@@ -36,8 +36,25 @@ async function open(body, redis, secret, request) {
   if (!people.some(p => p.id === body.as)) return json({ error: 'unknown person' }, 400);
   const home = randomBytes(16).toString('hex');
   await homes(redis).open(home, record);
+  await homes(redis).claim(home, body.as);
   const all = Object.fromEntries(people.map(p => [p.id, keyFor(home, p.id, secret)]));
-  return json({ key: all[body.as], keys: all, days: KEEP_SECONDS / 86400 });
+  return json({ key: all[body.as], keys: all, door: doorFor(home, secret), days: KEEP_SECONDS / 86400 });
+}
+
+// The two things a family door can do: see which seats are free, and take one. It reads and sends nothing.
+async function seats(body, redis, { home }) {
+  const store = homes(redis), record = await store.family(home);
+  if (!record) return json({ error: 'gone' }, 410);
+  const taken = new Set(await store.taken(home));
+  return json({ ...record, seats: homePeople(record).map(p => ({ id: p.id, taken: taken.has(p.id) })) });
+}
+async function claim(body, redis, { home }, request, secret) {
+  const store = homes(redis), record = await store.family(home);
+  if (!record) return json({ error: 'gone' }, 410);
+  if (!homePeople(record).some(p => p.id === body.as)) return json({ error: 'unknown person' }, 400);
+  const got = await store.claim(home, body.as);
+  if (got < 0) return json({ error: 'gone' }, 410);
+  return got ? json({ key: keyFor(home, body.as, secret) }) : json({ error: 'taken' }, 409);
 }
 
 // A sample family's own stories are on every phone already, so they are not in the log.
@@ -75,10 +92,10 @@ async function add(body, redis, who) {
 async function since(body, redis, who) {
   const after = body.after ?? 0;
   if (!Number.isSafeInteger(after) || after < 0) return json({ error: 'bad number' }, 400);
-  const got = await homes(redis).since(who.home, after);
+  const got = await homes(redis).since(who.home, after, { person: who.person, who: body.who === true });
   if (!got) return json({ error: 'gone' }, 410);
   // `next` passes over what was held back too, and nothing else here says that anything was.
-  return json({ next: got.next, things: got.things.filter(t => visibleTo(t, who.person)) });
+  return json({ next: got.next, things: got.things.filter(t => visibleTo(t, who.person)), ...(got.in && { in: got.in }) });
 }
 
 // A key for the same person's own assistant, and the address to give it. `renew` cancels the one before.
@@ -105,9 +122,11 @@ export const homeApi = ({ env = process.env, send } = {}) => async function (req
   if (!op) return json({ error: 'say what to do' }, 400);
   try {
     if (op === 'open') return await open(body, redis, secret, request);
-    const who = readKey(body.key, secret);
+    // A door and a key are never taken for one another: each op reads only its own kind.
+    const atDoor = op === 'seats' || op === 'claim';
+    const who = atDoor ? readDoor(body.door, secret) : readKey(body.key, secret);
     if (!who) return json({ error: 'bad key' }, 403);
-    return await { add, since, agent }[op](body, redis, who, request, secret);
+    return await { add, since, agent, seats, claim }[op](body, redis, who, request, secret);
   } catch { return json({ error: 'resting' }, 503); }
 };
 export const POST = homeApi();

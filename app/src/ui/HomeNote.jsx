@@ -14,7 +14,7 @@ export default function HomeNote() {
     const t = setTimeout(dismiss, 12_000);
     return () => clearTimeout(t);
   }, [notice]);
-  if (anew) return <div className="home-sheet"><Card title="Bring your family in" onHome={() => setAnew(false)}><HomeShare state={state} /></Card></div>;
+  if (anew) return <div className="home-sheet"><Card title="Bring your family in" onHome={() => setAnew(false)}><HomeShare state={state} group /></Card></div>;
   if (!notice) return null;
   return (
     <div className="home-note" role="status">
