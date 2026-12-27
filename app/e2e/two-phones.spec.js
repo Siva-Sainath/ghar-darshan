@@ -358,6 +358,9 @@ test('a new story breaks in within ten seconds, and waits politely when the news
   await expect(dadi.page.locator('.tvfull')).toHaveCount(0);
   await expect(dadi.page.getByRole('button', { name: 'Watch it' })).toHaveCount(1);
   await shot(dadi, info, 'waiting-in-the-room');
+  // One message, one notice: nothing else says it again a few seconds later.
+  await dadi.page.waitForTimeout(8000);
+  await expect(dadi.page.getByText(/said something to everyone|put up a new picture|stories came in/)).toHaveCount(0);
   await pill.getByRole('button', { name: 'Watch it' }).click();
   const told = [];
   const ending = dadi.page.getByRole('button', { name: 'Watch again' });

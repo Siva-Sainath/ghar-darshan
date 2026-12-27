@@ -358,7 +358,7 @@ export default function App() {
     const waiting = get().notes.filter(n => n.to === get().viewer && !n.thanked).length;
     if (waiting) return say(waiting === 1 ? 'Something has been left for you.' : `${waiting} things have been left for you.`, { label: 'Open', run: () => open('notes') });
     const count = tonight(get()).length, w = WAYS[get().way[get().viewer] ?? 'watch'];
-    const usual = () => say(count ? `${count} stories came in while you were away. ${w.offer}?` : 'It’s quiet today. A nice time to call someone.', { label: w.offer, run: () => { talk.current?.abort(); open(w.card); } });
+    const usual = () => say(count ? `${count} stories came in while you were away. ${w.offer}?` : 'It’s quiet today. A nice time to call someone.', { label: w.offer, news: count > 0, run: () => { talk.current?.abort(); open(w.card); } });
     if (count || familyNow().id !== 'own') return usual();
     // A typed-in home with nobody else in it yet: the thing to do is bring them in.
     askReady().then(shares => {
@@ -537,7 +537,7 @@ export default function App() {
       const story = storiesOf(state).find(x => x.id === id);
       if (!story || card || state.quiet || director.get().waiting.some(x => x.id === id) || !mayAir(story, audienceOf(state), membersOf(state), consentOf(state))) continue;
       voice.cue('ping');
-      say(`A new family broadcast is ready: ${story.headline}`, { label: 'Watch it', run: () => open('tv') });
+      say(`A new family broadcast is ready: ${story.headline}`, { label: 'Watch it', news: true, run: () => open('tv') });
     }
   }, [state.arrived, entered]);
 
@@ -551,7 +551,7 @@ export default function App() {
     announce('broadcast', { count: ready.length, name: nameOf(fresh.by) });
     if (card || state.quiet || director.get().waiting.some(x => x.id === fresh.id)) return;
     voice.cue('ping');
-    say(`A new family broadcast is ready. ${nameOf(fresh.by)} has news.`, { label: 'Watch it', run: () => open('tv') });
+    say(`A new family broadcast is ready. ${nameOf(fresh.by)} has news.`, { label: 'Watch it', news: true, run: () => open('tv') });
   }, [state.read, entered]);
 
   // Things worth a notification while you are looking elsewhere.
@@ -699,7 +699,13 @@ export default function App() {
   const mentioned = useRef(new Set());
   useEffect(() => {
     if (!freshId || mentioned.current.has(freshId) || state.quiet) return;
-    const t = setTimeout(() => { mentioned.current.add(freshId); const p = fresh[0]; say(p.photo ? `${nameOf(p.from)} put up a new picture.` : `${nameOf(p.from)} said something to everyone.`, { label: p.photo ? 'See it' : 'Hear it', run: () => open('pictures') }); }, 7000);
+    const t = setTimeout(() => {
+      mentioned.current.add(freshId);
+      const p = fresh[0];
+      // News has a notice of its own (JUST IN, or a broadcast is ready), so the same message is not said twice.
+      if (storiesOf(get()).some(x => x.id === `m-${p.id}` && canAir(get(), x))) return;
+      say(p.photo ? `${nameOf(p.from)} put up a new picture.` : `${nameOf(p.from)} said something to everyone.`, { label: p.photo ? 'See it' : 'Hear it', run: () => open('pictures') });
+    }, 7000);
     return () => clearTimeout(t);
   }, [freshId]);
 
@@ -757,7 +763,7 @@ export default function App() {
           {prank && (!card || prank.found) && <PrankShow prank={prank} relation={family.relation(state.viewer, prank.from)} still={state.still || stillWanted()} onFound={found} onDone={afterPrank} />}
           <Dock easy={needs.easy && !card} fresh={fresh.length} onOpen={open} dockRef={dockRef} inputRef={inputRef} card={card?.name ?? null}
             // One thing to press: the other offer to watch steps aside while news is waiting.
-            feedback={came.length && feedback.action?.label === 'Watch it' ? { text: '' } : feedback} voiceState={voiceState} heard={heard}
+            feedback={came.length && feedback.action?.news ? { text: '' } : feedback} voiceState={voiceState} heard={heard}
             onSend={words => { voice.unlock(); act(words); }} onMic={mic} onRooms={() => open('rooms')} muted={state.muted} onSound={() => set({ muted: !state.muted })} />
         </>
       )}
