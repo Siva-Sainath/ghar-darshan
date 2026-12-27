@@ -29,3 +29,5 @@
 .today .btn.fold { padding: 0 14px; }
 .today .lamps .btn { padding: 0 12px; }
 @media (min-width: 760px) { .room-notes:has(.today):not(:has(.waiting:not(.today))) { left: auto; right: 172px; translate: none; width: 300px; } }
+.room-thing { position: fixed; z-index: 1; top: 74px; left: 50%; translate: -50% 0; white-space: nowrap; }
+.room-thing .btn { display: flex; align-items: center; gap: 8px; }

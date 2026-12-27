@@ -12,13 +12,14 @@ const SKINS = ['#d99a72', '#e3a87c', '#efbd92', '#dd9e70', '#eab488', '#cd8f66',
 const tones = colour => (SKINS.includes(colour) ? skinRamp(colour) : ramp(colour));
 
 export const LOOK = {
-  dadi: { size: 5, skin: '#d99a72', hair: '#e9e5e2', style: 'bun', brow: '#a59e9a', glasses: 'half', wear: 'saree', main: '#f3e3c2', trim: '#c4623a', blouse: '#97432a', lips: '#b3584a' },
-  yash: { skin: '#e3a87c', hair: '#a39ea6', style: 'thin', brow: '#77717c', glasses: 'square', moustache: '#c4bfc4', wear: 'waistcoat', main: '#34407f', trim: '#f0e0bc', pant: '#e6d3a8', lips: '#a85f4c' },
-  nandini: { skin: '#efbd92', hair: '#34201f', style: 'plait', brow: '#3a2422', bindi: true, sindoor: true, wear: 'saree', main: '#b8315f', trim: '#e0aa35', blouse: '#862145', lips: '#c4475a' },
-  rahul: { skin: '#dd9e70', hair: '#3a2723', style: 'crop', brow: '#2b1b18', beard: true, wear: 'jacket', main: '#37467f', trim: '#f0e0bc', pant: '#6a4530', lips: '#a85a4a' },
-  anjali: { skin: '#eab488', hair: '#2f1c22', style: 'pony', brow: '#35211f', bindi: true, wear: 'kurta', main: '#f09a22', trim: '#4f7d3a', pant: '#33592b', lips: '#c4525a' },
-  rohan: { skin: '#cd8f66', hair: '#33221f', style: 'messy', brow: '#2b1b18', wear: 'hoodie', main: '#cc3d34', trim: '#f4e8d0', pant: '#6f7d88', lips: '#9c5244' },
-  poo: { skin: '#f1c29c', hair: '#6a3320', style: 'long', brow: '#5a2c1c', shades: true, wear: 'top', main: '#ee7aa6', trim: '#f8edd2', pant: '#6475bd', lips: '#d0506a' },
+  // The Raichands dress the way the grand film family did: ivory, deep red and gold, black for the sons. The faces are our own.
+  dadi: { size: 5, skin: '#d99a72', hair: '#e9e5e2', style: 'bun', brow: '#a59e9a', glasses: 'half', wear: 'saree', main: '#fbf1da', trim: '#d9a02e', blouse: '#8e1c34', lips: '#b3584a' },
+  yash: { skin: '#e3a87c', hair: '#8d878e', style: 'quiff', brow: '#5f5a60', glasses: 'square', moustache: '#a39ea6', wear: 'sherwani', main: '#2a2333', trim: '#e3b23c', pant: '#e6d3a8', shawl: '#8e1c34', lips: '#a85f4c' },
+  nandini: { skin: '#efbd92', hair: '#34201f', style: 'plait', brow: '#3a2422', bindi: true, sindoor: true, jewels: true, wear: 'saree', main: '#a81c38', trim: '#f4c33a', blouse: '#6e1026', lips: '#c4475a' },
+  rahul: { skin: '#dd9e70', hair: '#2b1b18', style: 'crop', brow: '#2b1b18', wear: 'jacket', main: '#24202c', trim: '#f6f2ea', pant: '#2f2b38', lips: '#a85a4a' },
+  anjali: { skin: '#eab488', hair: '#2f1c22', style: 'pony', brow: '#35211f', bindi: true, sindoor: true, jewels: true, wear: 'kurta', main: '#dd2f3c', trim: '#f4c33a', pant: '#a81c38', lips: '#c4525a' },
+  rohan: { skin: '#cd8f66', hair: '#33221f', style: 'crop', brow: '#2b1b18', wear: 'jacket', main: '#3a2f2c', trim: '#cc3d34', pant: '#41587a', lips: '#9c5244' },
+  poo: { skin: '#f1c29c', hair: '#6a3320', style: 'long', brow: '#5a2c1c', shades: true, jewels: true, wear: 'top', main: '#ff4f9a', trim: '#f4c33a', pant: '#5a6fc0', lips: '#d0506a' },
   krish: { size: 17, skin: '#e2a578', hair: '#33221f', style: 'bowl', brow: '#2b1b18', wear: 'uniform', main: '#e9eef0', trim: '#cc3d34', pant: '#2c3566', lips: '#b4604e' },
   // The Sarafs of Mumbai
   ila: { skin: '#f1c29c', hair: '#6b5f66', style: 'bun', brow: '#4a3d44', bindi: true, wear: 'saree', main: '#8fb8b4', trim: '#e9e2d2', blouse: '#3f6f78', lips: '#b8465a' },
@@ -51,10 +52,15 @@ export const LOOK = {
   lata: { skin: '#cd8f66', hair: '#c9c2c4', size: 3, style: 'bob', brow: '#8a8286', glasses: 'half', bindi: true, wear: 'kurta', main: '#6f5a9a', trim: '#f0c25a', pant: '#4a3a6a', lips: '#b3584a' },
   joseph: { skin: '#b97a52', hair: '#241614', style: 'bald', brow: '#6f686c', beard: '#a39ea6', wear: 'shirt', main: '#c4623a', trim: '#f4ead6', pant: '#5a5048', lips: '#8f4a3c' },
   ayesha: { skin: '#d99a72', hair: '#34201f', style: 'long', brow: '#2b1b18', wear: 'hoodie', main: '#5f9a7a', trim: '#fdf6e4', pant: '#3f4a6a', lips: '#c4525a' },
+  neel: { skin: '#eab488', hair: '#2f1d1a', style: 'quiff', brow: '#2b1b18', wear: 'kurta', main: '#2f7d86', trim: '#f4ead6', pant: '#f4ead6', lips: '#a85a4a' },
   chintu: { skin: '#dd9e70', hair: '#2b1b18', size: 17, style: 'messy', brow: '#2b1b18', wear: 'top', main: '#3e8fc0', trim: '#ffd45a', pant: '#6a4530', lips: '#b4604e' },
   guddi: { skin: '#e3a87c', hair: '#2f1d1a', size: 18, style: 'plait', brow: '#2b1b18', wear: 'kurta', main: '#e8517a', trim: '#ffd45a', pant: '#7a3f8a', lips: '#c4525a' },
 };
-export const AVATARS = ['zoya', 'harpreet', 'tara', 'dev', 'mira', 'imran', 'lata', 'joseph', 'ayesha', 'chintu', 'guddi'];
+export const AVATARS = ['zoya', 'harpreet', 'tara', 'dev', 'mira', 'imran', 'lata', 'joseph', 'ayesha', 'neel', 'guddi', 'chintu'];
+// Who reads as a woman or girl; everyone else as a man or boy. The looks offered to you follow this.
+const SHE = new Set(['dadi', 'nandini', 'anjali', 'poo', 'ila', 'pinky', 'ammamma', 'leela', 'maaji', 'sunita', 'meenu', 'guddi', 'zoya', 'tara', 'mira', 'lata', 'ayesha']);
+export const sexOf = id => (SHE.has(String(id).split('~')[0]) ? 'f' : 'm');
+export const looksFor = sex => AVATARS.filter(a => sexOf(a) === sex);
 
 // ---------------- masks ----------------
 // A mask builder. Coordinates are pixels of the painted figure.
@@ -109,8 +115,9 @@ const SLIM = ['pony', 'long', 'plait', 'bob', 'curly', 'scarf'], GOLD = '#f7d470
 // Down the middle of the figure is x = 34. Heights hang from the top of the skull.
 function paint(g, id, dir, frame, pose) {
   const L = LOOK[id], P = painter(g), { layer, px } = P, [mHi, , mSh, mDeep] = ramp(L.main);
-  const side = dir === 'left', back = dir === 'up', front = dir === 'down', sit = pose === 'sit';
-  const step = frame % 2 === 1 && !sit && !['speak', 'wave', 'scold', 'clap', 'hug', 'fuss', 'tease', 'report'].includes(pose) && !/^(mic|call)/.test(pose);
+  const side = dir === 'left', back = dir === 'up', front = dir === 'down', sit = pose === 'sit' || pose.startsWith('sit-');
+  const act = pose.startsWith('sit-') ? pose.slice(4) : pose;
+  const step = frame % 2 === 1 && !sit && !['speak', 'wave', 'scold', 'clap', 'hug', 'fuss', 'tease', 'report', 'think', 'laugh'].includes(pose) && !/^(mic|call)/.test(pose);
   const swing = !step ? 0 : frame === 1 ? 1 : -1, size = L.size ?? 0, kid = size > 12;
   const trunk = kid ? 22 : 30, head = 40;
   const top = sit ? FLOOR - 16 - trunk - head : 9 + size * 2 + (step ? 2 : 0), neck = top + head, hip = neck + trunk;
@@ -184,6 +191,8 @@ function paint(g, id, dir, frame, pose) {
     if (L.wear === 'hoodie') { layer(mSh, s => s.cap(mid - 8, neck + 1, mid, neck + 5, 3).cap(mid + 8, neck + 1, mid, neck + 5, 3)); layer(mSh, s => s.t(hip - 12, hip - 3, mid - 6, mid + 6, mid - 9, mid + 9)); for (const d of [-3, 2]) { px(mid + d, neck + 7, L.trim, 2, 9); px(mid + d, neck + 16, mDeep, 2, 2); } px(mid - ww, hip - 1, mDeep, ww * 2 + 1, 2); }
     if (L.wear === 'top') { vee(skin); for (let x = -5; x <= 5; x += 2) px(mid + x, neck + 9 - Math.abs(x) / 2, GOLD, 1, 2); px(mid - 1, neck + 10, GOLD, 3, 3); layer(L.trim, s => s.r(mid - ww, hip - 3, ww * 2 + 1, 4), { edge: false, flat: true }); px(mid - 2, hip - 3, GOLD, 4, 4); }
     if (L.wear === 'uniform') { for (const d of [-1, 1]) layer('#ffffff', s => s.cap(mid + d * 5, neck + 1, mid + d * 2, neck + 5, 2), { flat: true }); layer(L.trim, s => s.t(neck + 4, neck + 17, mid - 1, mid + 1, mid - 3, mid + 3)); layer(L.pant, s => s.r(mid - ww, hip - 3, ww * 2 + 1, 6)); px(mid - sw + 2, neck + 1, '#8a5430', 3, trunk - 4); px(mid + sw - 4, neck + 1, '#8a5430', 3, trunk - 4); }
+    if (L.shawl) { layer(L.shawl, s => s.t(neck, neck + 9, mid - sw - 1, mid - sw + 8, mid - sw - 2, mid - sw + 7).t(neck + 8, hip + 14, mid - sw - 2, mid - sw + 7, mid - sw, mid - sw + 7)); px(mid - sw, hip + 12, GOLD, 8, 2); for (let y = neck + 6; y < hip + 10; y += 6) px(mid - sw + 2, y, GOLD, 2, 2); }
+    if (L.jewels) { for (let x = -6; x <= 6; x += 2) px(mid + x, neck + 4 - Math.floor(Math.abs(x) / 3), GOLD, 2, 2); px(mid - 1, neck + 6, GOLD, 3, 4); px(mid, neck + 10, '#d9262c', 1, 2); }
   } else if (back) {
     if (saree) { layer(L.blouse, s => s.t(neck, neck + 11, mid - sw, mid + sw, mid - ww, mid + ww)); layer(L.main, s => s.r(mid - 10, neck, 9, trunk + 12)); px(mid - 10, neck, L.trim, 2, trunk + 12); }
     if (L.wear === 'kurta') layer(L.trim, s => s.r(mid - sw + 1, neck, sw * 2 - 1, 5).t(neck + 4, hip + 10, mid + 4, mid + 10, mid + 4, mid + 10));
@@ -216,7 +225,7 @@ function paint(g, id, dir, frame, pose) {
       if (pose === 'scold') { limb(17, 3, 9, 3); hand(8, 3); layer(skin, s => s.cap(16, neck + 4, 16, neck - 4, 1.6)); }
       else if (sit) { bend(17, 3, 16.5, T - 6, 11, T); hand(10.5, T + .5); }
       else { const ax = 17 + swing * 3; limb(17, 3, ax, T - 1, ramp(sleeve)[2]); hand(ax, T + .5); }
-    } else if (front) switch (pose.split('-')[0]) {
+    } else if (front) switch (act.split('-')[0]) {
       case 'sit': lap(); break;
       // Holding the channel's microphone at their chest, or a phone to their ear.
       case 'mic': hang(false, 0); bend(B, 4, 23.5, 9.5, 18, 7.5); hand(17.6, 7); break;
@@ -238,15 +247,16 @@ function paint(g, id, dir, frame, pose) {
     } else { hang(false, swing); hang(true, -swing); }
   };
   // Hands that come up to the face go over it.
-  const over = front && (['think', 'whistle', 'fuss', 'listen', 'scold', 'clap'].includes(pose) || pose.startsWith('call'));
+  const over = front && (['think', 'whistle', 'fuss', 'listen', 'scold', 'clap'].includes(act) || act.startsWith('call'));
   if (!over) arms();
 
   // ---- head ----
   if (side) layer(skin, s => s.o(hx - 1, cy, 17, 19).o(hx - 4, cy + 6, 14, 14).o(hx - 18, cy + 6, 2.6));
   else { if (L.style !== 'scarf' && L.style !== 'turban') for (const d of [-1, 1]) { layer(skin, s => s.o(hx + d * 18, cy + 4, 3.6, 5)); px(hx + d * 18 - 1, cy + 3, tones(skin)[2], 2, 3); } layer(skin, s => s.o(hx, cy, 18, 19).o(hx, cy + 5, 17, 15)); }
-  if (!back) face(P, L, hx, cy, side, pose, frame);
+  if (!back) face(P, L, hx, cy, side, act, frame);
   hair(P, L, hx, cy, top, neck, dir);
   if (!back) glasses(P, L, hx, cy, side);
+  if (front && L.jewels) for (const d of [-1, 1]) { px(hx + d * 18 - 1, cy + 9, GOLD, 3, 5); px(hx + d * 18 - 2, cy + 13, GOLD, 5, 2); }
   if (front && L.bindi) P.oval(hx, cy - 5, 2, 2, '#c22e2e');
   if (side && L.bindi) px(hx - 16, cy - 4, '#c22e2e', 2, 3);
   if (front && slim && L.style !== 'scarf') for (const d of [-1, 1]) { px(hx + d * 18 - 1, cy + 8, GOLD, 3, 3); px(hx + d * 18, cy + 11, GOLD, 1, 2); }
@@ -357,6 +367,24 @@ export function person(id, dir = 'down', frame = 0, pose = 'stand') {
   if (dir === 'right') hit = flip(person(id, 'left', frame, pose));
   else { hit = canvas(HW, HH); const g = hit.getContext('2d', { willReadFrequently: true }); paint(g, id, dir, frame, pose); outline(hit, INK); lamp(g); }
   // Already at the room's detail, so it is not to be doubled again.
+  hit.fine = true;
+  cache.set(key, hit);
+  return hit;
+}
+// In a room people stand a little smaller than they are drawn, so the house has space around them.
+export const ROOM_SCALE = .86;
+export function inRoom(id, dir = 'down', frame = 0, pose = 'stand') {
+  const key = `room|${id}|${dir}|${frame}|${pose}`;
+  let hit = cache.get(key);
+  if (hit) return hit;
+  if (dir === 'right') hit = flip(inRoom(id, 'left', frame, pose));
+  else {
+    const full = canvas(HW, HH), f = full.getContext('2d', { willReadFrequently: true }); paint(f, id, dir, frame, pose);
+    hit = canvas(HW, HH); const g = hit.getContext('2d', { willReadFrequently: true }), from = f.getImageData(0, 0, HW, HH).data, to = g.createImageData(HW, HH);
+    // Sampled about the middle and the floor, so both eyes lose the same rows and the feet stay down.
+    for (let y = 0; y < HH; y++) for (let x = 0; x < HW; x++) { const sx = Math.floor(34 + (x + .5 - 34) / ROOM_SCALE), sy = Math.floor(FLOOR + (y + .5 - FLOOR) / ROOM_SCALE); if (sx >= 0 && sx < HW && sy >= 0 && sy < HH) to.data.set(from.subarray((sy * HW + sx) * 4, (sy * HW + sx) * 4 + 4), (y * HW + x) * 4); }
+    g.putImageData(to, 0, 0); outline(hit, INK); lamp(g);
+  }
   hit.fine = true;
   cache.set(key, hit);
   return hit;

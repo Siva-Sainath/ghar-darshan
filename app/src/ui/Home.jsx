@@ -104,7 +104,7 @@ export default function Home({ away, aside, room, homeStyle, cast, still, memori
       {[...spots].sort((a, b) => a.x - b.x).map(s => (
         <button type="button" key={`${s.kind}-${s.id}`} data-spot={s.id} className={`spot ${s.kind}${named(s) ? ' named' : ''}${s.here ? ' here' : ''}`} style={box(s)}
           onPointerEnter={() => home.current?.hover(s.id)} onPointerLeave={() => home.current?.hover(null)} onFocus={e => e.target.matches(':focus-visible') && home.current?.hover(s.id)} onBlur={() => home.current?.hover(null)}
-          onClick={e => { if (e.detail === 0 || dragged.current <= 6) onPick(s); }}>
+          onClick={e => { if (e.detail === 0 || dragged.current <= 6) if (s.kind === 'person') home.current?.greet(s.id); onPick(s); }}>
           <span className="tag">{label(s)}</span>
         </button>
       ))}

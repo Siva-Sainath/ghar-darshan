@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { decide, shortcut } from './core/decide.js';
 import { changeTo } from './core/changes.js';
-import { AVATARS } from './art/people.js';
+import { looksFor, sexOf } from './art/people.js';
 import { tasksIn } from './core/tasks.js';
 import { allMemories } from './core/memories.js';
 import { askAction, homeFor } from './voice/ask.js';
@@ -19,6 +19,7 @@ import Waiting, { MineCame } from './ui/Waiting.jsx';
 import Today, { listed, useLamps } from './ui/Today.jsx';
 import Ways from './ui/Ways.jsx';
 import PrankShow from './ui/PrankShow.jsx';
+import RoomThing from './ui/RoomThing.jsx';
 import Secret from './ui/Secret.jsx';
 import { wordSecret, tapSecret, secretsFor, foundCount, nextPrank } from './core/eggs.js';
 import TalkIn from './ui/TalkIn.jsx';
@@ -47,7 +48,7 @@ import { ROOM_DOING } from './core/families.js';
 import { viaWords, capital } from './core/message.js';
 
 // The things that open a screen, and the room each room's screens belong to.
-const OPENS = { tv: 'tv', radio: 'radio', phone: 'picture', photos: 'pictures', clock: 'everyone', stove: 'cook', cups: 'chai', chair: 'chai', voicenote: 'chai', moti: 'moti', bowl: 'moti', ball: 'moti', petphoto: 'moti' };
+const OPENS = { tv: 'tv', radio: 'radio', phone: 'picture', photos: 'pictures', clock: 'everyone', stove: 'cook', cups: 'chai', chair: 'chai', voicenote: 'chai', moti: 'moti', bowl: 'moti', ball: 'moti', petphoto: 'moti', 'q-alarm': 'remind', 'q-mirror': 'look' };
 const ROOM_OF = { cook: 'kitchen', jar: 'kitchen', chai: 'chai', memory: 'archive', moti: 'pets' };
 const HERE = { bedroom: 'Bedroom. Quiet, someone may be napping.', living: 'Living room. Tap the TV for the news.', chai: 'Evening chai. Sit a while, or pour a cup.', kitchen: 'Kitchen. Look in the jars, or cook something.', archive: 'Memories. Tap a year to go back.', pets: 'Moti’s courtyard. He’s been waiting.' };
 const NONE = [];
@@ -292,7 +293,7 @@ export default function App() {
   const undone = useRef(null);
   function changeHome(out, words, how) {
     const s = get(), me = s.viewer, needs = needsOf(s), back = out.change === 'undo:last';
-    const made = back ? { say: undone.current ? 'Put back the way it was.' : 'There’s nothing to put back.', house: undone.current?.house } : changeTo(out.change, { style: s.style, own: familyNow().home, big: s.big, family: s.family, view: s.view ?? firstView(), look: s.look[me], avatars: AVATARS });
+    const made = back ? { say: undone.current ? 'Put back the way it was.' : 'There’s nothing to put back.', house: undone.current?.house } : changeTo(out.change, { style: s.style, own: familyNow().home, big: s.big, family: s.family, view: s.view ?? firstView(), look: s.look[me], avatars: looksFor(sexOf(familyNow().sprites[me])) });
     if (back && undone.current) {
       if (undone.current.family) moveTo(undone.current.family); else set(undone.current.was);
       undone.current = null;
@@ -740,6 +741,7 @@ export default function App() {
               <button type="button" className="btn primary" onClick={watchNews}>Watch it</button>
             </div>
           )}
+          {!guest && !card && !full && !prank && <RoomThing room={at} state={state} open={open} />}
           {!card && !full && !prank && at === 'living' && (
             <div className="room-notes">
               <MineCame onSee={() => open('tv')} />
