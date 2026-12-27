@@ -28,4 +28,4 @@
 .today-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .today .btn.fold { padding: 0 14px; }
 .today .lamps .btn { padding: 0 12px; }
-@media (min-width: 760px) { .room-notes:has(.today):not(:has(.waiting:not(.today))) { left: auto; right: 12px; translate: none; width: 300px; } }
+@media (min-width: 760px) { .room-notes:has(.today):not(:has(.waiting:not(.today))) { left: auto; right: 172px; translate: none; width: 300px; } }
