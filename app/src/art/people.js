@@ -43,6 +43,8 @@ export const LOOK = {
   zoya: { skin: '#eab488', hair: '#3f7d86', style: 'scarf', brow: '#2b1b18', wear: 'kurta', main: '#58a0a8', trim: '#f4ead6', pant: '#2f5f68', lips: '#c4525a' },
   harpreet: { skin: '#dd9e70', hair: '#e07a2c', style: 'turban', brow: '#2b1b18', beard: '#2b1b18', wear: 'shirt', main: '#f4ead6', trim: '#34407f', pant: '#34407f', lips: '#a85a4a' },
   tara: { skin: '#c48a60', hair: '#2b1b1c', style: 'curly', brow: '#2b1b18', bindi: true, wear: 'jacket', main: '#8e2f4c', trim: '#f0c25a', pant: '#3a3444', lips: '#b8465a' },
+  // Tara's colleague at the desk. Nobody picks him.
+  bunty: { skin: '#dd9e70', hair: '#241614', style: 'quiff', brow: '#241614', moustache: '#241614', wear: 'jacket', main: '#1f6a5a', trim: '#f6e2b8', pant: '#2c3550', lips: '#9c5244' },
   dev: { skin: '#b97a52', hair: '#241614', style: 'quiff', brow: '#241614', beard: true, wear: 'sherwani', main: '#3f7d4f', trim: '#f0c25a', pant: '#f4ead6', lips: '#8f4a3c' },
   mira: { skin: '#efbd92', hair: '#4a2a22', style: 'bob', brow: '#35211f', glasses: 'square', wear: 'shirt', main: '#ffc648', trim: '#fdf6e4', pant: '#4a6a9a', lips: '#c4475a' },
   imran: { skin: '#e2a578', hair: '#2b1b18', style: 'crop', brow: '#2b1b18', beard: true, wear: 'sherwani', main: '#e8eef0', trim: '#5f8f86', pant: '#f4f4ee', lips: '#a85a4a' },
@@ -108,7 +110,7 @@ const SLIM = ['pony', 'long', 'plait', 'bob', 'curly', 'scarf'], GOLD = '#f7d470
 function paint(g, id, dir, frame, pose) {
   const L = LOOK[id], P = painter(g), { layer, px } = P, [mHi, , mSh, mDeep] = ramp(L.main);
   const side = dir === 'left', back = dir === 'up', front = dir === 'down', sit = pose === 'sit';
-  const step = frame % 2 === 1 && !sit && !['speak', 'wave', 'scold', 'clap', 'hug', 'fuss', 'tease'].includes(pose);
+  const step = frame % 2 === 1 && !sit && !['speak', 'wave', 'scold', 'clap', 'hug', 'fuss', 'tease', 'report'].includes(pose) && !/^(mic|call)/.test(pose);
   const swing = !step ? 0 : frame === 1 ? 1 : -1, size = L.size ?? 0, kid = size > 12;
   const trunk = kid ? 22 : 30, head = 40;
   const top = sit ? FLOOR - 16 - trunk - head : 9 + size * 2 + (step ? 2 : 0), neck = top + head, hip = neck + trunk;
@@ -214,8 +216,11 @@ function paint(g, id, dir, frame, pose) {
       if (pose === 'scold') { limb(17, 3, 9, 3); hand(8, 3); layer(skin, s => s.cap(16, neck + 4, 16, neck - 4, 1.6)); }
       else if (sit) { bend(17, 3, 16.5, T - 6, 11, T); hand(10.5, T + .5); }
       else { const ax = 17 + swing * 3; limb(17, 3, ax, T - 1, ramp(sleeve)[2]); hand(ax, T + .5); }
-    } else if (front) switch (pose) {
+    } else if (front) switch (pose.split('-')[0]) {
       case 'sit': lap(); break;
+      // Holding the channel's microphone at their chest, or a phone to their ear.
+      case 'mic': hang(false, 0); bend(B, 4, 23.5, 9.5, 18, 7.5); hand(17.6, 7); break;
+      case 'call': hang(false, 0); bend(B, 3, 30.5, 3, 28.5, -5); hand(28, -5.5); break;
       case 'listen': hang(false, 0); bend(B, 3, 29, 5, 27.5, -5); layer(skin, s => s.o(55, neck - 13, 4.6, 7)); break;
       case 'think': bend(A, 4, 11, 9, 20, 8); bend(B, 4, 24, 9, 20, 1.5); hand(19, .5); break;
       case 'speak': hang(false, 0); bend(B, 3, 26, 8, 29, 5 - beat * 2); hand(30, 4 - beat * 2); break;
@@ -233,7 +238,7 @@ function paint(g, id, dir, frame, pose) {
     } else { hang(false, swing); hang(true, -swing); }
   };
   // Hands that come up to the face go over it.
-  const over = front && ['think', 'whistle', 'fuss', 'listen', 'scold', 'clap'].includes(pose);
+  const over = front && (['think', 'whistle', 'fuss', 'listen', 'scold', 'clap'].includes(pose) || pose.startsWith('call'));
   if (!over) arms();
 
   // ---- head ----
@@ -246,6 +251,7 @@ function paint(g, id, dir, frame, pose) {
   if (side && L.bindi) px(hx - 16, cy - 4, '#c22e2e', 2, 3);
   if (front && slim && L.style !== 'scarf') for (const d of [-1, 1]) { px(hx + d * 18 - 1, cy + 8, GOLD, 3, 3); px(hx + d * 18, cy + 11, GOLD, 1, 2); }
   if (over) arms();
+  if (front && pose.startsWith('call')) { layer('#2b2440', s => s.cap(hx + 17, cy + 1, hx + 21, cy + 17, 3.4)); px(hx + 17, cy + 2, '#8d86b4', 2, 4); layer(skin, s => s.o(hx + 20, cy + 15, 4)); }
 }
 
 function face(P, L, hx, cy, side, pose, frame) {
@@ -254,7 +260,7 @@ function face(P, L, hx, cy, side, pose, frame) {
   // Rosy cheeks.
   g.save(); g.globalAlpha = .34; for (const x of side ? [hx - 9] : [hx - 11, hx + 11]) oval(x, cy + 10, 4.4, 2.8, '#ee5a70'); g.restore();
   for (const [i, x] of eyes.entries()) {
-    if (pose === 'blink') { px(x - 3, ey + 1, INK, 7, 2); }
+    if (pose.endsWith('blink')) { px(x - 3, ey + 1, INK, 7, 2); }
     else if (happy || (pose === 'tease' && i === 1)) { px(x - 4, ey + 1, INK, 2, 2); px(x - 2, ey - 1, INK, 5, 2); px(x + 3, ey + 1, INK, 2, 2); }
     else {
       // A big eye: white, a tall brown iris, a dark lash line and two points of light.
@@ -268,7 +274,7 @@ function face(P, L, hx, cy, side, pose, frame) {
   const beard = L.beard === true ? L.hair : L.beard;
   const mx = side ? hx - 14 : hx, my = cy + 13;
   if (beard) layer(beard, s => side ? s.o(hx - 6, cy + 14, 11, 7).hollow(hx - 8, cy + 7, 12, 7) : s.o(hx, cy + 10, 15, 11).hollow(hx, cy + 3, 16, 12).hollow(hx, my + 1, 7, 3), { edge: false });
-  const open = (pose === 'speak' && frame % 2 === 0) || pose === 'laugh' || pose === 'fuss' || (pose === 'scold' && frame % 2 === 0), w = side ? 2 : 4;
+  const open = ((pose === 'speak' || pose === 'report' || pose.endsWith('-talk')) && frame % 2 === 0) || pose === 'laugh' || pose === 'fuss' || (pose === 'scold' && frame % 2 === 0), w = side ? 2 : 4;
   if (pose === 'tease') { px(mx - w, my, INK, w * 2 + 1, 2); oval(mx + 1, my + 3, 3, 3, '#e8667a'); }
   else if (pose === 'whistle') oval(mx + .5, my + 1, 2.4, 2.4, INK);
   else if (open) { const big = pose === 'laugh' ? 1.3 : 1; oval(mx + .5, my + 1, w * big + .5, 3.6 * big, INK); oval(mx + .5, my + 3, w * big - 1, 1.6, '#e0707a'); px(mx - w + 1, my - 2, '#fff8f0', w * 2 - 1, 2); }
