@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import data from '../src/data/raichand.json' with { type: 'json' };
 import actions from '../src/data/actions.json' with { type: 'json' };
 import { decide, shortcut, SCREENS } from '../src/core/decide.js';
+import { familyOf } from '../src/core/families.js';
 import { compose } from '../src/core/together.js';
 
 const home = { members: data.people, viewer: 'rahul', cooks: { dal: ['dadi', 'nandini'] }, advisers: { Career: ['yash'], Money: ['rahul', 'yash'] } };
@@ -113,7 +114,7 @@ test('an assistant is connected in other words too, and news about one is not an
 });
 
 test('what the screens say can be said, does what it says with no server', () => {
-  const members = [{ id: 'rahul', name: 'Rahul' }, { id: 'dadi', name: 'Dadi' }];
+  const members = familyOf('raichand').people;
   for (const [words, opens] of [['call Dadi', 'person'], ['radio', 'radio'], ['send Dadi a picture', 'picture'], ['share a picture', 'picture'], ['connect my assistant', 'anywhere']])
     assert.strictEqual(decide({ words, members, viewer: 'rahul' }).open, opens, words);
   assert.strictEqual(decide({ words: 'bigger words', members, viewer: 'rahul' }).do, 'change');
