@@ -102,7 +102,8 @@ const voiced = (s, story) => {
   const m = s.sent.find(x => `m-${x.id}` === story.id);
   return m?.clip ? { ...story, clip: m.clip, seconds: m.voice } : story;
 };
-export const tonight = s => episodeFor(audienceOf(s), storiesOf(s), membersOf(s), showState(s)).items;
+// While you look from somebody else's seat, what is about you stays out of the headlines round the set.
+export const tonight = s => episodeFor(audienceOf(s), storiesOf(s), membersOf(s), showState(s)).items.filter(x => !s.seat || mayAir(x.story, [s.seat], membersOf(s), consentOf(s)));
 export const nameOf = id => familyNow().people.find(p => p.id === id)?.name ?? (id === 'desk' ? 'The family album' : id);
 export const messagesOf = s => [...familyNow(s).chat.map(m => ({ ...m, storyId: m.story })), ...s.sent];
 // The Family updates list: the chat, and everything told to everyone since, in the order it came.
@@ -129,7 +130,7 @@ export const director = createDirector({
 
 // The big show: the Raichands' first evening on a device, in English, and whenever it is asked for again. Its script is
 // fetched only then, so the front door stays light.
-export const watchBigShow = () => director.special(import('../data/special.json').then(m => m.default, () => null));
+export const watchBigShow = only => director.special(import('../data/special.json').then(m => m.default, () => null), { only });
 export const specialTonight = s => !s.watched && familyNow(s).key === 'raichand' && tongueNow(s) === 'en';
 export const startEvening = opts => (specialTonight(state) ? watchBigShow() : director.start(opts));
 export const watchAgain = () => (director.get().special ? watchBigShow() : director.start());
@@ -402,7 +403,7 @@ export function playPrank({ to, kind, words, hindi }) {
 export const markPrank = (id, patch) => set(s => ({ pranks: s.pranks.map(p => (p.id === id ? { ...p, ...patch } : p)) }));
 export function reset() {
   director.stop();
-  try { for (const k of Object.keys(localStorage)) if (k.startsWith('ghar-')) localStorage.removeItem(k); } catch { /* private mode */ }
+  try { for (const store of [localStorage, sessionStorage]) for (const k of Object.keys(store)) if (k.startsWith('ghar-')) store.removeItem(k); } catch { /* private mode */ }
   location.reload();
 }
 
