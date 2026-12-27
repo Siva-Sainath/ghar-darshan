@@ -331,7 +331,11 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep }) {
       set({ turn: 'held' });
       return true;
     },
-    goOn() { gate?.go(); },
+    // Chosen while Tara is still asking, it does not wait for her to finish.
+    goOn() {
+      gate?.go();
+      if (now.turn && now.speaker) { passOver(now.part); begin(false); }
+    },
     // A story that just arrived. It is refused if this audience may not see it. On air it interrupts, unless
     // another arrival is being told: then it waits its turn. With the news off it waits for `watch`.
     breaking(story) {

@@ -371,6 +371,16 @@ test('someone who likes no hurry has their turn until they choose, and Later car
   await h.until(() => h.texts().some(t => t.startsWith('And now, the family weather')));
 });
 
+test('Later while Tara is still asking moves on at once', async () => {
+  const g = gated(), h = house({ say: g.say });
+  g.stop = 'One person';
+  h.director.special(special);
+  await h.until(s => s.turn === 'open' && s.speaker === 'tara');
+  h.director.goOn();
+  await h.until(() => g.said.some(t => t.startsWith('And now, the family weather')));
+  assert.strictEqual(g.said.filter(t => t.startsWith('One person')).length, 1);
+});
+
 test('the dots are the parts you may see, and no other part is named', async () => {
   for (const viewer of ['rahul', 'dadi', 'yash']) {
     const g = gated(), h = house({ viewer, say: g.say });
