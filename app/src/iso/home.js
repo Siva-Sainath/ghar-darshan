@@ -6,6 +6,7 @@ import { ROOMS, LABELS, ROOM_NAMES, WALK } from './rooms.js';
 import { around } from './around.js';
 import { inRoom, person, tallness, ROOM_SCALE } from '../art/people.js';
 import { remaster } from '../art/remaster.js';
+import { drawUnder, drawOver, eventSpots } from './events.js';
 
 const mod = (v, m) => ((v % m) + m) % m, SIDE = 7.9, UP = 3.42; // the room's side and height with its roof edge, in metres
 // People and animals are drawn small, then brought to the room's detail with their edges smoothed.
@@ -48,7 +49,7 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
   const limit = () => Math.max(0, (W * S - (canvas.parentElement.clientWidth || innerWidth)) / 2);
   function setPan(p) { const m = limit(); pan = Math.max(-m, Math.min(m, p)); if (!zoomed) canvas.style.transform = `translateX(${-m + pan}px)`; }
 
-  let glints = [];
+  let glints = [], happened = [];
   let builtFor = '';
   // The room and its light, kept while the size, room, home and memories stay the same: new photos only repaint frames.
   let made = null;
@@ -129,7 +130,8 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
   const pups = () => (now.dogs && !framed ? PUPS.filter(d => d.at[now.room]).map(d => ({ ...d, x: d.at[now.room][0], y: d.at[now.room][1] })) : []);
   function tell() { if (!b || zoomed || framed) return onSpots([]); pieces(); const found = Object.entries(boxes(b)).filter(([, q]) => q[2] - q[0] > 2), list = (glints = found.filter(([id]) => !id.startsWith('door-')).map(([, q]) => [Math.round(q[0] * .3 + q[2] * .7), Math.round(q[1] * .75 + q[3] * .25)]), found).map(([id, [x0, y0, x1, y1]]) => { const door = id.startsWith('door-'), m = now.memories?.find(q => q.id === id); return { id, kind: door ? 'door' : 'thing', label: door ? `Go to ${ROOM_NAMES[id.slice(5)]}` : m ? `${m.title}, ${m.year}` : LABELS[id] ?? (id.startsWith('m-new') ? 'Add a memory' : id), ...toCss(x0, y0, x1 - x0 + 1, y1 - y0 + 1) }; });
     for (const p of cast) { const [x, y] = b.at(p.x, p.y, p.z ?? 0); const tall = Math.round(tallness(p.id, p.pose) * 2 * ROOM_SCALE); list.push({ id: p.member ?? p.id, you: p.you, kind: 'person', here: p.here, label: p.label ?? p.name ?? p.id, ...toCss(x - 24, y - tall, 48, tall + 2) }); } if (K.dog && (K.dog.big || now.room === 'living')) { const [x, y] = b.at(K.dog.x, K.dog.y, 0); list.push({ id: 'moti', kind: 'thing', label: LABELS.moti, ...toCss(x - 30, y - (K.dog.big ? 72 : 44), 60, K.dog.big ? 76 : 48) }); }
-    for (const d of pups()) { const [x, y] = b.at(d.x, d.y, 0); list.push({ id: d.id, kind: 'thing', label: d.label, ...toCss(x - 30, y - (d.big ? 72 : 44), 60, d.big ? 76 : 48) }); } onSpots(list); }
+    for (const d of pups()) { const [x, y] = b.at(d.x, d.y, 0); list.push({ id: d.id, kind: 'thing', label: d.label, ...toCss(x - 30, y - (d.big ? 72 : 44), 60, d.big ? 76 : 48) }); }
+    for (const s of eventSpots(happened)) list.push({ ...s, ...toCss(s.x, s.y, s.w, s.h) }); onSpots(list); }
 
   // A person in the room: hidden behind what stands in front, and lit by the same lamps.
   const blit = (g, small, x, y, z = 0, bias = .1) => {
@@ -156,6 +158,9 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
   function paint(g, t) {
     g.drawImage(base, 0, 0);
     if (tvPix.length) { const src = now.tv && now.tv.width ? now.tv.getContext('2d').getImageData(0, 0, now.tv.width, now.tv.height) : null, im = (screen ??= base.getContext('2d').getImageData(...tvBox)), o = im.data; for (const [x, y, u, v] of tvPix) { const k = ((y - tvBox[1]) * tvBox[2] + x - tvBox[0]) * 4; if (src) { const q = (Math.min(src.height - 1, Math.floor((1 - v) * src.height)) * src.width + Math.min(src.width - 1, Math.floor(u * src.width))) * 4; o[k] = src.data[q]; o[k + 1] = src.data[q + 1]; o[k + 2] = src.data[q + 2]; } else { const c = rgb(ident(u, v, still ? 6 : t)); o[k] = c[0]; o[k + 1] = c[1]; o[k + 2] = c[2]; } } g.putImageData(im, tvBox[0], tvBox[1]); }
+    // What happened at home lies on the furniture, under whoever is sitting there.
+    const drawn = drawUnder(g, { b, K, room: now.room, events: now.events, t, still });
+    if (JSON.stringify(drawn.map(d => d[0])) !== JSON.stringify(happened.map(d => d[0]))) { happened = drawn; tell(); }
     const sw = K.live.find(l => l.swing)?.swing, list = [];
     const felt = [];
     for (const p of cast) { const walk = p.here ? stepping(p) : null; if (p.swing && !walk) continue;
@@ -174,6 +179,7 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
       if (l.flame) { const [x, y] = b.at(...l.flame).map(Math.round), q = still ? 0 : Math.round(Math.sin(t * 11 + x) * 1.4); g.fillStyle = '#ff8a24'; g.fillRect(x - 3, y - 5, 6, 6); g.fillRect(x - 2, y - 8 - q, 4, 4); g.fillStyle = '#ffd35c'; g.fillRect(x - 2, y - 5, 4, 5); g.fillStyle = '#fff6cc'; g.fillRect(x - 1, y - 4 - q, 2, 4); }
       if (l.steam && !still) { const [x, y] = b.at(...l.steam), many = l.big ? 9 : 5; for (let i = 0; i < many; i++) { const u = mod(t * .32 + i / many + x, 1), r = (l.big ? 5 : 2.4) * (.6 + u); g.fillStyle = `rgba(255,246,230,${(.3 * Math.sin(u * Math.PI)).toFixed(2)})`; g.beginPath(); g.arc(x + Math.sin(u * 5 + i) * (l.big ? 7 : 3), y - u * (l.big ? 50 : 26), r, 0, 7); g.fill(); } }
     }
+    drawOver(g, { b, K, room: now.room, events: now.events, t, still, W, H });
     if (hot) { glow ??= { id: hot, art: edge(hot) }; if (glow.id !== hot) glow = { id: hot, art: edge(hot) }; if (glow.art) g.drawImage(glow.art, 0, 0); }
     // Now and then a small glint on something you can tap, a different one each time.
     if (!still && glints.length) { const n = Math.floor(t / 2.6), u = t / 2.6 - n, [x, y] = glints[Math.floor(noise(n, 7) * glints.length)], r = Math.sin(Math.min(1, u * 2.4) * Math.PI) * 9; if (r > .5) { g.fillStyle = '#fff3c4'; g.fillRect(x - Math.round(r), y, Math.round(r) * 2 + 1, 1); g.fillRect(x, y - Math.round(r), 1, Math.round(r) * 2 + 1); g.fillRect(x - 2, y - 2, 5, 5); } }

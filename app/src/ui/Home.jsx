@@ -1,4 +1,6 @@
-import { useStore } from '../state/store.js';
+import { useStore, storiesOf, membersOf, consentOf } from '../state/store.js';
+import { eventsNow } from '../core/homeevents.js';
+import { blocked } from '../core/bulletin.js';
 import Arrange from './Arrange.jsx';
 import { firstView } from '../iso/draw.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -37,7 +39,12 @@ export default function Home({ away, aside, room, homeStyle, cast, still, memori
   const view = useRef(null), home = useRef(null), dragged = useRef(0);
   const [spots, setSpots] = useState([]);
   const covered = useCovered();
-  const { view: chosenView, moved, arranging } = useStore(), facing = chosenView ?? firstView();
+  const state = useStore(), { view: chosenView, moved, arranging } = state, facing = chosenView ?? firstView();
+  // What the family said happened at home shows in the house: never what is held back, and never news about you from somebody else.
+  const events = useMemo(() => {
+    const members = membersOf(state), consent = consentOf(state);
+    return eventsNow(storiesOf(state).filter(s => !blocked(s, members, consent) && (s.by === state.viewer || !s.people?.includes(state.viewer))), { fixed: state.mended ?? [] });
+  }, [state.results, state.read, state.sent, state.arrived, state.off, state.yes, state.viewer, state.mended, state.family, state.own]);
   const [pieces, setPieces] = useState([]);
 
   useLayoutEffect(() => {
@@ -46,7 +53,7 @@ export default function Home({ away, aside, room, homeStyle, cast, still, memori
     homeRef.current = h;
     return () => { homeRef.current = null; h.destroy(); };
   }, [still]);
-  useLayoutEffect(() => { home.current.set({ room, home: homeStyle, view: facing, moved, cast, memories, city, dogs }); }, [room, homeStyle, facing, moved, city, dogs, JSON.stringify(cast), still, memories]);
+  useLayoutEffect(() => { home.current.set({ room, home: homeStyle, view: facing, moved, cast, memories, city, dogs, events }); }, [room, homeStyle, facing, moved, city, dogs, JSON.stringify(cast), still, memories, JSON.stringify(events)]);
 
   // Real photos for the frames, the floor and the memory doors, loaded once each.
   const wall = photos.join('|'), doors = (memories ?? []).map(m => m.photo).filter(Boolean);
@@ -70,7 +77,7 @@ export default function Home({ away, aside, room, homeStyle, cast, still, memori
   };
 
   // Few names, and never one over another: the others first, then something left for you, then the one thing this room is for.
-  const weight = s => (s.kind === 'person' ? (s.you ? (intro ? 2 : 0) : 5) : label(s).includes('for you') ? 4 : intro && HERO[room] === s.id ? 3 : 0);
+  const weight = s => (s.id.startsWith('ev-') ? 4 : s.kind === 'person' ? (s.you ? (intro ? 2 : 0) : 5) : label(s).includes('for you') ? 4 : intro && HERO[room] === s.id ? 3 : 0);
   const named = useMemo(() => {
     const taken = [], show = new Set();
     for (const s of spots.filter(weight).sort((a, b) => weight(b) - weight(a))) {

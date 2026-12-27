@@ -10,7 +10,7 @@ export const isFileId = id => typeof id === 'string' && /^[\w-]{1,60}$/.test(id)
 export const pictureOf = item => item?.photo || (isFileId(item?.filePhoto) ? `file/${item.filePhoto}.jpg` : null);
 
 // Painful news, money trouble and the like. Leaving a story without a photo is the safe mistake.
-const TENDER = /\b(die[ds]?|dying|dead|death|funeral|cremat\w*|miscarr\w*|passed (away|on)|no more|rip|condolences?|hurts?|injur\w*|fractur\w*|fell down|bleed\w*|pain|ambulance|police|stole\w*|theft|robbed|scam\w*|cheated|fraud|fired|laid off|lost (\w+ )?(job|money|purse|wallet)|loans?|debts?|EMI|owes?|borrow\w*|pay cut|divorce\w*|separat\w*|miss(es|ing)? (you|him|her)|cry|cried|crying|sad|upset|worried|scared|fail(ed|s|ure)?)\b/i;
+export const TENDER = /\b(die[ds]?|dying|dead|death|funeral|cremat\w*|miscarr\w*|passed (away|on)|no more|rip|condolences?|hurts?|injur\w*|fractur\w*|fell down|bleed\w*|pain|ambulance|police|stole\w*|theft|robbed|scam\w*|cheated|fraud|fired|laid off|lost (\w+ )?(job|money|purse|wallet)|loans?|debts?|EMI|owes?|borrow\w*|pay cut|divorce\w*|separat\w*|miss(es|ing)? (you|him|her)|cry|cried|crying|sad|upset|worried|scared|fail(ed|s|ure)?)\b/i;
 const NEVER = ['health', 'marriage', 'a quarrel', 'a private number'];
 
 export function mayHaveFilePhoto(story) {
