@@ -72,6 +72,9 @@ test('calling a made-up family member is never a dead end', async ({ page }) => 
   await button(page, /^Close/).click();
   await button(page, /^More/).click();
   await button(page, /^Call$/).click();
+  // Who is free comes first, and the ringing phone after them.
+  await expect(page.locator('.card .people button').first()).toContainText('Dadi');
+  await expect(page.locator('.card .people button').first()).not.toHaveText('Someone is ringing');
   await button(page, /^Dadi/).click();
   await button(page, /^Call Dadi/).click();
   await expect(page.getByText('A practice call')).toBeVisible({ timeout: 10_000 });
