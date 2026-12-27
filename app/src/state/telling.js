@@ -9,7 +9,7 @@ const KEEP = 'ghar-told-v1';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEEP)) ?? {}; } catch { return {}; } };
 const going = new Map();
 
-export const tongueNow = (s = get()) => { const t = s.prefs[s.viewer]?.tongue; return TONGUES[t] ? t : 'en'; };
+export const tongueNow = (s = get()) => { const t = s.prefs[s.viewer]?.tongue ?? s.doorTongue; return TONGUES[t] ? t : 'en'; };
 // Tara's own lines: the family's recorded ones in English, these in every other language.
 export function deskNow(english) {
   const t = tongueNow();

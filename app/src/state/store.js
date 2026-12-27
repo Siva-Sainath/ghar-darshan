@@ -24,7 +24,7 @@ import { ownVoice } from '../voice/own.js';
 
 // This device: which family, and how the screen behaves.
 const DEVICE = 'ghar-device-v1';
-const DEVICE_KEYS = ['family', 'own', 'muted', 'quiet', 'big', 'contrast', 'still', 'style', 'view', 'moved', 'watched'];
+const DEVICE_KEYS = ['family', 'own', 'muted', 'quiet', 'big', 'contrast', 'still', 'style', 'view', 'moved', 'watched', 'doorTongue'];
 // Yours alone, and kept apart for each family.
 const KEY = 'ghar-darshan-v3';
 // The things in the house everyone shares; other tabs on this device see them change.
@@ -148,6 +148,8 @@ const WORDS = import.meta.glob('../data/special.*.json');
 const watcher = s => s.seat ?? s.viewer;
 export const askedTongue = s => tongueNow({ ...s, viewer: watcher(s) });
 export const chooseTongue = tongue => set(s => ({ prefs: { ...s.prefs, [watcher(s)]: { ...s.prefs[watcher(s)], tongue } } }));
+// Chosen at the front door: it holds for whoever comes in on this device, until they pick another for themselves.
+export const chooseDoorTongue = tongue => { set({ doorTongue: tongue }); chooseTongue(tongue); };
 // What the show on now is being told in.
 let heard = 'en';
 const bigScript = () => {

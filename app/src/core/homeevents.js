@@ -14,7 +14,7 @@ export const EVENTS = {
     says: 'The sofa, after the dog had a go at it. Tell the family once it’s mended, and it’s mended here too.',
   },
   cup: {
-    room: 'kitchen', lasts: DAY, label: 'Broken cup',
+    room: 'living', lasts: DAY, label: 'Broken cup',
     happened: new RegExp(`\\b(broke|broken|break|smashed|shattered|cracked|dropped)\\b${NEAR}\\b(cups?|mugs?|glass|glasses|plates?|bowls?|kulhad|tea ?set|crockery)\\b|\\b(cups?|mugs?|glass|plates?|bowls?|kulhad|crockery)\\b${NEAR}\\b(broke|broken|smashed|shattered|cracked)\\b`, 'i'),
     mended: /\b(swept|cleaned|glued)\b[^.!?]{0,40}\b(cups?|glass|pieces|plates?)\b|\bnew (cups?|mugs?|glasses|plates?|tea ?set)\b/i,
     says: 'A cup came off the shelf. Nobody saw who did it, so nobody is saying.',

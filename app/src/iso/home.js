@@ -7,6 +7,7 @@ import { around } from './around.js';
 import { inRoom, person, tallness, ROOM_SCALE } from '../art/people.js';
 import { remaster } from '../art/remaster.js';
 import { drawUnder, drawOver, eventSpots } from './events.js';
+import { drawCow } from './cousins.js';
 
 const mod = (v, m) => ((v % m) + m) % m, SIDE = 7.9, UP = 3.42; // the room's side and height with its roof edge, in metres
 // People and animals are drawn small, then brought to the room's detail with their edges smoothed.
@@ -74,8 +75,8 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
   function* steps() {
     builtFor = box(); unpainted = true; screen = null;
     const room_ = fit(), { tall, h: h_ } = room_, h = HOMES[now.home] ?? HOMES.modern; swingArt.clear(); if (framed) crop(ctx, room_);
-    const oy = Math.round(UP * Z + (tall ? Math.max(48, h_ * .06) : 10) / S), key = [W, H, oy, now.room, now.home, now.view, JSON.stringify(now.moved?.[now.room] ?? 0)].join(), again = made?.key === key && made.memories === now.memories;
-    if (!again) { b = room_.front ? buffer(W, H, Math.round(W / 2 - room_.mid), oy, FRONT) : buffer(W, H, Math.round(W / 2), oy); if (!framed) b.around = SIDE; b.moved = now.moved?.[now.room]; K = ROOMS[now.room](b, h, SIDE, { memories: now.memories ?? [] }); if (!framed) around(b, K, h, now.room, SIDE); }
+    const oy = Math.round(UP * Z + (tall ? Math.max(48, h_ * .06) : 10) / S), key = [W, H, oy, now.room, now.home, now.view, JSON.stringify(now.moved?.[now.room] ?? 0), now.prank ?? ''].join(), again = made?.key === key && made.memories === now.memories;
+    if (!again) { b = room_.front ? buffer(W, H, Math.round(W / 2 - room_.mid), oy, FRONT) : buffer(W, H, Math.round(W / 2), oy); if (!framed) b.around = SIDE; b.moved = now.moved?.[now.room]; K = ROOMS[now.room](b, h, SIDE, { prank: framed ? null : now.prank, memories: now.memories ?? [] }); if (!framed) around(b, K, h, now.room, SIDE); }
     yield;
     // On a phone, start between the sofa and you, so the family and the TV are both in view.
     if (fresh) { fresh = false; setPan(!tall ? 0 : b.front && now.room === 'living' ? (W / 2 - b.at((K.you.x + .6) / 2, 2.2, 0)[0]) * S : now.room === 'living' ? (W / 2 - b.at(3.6, 2.6, 0)[0]) * S * .4 : (W / 2 - b.at(K.you.x, K.you.y, 0)[0]) * S); }
@@ -99,7 +100,10 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
     seat(); tell();
   }
   // Who sits where. It changes nothing in the picture underneath.
-  const seat = () => { const seats = [...K.seats]; cast = now.cast.filter(p => p.room === now.room).map(p => p.you ? { ...p, ...K.you } : seats.length ? { ...p, ...seats.shift() } : null).filter(Boolean); };
+  const torn = () => now.room === 'living' && (now.events ?? []).some(e => e.kind === 'sofa');
+  // Nobody sits on a torn sofa. They stand beside it, looking at the damage.
+  const beside = (q, i) => (q.sofa ? { x: q.x + 1.05, y: q.y + (i ? .75 : -.55), dir: 'left' } : q);
+  const seat = () => { const seats = torn() ? K.seats.map(beside) : [...K.seats]; cast = now.cast.filter(p => p.room === now.room).map(p => p.you ? { ...p, ...K.you } : seats.length ? { ...p, ...seats.shift() } : null).filter(Boolean); };
   // Someone whose phone has just come into this room walks to their place from the open side of it.
   const walks = new Map(), WALK_MS = 1600;
   const arriving = before => { for (const p of cast) if (p.here && !before.has(p.member) && !still) walks.set(p.member, performance.now()); };
@@ -184,6 +188,7 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
       if (l.steam && !still) { const [x, y] = b.at(...l.steam), many = l.big ? 9 : 5; for (let i = 0; i < many; i++) { const u = mod(t * .32 + i / many + x, 1), r = (l.big ? 5 : 2.4) * (.6 + u); g.fillStyle = `rgba(255,246,230,${(.3 * Math.sin(u * Math.PI)).toFixed(2)})`; g.beginPath(); g.arc(x + Math.sin(u * 5 + i) * (l.big ? 7 : 3), y - u * (l.big ? 50 : 26), r, 0, 7); g.fill(); } }
     }
     drawOver(g, { b, K, room: now.room, events: now.events, t, still, W, H });
+    if (now.prank === 'cow' && now.room === 'living' && !framed) drawCow(g, b, t, still);
     if (hot) { glow ??= { id: hot, art: edge(hot) }; if (glow.id !== hot) glow = { id: hot, art: edge(hot) }; if (glow.art) g.drawImage(glow.art, 0, 0); }
     // Now and then a small glint on something you can tap, a different one each time.
     if (!still && glints.length) { const n = Math.floor(t / 2.6), u = t / 2.6 - n, [x, y] = glints[Math.floor(noise(n, 7) * glints.length)], r = Math.sin(Math.min(1, u * 2.4) * Math.PI) * 9; if (r > .5) { g.fillStyle = '#fff3c4'; g.fillRect(x - Math.round(r), y, Math.round(r) * 2 + 1, 1); g.fillRect(x, y - Math.round(r), 1, Math.round(r) * 2 + 1); g.fillRect(x - 2, y - 2, 5, 5); } }
@@ -208,7 +213,7 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
   // An observer reports once as soon as it starts, so a room is only built again when its box really changed.
   const ro = new ResizeObserver(() => { if (b && box() !== builtFor) { build(); wake(); } }); ro.observe(host); wake();
   return {
-    set(patch) { const next = { ...now, ...patch }, moved = b && next.room !== now.room, redraw = !b || moved || next.home !== now.home || next.view !== now.view || JSON.stringify(next.moved) !== JSON.stringify(now.moved) || next.memories !== now.memories || next.city !== now.city || next.photos !== now.photos, recast = !redraw && JSON.stringify(next.cast) !== JSON.stringify(now.cast), rebuilt = redraw || recast;
+    set(patch) { const next = { ...now, ...patch }, moved = b && next.room !== now.room, redraw = !b || moved || next.home !== now.home || next.view !== now.view || JSON.stringify(next.moved) !== JSON.stringify(now.moved) || next.prank !== now.prank || next.memories !== now.memories || next.city !== now.city || next.photos !== now.photos, recast = !redraw && (JSON.stringify(next.cast) !== JSON.stringify(now.cast) || JSON.stringify(next.events) !== JSON.stringify(now.events)), rebuilt = redraw || recast;
       // Until the first picture is up there is nothing to repaint: note what is wanted, and start over if the house changed.
       if (!base && !still) { now = next; if (moved) fresh = true; if (redraw) pending = null; wake(); if (moved) onRoom(now.room); return; }
       if (moved && !still) { const old = cv(W, H); old.getContext('2d').drawImage(canvas, 0, 0); slide = { old, t0: performance.now(), dir: (WALK.indexOf(next.room) - WALK.indexOf(now.room) + WALK.length) % WALK.length <= WALK.length / 2 ? 1 : -1 }; } now = next; unpainted = true; if (moved) fresh = true; if (redraw) build(); else if (recast) { const before = new Set(cast.map(p => p.member)); seat(); arriving(before); tell(); } if (still && rebuilt) { paint(ctx, 0); unpainted = false; } else wake(); if (moved) onRoom(now.room); },

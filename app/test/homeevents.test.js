@@ -34,6 +34,6 @@ test('a later story that puts it right, or time, takes it away again', () => {
 
 test('each event shows in its own room, a power cut in all of them', () => {
   const now = Date.now(), list = eventsNow([story('the dog tore the sofa', { id: 'a', at: now }), story('no power since evening', { id: 'b', at: now }), story('Krish broke a glass', { id: 'c', at: now })], { now });
-  assert.deepEqual(inRoom(list, 'living').map(e => e.kind), ['sofa', 'power']);
-  assert.deepEqual(inRoom(list, 'kitchen').map(e => e.kind), ['cup', 'power']);
+  assert.deepEqual(inRoom(list, 'living').map(e => e.kind), ['sofa', 'cup', 'power']);
+  assert.deepEqual(inRoom(list, 'kitchen').map(e => e.kind), ['power']);
 });

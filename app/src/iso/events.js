@@ -17,9 +17,10 @@ const STUFF = '#e3d6bd', STUFF_DARK = '#a99a80';
 function sofa(g, b, K) {
   const { dx, dy } = piece(K, 'sofa'), m = metre(b) / 40, at = (x, y, z) => b.at(x + dx, y + dy, z);
   // A long rip across the backrest, with stuffing coming out of it.
-  const [gx, gy] = at(.3, 2.55, .78);
-  for (let i = 0; i < 16 * m; i++) px(g, gx - 8 * m + i, gy + Math.sin(i * 1.3) * 1.6, 1, 2, '#2a1614');
-  for (const [u, v, r] of [[-5, -2, 2.6], [-1, -3, 3], [3, -2, 2.4], [6, -1, 2]]) blob(g, gx + u * m, gy + v * m, r * m, STUFF, STUFF_DARK);
+  const [ax, ay] = at(.3, 1.3, .84), [zx, zy] = at(.3, 3.4, .84);
+  for (let i = 0; i <= 48; i++) { const k = i / 48; px(g, ax + (zx - ax) * k, ay + (zy - ay) * k + Math.sin(i * 1.1) * 2.6 * m, Math.max(2, 2 * m), Math.max(3, 4 * m), '#2a1614'); }
+  const gx = (ax + zx) / 2, gy = (ay + zy) / 2;
+  for (const [u, v, r] of [[-20, 6, 3.2], [-13, 1, 4.2], [-5, -3, 5.2], [3, -5, 5], [11, -9, 4.2], [19, -13, 3.2]]) blob(g, gx + u * m, gy + v * m, r * m, STUFF, STUFF_DARK);
   // Tufts on two of the seat cushions.
   for (const [y, n] of [[1.55, 3], [2.4, 4]]) { const [x0, y0] = at(.8, y, .52); for (let k = 0; k < n; k++) blob(g, x0 + (k - n / 2) * 4 * m, y0 - (k % 2) * 3 * m, (2.4 + (k % 3)) * m, STUFF, STUFF_DARK); }
   // Bits of it all over the floor, out to where the dog is.
@@ -33,7 +34,8 @@ function sofa(g, b, K) {
 }
 
 function cup(g, b, K) {
-  const { dx, dy } = piece(K, 'dining'), m = metre(b) / 40, [x, y] = b.at(3.1 + dx, 4.45 + dy, 0);
+  // On the floor in front of everybody, where a phone sees it without moving.
+  const m = metre(b) / 40, [x, y] = b.at(5.3, 5.5, 0);
   // A little pool of chai first, then the pieces on top of it.
   for (let j = -5; j <= 5; j++) px(g, x - 20 * m + Math.abs(j) * 3 * m, y + j * m, 40 * m - Math.abs(j) * 6 * m, Math.max(1, m), j < -3 ? '#a06a3a' : '#7e4e2a');
   for (const [u, v, w, h] of [[-15, -8, 7, 3], [-5, -11, 5, 4], [6, -9, 8, 3], [15, -3, 5, 3], [-10, 3, 6, 3], [3, 5, 5, 3], [12, 6, 4, 3], [-18, 0, 4, 2]]) { px(g, x + u * m, y + v * m, w * m, h * m, '#f6f0e4'); px(g, x + u * m, y + (v + h - 1) * m, w * m, m, '#3e6fa8'); px(g, x + u * m, y + v * m, w * m, 1, '#ffffff'); }
@@ -53,15 +55,15 @@ function plant(g, b, t, still) {
   return [[x - 12 * m, y - 34 * m], [x + 12 * m, y + 2]];
 }
 
-// Beside the TV, where a new plant is always put first.
-const PLANT = [4.35, .55];
+// In the open floor at the front, where a phone sees it without moving.
+const PLANT = [5.6, 5.9];
 const SOLES = ['#7a4a2c', '#2f5f86', '#b8455f', '#3a3a44', '#c99a3c', '#4f7d3a', '#8a2c44', '#e8743b'];
 function guests(g, b) {
   const m = metre(b) / 40;
   // Chappals and shoes, every which way, the way guests leave them at the door.
   const pts = [];
   for (let i = 0; i < 8; i++) {
-    const [x, y] = b.at(5.85 + (i % 4) * .4 + (i > 3 ? .18 : 0), 1.6 + Math.floor(i / 4) * .45 + (i % 2) * .1, 0), c = SOLES[i];
+    const [x, y] = b.at(5.0 + (i % 4) * .4 + (i > 3 ? .18 : 0), 5.7 + Math.floor(i / 4) * .45 + (i % 2) * .1, 0), c = SOLES[i];
     for (const k of [0, 1]) { const ox = x + k * 9 * m + ((i * 3 + k) % 3) - 1, oy = y + k * 3 * m; px(g, ox, oy, 8 * m, 4 * m, c); px(g, ox, oy + 4 * m - 1, 8 * m, 1, '#2a1614'); px(g, ox + 2 * m, oy, 4 * m, m, '#f2e4c4'); }
     pts.push([x - 2, y - 2], [x + 18 * m, y + 8 * m]);
   }
@@ -73,7 +75,7 @@ export function drawUnder(g, { b, K, room, events = [], t = 0, still = false }) 
   const boxes = [];
   for (const e of inRoom(events, room)) {
     if (e.kind === 'sofa' && room === 'living' && K.pieces?.some(p => p.id === 'sofa')) boxes.push([e.kind, sofa(g, b, K)]);
-    else if (e.kind === 'cup' && room === 'kitchen') boxes.push([e.kind, cup(g, b, K)]);
+    else if (e.kind === 'cup' && room === 'living') boxes.push([e.kind, cup(g, b, K)]);
     else if (e.kind === 'plant' && room === 'living') boxes.push([e.kind, plant(g, b, t, still)]);
     else if (e.kind === 'guests' && room === 'living') boxes.push([e.kind, guests(g, b)]);
   }
