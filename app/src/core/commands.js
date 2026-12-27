@@ -4,7 +4,7 @@ import data from '../data/actions.json' with { type: 'json' };
 import { CHANGES, MEANINGS } from './changes.js';
 
 export const ACTIONS = Object.keys(data.actions);
-export const ROOMS = ['living', 'kitchen', 'archive', 'chai', 'pets'];
+export const ROOMS = ['living', 'kitchen', 'archive', 'chai', 'pets', 'bedroom'];
 export const REACTIONS = ['love', 'laugh', 'proud', 'tease', 'scold', 'fuss', 'clap', 'whistle', 'hug'];
 
 const short = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');

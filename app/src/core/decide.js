@@ -85,7 +85,7 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
   switch (action) {
     case 'walk': {
       const to = placeIn(words, room)?.room ?? pick.room ?? roomNamed(words);
-      return to ? { say: 'This way.', do: 'go', room: to } : { say: 'Which room? Kitchen, memories, evening chai, Moti’s courtyard or the living room.', open: 'rooms' };
+      return to ? { say: 'This way.', do: 'go', room: to } : { say: 'Which room? Kitchen, memories, evening chai, bedroom, Moti’s courtyard or the living room.', open: 'rooms' };
     }
     case 'change': {
       const change = changeIn(words) ?? pick.change;

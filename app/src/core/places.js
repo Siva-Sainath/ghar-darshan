@@ -4,6 +4,7 @@ import { beside } from '../iso/rooms.js';
 
 const ROOMS = {
   living: '(living|drawing|sitting|front) ?room|hall|tv room',
+  bedroom: 'bed ?room|sleeping room',
   kitchen: 'kitchen|rasoi( ghar)?',
   archive: 'archives?|memor(y|ies)( room)?|museum|old photos room',
   chai: '(evening )?(chai|tea)( room| time| corner)?|balcony|verandah?',

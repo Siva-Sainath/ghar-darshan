@@ -29,3 +29,7 @@ test('help and hints answer without the server, and playing a prank still opens 
   assert.strictEqual(shortcut('where are the pranks'), 'hint');
   assert.strictEqual(shortcut('play a prank on Rohan'), 'prank');
 });
+
+test('the bedroom is a room you can be taken to', () => {
+  for (const words of ['go to the bedroom', 'take me to the bed room', 'show me the bedroom']) assert.deepEqual(placeIn(words), { room: 'bedroom' });
+});
