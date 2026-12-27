@@ -743,9 +743,6 @@ function turn(g, s) {
   const art = layer(`turn ${w}x${s.h}`, w, s.h, c => {
     haveli(c, w, s.h, s.unit, s.head + 2 * px);
     rays(c, w / 2, top + size, Math.max(w, s.h), 'rgba(245,182,63,.08)');
-    const title = fit(c, s.f.big.title, w * .9, 1, size, 400, TITLE);
-    text(c, title.lines[0], w / 2 + size * .05, top + size * .9 + size * .06, title.size, '#3a0f18', { weight: 400, face: TITLE, align: 'center' });
-    text(c, title.lines[0], w / 2, top + size * .9, title.size, MARIGOLD, { weight: 400, face: TITLE, align: 'center' });
     if (!win) return;
     shadowed(c, 20 * px, 8 * px, () => { arch(c, (w - win.w) / 2, win.y, win.w, win.h); c.fillStyle = MARIGOLD; c.fill(); });
     arch(c, (w - win.w) / 2 + 8 * px, win.y + 12 * px, win.w - 16 * px, win.h - 20 * px);
