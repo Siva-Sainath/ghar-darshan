@@ -60,6 +60,13 @@ To try the main thing: come in, tap **Tell family**. Talk, tap Stop, choose who 
 - Engagements, weddings and babies need a yes first. Silence means no.
 - The sample families are made up. Sample photos are marked on screen and credited in `app/public/photos/CREDITS.txt`.
 
+## How it looks
+Voice first, typing beside it. Tara takes you wherever you say, so the screen keeps few buttons:
+- **One gold button** per screen: the thing to do next. On the house that is **Tap to talk**.
+- **Cream buttons** answer or confirm: Send, Call, Yes, No.
+- **Quiet words** for everything you could also just say: other rooms, More, Tell family.
+- Every button is at least 48 pixels tall, flat, with plain words of one to three. Nothing bounces.
+
 ## Not yet
 There is no push when the app is closed. Two phones can share a home through door links and QR codes (`api/home.js`), and an AI assistant can send it news (`api/agent.js`), but both need a Redis database and a secret in the settings, and the public link has neither yet: there, everything is saved on one device.
 

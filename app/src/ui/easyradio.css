@@ -20,4 +20,4 @@
 .easy-answer { display: grid; gap: 8px; }
 /* Answering on air: as big as the talk button, in the show's gold, so it is found without reading. */
 .easy-onair { display: grid; gap: 8px; }
-.easy-radio .easy-onair .btn { min-height: 96px; font-size: 1.35em; border-radius: 24px; color: #2a1206; background: linear-gradient(#ffd77a, #e9a93a); }
+.easy-radio .easy-onair .btn { min-height: 96px; font-size: 1.35em; border-radius: 24px; color: #2a1206; background: var(--gold); }

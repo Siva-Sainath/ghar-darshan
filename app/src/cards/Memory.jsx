@@ -175,7 +175,7 @@ function Page({ state, app, card, all, m }) {
           ))}
           {asked.map(q => (open === `answer-${q.id}`
             ? <Leave key={q.id} label={`Your answer for ${nameOf(q.from)}`} button={`Answer ${nameOf(q.from)}`} onLeave={said => answerThem(q, said)} />
-            : <button type="button" key={q.id} className="btn primary" onClick={() => setOpen(`answer-${q.id}`)}><Icon name="mic" size={24} />Answer {nameOf(q.from)} by voice</button>))}
+            : <button type="button" key={q.id} className="btn" onClick={() => setOpen(`answer-${q.id}`)}><Icon name="mic" size={24} />Answer {nameOf(q.from)} by voice</button>))}
           {talk.some(n => n.from !== state.viewer) && <button type="button" className="btn small" onClick={() => app.open('person', { person: talk.findLast(n => n.from !== state.viewer).from })}><Icon name="phone" size={20} />Call {nameOf(talk.findLast(n => n.from !== state.viewer).from)}</button>}
         </section>
       )}

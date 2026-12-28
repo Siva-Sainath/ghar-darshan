@@ -192,7 +192,7 @@ function Links({ state }) {
       {others.map(p => (
         <div key={p.id} className="invitee">
           <Face id={p.id} size={48} /><p><b>{p.name}</b><br /><small>{family.relation(state.viewer, p.id)?.detail ?? 'like family'}</small></p>
-          <button type="button" className="btn primary small" onClick={() => invite(p)}>Invite</button>
+          <button type="button" className="btn small" onClick={() => invite(p)}>Invite</button>
           <label className="check"><input type="checkbox" checked={elders.includes(p.id)} onChange={e => setElders(e.target.checked ? [...elders, p.id] : elders.filter(x => x !== p.id))} /><span>Tara talks them in</span></label>
         </div>
       ))}
