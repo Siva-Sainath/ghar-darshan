@@ -1,9 +1,12 @@
 // The first seconds, and the message that stays in the picture.
 import { test, expect } from '@playwright/test';
 import { ask } from './dock.js';
+import special from '../src/data/special.json' with { type: 'json' };
 
-// The first evening on a device opens the big show, with Krish's message.
-const FIRST = '11 laddoos last night. 9 this morning. I am opening a case.';
+// The first evening on a device opens the big show, with Krish's message. Lines are read from the script itself, so
+// rewriting the show does not break these.
+const line = (id, n) => special.parts.find(p => p.id === id).beats[n - 1].text;
+const FIRST = line('cold', 1);
 const button = (page, name) => page.getByRole('button', { name }).first();
 const tv = page => page.locator('.tvfull canvas.news');
 const day = n => new Date(Date.parse('2026-12-26T19:00:00+05:30') + n * 86400_000);
@@ -38,7 +41,7 @@ test('the first evening opens the big show: Krish’s message as sent, then toni
   const box = await page.locator('.cold-bubble').boundingBox(), { width, height } = page.viewportSize();
   expect(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height, JSON.stringify(box)).toBe(true);
   await info.attach('cold', { body: await page.screenshot(), contentType: 'image/png' });
-  await expect(page.getByText('Laddoos are missing, and a nine-year-old', { exact: false })).toBeVisible({ timeout: 8000 });
+  await expect(page.getByText(line('teases', 1), { exact: false })).toBeVisible({ timeout: 8000 });
   await expect(page.locator('.cold')).toHaveCount(0);
   await expect(tv(page)).toHaveAttribute('aria-label', /^Ghar Darshan\. TONIGHT\./);
   await expect(page.locator('.tvfull [role=status].sr-only')).toHaveText('');
@@ -50,13 +53,13 @@ test('Next goes a part at a time to the end, and Watch again is the big show onc
   const again = page.getByRole('button', { name: 'Watch again' });
   await expect(async () => {
     const label = await tv(page).getAttribute('aria-label');
-    for (const title of ['TONIGHT', 'CASE FILE', 'ON THE LINE', 'WARDROBE WATCH', 'YOUR TURN', 'FAMILY WEATHER', 'SPORT', 'Poo said we may tell you', 'PICTURE ROUND', 'FROM HOME', 'CASE CLOSED']) if (label.includes(title)) parts.add(title);
+    for (const title of ['TONIGHT', 'CASE FILE', 'ON THE LINE', 'YOUR TURN', 'FAMILY WEATHER', 'SPORT', 'PICTURE ROUND', 'FROM HOME', 'CASE CLOSED']) if (label.includes(title)) parts.add(title);
     if (!(await again.isVisible())) await button(page, /^Next/).click({ timeout: 1000 });
     await page.waitForTimeout(1600);
     await expect(again).toBeVisible({ timeout: 100 });
   }).toPass({ timeout: 80_000, intervals: [100] });
-  expect(parts.size, [...parts].join(', ')).toBe(11);
-  await expect(page.getByText('Somebody there would love to hear your voice.', { exact: false })).toBeVisible();
+  expect(parts.size, [...parts].join(', ')).toBe(9);
+  await expect(page.getByText(special.end.text, { exact: false })).toBeVisible();
   await again.click();
   await expect(page.locator('.cold-words')).toHaveText(FIRST);
 });

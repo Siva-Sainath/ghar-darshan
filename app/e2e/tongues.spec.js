@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import special from '../src/data/special.json' with { type: 'json' };
 import hindi from '../src/data/special.hi.json' with { type: 'json' };
 
 test.use({ permissions: ['microphone'], launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] } });
@@ -13,6 +14,7 @@ const tv = page => page.locator('.tvfull canvas.news');
 const dot = (page, title) => page.getByRole('button', { name: new RegExp(`^Part \\d+ of \\d+: ${title}$`) });
 const words = page => page.locator('.tvwords .caption-words');
 const panel = page => page.getByRole('dialog', { name: 'What happened today?' });
+const english = (id, n) => special.parts.flatMap(p => [p, p.instead]).find(p => p?.id === id).beats[n - 1].text;
 const line = (id, n) => hindi[id][n - 1].text;
 let errors, asked;
 
@@ -132,7 +134,7 @@ test('switched on the show’s own screen, the same line is said again in that l
   await speaking(page, 'en');
   await enter(page);
   await dot(page, 'CASE FILE').click();
-  await expect(words(page)).toContainText('Last night there were eleven laddoos.', { timeout: 15_000 });
+  await expect(words(page)).toContainText(english('case', 1), { timeout: 15_000 });
   await expect(pick(page)).toHaveText('English');
   expect(hindiWords(), 'none before it is chosen').toEqual([]);
   await pick(page).click();
@@ -163,7 +165,7 @@ test('from Dadi’s seat the language chosen is your own, not hers', async ({ pa
   await enter(page);
   await dot(page, 'Goodnight').click();
   await button(page, 'See what Dadi saw').click({ timeout: 20_000 });
-  await expect(words(page)).toContainText('Dadu has packed', { timeout: 15_000 });
+  await expect(words(page)).toContainText(english('secret', 1), { timeout: 15_000 });
   await pick(page).click();
   await list(page).getByRole('button', { name: 'हिन्दी, Hindi' }).click();
   await expect(words(page)).toContainText(line('secret', 1), { timeout: 10_000 });
@@ -177,7 +179,7 @@ async function ask(page, text) {
   await page.route('**/api/route', route => route.fulfill({ status: 503, body: '{}' }));
   await page.locator('.tvfull header').getByRole('button', { name: 'Tap to talk' }).click();
   await page.waitForTimeout(1200);
-  await page.locator('.tvfull header > button').filter({ hasText: 'Stop' }).click();
+  await page.locator('.tvfull header').getByRole('button', { name: 'Tap to send' }).click();
 }
 
 test('a language the big show is not ready in: the first evening is the short news instead, told in that language', async ({ page }) => {
@@ -197,12 +199,12 @@ test('asked in the middle for a language that is not ready, the big show stays i
   await speaking(page, 'en');
   await enter(page);
   await dot(page, 'CASE FILE').click();
-  await expect(words(page)).toContainText('Last night there were eleven laddoos.', { timeout: 15_000 });
+  await expect(words(page)).toContainText(english('case', 1), { timeout: 15_000 });
   await ask(page, 'speak in Telugu');
   await expect(words(page)).toContainText('The big show isn’t in తెలుగు yet, so this one is in English.', { timeout: 15_000 });
   await expect(pick(page)).toHaveText('English');
   await frame(page, info, 'unready');
-  for (const title of ['ON THE LINE', 'WARDROBE WATCH', 'FAMILY WEATHER', 'SPORT', 'JUST IN', 'PICTURE ROUND', 'FROM HOME', 'CASE CLOSED', 'Goodnight']) {
+  for (const title of ['ON THE LINE', 'FAMILY WEATHER', 'SPORT', 'PICTURE ROUND', 'FROM HOME', 'CASE CLOSED', 'Goodnight']) {
     await dot(page, title).click();
     await page.waitForTimeout(2500);
   }

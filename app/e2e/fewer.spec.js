@@ -51,7 +51,7 @@ async function say(page, text) {
   await page.route('**/api/hear', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ text, by: 'Dictate' }) }));
   await button(page, /^Tap to talk$/).click();
   await page.waitForTimeout(1200);
-  await button(page, /^Stop$/).click();
+  await button(page, /Tap to send$/).click();
 }
 const close = page => button(page, /^Close/).click();
 const card = (page, name) => expect(page.getByRole('dialog', { name })).toBeVisible();
