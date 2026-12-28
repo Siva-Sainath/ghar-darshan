@@ -84,11 +84,11 @@ const READY = {
   raichand: {
     dadi: ['I hit the TV remote twice and now it works.', 'I made laddoos and counted them. I know who took one.'],
     yash: ['I fixed the geyser myself. Nobody touch it.', 'I switched off nine lights. Who is leaving them on?'],
-    nandini: ['I hid the last laddoo where nobody will ever look.', 'One of my steel dabbas has not come back. I am counting.'],
-    rahul: ['I made dal today, burnt the tadka, and ate it anyway.', 'I wore two sweaters in London and still called it summer.'],
-    anjali: ['I got free dhaniya from the vegetable man again.', 'I found the TV remote inside the fridge.'],
+    nandini: ['I drove to the market and back today. Nobody honked at me.', 'One of my steel dabbas has not come back. I am counting.'],
+    rahul: ['I made dal today, burnt the tadka, and ate it anyway.', 'I wore two sweaters to the station and still felt cold.'],
+    anjali: ['I ran four kilometres before work today.', 'I found the TV remote inside the fridge.'],
     rohan: ['I missed my bus for a samosa. It was worth it.', 'I washed my clothes and now everything is pink.'],
-    poo: ['I changed outfits five times to go and buy milk.', 'I gave my own outfit eleven out of ten.'],
+    poo: ['I made dal in the hostel kitchen. It tasted almost like home.', 'I wore three sweaters to class today.'],
     krish: ['I ate one vegetable today and I want a medal.', 'I found the sweet hiding place. I am not telling.'],
   },
 };
