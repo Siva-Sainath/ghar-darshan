@@ -158,3 +158,5 @@
 .earlier summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 650; }
 .earlier .answers { margin-top: 8px; }
 .card a.btn { text-decoration: none; }
+/* Your own lines sit to the right, like any conversation. */
+.answers li.mine { flex-direction: row-reverse; background: rgb(255 214 130 / .35); }

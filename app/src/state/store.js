@@ -21,6 +21,7 @@ import { keepWaiting, chosen } from '../core/anywhere.js';
 import { createVoice } from '../voice/voice.js';
 import { toldFor, getReady, deskNow, tongueNow } from './telling.js';
 import { ownVoice } from '../voice/own.js';
+import { MOST_LINES, replyId } from '../core/talkback.js';
 
 // This device: which family, and how the screen behaves.
 const DEVICE = 'ghar-device-v1';
@@ -420,9 +421,13 @@ export function arrive(things, me) {
 export const settle = id => set(s => chosen(s.held, s.settled, id));
 export const addNote = note => set(s => ({ notes: [...s.notes, { id: stamp(), at: Date.now(), from: s.viewer, ...note }] }));
 // One answer each way about one story: the id says which, so it can only be sent once.
-export const addReply = (storyId, to, said) => set(s => {
-  const id = `re:${storyId}:${s.viewer}:${to}`;
-  return s.replies.some(r => r.id === id) ? {} : { replies: [...s.replies, { id, storyId, from: s.viewer, to, at: Date.now(), ...said }].slice(-60) };
+// One more line between two people about one story. `from` is only ever another person for the pretend family's answer
+// back, which arrives as if from their phone.
+export const addReply = (storyId, to, said, from) => set(s => {
+  const by = from ?? s.viewer, mine = s.replies.filter(r => r.storyId === storyId && r.from === by && r.to === to);
+  if (mine.length + s.replies.filter(r => r.storyId === storyId && r.from === to && r.to === by).length >= MOST_LINES) return {};
+  const id = replyId(storyId, by, to, mine.length);
+  return s.replies.some(r => r.id === id) ? {} : { replies: [...s.replies, { id, storyId, from: by, to, at: Date.now(), ...said, ...(from && { received: true }) }].slice(-60), ...(from && { heard: [...s.heard, id] }) };
 });
 // ---- the question of the day. Yesterday's and today's answers are kept: mine, and those the server has let me hear.
 export const keepAnswers = list => set(s => {
