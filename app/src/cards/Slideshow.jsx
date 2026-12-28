@@ -4,6 +4,7 @@ import { allMemories } from '../core/memories.js';
 import { photoSrc } from '../ui/photo.js';
 import Face from '../ui/Face.jsx';
 import Icon from '../ui/Icon.jsx';
+import LookingToo from '../ui/LookingToo.jsx';
 import './slideshow.css';
 
 // Sitting with the album: one old day at a time, the photo drifting slowly, the story read out, and then whatever
@@ -50,6 +51,7 @@ export default function Slideshow({ state, app, card }) {
         <button type="button" className="btn" onClick={() => turn(1)} aria-label="The next page">›</button>
         <button type="button" className="btn" onClick={() => app.open('memory', { id: m.id })}>Open this page</button>
       </div>
+      <LookingToo viewer={state.viewer} app={app} />
       <p className="note">{at + 1} of {all.length}</p>
     </div>
   );

@@ -6,6 +6,7 @@ import { talkOn, waitingFor, ownerOf } from '../core/photoask.js';
 import { missingYear } from '../core/missingyear.js';
 import { keeperOf } from '../core/almirah.js';
 import Recorder from '../ui/Recorder.jsx';
+import LookingToo from '../ui/LookingToo.jsx';
 import { isShared } from '../state/sync.js';
 import { shrink, photoSrc, shareFile, readPage } from '../ui/photo.js';
 import { postcard } from '../ui/postcard.js';
@@ -120,6 +121,7 @@ function Page({ state, app, card, all, m }) {
   return (
     <article className="album">
       <Turn app={app} card={card} all={all} m={m} />
+      <LookingToo viewer={state.viewer} app={app} />
       {today?.memory.id === m.id && (
         <p className="on-this-day"><b>On this day</b>, {today.ago.toLowerCase()}.{today.call && <button type="button" className="btn small" onClick={() => app.open('person', { person: today.call })}><Icon name="phone" size={20} />Call {nameOf(today.call)} about it</button>}</p>
       )}
