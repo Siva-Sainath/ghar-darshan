@@ -13,7 +13,7 @@ import { mayAir, concerned } from '../core/bulletin.js';
 import { episodeFor, FRESH } from '../core/episode.js';
 import { open as openGift } from '../core/gifts.js';
 import { answersTo } from '../core/family.js';
-import { checkPicture, makePrank, sceneFor, KEEP_PICTURES } from '../core/share.js';
+import { checkPicture, makePrank, sceneFor, newestFirst, KEEP_PICTURES } from '../core/share.js';
 import { sharedUpdates } from '../core/updates.js';
 import { goodYear, titleFrom } from '../core/memories.js';
 import reactions from '../data/reactions.json';
@@ -415,7 +415,7 @@ export function arrive(things, me) {
         else if (t.to === me && by !== me) pranks = [...pranks, { id, from: by, to: t.to, kind: b.kind, words: b.words ?? '', hindi: b.hindi, scene: sceneFor(b.kind, b) ?? undefined, at: t.at, found: null, laughed: false, told: false, ...mark }].slice(-40);
       }
     }
-    pictures = [...pictures].sort((a, b) => b.at - a.at).slice(0, KEEP_PICTURES);
+    pictures = [...pictures].sort(newestFirst).slice(0, KEEP_PICTURES);
     return { pictures, sent, results, read, notes, reactions: answers, pranks, yes, arrived, held, replies };
   });
   return fresh;
@@ -522,7 +522,7 @@ export function sharePicture({ to = 'all', photo, words = '', about, clip, secon
   const check = checkPicture({ from: state.viewer, to, words, people: membersOf(state) });
   if (!check.ok) return check;
   const picture = { id: stamp(), from: state.viewer, to, photo, words: words.trim(), at: Date.now(), about, clip, seconds, own, asked, wrote, hide: check.hide, said: [], heardBy: [] };
-  const kept = set(s => ({ pictures: [picture, ...s.pictures].sort((a, b) => b.at - a.at).slice(0, KEEP_PICTURES) }));
+  const kept = set(s => ({ pictures: [picture, ...s.pictures].sort(newestFirst).slice(0, KEEP_PICTURES) }));
   return { ...check, picture, kept };
 }
 export const answerPicture = (id, kind) => set(s => ({ pictures: s.pictures.map(p => (p.id === id ? { ...p, said: [...(p.said ?? []).filter(x => x.from !== s.viewer), { from: s.viewer, kind }] } : p)) }));

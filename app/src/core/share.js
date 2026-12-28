@@ -12,7 +12,9 @@ export function checkPicture({ from, to, words = '', people }) {
   return { ok: true, hide: to === 'all' ? about : [] };
 }
 export const canSee = (p, viewer) => p.from === viewer || p.to === viewer || (p.to === 'all' && !p.hide?.includes(viewer));
-export const picturesFor = (pictures, viewer, about) => pictures.filter(p => canSee(p, viewer) && (!about || p.about === about)).sort((a, b) => b.at - a.at);
+// Newest first, and two sent in the same instant stand in the same order on every phone.
+export const newestFirst = (a, b) => b.at - a.at || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0);
+export const picturesFor = (pictures, viewer, about) => pictures.filter(p => canSee(p, viewer) && (!about || p.about === about)).sort(newestFirst);
 export const newFor = (pictures, viewer, seen = []) => picturesFor(pictures, viewer).filter(p => p.from !== viewer && !seen.includes(p.id));
 
 // Every prank is about the room, never the person, and one tap undoes it. `room` is where it waits; none means wherever they are.

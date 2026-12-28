@@ -53,3 +53,10 @@ test('a homemade trap keeps only what it knows, and stays kind', () => {
   assert.strictEqual(make({ photo: 'data:image/jpeg;base64,AA' }).scene.photo, 'data:image/jpeg;base64,AA');
   assert.strictEqual(make({ bait: 'you idiot' }), null);
 });
+
+test('two pictures sent in the same instant stand in the same order on every phone', () => {
+  const a = { id: 'p-a', from: 'dadi', to: 'all', at: 5 }, b = { id: 'p-b', from: 'rahul', to: 'all', at: 5 }, c = { id: 'p-c', from: 'dadi', to: 'all', at: 9 };
+  const ids = list => picturesFor(list, 'nandini').map(p => p.id);
+  assert.deepEqual(ids([a, b, c]), ids([b, c, a]));
+  assert.equal(ids([a, b, c])[0], 'p-c');
+});
