@@ -10,6 +10,8 @@ import Face from './Face.jsx';
 import Icon from './Icon.jsx';
 
 const T = welcome.talk;
+// Said by Sarvam as they are needed, so they need no recording.
+const KEPT = { ask: { text: 'Lovely news. I’ve kept it. Who is telling it? Say your name or tap it.' }, send: { text: 'Thank you. Now choose who should hear it.' } };
 // Tara does the asking and the listening. Every question can also be answered with one big button.
 export default function TalkIn({ onDone, onTap, boxRef, known }) {
   const state = useStore(), family = familyNow(state), me = family.people.find(p => p.id === state.viewer);
@@ -20,7 +22,7 @@ export default function TalkIn({ onDone, onTap, boxRef, known }) {
   const run = useRef(null), mic = useRef(null), tries = useRef(0), big = useRef(true);
   const quiet = () => { run.current?.abort(); mic.current?.cancel(); mic.current = null; setHearing(false); run.current = new AbortController(); return run.current.signal; };
 
-  const text = { name: T.name.text, you: `So you are ${me.name}. Is that right?`, big: T.big.text, miss: T.miss.text };
+  const text = { kept: KEPT.ask.text, name: T.name.text, you: `So you are ${me.name}. Is that right?`, big: T.big.text, miss: T.miss.text };
   async function ask(lines, answer) {
     const signal = quiet();
     setHeard('');
@@ -35,7 +37,23 @@ export default function TalkIn({ onDone, onTap, boxRef, known }) {
     });
   }
   const again = answer => ask([T.again], answer);
-  const onName = words => { const who = whoAmI(words, get().family); if (!who) return tries.current++ < 2 ? again(onName) : null; if (who.family !== get().family) chooseFamily(who.family); watchAs(who.person); setStep('you'); };
+  // News said before a name is kept, not asked for again: the name comes next, then the news goes to Tell the family.
+  const kept = useRef('');
+  const isNews = words => words.trim().split(/\s+/).length >= 4;
+  const named = id => { watchAs(id); if (kept.current) return toFamily(); setStep('you'); };
+  const onName = words => {
+    const who = whoAmI(words, get().family);
+    if (who) { if (who.family !== get().family) chooseFamily(who.family); return named(who.person); }
+    if (isNews(words) && !kept.current) { kept.current = words.trim(); return setStep('kept'); }
+    return tries.current++ < 2 ? again(onName) : null;
+  };
+  async function toFamily() {
+    setStep('end');
+    const signal = quiet();
+    setSays(KEPT.send.text);
+    await voice.say({ role: 'tara', ...KEPT.send }, signal);
+    if (!signal.aborted) onDone({ room: 'living', then: 'say', params: { words: kept.current, how: 'Heard' } });
+  }
   const onYou = words => { const y = yesOrNo(words); y === 'yes' ? setStep('big') : y === 'no' ? setStep('name') : again(onYou); };
   const onBig = words => { const y = yesOrNo(words); y ? (setBig(y === 'yes'), setStep('miss')) : again(onBig); };
   const onMiss = words => finish(peopleIn(words, get().family === state.family ? family.people : familyNow().people, get().viewer)[0] ?? null);
@@ -52,6 +70,7 @@ export default function TalkIn({ onDone, onTap, boxRef, known }) {
   useEffect(() => {
     tries.current = 0;
     if (step === 'name') ask([T.hello, T.name], onName);
+    if (step === 'kept') ask([KEPT.ask], onName);
     if (step === 'you') ask([...(known || family.id === 'own' ? [T.hello] : []), { text: text.you }], onYou);
     if (step === 'big') ask([T.big], onBig);
     if (step === 'miss') ask([T.miss], onMiss);
@@ -64,11 +83,12 @@ export default function TalkIn({ onDone, onTap, boxRef, known }) {
       <div className="board" ref={boxRef}>
         <h2 id="talkin-says" aria-live="polite">{says || text[step]}</h2>
         <p className={`ear${hearing ? ' on' : ''}`}><Icon name="mic" size={48} />{hearing ? 'I’m listening. Just speak.' : heard ? `You said: “${heard}”` : ' '}</p>
-        {step === 'name' && <div className="choices">{family.people.map(p => <button type="button" key={p.id} className="btn chip" onClick={() => { watchAs(p.id); setStep('you'); }}><Face id={p.id} size={64} />{p.name}</button>)}</div>}
+        {step === 'kept' && <p className="note">You said: “{kept.current}”</p>}
+        {(step === 'name' || step === 'kept') && <div className="choices">{family.people.map(p => <button type="button" key={p.id} className="btn chip" onClick={() => named(p.id)}><Face id={p.id} size={64} />{p.name}</button>)}</div>}
         {step === 'you' && <><Face id={me.id} size={128} /><Pair yes="Yes, that’s me" no="No" onYes={() => setStep('big')} onNo={() => setStep('name')} /></>}
         {step === 'big' && <Pair yes="Yes, make them big" no="They’re fine" onYes={() => { setBig(true); setStep('miss'); }} onNo={() => { setBig(false); setStep('miss'); }} />}
         {step === 'miss' && <div className="choices">{others.map(p => <button type="button" key={p.id} className="btn chip" onClick={() => finish(p.id)}><Face id={p.id} size={64} />{p.name}</button>)}</div>}
-        <div className="choices"><button type="button" className="btn small" onClick={() => { quiet(); onTap(); }}>I’d rather tap</button>{step === 'name' && family.id !== 'own' && FAMILIES.length > 1 && <span className="note">Or say your name.</span>}</div>
+        <div className="choices"><button type="button" className="btn small" onClick={() => { quiet(); onTap(); }}>I’d rather tap</button>{step === 'name' && family.id !== 'own' && FAMILIES.length > 1 && <span className="note">Say your name, or just start telling your news.</span>}</div>
       </div>
     </section>
   );

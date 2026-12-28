@@ -4,7 +4,9 @@ import { withoutQuestions, understand, tell } from '../src/core/telling.js';
 
 // null when it was not understood. Else { refused }, or { means, news, sensitive } with the item or `unsure`.
 export async function newsOf(ask, { sender, she, text, names = [], asked = '' }) {
-  const read = await understand(ask, sender, text, names, asked);
+  // The model now and then answers in a shape that cannot be read. It is asked once more before giving up.
+  let read = await understand(ask, sender, text, names, asked);
+  if (!read?.means?.trim()) read = await understand(ask, sender, text, names, asked);
   if (!read?.means?.trim()) return null;
   if (read.unkind) return { refused: 'abuse' };
   if (read.famous === true || !/^\W*(none|no|no one|nobody|n\/a)?\W*$/i.test(read.famous || '')) return { refused: 'public' };
