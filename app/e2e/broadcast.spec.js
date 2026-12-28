@@ -1,6 +1,8 @@
 // The first seconds, and the message that stays in the picture.
 import { test, expect } from '@playwright/test';
 import { ask } from './dock.js';
+import { episodeFor } from '../src/core/episode.js';
+import raichand from '../src/data/raichand.json' with { type: 'json' };
 import special from '../src/data/special.json' with { type: 'json' };
 
 // The first evening on a device opens the big show, with Krish's message. Lines are read from the script itself, so
@@ -218,8 +220,10 @@ test('the message stays in the picture and covers nothing, at three sizes', asyn
 test('their photograph fills the picture while Tara tells it, and nothing covers the sample label', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'it brings its own sizes');
   test.setTimeout(180_000);
-  // An evening with Poo's outfits second.
-  await page.clock.setFixedTime(day(11));
+  // The first evening whose second story has a photograph and somebody answering back.
+  const evening = n => episodeFor(['rahul'], raichand.stories, raichand.people, { yes: raichand.yes, off: [] }, +day(n)).items.map(i => i.story);
+  const n = [...Array(30).keys()].find(n => evening(n)[1]?.photo && evening(n)[1].sidekick), [lead, told] = evening(n);
+  await page.clock.setFixedTime(day(n));
   const boxes = async () => JSON.parse(await tv(page).getAttribute('data-boxes') ?? '{}');
   const apart = (a, b) => a.x + a.w <= b.x + 1 || b.x + b.w <= a.x + 1 || a.y + a.h <= b.y + 1 || b.y + b.h <= a.y + 1;
   for (const [width, height] of [[390, 844], [768, 1024], [1366, 768]]) {
@@ -230,10 +234,10 @@ test('their photograph fills the picture while Tara tells it, and nothing covers
     await page.reload();
     await fromTheDoor(page);
     await button(page, /^Next/).click();
-    await expect.poll(async () => (await boxes()).on, { message: where }).toBe('spelling');
+    await expect.poll(async () => (await boxes()).on, { message: where }).toBe(lead.id);
     await button(page, /^Next/).click();
     // Pinned up in the house for the headline, then the whole picture from its top corner to the ticker.
-    await expect.poll(async () => { const b = await boxes(), c = await tv(page).boundingBox(); return b.on === 'outfits' && b.photo?.x === 0 && b.photo.y === 0 && b.photo.w >= c.width - 1; }, { timeout: 8000, message: where }).toBe(true);
+    await expect.poll(async () => { const b = await boxes(), c = await tv(page).boundingBox(); return b.on === told.id && b.photo?.x === 0 && b.photo.y === 0 && b.photo.w >= c.width - 1; }, { timeout: 8000, message: where }).toBe(true);
     const b = await boxes(), c = await tv(page).boundingBox();
     expect(b.photo.h, where).toBeGreaterThan(c.height * .55);
     expect(b.person, `${where}: nobody is reported behind the photograph`).toBeUndefined();
