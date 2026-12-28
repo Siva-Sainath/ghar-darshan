@@ -47,6 +47,7 @@ export function shortcut(words) {
   if (/^(what'?s|what is|show me what'?s|let me see what'?s) (kept )?in(side)? (the |dadi'?s |our )?(godrej |steel )?(almirah|almari|alamari|almira|cupboard|wardrobe)\??$/.test(t)) return 'almirah';
   // Only the plain ask: "invite Dadi for lunch" is something to tell her.
   if (/^(?:please |can you |i want to )?(?:(?:invite|add) (?:my )?(?:family|mum|mom|mother|maa|dad|father|papa)|bring (?:my )?family)(?: (?:in|here|to (?:the|our|this) home))?$/.test(t)) return 'invite';
+  if (/\b(add|put) (someone|somebody|a person|a new person|(a )?new (family )?member|more (people|family)|my (\w+ ){0,2}(mother|father|mom|dad|mum|mummy|papa|brother|sister|cousin|aunt|aunty|uncle|son|daughter|wife|husband|grandma|grandpa|grandmother|grandfather|nani|nana|dadi|dada|bua|chacha|chachi|mama|mami))\b( to (the|our|my) (family|home))?|\badd (\w+ ){1,3}to (the|our|my) (family|home)\b/.test(t) && !/\bremind|\bcalendar|\bcart\b/.test(t)) return 'addperson';
   if (changeIn(t)) return 'change';
   const place = placeIn(t);
   if (place) return place.room ? 'walk' : place.screen;
@@ -122,6 +123,7 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
     }
     case 'news': return { say: 'Putting on the TV.', open: 'tv', params: named ? { about: named } : {} };
     case 'radio': return { say: 'Turning on the radio.', open: 'radio' };
+    case 'addperson': return { say: 'Here’s where you add someone. Their name, and what they are to you.', open: 'easy', params: { add: true } };
     case 'slideshow': return { say: 'Here is the album. Sit back.', open: 'slideshow' };
     case 'guess': return { say: 'Listen carefully. Who said it?', open: 'guess' };
     case 'sunday': return { say: 'The family show is every Sunday at seven in the evening.', open: 'sunday' };

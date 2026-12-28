@@ -23,3 +23,12 @@ test('asking what pranks there are gets them all, said out loud', () => {
   const out = decide({ words: 'what pranks can you do', members: f.people, viewer: f.you, memories: [] });
   assert.strictEqual(out.open, 'prank');
 });
+
+test('asking to add someone to the family opens the place to do it', () => {
+  for (const words of ['add someone to the family', 'add my cousin', 'add Riya to our family', 'add a new family member']) assert.strictEqual(shortcut(words), 'addperson', words);
+  assert.notStrictEqual(shortcut('add a reminder'), 'addperson');
+  const f = familyOf('raichand');
+  const out = decide({ words: 'add my sister', members: f.people, viewer: f.you, memories: [] });
+  assert.strictEqual(out.open, 'easy');
+  assert.deepStrictEqual(out.params, { add: true });
+});

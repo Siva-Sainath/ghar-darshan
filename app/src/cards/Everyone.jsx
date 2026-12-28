@@ -18,6 +18,7 @@ export default function Everyone({ state, app }) {
     <div className="people">
       {rows.filter(x => rank(x) < 2).map(person)}
       {family.id === 'raichand' && <button type="button" className="btn primary" onClick={() => app.open('poo')}>Someone is ringing</button>}
+      <button type="button" className="btn" onClick={() => app.open('easy', { add: true })}>Add someone to the family</button>
       {rows.filter(x => rank(x) === 2).map(person)}
     </div>
   );

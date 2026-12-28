@@ -22,11 +22,13 @@ const Toggle = ({ on, onClick, children }) => <button type="button" className="b
 // The rest, shut until wanted. They share a name, so opening one shuts the last.
 const Section = ({ title, children }) => <details className="section" name="settings"><summary>{title}</summary><div>{children}</div></details>;
 
-export default function Settings({ state, app }) {
+export default function Settings({ state, app, card = {} }) {
   const family = familyNow(state);
   const needs = needsOf(state);
   const hard = needs.hard ?? [];
-  const [own, setOwn] = useState(false);
+  // Asked to add someone: their own home opens on the next person's form; a sample family offers a home of their own.
+  const canAdd = state.family === 'own' && familyNow(state).people.length < MOST_PEOPLE;
+  const [own, setOwn] = useState(card.add ? (canAdd ? 'more' : state.family === 'own' ? false : true) : false);
   const [sure, setSure] = useState(false);
   const { home } = useHome();
   const [added, setAdded] = useState('');
