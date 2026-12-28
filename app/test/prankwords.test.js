@@ -11,6 +11,10 @@ test('a prank described in your own words finds the one it sounds like', () => {
   assert.strictEqual(prankFor('his phone keeps ringing and ringing'), 'calls');
   assert.strictEqual(prankFor('fill the floor with lots of slippers'), 'slippers');
   assert.strictEqual(prankFor('a gift inside a gift inside a gift'), 'boxes');
+  assert.strictEqual(prankFor('a train arrives in the kitchen'), 'station');
+  // A room or a way of moving in common is not enough: these become their own prank.
+  assert.strictEqual(prankFor('a dog runs around the courtyard'), null);
+  assert.strictEqual(prankFor('an elephant walks across the living room floor'), null);
   assert.strictEqual(prankFor('xyzzy'), null);
 });
 

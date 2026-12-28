@@ -34,7 +34,7 @@ export function tasksIn(words, members = [], viewer) {
 const PRANK_WORDS = {
   own: /\b(make|build) (my|your|our) own\b/, jump: /\b(jump ?scare|look (very )?closely)\b/, bounce: /\bbounc\w*\b/, spider: /\b(spider|makdi)\b/,
   lizard: /\b(lizard|chipkali)\b/, names: /\b(name ?tags?|swap (the )?names?)\b/, upside: /\b(upside|turn the room|room over)\b/, boxes: /\b(box(es)? in|gift box|box prank)\b/,
-  station: /\b(railway|station|announcement|loudspeaker)\b/, calls: /\bmissed calls?\b/, breaking: /\bbreaking news\b/, motis: /\b(too many|nine|lots of|hundred) (motis?|brunos?|dogs?)\b/,
+  station: /\b(railway|trains?|station|announcement|loudspeaker)\b/, calls: /\bmissed calls?\b/, breaking: /\bbreaking news\b/, motis: /\b(too many|nine|lots of|hundred) (motis?|brunos?|dogs?)\b/,
   powercut: /\b(power ?cut|light (gayi|goes|out|off)|lights? (out|off))\b/, monkey: /\b(monkey|bandar)\b/,
   slippers: /\b(slipper flood|flood (of|with) (chappals|slippers)|(lots|hundreds|every|all) (of )?(the )?(chappals|slippers))\b/, chappal: /\b(chappal|slipper|sandal)\b/, rishta: /\b(rishta|proposal|aunty)\b/,
   holi: /\b(holi|colou?rs?|gulal|rang)\b/, cow: /\b(cow|gaay|gai)\b/, jump2: /\b(ghost|bhoot|scare)\b/,
@@ -44,7 +44,9 @@ export const prankIn = words => { const k = Object.keys(PRANK_WORDS).find(id => 
 // A prank described in someone's own words, matched to the one it sounds most like by what each one does.
 // Nothing close enough means they want to make their own. Pure, and it spends nothing.
 const SMALL = new Set(['the', 'a', 'an', 'and', 'on', 'in', 'of', 'to', 'it', 'is', 'for', 'with', 'their', 'them', 'his', 'her', 'make', 'play', 'prank', 'trick', 'want', 'one', 'that', 'can', 'you', 'some', 'something', 'only', 'very', 'then', 'all', 'everyone']);
-const wordsOf = text => String(text).toLowerCase().match(/[a-z]+/g)?.filter(w => w.length > 2 && !SMALL.has(w)).map(w => w.replace(/(es|s)$/, '')) ?? [];
+// Where it happens and how it moves fit any prank: "a train arrives in the kitchen" is no lizard for the kitchen's sake.
+const ANYWHERE = new Set(['room', 'living', 'kitchen', 'courtyard', 'bedroom', 'home', 'house', 'floor', 'wall', 'glass', 'run', 'come', 'walk', 'crawl', 'stand', 'middle', 'around', 'through', 'across', 'over', 'from', 'into', 'off', 'last', 'every', 'big', 'touch', 'get']);
+const wordsOf = text => String(text).toLowerCase().match(/[a-z]+/g)?.filter(w => w.length > 2 && !SMALL.has(w) && !ANYWHERE.has(w)).map(w => w.replace(/(es|s)$/, '')).filter(w => !ANYWHERE.has(w)) ?? [];
 export function prankFor(words) {
   const named = prankIn(words);
   if (named) return named;

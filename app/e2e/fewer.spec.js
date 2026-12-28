@@ -96,3 +96,27 @@ test('memories, recipes, chai and the radio are each in their room and a word aw
   await say(page, 'memories');
   await expect(page.locator('.feedback')).toContainText('Memories. Tap a year');
 });
+
+test('walking to another room while it records closes the mic and sends nothing; sent words are waited for, not recorded', async ({ page }) => {
+  let heard = 0, answer;
+  const slow = new Promise(done => { answer = done; });
+  await page.route('**/api/route', route => route.fulfill({ status: 503, body: '{}' }));
+  await page.route('**/api/hear', async route => { heard += 1; await slow; await route.fulfill({ contentType: 'application/json', body: JSON.stringify({ text: 'go to the kitchen', by: 'Dictate' }) }); });
+  await comeHome(page);
+  await button(page, /^Tap to talk$/).click();
+  await expect(button(page, /Tap to send$/)).toBeVisible();
+  await page.waitForTimeout(600);
+  await walk(page, 'right', 'Evening chai');
+  await expect(button(page, /^Tap to talk$/)).toBeVisible({ timeout: 2000 });
+  await page.waitForTimeout(3000);
+  expect(heard, 'nothing was sent').toBe(0);
+  // And a recording that was sent stops asking to be sent while the answer is on its way.
+  await button(page, /^Tap to talk$/).click();
+  await page.waitForTimeout(1200);
+  await button(page, /Tap to send$/).click();
+  await expect(button(page, /^Tap to talk$/)).toBeVisible({ timeout: 2000 });
+  await expect(page.locator('.feedback')).toContainText('One moment');
+  answer();
+  await expect(page.locator('.feedback')).toContainText('go to the kitchen', { timeout: 8000 });
+  expect(heard).toBe(1);
+});

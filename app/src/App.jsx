@@ -93,7 +93,7 @@ export default function App() {
   const [voiceState, setVoiceState] = useState('idle');
   const [heard, setHeard] = useState('');
   const home = useRef(null), topRef = useRef(null), dockRef = useRef(null), inputRef = useRef(null);
-  const stopListening = useRef(null), moved = useRef(false);
+  const stopListening = useRef(null), micAt = useRef('off'), moved = useRef(false);
   const [cardEl, setCardEl] = useState(null);
   const [at, setAt] = useState('living');
   // What was tapped in the room, so the view can go to it.
@@ -358,6 +358,8 @@ export default function App() {
   function mic() {
     // A second tap ends the recording and sends it.
     if (voiceState === 'listening') { stopListening.current?.(); return; }
+    // Tapped again while the last words are still being written down: these ones count instead.
+    if (micAt.current === 'sent') { stopListening.current?.cancel(); voice.release(); }
     voice.unlock();
     talk.current?.abort();
     endPrank();
@@ -367,12 +369,15 @@ export default function App() {
     director.hold();
     setHeard('');
     setVoiceState('listening');
+    micAt.current = 'on';
     stopListening.current = listen({
       onInterim: setHeard,
+      // Sent: the button stops counting and stops asking for a tap to send, while the words are written down.
+      onSent: () => { micAt.current = 'sent'; setVoiceState('thinking'); say('One moment.'); },
       // What arrives waits until the words have been acted on, so "next" means the story they were said over.
-      onWords: (words, heard) => { const done = floor.take(); voice.release(); act(words, heard).finally(done); },
+      onWords: (words, heard) => { micAt.current = 'off'; const done = floor.take(); voice.release(); act(words, heard).finally(done); },
       onFail: why => {
-        voice.release(); setVoiceState('error');
+        micAt.current = 'off'; voice.release(); setVoiceState('error');
         // Nothing more to say ends hands-free, so the mic is never left opening on an empty room.
         setHandsFree(false);
         if (handsFree && why === 'silent') return say('I’ll stop listening now. Tap “Tap to talk” when you want me.');
@@ -381,6 +386,15 @@ export default function App() {
       onLevel: () => {},
     });
   }
+
+  // Walking off to another room while it records is changing your mind: the mic closes and nothing is sent.
+  useEffect(() => {
+    if (micAt.current !== 'on') return;
+    micAt.current = 'off';
+    stopListening.current?.cancel();
+    voice.release();
+    setHeard(''); setVoiceState('idle');
+  }, [at]);
 
   function offer() {
     const waiting = get().notes.filter(n => n.to === get().viewer && !n.thanked).length;

@@ -46,7 +46,7 @@ export function speechGate() {
   };
 }
 
-export function listen({ onInterim, onWords, onFail, onLevel }) {
+export function listen({ onInterim, onWords, onFail, onLevel, onSent }) {
   let stream = null, ctx = null, rec = null, timer = 0, asking = 0, cancelled = false, stopped = false;
   const parts = [];
   const tidy = () => {
@@ -68,6 +68,7 @@ export function listen({ onInterim, onWords, onFail, onLevel }) {
     tidy();
     if (cancelled) return;
     onInterim('One moment.');
+    onSent?.();
     try {
       const said = new Blob(parts, { type: rec.mimeType || parts[0]?.type || 'audio/webm' });
       // Nothing came out of the mic at all: say so, rather than send an empty recording.
