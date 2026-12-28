@@ -5,6 +5,7 @@ export const QUIRKS = {
   'q-carrom': 'Carrom. The queen has been missing since 2009.',
   'q-peas': 'Peas to shell. Whoever walks past gets a handful to do.',
   'q-prints': 'Old photos, all over the floor. Somebody only came to look for one.',
+  'q-cat': 'Billi, the cat. She lives on the wall and comes down only for milk. She and Moti pretend not to see each other.',
   'q-doily': 'The TV wears a crochet cover. The TV did not ask for this.',
   'q-remote': 'The remote is still in its plastic cover. It’ll stay fresh for years.',
   'q-lizard': 'He was here first. He pays no rent.',
