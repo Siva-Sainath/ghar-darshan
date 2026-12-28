@@ -120,3 +120,21 @@ test('walking to another room while it records closes the mic and sends nothing;
   await expect(page.locator('.feedback')).toContainText('go to the kitchen', { timeout: 8000 });
   expect(heard).toBe(1);
 });
+
+test('an answer stays long enough to be read before a new picture is mentioned, and the prank card fits', async ({ page }) => {
+  await page.route('**/api/route', route => route.fulfill({ json: { action: 'unclear', sure: .2 } }));
+  await comeHome(page);
+  await page.waitForTimeout(3000);
+  await ask(page, 'hmm');
+  const line = page.locator('.feedback');
+  await expect(line).toContainText('Heard: “hmm”');
+  await page.waitForTimeout(5500);
+  await expect(line).toContainText('Heard: “hmm”');
+  await ask(page, 'play a prank on Poo');
+  const box = page.getByRole('dialog', { name: 'Play a prank' });
+  const ok = box.locator('.describe-prank').getByRole('button', { name: 'OK' });
+  await ok.scrollIntoViewIfNeeded();
+  const [a, b] = [await box.boundingBox(), await ok.boundingBox()];
+  expect(b.x + b.width, 'OK is inside the card').toBeLessThanOrEqual(a.x + a.width - 8);
+  expect(await box.locator('.card-body').evaluate(e => e.scrollWidth <= e.clientWidth), 'nothing runs off its side').toBe(true);
+});

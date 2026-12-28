@@ -205,5 +205,7 @@
 .looking-faces > * + * { margin-left: -10px; }
 
 /* Describe the prank you want, in your own words. */
-.describe-prank { display: grid; gap: 6px; padding: 10px 12px; border-radius: 14px; background: #fff3d6; box-shadow: inset 0 0 0 1.5px #e0b45a; }
+.describe-prank { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 10px 12px; border-radius: 14px; background: #fff3d6; box-shadow: inset 0 0 0 1.5px #e0b45a; }
 .describe-prank p { margin: 0; }
+.describe-prank .tell { flex-wrap: wrap; }
+.describe-prank .tell input { flex: 1 1 9em; }

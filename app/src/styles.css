@@ -27,7 +27,7 @@ h1, h2, h3, p { margin: 0; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 4px 22px; font: 650 var(--fs)/1.15 var(--read); color: #3b1c1c; background: #fffaf0; border: 0; border-radius: 999px; box-shadow: inset 0 0 0 1.5px rgb(74 40 24 / .28); cursor: pointer; touch-action: manipulation; transition: background-color .15s, box-shadow .15s, transform .1s; }
 .btn:hover { background: #fbefd9; }
 .btn:active { transform: scale(.98); }
-.btn.primary { color: #3a1218; background: var(--gold); box-shadow: inset 0 0 0 1.5px rgb(120 60 10 / .35); }
+.btn.primary { color: #3a1218; background: #f5b63f; box-shadow: inset 0 0 0 1.5px rgb(120 60 10 / .35); }
 .btn.primary:hover { background: #f7c35e; }
 .btn.quiet { min-height: 48px; padding: 0 12px; font-weight: 500; color: var(--teak-dark, #4a2a18); background: none; box-shadow: none; text-decoration: underline; text-underline-offset: 3px; }
 .btn.quiet:hover { background: none; color: #2a1408; }
@@ -495,7 +495,7 @@ body:has(.happened) .room-notes { visibility: hidden; }
    can't speak. */
 .bar .btn:not(.mic):not(.primary):not([aria-pressed='true']):not([aria-current='page']) { color: rgb(251 238 214 / .86); background: none; box-shadow: none; }
 .bar .btn:not(.mic):not(.primary):hover { color: #fff3dc; background: rgb(255 236 200 / .08); }
-.bar .btn.mic:not(.on) { background: var(--gold); color: #3a1218; box-shadow: 0 0 0 2px rgb(255 236 200 / .55); }
+.bar .btn.mic:not(.on) { background: #f5b63f; color: #3a1218; box-shadow: 0 0 0 2px rgb(255 236 200 / .55); }
 .way { min-height: 48px; padding: 2px 16px 2px 10px; font-size: 17px; opacity: .82; box-shadow: inset 0 0 0 1px var(--night-line); }
 .way.right { padding: 2px 10px 2px 16px; }
 .way:hover, .way:focus-visible { opacity: 1; }

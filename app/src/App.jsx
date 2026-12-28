@@ -769,8 +769,9 @@ export default function App() {
       if (storiesOf(get()).some(x => x.id === `m-${p.id}` && canAir(get(), x))) return;
       say(p.photo ? `${nameOf(p.from)} put up a new picture.` : `${nameOf(p.from)} said something to everyone.`, { label: p.photo ? 'See it' : 'Hear it', run: () => open('pictures') });
     }, 7000);
+    // Asked something in the meantime: what was answered stays up long enough to be read first.
     return () => clearTimeout(t);
-  }, [freshId]);
+  }, [freshId, talking, feedback.text]);
 
   // Somebody invited sees their own family's house behind the welcome: its people, its rooms, and nothing of this one's.
   const visit = stage === 'door' ? behind ?? invite : null;
