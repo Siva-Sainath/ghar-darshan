@@ -221,13 +221,14 @@ test('their photograph fills the picture while Tara tells it, and nothing covers
   test.setTimeout(180_000);
   const boxes = async () => JSON.parse(await tv(page).getAttribute('data-boxes') ?? '{}');
   const apart = (a, b) => a.x + a.w <= b.x + 1 || b.x + b.w <= a.x + 1 || a.y + a.h <= b.y + 1 || b.y + b.h <= a.y + 1;
-  const storyOn = async not => { let on; await expect.poll(async () => { on = (await boxes()).on; return Boolean(on) && on !== not; }, { timeout: 15_000 }).toBe(true); return on; };
+  const storyOn = async not => { let on; await expect.poll(async () => { on = (await boxes()).on; return raichand.stories.some(x => x.id === on) && on !== not; }, { timeout: 15_000 }).toBe(true); return on; };
   const open = async () => {
     await page.goto('/');
     await page.evaluate(() => { localStorage.clear(); localStorage.setItem('ghar-device-v1', JSON.stringify({ watched: true })); });
     await page.reload();
     await fromTheDoor(page);
     await button(page, /^Next/).click();
+    await expect(page.locator('.cold')).toHaveCount(0);
     const lead = await storyOn();
     await button(page, /^Next/).click();
     const second = await storyOn(lead);
@@ -241,8 +242,8 @@ test('their photograph fills the picture while Tara tells it, and nothing covers
     await page.setViewportSize({ width, height });
     expect((await open()).id, where).toBe(told.id);
     // Pinned up in the house for the headline, then the whole picture from its top corner to the ticker.
-    await expect.poll(async () => { const b = await boxes(), c = await tv(page).boundingBox(); return b.on === told.id && b.photo?.x === 0 && b.photo.y === 0 && b.photo.w >= c.width - 1; }, { timeout: 8000, message: where }).toBe(true);
-    const b = await boxes(), c = await tv(page).boundingBox();
+    let b, c;
+    await expect.poll(async () => { b = await boxes(); c = await tv(page).boundingBox(); return b.on === told.id && b.photo?.x === 0 && b.photo.y === 0 && b.photo.w >= c.width - 1; }, { timeout: 8000, message: where }).toBe(true);
     expect(b.photo.h, where).toBeGreaterThan(c.height * .55);
     expect(b.person, `${where}: nobody is reported behind the photograph`).toBeUndefined();
     expect(b.sample, `${where}: the sample label is drawn`).toBeTruthy();
