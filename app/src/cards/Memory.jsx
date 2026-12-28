@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { familyNow, membersOf, nameOf, addMemory, addNote, addDoor, removeDoor, set, get, voice } from '../state/store.js';
 import { allMemories, neighbours, withPerson, nearest, goodYear, FIRST_YEAR } from '../core/memories.js';
 import { onThisDay } from '../core/onthisday.js';
+import { talkOn, waitingFor, ownerOf } from '../core/photoask.js';
+import { isShared } from '../state/sync.js';
 import { shrink, photoSrc, shareFile, readPage } from '../ui/photo.js';
 import { postcard } from '../ui/postcard.js';
 import TalkRow from '../ui/TalkRow.jsx';
@@ -68,7 +70,8 @@ function Page({ state, app, card, all, m }) {
   const [sure, setSure] = useState(false);
   const added = state.memories.filter(x => x.itemId === m.id);
   // Someone who was there, to ask one thing.
-  const elder = m.ask && family.people.find(p => m.people.includes(p.id) && p.id !== state.viewer && m.ask.includes(p.name));
+  const owner = ownerOf(m, family.people, state.viewer), elder = owner && family.people.find(p => p.id === owner);
+  const talk = talkOn(state.notes, m.id, state.viewer), asked = waitingFor(state.notes, m.id, state.viewer);
   const told = (m.tell ?? []).join(' ');
   const today = onThisDay(all, Date.now(), state.viewer);
 
@@ -98,9 +101,17 @@ function Page({ state, app, card, all, m }) {
     setOpen(null);
   }
   function askThem({ text, clip, seconds }) {
-    addNote({ to: elder.id, text, clip, seconds, room: 'archive', private: true });
+    const to = elder.id, id = m.id;
+    addNote({ to, text, clip, seconds, room: 'archive', private: true, about: id, ask: true });
     setOpen(null);
-    setNote(`${elder.name} will find your question. Only ${elder.name} can see it.`);
+    setNote(`${elder.name} will find your question on this photo. Only ${elder.name} can see it.`);
+    // The pretend family answers back from what the page already knows, so the photo talks even in a demo.
+    if (!isShared() && m.found) setTimeout(() => { addNote({ from: to, to: get().viewer, text: m.found, room: 'archive', private: true, about: id, received: true }); voice.cue('ping'); }, 3500);
+  }
+  function answerThem(q, { text, clip, seconds }) {
+    addNote({ to: q.from, text, clip, seconds, room: 'archive', private: true, about: m.id });
+    setOpen(null);
+    setNote(`${nameOf(q.from)} will hear your answer on this photo.`);
   }
 
   return (
@@ -148,9 +159,24 @@ function Page({ state, app, card, all, m }) {
           : <button type="button" className="btn" onClick={() => setOpen('add')}><Icon name="mic" size={24} />Add what you remember</button>}
       </section>
 
+      {talk.length > 0 && (
+        <section className="photo-talk" aria-label="Talk on this photo">
+          <h3>Talk on this photo</h3>
+          {talk.map(n => (
+            <div key={n.id} className={`photo-line${n.from === state.viewer ? ' mine' : ''}`}>
+              <Face id={n.from} size={36} />
+              <div><p><b>{n.from === state.viewer ? 'You' : nameOf(n.from)}</b>{n.ask ? ' asked' : ''}</p>{n.text && <p>{n.text}</p>}{n.clip && <audio controls src={n.clip} aria-label={`${nameOf(n.from)}’s voice`} />}</div>
+            </div>
+          ))}
+          {asked.map(q => (open === `answer-${q.id}`
+            ? <Leave key={q.id} label={`Your answer for ${nameOf(q.from)}`} button={`Answer ${nameOf(q.from)}`} onLeave={said => answerThem(q, said)} />
+            : <button type="button" key={q.id} className="btn primary" onClick={() => setOpen(`answer-${q.id}`)}><Icon name="mic" size={24} />Answer {nameOf(q.from)} by voice</button>))}
+          {talk.some(n => n.from !== state.viewer) && <button type="button" className="btn small" onClick={() => app.open('person', { person: talk.findLast(n => n.from !== state.viewer).from })}><Icon name="phone" size={20} />Call {nameOf(talk.findLast(n => n.from !== state.viewer).from)}</button>}
+        </section>
+      )}
       {elder && (
         <section className="ask-slip">
-          <p>{m.ask}</p>
+          <p>{m.ask ?? `Ask ${elder.name} about this photo.`}</p>
           {open === 'ask'
             ? <Leave label={`Your question for ${elder.name}`} button={`Ask ${elder.name}`} onLeave={askThem} />
             : <button type="button" className="btn" onClick={() => setOpen('ask')}><Face id={elder.id} size={32} />Ask {elder.name}</button>}
