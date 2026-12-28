@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useShow } from './OnAir.jsx';
-import { react, voice, answersIn, nameOf, cameIn } from '../state/store.js';
-import { isShared } from '../state/sync.js';
+import { react, voice, answersIn, nameOf } from '../state/store.js';
+import { canAnswer } from '../state/sync.js';
 import Icon from './Icon.jsx';
 import { quickKinds, whoAnswered } from '../core/family.js';
 import reactions from '../data/reactions.json';
@@ -45,8 +45,7 @@ export default function Cheers({ state, mark, onMark, onAnswer }) {
               </button>
             );
           })}
-          {/* Somebody at another phone told this, so there is a person to answer. */}
-          {isShared() && story.by !== state.viewer && cameIn(state, story) && (
+          {canAnswer(state, story) && (
             <button type="button" aria-label="Answer them" onClick={() => onAnswer(story)}><Icon name="mic" size={30} /><span>Answer</span></button>
           )}
           {kinds.length > 3 && <button type="button" className="more-toggle" aria-expanded={more} onClick={() => setMore(m => !m)}><span>{more ? 'Less' : 'More'}</span></button>}

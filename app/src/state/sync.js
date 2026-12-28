@@ -1,7 +1,8 @@
 // Two phones, one home. Off until someone opens a home; then every new thing is sent once, and what the others
 // send is asked for while the page is in view. What may be read is decided on the server, never here.
 import { useSyncExternalStore } from 'react';
-import { get, subscribe, familyNow, arrive, chooseFamily, watchAs, set, director, storiesOf, membersOf, consentOf, borrowSeat, returnSeat, keepAnswers, dropAnswer, offerExtra, growFamily, readAgain } from './store.js';
+import { get, subscribe, familyNow, arrive, chooseFamily, watchAs, set, director, storiesOf, membersOf, consentOf, borrowSeat, returnSeat, keepAnswers, dropAnswer, offerExtra, growFamily, readAgain, cameIn } from './store.js';
+import { sampleAnswer } from '../core/talkback.js';
 import { floor } from '../voice/floor.js';
 import { inviteLink, inviteFrom } from '../core/invite.js';
 import { concerned, mayAir } from '../core/bulletin.js';
@@ -50,6 +51,12 @@ export function useHome() {
   return { home: homeNow(), waiting: held(), notice, ready, mine, around, arrivals, waves, today: today?.family === familyNow().key ? today : null };
 }
 export function tellSender(text, gone) { notice = { text, gone, at: Date.now() }; changed(); }
+// Whether somebody will answer back about this story: whoever told it on another phone, or, with one phone, the
+// pretend family, whose answers are labelled as samples.
+export function canAnswer(s, story) {
+  if (!story || !story.by || [s.viewer, 'desk'].includes(story.by)) return false;
+  return isShared() ? cameIn(s, story) : !s.seat && familyNow(s).key === 'raichand' && Boolean(sampleAnswer(story.by));
+}
 export const dismiss = () => { notice = null; changed(); };
 
 // True while the server cannot be reached at all.

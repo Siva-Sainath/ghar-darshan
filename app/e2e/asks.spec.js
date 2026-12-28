@@ -234,3 +234,18 @@ test('a new family starts with two, says the rest can come later, and they can',
   expect(people).toEqual(['own-me Asha', 'p1 Meera', 'p2 Suresh']);
   await expect(page.getByRole('combobox', { name: 'Who I am' }).getByRole('option', { name: 'Suresh', exact: true })).toHaveCount(1);
 });
+
+test('with one phone, the pretend family’s news can be answered, and the answer back is called a sample and leads to a call', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('ghar-device-v1', JSON.stringify({ watched: true })));
+  await comeHome(page);
+  await type(page, 'what is the news');
+  await button(page, 'Answer them').click({ timeout: 45_000 });
+  const sheet = page.getByRole('dialog', { name: /^Answer / });
+  await sheet.getByRole('textbox', { name: 'Your answer' }).fill('Did you check the dog?');
+  await sheet.getByRole('button', { name: 'Send' }).click();
+  await expect(sheet.locator('.answers .mine')).toContainText('Did you check the dog?');
+  await expect(sheet.getByText('A sample answer from the pretend family')).toBeVisible({ timeout: 8000 });
+  if (process.env.FRAMES) await page.screenshot({ path: `${process.env.FRAMES}/answer-${page.viewportSize().width}.png` });
+  await sheet.getByRole('button', { name: /^Call / }).click();
+  await expect(page.locator('.card').getByRole('button', { name: /^Call / }).first()).toBeVisible();
+});

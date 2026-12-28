@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Picture, Caption, useShow } from './OnAir.jsx';
-import { director, voice, get, set, borrowSeat, returnSeat, storiesOf, membersOf, consentOf, familyNow, nameOf, watchAgain, watchBigShow, askedTongue, cameIn } from '../state/store.js';
+import { director, voice, get, set, borrowSeat, returnSeat, storiesOf, membersOf, consentOf, familyNow, nameOf, watchAgain, watchBigShow, askedTongue } from '../state/store.js';
 import { endingFor, PEEK } from '../core/ending.js';
 import { readDraft } from '../state/saying.js';
 import YourTurn from './YourTurn.jsx';
@@ -14,7 +14,7 @@ import { htmlLang, showTongue } from '../core/showtongues.js';
 import { TONGUES } from '../core/tongues.js';
 import ColdOpen from './ColdOpen.jsx';
 import { TUNE_MS } from '../core/coldopen.js';
-import { useHome, askReady, isShared } from '../state/sync.js';
+import { useHome, askReady, canAnswer } from '../state/sync.js';
 import Card from './Card.jsx';
 import Answer from '../cards/Answer.jsx';
 import '../tv.css';
@@ -75,7 +75,7 @@ export default function TvFull({ state, app, handed, cold, under, mark, onMark, 
     return () => voice.release();
   }, [answering]);
   const answer = story => setAnswering({ story: story.id, to: story.by });
-  const answerAired = aired && isShared() && aired.by !== state.viewer && cameIn(state, aired)
+  const answerAired = canAnswer(state, aired)
     ? <button type="button" className="btn small" onClick={() => answer(aired)}>Answer {nameOf(aired.by)}</button> : null;
   const words = useRef(null), [foot, setFoot] = useState(0);
   useLayoutEffect(() => {
@@ -129,7 +129,7 @@ export default function TvFull({ state, app, handed, cold, under, mark, onMark, 
       {/* What Next leads to, for someone who cannot see the dots. */}
       <p className="sr-only" id="up-next" aria-live="polite">{!over && show.outline ? `Next: ${onward}` : ''}</p>
       {show.turn && <YourTurn state={state} app={app} handed={handed} />}
-      {answering && <div className="home-sheet"><Card title={`Answer ${nameOf(answering.to)}`} onHome={() => setAnswering(null)}><Answer state={state} card={answering} /></Card></div>}
+      {answering && <div className="home-sheet"><Card title={`Answer ${nameOf(answering.to)}`} onHome={() => setAnswering(null)}><Answer state={state} card={answering} app={app} /></Card></div>}
       <div className="tvwords" ref={words}>
         {!over && <Dots show={show} />}
         {ending ? (
