@@ -451,8 +451,8 @@
     ]
    },
    "audio": {
-    "anchor": null,
-    "sidekick": null
+    "anchor": "sunday-1-fd0b46",
+    "sidekick": "sunday-2-42f8c3"
    },
    "gag": "COMING HOME",
    "photo": "sunday.jpg",
@@ -482,7 +482,7 @@
     "corner": "No fuss"
    },
    "audio": {
-    "anchor": null,
+    "anchor": "menu-1-b97a62",
     "sidekick": null
    },
    "gag": "ONLY THREE DISHES",
@@ -528,8 +528,8 @@
     ]
    },
    "audio": {
-    "anchor": null,
-    "sidekick": null
+    "anchor": "train-1-ffb82a",
+    "sidekick": "train-2-159da8"
    },
    "gag": "SAMOSA FIRST",
    "photo": "station.jpg",
@@ -558,7 +558,7 @@
     "corner": "Rajma on"
    },
    "audio": {
-    "anchor": null,
+    "anchor": "landed-1-34f199",
     "sidekick": null
    },
    "gag": "HOME AT LAST",
@@ -588,8 +588,8 @@
     "sub": "Rain and chai"
    },
    "audio": {
-    "anchor": null,
-    "sidekick": null
+    "anchor": "londonchai-1-6a1be3",
+    "sidekick": "londonchai-2-e624cd"
    },
    "gag": "NOT THE SAME",
    "photo": "london-rain.jpg",
@@ -618,8 +618,8 @@
     "tag": "One word"
    },
    "audio": {
-    "anchor": null,
-    "sidekick": null
+    "anchor": "spelling-1-95fb71",
+    "sidekick": "spelling-2-96745d"
    },
    "gag": "SECOND PLACE",
    "photo": "spelling-letters.jpg",
@@ -648,7 +648,7 @@
     "corner": "Three times"
    },
    "audio": {
-    "anchor": null,
+    "anchor": "krish-called-1-f6accf",
     "sidekick": null
    },
    "gag": "BEST CALL",
@@ -676,7 +676,7 @@
     "corner": "Again Thursday"
    },
    "audio": {
-    "anchor": null,
+    "anchor": "driving-1-1-2942e7",
     "sidekick": null
    },
    "gag": "LESSON ONE",
@@ -705,8 +705,8 @@
     "tag": "Hit nothing"
    },
    "audio": {
-    "anchor": null,
-    "sidekick": null
+    "anchor": "driving-1-2db31b",
+    "sidekick": "driving-2-387c0b"
    },
    "gag": "FLOWERPOTS SAFE",
    "photo": "driving-hands.jpg",
@@ -734,7 +734,7 @@
     "corner": "Very nicely"
    },
    "audio": {
-    "anchor": null,
+    "anchor": "temple-drive-1-9f3d10",
     "sidekick": null
    },
    "gag": "FIRST PASSENGER",
@@ -762,8 +762,8 @@
     "sub": "Laddoos: 11, then 9"
    },
    "audio": {
-    "anchor": null,
-    "sidekick": null
+    "anchor": "laddoo-1-1-fe8cd2",
+    "sidekick": "laddoo-1-2-febc7a"
    },
    "gag": "CASE OPEN",
    "photo": "laddoo-box.jpg",
@@ -797,7 +797,7 @@
     "sub": "One clue"
    },
    "audio": {
-    "anchor": null,
+    "anchor": "laddoo-2-1-4b66a0",
     "sidekick": null
    },
    "gag": "A CLUE!",
@@ -832,8 +832,8 @@
     "sub": "Solved"
    },
    "audio": {
-    "anchor": null,
-    "sidekick": null
+    "anchor": "laddoo-3-1-be6fdd",
+    "sidekick": "laddoo-3-2-677cfc"
    },
    "gag": "CASE CLOSED",
    "photo": "laddoo-last.jpg",
@@ -867,7 +867,7 @@
     "corner": "Pot finished"
    },
    "audio": {
-    "anchor": null,
+    "anchor": "poo-dal-1-d96118",
     "sidekick": null
    },
    "gag": "TOO WATERY",
@@ -896,8 +896,8 @@
     "corner": "From Rohan"
    },
    "audio": {
-    "anchor": null,
-    "sidekick": null
+    "anchor": "tiffin-1-b5cb96",
+    "sidekick": "tiffin-2-083814"
    },
    "gag": "HOME FOOD",
    "photo": "kheer.jpg",
@@ -926,7 +926,7 @@
     "corner": "Nobody hungry"
    },
    "audio": {
-    "anchor": null,
+    "anchor": "poo-dinner-1-a3527f",
     "sidekick": null
    },
    "gag": "DINNER FOR SIX",
@@ -956,7 +956,7 @@
     "corner": "10K next"
    },
    "audio": {
-    "anchor": null,
+    "anchor": "run-5k-1-261b90",
     "sidekick": null
    },
    "gag": "5K, NO STOPS",
@@ -986,8 +986,8 @@
     "tag": "First time ever"
    },
    "audio": {
-    "anchor": null,
-    "sidekick": null
+    "anchor": "marathon-1-3fbc08",
+    "sidekick": "marathon-2-18c58e"
    },
    "gag": "10K: DONE!",
    "photo": "marathon.jpg",
@@ -1014,7 +1014,7 @@
     "sub": "One letter a day"
    },
    "audio": {
-    "anchor": null,
+    "anchor": "letters-1-658cb9",
     "sidekick": null
    },
    "gag": "ONE A DAY",
@@ -1043,7 +1043,7 @@
     "corner": "All of them"
    },
    "audio": {
-    "anchor": null,
+    "anchor": "letter-krish-1-f5ee5a",
     "sidekick": null
    },
    "gag": "ONE MORE, PLEASE",
@@ -1071,7 +1071,7 @@
     "sub": "To the temple and back"
    },
    "audio": {
-    "anchor": null,
+    "anchor": "walk-1-6f94cf",
     "sidekick": null
    },
    "gag": "STICK ON LEAVE",
@@ -1100,8 +1100,8 @@
     "tag": "4 seconds"
    },
    "audio": {
-    "anchor": null,
-    "sidekick": null
+    "anchor": "voicenote-1-be68c1",
+    "sidekick": "voicenote-2-3bcd5b"
    },
    "gag": "IT WAS ON!",
    "photo": "voice-mic.jpg",
@@ -1128,8 +1128,8 @@
     "sub": "Every page"
    },
    "audio": {
-    "anchor": null,
-    "sidekick": null
+    "anchor": "newspaper-1-b8c1e6",
+    "sidekick": "newspaper-2-983095"
    },
    "gag": "ASK ANYTHING",
    "photo": "newspaper.jpg",
@@ -1155,7 +1155,7 @@
     "sub": "One old key"
    },
    "audio": {
-    "anchor": null,
+    "anchor": "scooter-1-a5a3c9",
     "sidekick": null
    },
    "gag": "STILL SHINING",
@@ -1185,7 +1185,7 @@
     "corner": "Wash hands"
    },
    "audio": {
-    "anchor": null,
+    "anchor": "kheer-1-b77258",
     "sidekick": null
    },
    "gag": "HANDS FIRST!",
@@ -1213,8 +1213,8 @@
     "sub": "One kite"
    },
    "audio": {
-    "anchor": null,
-    "sidekick": null
+    "anchor": "kite-1-a12b03",
+    "sidekick": "kite-2-1e47e0"
    },
    "gag": "NEW ADDRESS",
    "photo": "kite-stuck.jpg",
@@ -1240,7 +1240,7 @@
     "sub": "Four Rockets"
    },
    "audio": {
-    "anchor": null,
+    "anchor": "puppies-1-69c595",
     "sidekick": null
    },
    "gag": "ROCKET x 4",
@@ -1267,8 +1267,8 @@
     "sub": "Five minutes"
    },
    "audio": {
-    "anchor": null,
-    "sidekick": null
+    "anchor": "wall-1-a75134",
+    "sidekick": "wall-2-4a6a3b"
    },
    "gag": "NO BARKING",
    "photo": "oreo.jpg",
@@ -1295,7 +1295,7 @@
     "sub": "One fan"
    },
    "audio": {
-    "anchor": null,
+    "anchor": "fan-1-db6630",
     "sidekick": null
    },
    "gag": "FIXED. SORT OF.",
@@ -1323,8 +1323,8 @@
     "sub": "One for everyone"
    },
    "audio": {
-    "anchor": null,
-    "sidekick": null
+    "anchor": "resolutions-1-a85d1b",
+    "sidekick": "resolutions-2-8dcaff"
    },
    "gag": "YOURS IS READY",
    "photo": "resolutions.jpg",
@@ -1355,7 +1355,7 @@
     ]
    },
    "audio": {
-    "anchor": null,
+    "anchor": "transfer-1-081b9b",
     "sidekick": null
    },
    "gag": "BACK FOR GOOD",
