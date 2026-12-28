@@ -8,6 +8,8 @@ const THINGS = {
   pets: ['heart', 'Spend time with Moti', 'moti'],
   bedroom: ['heart', 'Notes left for you', 'notes'],
 };
+// A second, lighter thing in the room where the family sits together.
+const PLAY = { chai: ['voice', 'Guess who said it', 'guess'] };
 
 export default function RoomThing({ room, state, open }) {
   const thing = THINGS[room];
@@ -16,6 +18,7 @@ export default function RoomThing({ room, state, open }) {
   return (
     <div className="room-thing">
       <button type="button" className="btn primary" onClick={() => open(card)}><Icon name={icon} size={20} />{words}{unread > 0 && ` (${unread})`}</button>
+      {PLAY[room] && <button type="button" className="btn" onClick={() => open(PLAY[room][2])}><Icon name={PLAY[room][0]} size={20} />{PLAY[room][1]}</button>}
     </div>
   );
 }

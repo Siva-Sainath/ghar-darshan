@@ -163,3 +163,15 @@
 /* The nudge for small news someone was about to keep to themselves. */
 .slip.nudge { display: grid; gap: 8px; justify-items: start; }
 .slip.nudge p { margin: 0; }
+
+/* Guess who said it: big faces, a gold ring for the right one, a soft shake for a miss. */
+.guess { display: grid; gap: 14px; justify-items: center; text-align: center; }
+.guess .big-q { margin: 0; font-size: calc(var(--fs) * 1.35); font-weight: 700; color: #7d1f2b; }
+.guess-faces { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; width: 100%; }
+.guess-face { display: grid; justify-items: center; gap: 6px; padding: 12px 8px; border: 0; border-radius: 18px; font: inherit; font-weight: 600; color: #3b2418; background: #fffaf0; box-shadow: 0 3px 8px rgb(40 20 30 / .2); cursor: pointer; }
+.guess-face.right { box-shadow: inset 0 0 0 4px var(--gold), 0 0 24px rgb(240 190 80 / .8); animation: guess-pop .5s ease; }
+.guess-face.wrong { opacity: .45; animation: guess-shake .35s ease; }
+.guess .heard { font-style: italic; color: #5a3a28; }
+@keyframes guess-pop { 50% { transform: scale(1.08); } }
+@keyframes guess-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .guess-face.right, .guess-face.wrong { animation: none; } }
