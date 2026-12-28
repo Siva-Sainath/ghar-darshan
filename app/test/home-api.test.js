@@ -128,7 +128,7 @@ test('a reaction goes only to the one who told the story, and answering hidden n
 test('a sample line keeps who it is about, and an answer to something private stays private', async () => {
   const { add, since } = await raichands();
   await add('nandini', { id: 'k', kind: 'story', body: { id: 'kheer', headline: 'Kheer', anchor: 'Ready since morning', photo: 'kheer.jpg' } });
-  assert.deepEqual((await since('rahul')).things, []);
+  assert.deepEqual((await since('krish')).things, []);
   await add('dadi', { ...story('My knee is better'), to: 'yash' });
   await add('yash', { id: 'r2', kind: 'reply', body: { storyId: `m-s${count}`, text: 'So glad' } });
   assert.deepEqual((await since('dadi', 1)).things.map(t => t.id), [`s${count}`, 'r2']);

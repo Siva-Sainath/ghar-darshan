@@ -418,363 +418,75 @@
  ],
  "stories": [
   {
-   "id": "dal",
-   "by": "rahul",
-   "people": [
-    "rahul",
-    "nandini"
-   ],
-   "topics": [
-    "food",
-    "funny"
-   ],
-   "show": "matchbox",
-   "source": "made Maa’s dal today. burnt the tadka. ate it anyway",
-   "headline": "Rahul burnt the tadka, and ate it anyway",
-   "anchor": "Rahul made Maa’s dal today. He burnt the tadka. And then he ate it anyway.",
-   "sidekick": "Burnt, but he still finished it. That’s home food for you.",
-   "ask": "Ask him if he wants help next time.",
-   "live": true,
-   "scene": {
-    "title": "Maa’s dal",
-    "sub": "Slightly burnt"
-   },
-   "audio": {
-    "anchor": "dal-1-c79b10",
-    "sidekick": null
-   },
-   "gag": "BURNT. PROUD.",
-   "photo": "dal.jpg",
-   "sample": true
-  },
-  {
-   "id": "voicenote",
-   "by": "yash",
-   "people": [
-    "yash"
-   ],
-   "topics": [
-    "funny"
-   ],
-   "show": "hello",
-   "source": "Hello? Is it on?",
-   "headline": "Yash sent a voice note",
-   "anchor": "Yash sent the family a voice note. It’s four seconds long. All he says is, “Hello? Is it on?”",
-   "sidekick": "Yes, we can hear you, loud and clear.",
-   "ask": "Ask him to send another one.",
-   "voice": 4,
-   "scene": {
-    "title": "It was on!",
-    "sub": "Voice note",
-    "tag": "4 seconds"
-   },
-   "audio": {
-    "anchor": "voicenote-1-768e0a",
-    "sidekick": null
-   },
-   "gag": "IT WAS ON!",
-   "photo": "voice-mic.jpg",
-   "sample": true
-  },
-  {
-   "id": "outfits",
-   "by": "poo",
-   "people": [
-    "poo"
-   ],
-   "topics": [
-    "funny",
-    "food"
-   ],
-   "show": "style",
-   "hook": true,
-   "source": "changed 6 times for one lunch. at HOME. dal chawal.",
-   "headline": "Six outfits for one lunch",
-   "anchor": "Poo changed her outfit six times, just for lunch. And lunch was dal chawal, at home!",
-   "sidekick": "Six outfits, for dal chawal at home. That’s our Poo.",
-   "ask": "Ask her which outfit won.",
-   "scene": {
-    "a": "Poo",
-    "b": "Lunch",
-    "score": "6 – 1",
-    "rows": [
-     [
-      "Changes",
-      "6"
-     ],
-     [
-      "Lunch",
-      "1"
-     ],
-     [
-      "Menu",
-      "Dal chawal"
-     ]
-    ],
-    "tag": "Venue: home"
-   },
-   "audio": {
-    "anchor": "outfits-1-c32a3f",
-    "sidekick": null
-   },
-   "gag": "6 OUTFITS, 1 LUNCH",
-   "photo": "outfits.jpg",
-   "sample": true
-  },
-  {
-   "id": "homework",
-   "by": "anjali",
-   "people": [
-    "anjali",
-    "krish"
-   ],
-   "topics": [
-    "school",
-    "funny"
-   ],
-   "show": "missing",
-   "source": "Krish told his teacher the dog ate his homework. WHICH DOG",
-   "headline": "The dog ate Krish’s homework. Which dog?",
-   "anchor": "Krish told his teacher that the dog ate his homework. Anjali just wants to know one thing. Which dog?",
-   "sidekick": "Moti says it wasn’t him.",
-   "ask": "Ask him the dog’s name.",
-   "scene": {
-    "title": "Wanted",
-    "sub": "One dog",
-    "rows": [
-     "Charge: eating homework",
-     "Witness: Krish",
-     "Question: which dog?"
-    ]
-   },
-   "audio": {
-    "anchor": "homework-1-124856",
-    "sidekick": null
-   },
-   "gag": "WHICH DOG?!",
-   "photo": "homework.jpg",
-   "sample": true
-  },
-  {
-   "id": "letters",
-   "by": "dadi",
-   "people": [
-    "dadi"
-   ],
-   "topics": [
-    "memories"
-   ],
-   "show": "tender",
-   "source": "Dada ki purani chitthiyan mil gayi. Ek padhi. Baaki kal.",
-   "headline": "Dadi found Dada’s old letters",
-   "anchor": "Dadi found Dada’s old letters. She has read just one. She’s keeping the rest for tomorrow.",
-   "sidekick": "If you’re free, give her a call. Maybe she’ll read one to you.",
-   "ask": "Ask her to read you one.",
-   "voice": 9,
-   "scene": {
-    "title": "With love",
-    "sub": "One today. The rest tomorrow."
-   },
-   "audio": {
-    "anchor": "letters-1-749000",
-    "sidekick": "letters-2-372696"
-   },
-   "gag": "TO BE CONTINUED",
-   "photo": "letters.jpg",
-   "sample": true
-  },
-  {
-   "id": "marathon",
-   "by": "anjali",
-   "people": [
-    "anjali"
-   ],
-   "topics": [
-    "wins"
-   ],
-   "show": "topper",
-   "source": "DID IT. 10K. First time ever 🏅",
-   "headline": "Anjali ran her first 10K",
-   "anchor": "Anjali just ran ten kilometres, for the first time ever! She did it!",
-   "sidekick": "Ten K. That’s really big. Somebody call her and say well done.",
-   "ask": "Ask her how her legs feel.",
-   "scene": {
-    "title": "Congratulations!",
-    "sub": "First 10K",
-    "tag": "First time ever"
-   },
-   "audio": {
-    "anchor": "marathon-1-a733c5",
-    "sidekick": null
-   },
-   "gag": "10K: DONE!",
-   "photo": "marathon.jpg",
-   "sample": true
-  },
-  {
    "id": "sunday",
    "by": "rohan",
    "people": [
-    "rohan"
+    "rohan",
+    "nandini"
    ],
    "topics": [
     "arrivals"
    ],
    "show": "board",
-   "source": "Booked it. Home on Sunday. No fuss please.",
-   "headline": "Rohan is coming home on Sunday",
-   "anchor": "Rohan is coming home this Sunday! His ticket is booked. And he says, please, no fuss.",
-   "sidekick": "Attention please. Rohan arrives on Sunday. He says no fuss. We’ll see about that.",
-   "ask": "Ask him what he wants to eat first.",
+   "source": "booked it!! landing delhi 29th morning, in time for new year. pls don't make 10 dishes maa",
+   "headline": "Rohan is coming home on the 29th",
+   "anchor": "Rohan has booked his ticket. He lands in Delhi on the morning of the 29th, in time for New Year. He has one request: please, not ten dishes.",
+   "sidekick": "Nandini has already started a list.",
+   "ask": "Call and ask what he’s missed most.",
    "scene": {
-    "title": "Arrivals",
+    "title": "Arriving",
     "rows": [
      [
       "Passenger",
       "Rohan"
      ],
      [
-      "Day",
-      "Sunday"
+      "Lands",
+      "29th, morning"
      ],
      [
-      "Status",
-      "Booked"
-     ],
-     [
-      "Fuss",
-      "No, please"
+      "Dishes",
+      "Not ten"
      ]
     ]
    },
    "audio": {
-    "anchor": "sunday-1-a3ce0d",
+    "anchor": null,
     "sidekick": null
    },
-   "gag": "NO FUSS. SURE.",
+   "gag": "COMING HOME",
    "photo": "sunday.jpg",
-   "sample": true
+   "sample": true,
+   "hook": true
   },
   {
-   "id": "poo-calls",
-   "by": "nandini",
-   "people": [
-    "poo"
-   ],
-   "topics": [
-    "funny"
-   ],
-   "show": "house",
-   "source": "Poo is on the terrace on the phone every evening this week. She says it is work. On a Sunday!",
-   "headline": "Poo’s evening phone calls",
-   "anchor": "Poo has been on the terrace, on the phone, every evening this week. She says it’s work. Even on Sunday.",
-   "sidekick": "Work calls, on a Sunday, with that big smile. Hmm.",
-   "ask": "Call Poo and ask who keeps calling.",
-   "live": true,
-   "scene": {
-    "title": "Terrace Calls",
-    "sub": "Every evening",
-    "corner": "Work?"
-   },
-   "audio": {
-    "anchor": null,
-    "sidekick": null
-   },
-   "gag": "WORK, SHE SAYS",
-   "photo": "on-the-phone.jpg",
-   "sample": true
-  },
-  {
-   "id": "poo-bangles",
-   "by": "dadi",
-   "people": [
-    "poo",
-    "dadi"
-   ],
-   "topics": [
-    "family"
-   ],
-   "show": "matchbox",
-   "source": "Poo asked me if I still have Nani's gold bangles. I said yes. She did not say why.",
-   "headline": "Poo asks about the bangles",
-   "anchor": "Poo asked Dadi if she still has Nani’s gold bangles. Dadi said yes. Poo didn’t say why.",
-   "sidekick": "Dadi has a feeling about this. She isn’t saying anything yet.",
-   "ask": "Ask Dadi what she thinks it’s about.",
-   "live": true,
-   "scene": {
-    "title": "The Bangles",
-    "sub": "Still in the almirah",
-    "corner": "Why?"
-   },
-   "audio": {
-    "anchor": null,
-    "sidekick": null
-   },
-   "gag": "WHY THE BANGLES?",
-   "photo": "mehndi.jpg",
-   "sample": true
-  },
-  {
-   "id": "engaged",
-   "by": "poo",
-   "people": [
-    "poo"
-   ],
-   "topics": [
-    "celebrations"
-   ],
-   "show": "card",
-   "source": "He asked. I said yes!! Tara, you can tell everyone 💍",
-   "headline": "Poo is engaged!",
-   "anchor": "Poo is engaged! So that’s who was on all those terrace phone calls. And she wants all of us to know.",
-   "sidekick": "Attention please. Everyone can call Poo now. One at a time, please.",
-   "ask": "Call and congratulate her.",
-   "live": true,
-   "sensitive": true,
-   "scene": {
-    "title": "Sagai!",
-    "sub": "He asked. She said yes.",
-    "rows": [
-     "Told with her yes"
-    ]
-   },
-   "audio": {
-    "anchor": null,
-    "sidekick": null
-   },
-   "gag": "SHE SAID YES!",
-   "photo": "sweet-hands.jpg",
-   "sample": true
-  },
-  {
-   "id": "kheer",
+   "id": "menu",
    "by": "nandini",
    "people": [
     "nandini",
-    "rahul"
+    "rohan"
    ],
    "topics": [
     "food",
     "arrivals"
    ],
    "show": "matchbox",
-   "source": "Kheer is ready since morning. Rahul, wash your hands first.",
-   "headline": "Nandini’s kheer is ready",
-   "anchor": "Nandini’s kheer has been ready since morning. She has just one rule. Rahul has to wash his hands first.",
-   "sidekick": "Every house has this rule. Hands first, then kheer.",
-   "ask": "Ask her to save you a bowl.",
-   "live": true,
+   "source": "Rohan coming. Rajma, aloo parathe, gajar halwa. He said no fuss so only these three",
+   "headline": "Nandini plans Rohan’s welcome menu",
+   "anchor": "Nandini has planned Rohan’s first meal home. Rajma chawal, aloo parathe and gajar ka halwa. She says that’s not a fuss, that’s just dinner.",
+   "sidekick": null,
+   "ask": "Tell her what you’d add.",
    "scene": {
-    "title": "Kheer Alert",
-    "sub": "Ready since morning",
-    "corner": "Wash hands"
+    "title": "Welcome Menu",
+    "sub": "Only three things",
+    "corner": "No fuss"
    },
    "audio": {
-    "anchor": "kheer-1-ad71d8",
+    "anchor": null,
     "sidekick": null
    },
-   "gag": "HANDS FIRST!",
-   "photo": "kheer.jpg",
+   "gag": "ONLY THREE DISHES",
+   "photo": "dal.jpg",
    "sample": true
   },
   {
@@ -785,14 +497,14 @@
    ],
    "topics": [
     "funny",
-    "food"
+    "arrivals"
    ],
    "show": "board",
-   "source": "missed the train by 1 min. was buying a samosa. worth it",
-   "headline": "Rohan missed his train for a samosa",
-   "anchor": "Rohan missed his train by one minute, because he was buying a samosa. He says it was worth it.",
-   "sidekick": "Attention please. The train has left. Rohan is still on the platform, with a samosa.",
-   "ask": "Ask him how the samosa was.",
+   "source": "missed the train to heathrow by 1 min. was buying a samosa. got the next one dont worry",
+   "headline": "Rohan nearly missed his flight, for a samosa",
+   "anchor": "Rohan missed his train to the airport by one minute. He was buying a samosa. He caught the next one, and he’s on the plane now.",
+   "sidekick": "He says the samosa wasn’t even that good.",
+   "ask": "Send him a message for the flight.",
    "live": true,
    "scene": {
     "title": "Departures",
@@ -810,53 +522,227 @@
       "Samosa"
      ],
      [
-      "Regret",
-      "Worth it"
+      "Next train",
+      "Caught it"
      ]
     ]
    },
    "audio": {
-    "anchor": "train-1-50490d",
+    "anchor": null,
     "sidekick": null
    },
-   "gag": "SAMOSA: 1, TRAIN: 0",
+   "gag": "SAMOSA FIRST",
    "photo": "station.jpg",
    "sample": true
   },
   {
-   "id": "dhaniya",
-   "by": "anjali",
+   "id": "landed",
+   "by": "yash",
    "people": [
-    "anjali"
+    "rohan",
+    "yash",
+    "nandini"
+   ],
+   "topics": [
+    "arrivals"
+   ],
+   "show": "board",
+   "source": "Rohan landed. Picked him up. He has become thin. Nandini is saying the same.",
+   "headline": "Rohan is home",
+   "anchor": "Rohan landed this morning, and Yash picked him up from the airport. Both Yash and Nandini say he’s looking thin. The rajma is already on the stove.",
+   "sidekick": null,
+   "ask": "Call Rohan and say welcome home.",
+   "scene": {
+    "title": "Home",
+    "sub": "Landed this morning",
+    "corner": "Rajma on"
+   },
+   "audio": {
+    "anchor": null,
+    "sidekick": null
+   },
+   "gag": "HOME AT LAST",
+   "photo": "sweet-hands.jpg",
+   "sample": true
+  },
+  {
+   "id": "londonchai",
+   "by": "rahul",
+   "people": [
+    "rahul",
+    "nandini"
    ],
    "topics": [
     "food",
-    "wins",
-    "funny"
+    "memories"
    ],
-   "show": "truck",
-   "source": "Bhaiya gave dhaniya FREE. plus 2 chillies. I only said leave it",
-   "headline": "Free dhaniya, and two chillies too",
-   "anchor": "Anjali got her dhaniya for free, and two chillies with it. All she said was, “leave it.”",
-   "sidekick": "Free dhaniya and two chillies. That’s a good day.",
-   "ask": "Ask her how she does it.",
+   "show": "tender",
+   "source": "made chai with that tea bag again. not the same. raining in london since monday",
+   "headline": "Rahul says London chai isn’t the same",
+   "anchor": "It’s been raining in London since Monday. Rahul made chai with a tea bag, and he says it just isn’t the same.",
+   "sidekick": "Maybe ask Nandini for the masala. The real one.",
+   "ask": "Call him while his chai is still hot.",
    "live": true,
    "scene": {
-    "title": "Dhaniya Free",
-    "sub": "Plus 2 chillies",
-    "tag": "Just say “leave it”"
+    "title": "From London",
+    "sub": "Rain and chai"
    },
    "audio": {
-    "anchor": "dhaniya-1-cc8a49",
+    "anchor": null,
     "sidekick": null
    },
-   "gag": "DHANIYA: FREE!",
-   "photo": "dhaniya.jpg",
+   "gag": "NOT THE SAME",
+   "photo": "london-rain.jpg",
+   "sample": true
+  },
+  {
+   "id": "spelling",
+   "by": "anjali",
+   "people": [
+    "krish",
+    "rahul"
+   ],
+   "topics": [
+    "school",
+    "wins"
+   ],
+   "show": "topper",
+   "source": "Krish came 2nd in spelling!! went out on 'necessary'. he wants to call Rahul in London and tell him himself",
+   "headline": "Krish came second in the spelling contest",
+   "anchor": "Krish came second in his school’s spelling contest. He went out on one word, necessary. He wants to call Rahul in London and tell him himself.",
+   "sidekick": "He can spell it now, every single time.",
+   "ask": "Rahul, call Krish after school.",
+   "scene": {
+    "title": "Second place",
+    "sub": "Spelling contest",
+    "tag": "One word"
+   },
+   "audio": {
+    "anchor": null,
+    "sidekick": null
+   },
+   "gag": "SECOND PLACE",
+   "photo": "spelling-letters.jpg",
+   "sample": true
+  },
+  {
+   "id": "krish-called",
+   "by": "rahul",
+   "people": [
+    "rahul",
+    "krish"
+   ],
+   "topics": [
+    "school",
+    "wins"
+   ],
+   "show": "hello",
+   "source": "Krish called me before school. spelt necessary for me 3 times. best call this month",
+   "headline": "Krish called his papa first",
+   "anchor": "Krish called Rahul before school today, and spelt necessary for him three times. Rahul says it was the best call he’s had all month.",
+   "sidekick": null,
+   "ask": "Send Krish a well done.",
+   "scene": {
+    "title": "Before School",
+    "sub": "N-E-C-E-S-S-A-R-Y",
+    "corner": "Three times"
+   },
+   "audio": {
+    "anchor": null,
+    "sidekick": null
+   },
+   "gag": "BEST CALL",
+   "photo": "on-the-phone.jpg",
+   "sample": true
+  },
+  {
+   "id": "driving-1",
+   "by": "nandini",
+   "people": [
+    "nandini"
+   ],
+   "topics": [
+    "wins"
+   ],
+   "show": "truck",
+   "source": "first driving class today. instructor kept his hand on the brake whole time. going again thursday",
+   "headline": "Nandini’s first driving class",
+   "anchor": "Nandini had her first driving class today. She says the instructor kept his hand near the brake the whole time. She’s going back on Thursday.",
+   "sidekick": null,
+   "ask": "Ask her how it felt.",
+   "scene": {
+    "title": "Lesson One",
+    "sub": "Hand near the brake",
+    "corner": "Again Thursday"
+   },
+   "audio": {
+    "anchor": null,
+    "sidekick": null
+   },
+   "gag": "LESSON ONE",
+   "photo": "driving-hands.jpg",
+   "sample": true
+  },
+  {
+   "id": "driving",
+   "by": "nandini",
+   "people": [
+    "nandini",
+    "yash"
+   ],
+   "topics": [
+    "wins"
+   ],
+   "show": "truck",
+   "source": "reversed the car out of the gate today. hit nothing. not even the flowerpot",
+   "headline": "Nandini reversed the car out of the gate",
+   "anchor": "Nandini reversed the car out of the gate today, all by herself. She didn’t hit a thing. The flowerpot is safe.",
+   "sidekick": "Yash was watching from the balcony. He says he wasn’t worried.",
+   "ask": "Tell her well done.",
+   "scene": {
+    "title": "Learner",
+    "sub": "Reverse gear",
+    "tag": "Hit nothing"
+   },
+   "audio": {
+    "anchor": null,
+    "sidekick": null
+   },
+   "gag": "FLOWERPOTS SAFE",
+   "photo": "driving-hands.jpg",
+   "sample": true
+  },
+  {
+   "id": "temple-drive",
+   "by": "dadi",
+   "people": [
+    "dadi",
+    "nandini"
+   ],
+   "topics": [
+    "wins"
+   ],
+   "show": "card",
+   "source": "Nandini drove me to the temple today. Very slowly. Very nicely.",
+   "headline": "Nandini drove Dadi to the temple",
+   "anchor": "Nandini drove Dadi to the temple this morning, her first drive with someone in the car. Dadi says she drove very slowly, and very nicely.",
+   "sidekick": null,
+   "ask": "Call Dadi and hear how it went.",
+   "scene": {
+    "title": "First Passenger",
+    "sub": "Very slowly",
+    "corner": "Very nicely"
+   },
+   "audio": {
+    "anchor": null,
+    "sidekick": null
+   },
+   "gag": "FIRST PASSENGER",
+   "photo": "walk-path.jpg",
    "sample": true
   },
   {
    "id": "laddoo-1",
-   "rests": true,
    "by": "krish",
    "people": [
     "krish"
@@ -866,65 +752,31 @@
     "food"
    ],
    "show": "missing",
-   "source": "11 laddoos last night. 9 this morning. I am opening a case.",
+   "source": "there were 11 laddoos last night. now 9. I am investigating",
    "headline": "Laddoos are missing, and Krish is on it",
-   "anchor": "Last night there were 11 laddoos. This morning there are 9. Krish has opened a case.",
-   "sidekick": "Nobody leave the house. Except for school, of course.",
-   "ask": "Ask him who he suspects.",
+   "anchor": "Last night there were 11 laddoos in the box. This morning there are 9. Krish has opened an investigation.",
+   "sidekick": "He’s asked everyone to stay in the house. Except for school.",
+   "ask": "Tell Krish if you have a clue.",
    "scene": {
     "title": "Case file",
     "sub": "Laddoos: 11, then 9"
    },
    "audio": {
-    "anchor": "laddoo-1-1-91250a",
+    "anchor": null,
     "sidekick": null
    },
    "gag": "CASE OPEN",
+   "photo": "laddoo-box.jpg",
+   "sample": true,
+   "rests": true,
    "series": {
     "title": "The Missing Laddoos",
     "part": 1,
     "of": 3
-   },
-   "photo": "laddoo-box.jpg",
-   "sample": true
+   }
   },
   {
    "id": "laddoo-2",
-   "rests": true,
-   "by": "krish",
-   "people": [
-    "krish"
-   ],
-   "topics": [
-    "funny",
-    "food"
-   ],
-   "show": "missing",
-   "source": "Clue: crumbs on the newspaper. And on somebody's glasses.",
-   "headline": "Krish finds crumbs on the newspaper",
-   "anchor": "Krish has a clue. There are crumbs on the newspaper. And on somebody’s glasses.",
-   "sidekick": "Only one person here wears glasses. I’m just saying.",
-   "ask": "Ask him who wears glasses.",
-   "scene": {
-    "title": "Case file",
-    "sub": "One clue"
-   },
-   "audio": {
-    "anchor": "laddoo-2-1-467701",
-    "sidekick": null
-   },
-   "gag": "A CLUE!",
-   "series": {
-    "title": "The Missing Laddoos",
-    "part": 2,
-    "of": 3
-   },
-   "photo": "laddoo-clue.jpg",
-   "sample": true
-  },
-  {
-   "id": "laddoo-3",
-   "rests": true,
    "by": "krish",
    "people": [
     "krish",
@@ -935,291 +787,267 @@
     "food"
    ],
    "show": "missing",
-   "source": "Case closed. It was Yash. He says he was only checking them.",
-   "headline": "Yash was only checking the laddoos",
-   "anchor": "Case closed! It was Yash. He says he was only checking the laddoos.",
-   "sidekick": "He checked them very carefully. All the way down.",
-   "ask": "Ask Krish what his next case is.",
+   "source": "CLUE. crumbs on the newspaper. and on someone's spectacles",
+   "headline": "Krish found crumbs on the newspaper",
+   "anchor": "Krish has found a clue. There are crumbs on the morning newspaper, and on somebody’s glasses.",
+   "sidekick": null,
+   "ask": "Guess who.",
+   "scene": {
+    "title": "Case file",
+    "sub": "One clue"
+   },
+   "audio": {
+    "anchor": null,
+    "sidekick": null
+   },
+   "gag": "A CLUE!",
+   "photo": "laddoo-clue.jpg",
+   "sample": true,
+   "rests": true,
+   "series": {
+    "title": "The Missing Laddoos",
+    "part": 2,
+    "of": 3
+   }
+  },
+  {
+   "id": "laddoo-3",
+   "by": "krish",
+   "people": [
+    "krish",
+    "yash"
+   ],
+   "topics": [
+    "funny",
+    "food"
+   ],
+   "show": "missing",
+   "source": "case closed. it was dadaji. he says he was checking if they were fresh",
+   "headline": "The laddoo case is solved. It was Yash",
+   "anchor": "Case closed. It was Yash. He says he was only checking whether the laddoos were still fresh.",
+   "sidekick": "They were. He checked them very carefully.",
+   "ask": "Call Yash and ask about the laddoos.",
    "scene": {
     "title": "Case file",
     "sub": "Solved"
    },
    "audio": {
-    "anchor": "laddoo-3-1-b7a7b7",
+    "anchor": null,
     "sidekick": null
    },
    "gag": "CASE CLOSED",
+   "photo": "laddoo-last.jpg",
+   "sample": true,
+   "rests": true,
    "series": {
     "title": "The Missing Laddoos",
     "part": 3,
     "of": 3
-   },
-   "photo": "laddoo-last.jpg",
-   "sample": true
+   }
   },
   {
-   "id": "lehenga",
+   "id": "poo-dal",
    "by": "poo",
    "people": [
-    "poo"
-   ],
-   "topics": [
-    "funny",
-    "celebrations"
-   ],
-   "show": "card",
-   "source": "tried 14 lehengas. best one got 7 out of 10.",
-   "headline": "Poo gives her best lehenga 7 out of 10",
-   "anchor": "Poo tried 14 lehengas today. The best one got 7 out of 10.",
-   "sidekick": "Fourteen tries, and she’s still looking. For what, she won’t say.",
-   "ask": "Ask her what a 10 looks like.",
-   "scene": {
-    "title": "Scorecard",
-    "sub": "14 lehengas"
-   },
-   "audio": {
-    "anchor": "lehenga-1-fd0c98",
-    "sidekick": null
-   },
-   "gag": "7 OUT OF 10",
-   "photo": "lehenga.jpg",
-   "sample": true
-  },
-  {
-   "id": "achaar",
-   "by": "dadi",
-   "people": [
+    "poo",
     "dadi"
    ],
    "topics": [
     "food"
    ],
    "show": "matchbox",
-   "source": "Achaar dhoop mein rakh diya. Koi haath mat lagana.",
-   "headline": "Dadi’s pickle is out in the sun",
-   "anchor": "Dadi has put her pickle out in the sun. Please, nobody touch it!",
-   "sidekick": "Not even to check if it’s ready. She will know.",
-   "ask": "Ask her to save you a jar.",
+   "source": "dadi taught me her dal on video call today!! mine was too watery but my flatmates ate it all",
+   "headline": "Dadi taught Poo her dal on a video call",
+   "anchor": "Dadi taught Poo her dal over a video call today. Poo says hers came out a bit watery, but her flatmates finished the whole pot.",
+   "sidekick": null,
+   "ask": "Ask Dadi what Poo got wrong.",
    "scene": {
-    "title": "Achaar watch",
-    "sub": "In the sun"
+    "title": "Dal by Video",
+    "sub": "A bit watery",
+    "corner": "Pot finished"
    },
    "audio": {
-    "anchor": "achaar-1-bd4e03",
+    "anchor": null,
     "sidekick": null
    },
-   "gag": "HANDS OFF",
-   "photo": "pickle.jpg",
-   "sample": true
-  },
-  {
-   "id": "dabba",
-   "by": "nandini",
-   "people": [
-    "nandini"
-   ],
-   "topics": [
-    "food",
-    "funny"
-   ],
-   "show": "matchbox",
-   "source": "Sent 4 steel dabbas next door with halwa. Not one came back.",
-   "headline": "Nandini’s steel dabbas have not come home",
-   "anchor": "Nandini sent 4 steel dabbas next door, with halwa. Not one has come back.",
-   "sidekick": "The halwa must have been that good.",
-   "ask": "Ask her which dabba she misses most.",
-   "scene": {
-    "title": "Missing",
-    "sub": "4 steel dabbas"
-   },
-   "audio": {
-    "anchor": "dabba-1-f811d8",
-    "sidekick": null
-   },
-   "gag": "DABBA KAHAN?",
+   "gag": "TOO WATERY",
    "photo": "dabba.jpg",
    "sample": true
   },
   {
-   "id": "newspaper",
-   "by": "yash",
+   "id": "tiffin",
+   "by": "poo",
    "people": [
-    "yash"
-   ],
-   "topics": [
-    "wins",
-    "funny"
-   ],
-   "show": "topper",
-   "source": "Read the whole newspaper. Even the tender notices. Ask me anything.",
-   "headline": "Yash read the whole newspaper",
-   "anchor": "Yash has read the whole newspaper, even the tender notices. He says ask him anything.",
-   "sidekick": "Ask him where his glasses are first.",
-   "ask": "Ask him one hard question.",
-   "scene": {
-    "title": "Topper times",
-    "sub": "Every page"
-   },
-   "audio": {
-    "anchor": "newspaper-1-919d2a",
-    "sidekick": null
-   },
-   "gag": "ASK ANYTHING",
-   "photo": "newspaper.jpg",
-   "sample": true
-  },
-  {
-   "id": "fan",
-   "by": "rohan",
-   "people": [
+    "poo",
     "rohan"
    ],
    "topics": [
-    "funny"
+    "food"
    ],
-   "show": "tech",
-   "source": "Fixed the ceiling fan. It now spins backwards.",
-   "headline": "Rohan fixed the fan, and now it spins backwards",
-   "anchor": "Rohan fixed the ceiling fan. Now it spins backwards.",
-   "sidekick": "The fan works, at least. It just spins the other way round.",
-   "ask": "Ask him what he will fix next.",
+   "show": "matchbox",
+   "source": "rohan came over with aunty's rajma he froze before leaving. first proper meal in weeks",
+   "headline": "Rohan brought Poo a tiffin",
+   "anchor": "Before he flew home, Rohan dropped some of his frozen rajma at Poo’s flat. Poo says it was her first proper home meal in weeks.",
+   "sidekick": "That’s how you know someone’s family.",
+   "ask": "Send Rohan a thank you.",
    "scene": {
-    "title": "Tech Guruji",
-    "sub": "One fan"
+    "title": "One Tiffin",
+    "sub": "Frozen rajma",
+    "corner": "From Rohan"
    },
    "audio": {
-    "anchor": "fan-1-dc987f",
+    "anchor": null,
     "sidekick": null
    },
-   "gag": "FIXED. SORT OF.",
-   "photo": "fan.jpg",
+   "gag": "HOME FOOD",
+   "photo": "kheer.jpg",
    "sample": true
   },
   {
-   "id": "londonchai",
-   "by": "rahul",
+   "id": "poo-dinner",
+   "by": "poo",
    "people": [
-    "rahul"
+    "poo",
+    "dadi"
    ],
    "topics": [
     "food",
-    "memories"
+    "celebrations"
    ],
-   "show": "tender",
-   "source": "Raining again. Made chai with London milk. It is not the same.",
-   "headline": "Rahul says London chai is not the same",
-   "anchor": "London is rainy again. Rahul made chai, and he says it is not the same.",
-   "sidekick": "Call him while the chai is still hot.",
-   "ask": "Ask him what is missing from the cup.",
+   "show": "matchbox",
+   "source": "cooked for 6 friends in london tonight. dal, rice, aloo. used dadi's recipe. nobody went hungry",
+   "headline": "Poo cooked dinner for six friends",
+   "anchor": "Poo cooked dinner for six friends in London tonight. Dal, rice and aloo, all from Dadi’s recipe. Nobody went home hungry.",
+   "sidekick": null,
+   "ask": "Call Poo, and then call Dadi too.",
    "scene": {
-    "title": "From London",
-    "sub": "Rain and chai"
+    "title": "Dinner for Six",
+    "sub": "Dadi’s recipe",
+    "corner": "Nobody hungry"
    },
    "audio": {
-    "anchor": "londonchai-1-ab8890",
-    "sidekick": "londonchai-2-e23592"
+    "anchor": null,
+    "sidekick": null
    },
-   "gag": "NOT THE SAME",
-   "photo": "london-rain.jpg",
+   "gag": "DINNER FOR SIX",
+   "photo": "dhaniya.jpg",
    "sample": true
   },
   {
-   "id": "kite",
+   "id": "run-5k",
+   "by": "anjali",
+   "people": [
+    "anjali"
+   ],
+   "topics": [
+    "health",
+    "wins"
+   ],
+   "show": "topper",
+   "source": "ran 5k without stopping today! 10k is in 3 weeks",
+   "headline": "Anjali ran 5K without stopping",
+   "anchor": "Anjali ran five kilometres today without stopping once. Her 10K race is in three weeks.",
+   "sidekick": null,
+   "ask": "Cheer her on.",
+   "live": true,
+   "scene": {
+    "title": "5K Done",
+    "sub": "No stopping",
+    "corner": "10K next"
+   },
+   "audio": {
+    "anchor": null,
+    "sidekick": null
+   },
+   "gag": "5K, NO STOPS",
+   "photo": "dance-feet.jpg",
+   "sample": true
+  },
+  {
+   "id": "marathon",
    "by": "anjali",
    "people": [
     "anjali",
     "krish"
    ],
    "topics": [
-    "funny"
+    "wins",
+    "celebrations"
    ],
-   "show": "house",
-   "source": "Krish’s kite is stuck on the neighbour’s water tank. He says it lives there now.",
-   "headline": "Krish’s kite has moved next door",
-   "anchor": "Krish’s kite is stuck on the neighbour’s water tank. He says it lives there now.",
-   "sidekick": "So the kite has a new address now.",
-   "ask": "Ask him if the kite pays rent.",
+   "show": "topper",
+   "source": "DID IT. 10k in 1 hour 8 min. krish held his GO MUMMA sign the whole way",
+   "headline": "Anjali finished her first 10K",
+   "anchor": "Anjali finished her first ten-kilometre race this morning, in one hour and eight minutes. Krish stood at the finish holding a sign he made himself.",
+   "sidekick": "He held it up the whole way.",
+   "ask": "Call her and say well done.",
    "scene": {
-    "title": "Griha pravesh",
-    "sub": "One kite"
+    "title": "Congratulations!",
+    "sub": "First 10K",
+    "tag": "First time ever"
    },
    "audio": {
-    "anchor": "kite-1-bc42ae",
+    "anchor": null,
     "sidekick": null
    },
-   "gag": "NEW ADDRESS",
-   "photo": "kite-stuck.jpg",
+   "gag": "10K: DONE!",
+   "photo": "marathon.jpg",
    "sample": true
   },
   {
-   "id": "spelling",
-   "by": "krish",
+   "id": "letters",
+   "by": "dadi",
    "people": [
+    "dadi"
+   ],
+   "topics": [
+    "memories"
+   ],
+   "show": "tender",
+   "source": "Dada ki purani chitthiyan mil gayi almirah mein. Ek padhi. Roz ek padhungi.",
+   "headline": "Dadi found Dada’s old letters",
+   "anchor": "Dadi found a box of Dada’s old letters in the almirah. She’s read one, and she says she’ll read one every day.",
+   "sidekick": null,
+   "ask": "Call her and ask what it said.",
+   "voice": 9,
+   "scene": {
+    "title": "With love",
+    "sub": "One letter a day"
+   },
+   "audio": {
+    "anchor": null,
+    "sidekick": null
+   },
+   "gag": "ONE A DAY",
+   "photo": "letters.jpg",
+   "sample": true
+  },
+  {
+   "id": "letter-krish",
+   "by": "anjali",
+   "people": [
+    "dadi",
     "krish"
    ],
    "topics": [
-    "school",
-    "wins"
+    "memories"
    ],
-   "show": "topper",
-   "source": "Second in the spelling contest. I lost on “necessary”. It was not necessary.",
-   "headline": "Krish comes second in the spelling contest",
-   "anchor": "Krish came second in his school spelling contest! He lost on one word. The word was, necessary.",
-   "sidekick": "He says it wasn’t necessary. Honestly, fair enough.",
-   "ask": "Ask him to spell necessary.",
+   "show": "tender",
+   "source": "Dadi read one of Dadaji's letters to Krish tonight. from 1971. he wants to hear all of them",
+   "headline": "Dadi read a letter from 1971 to Krish",
+   "anchor": "Tonight Dadi read Krish one of Dada’s letters, from 1971. Krish wants to hear every one of them now.",
+   "sidekick": null,
+   "ask": "Ask Dadi to read one to you too.",
    "scene": {
-    "title": "Second place",
-    "sub": "Spelling contest",
-    "tag": "One word"
+    "title": "Letter, 1971",
+    "sub": "Read to Krish",
+    "corner": "All of them"
    },
    "audio": {
-    "anchor": "spelling-1-26deed",
+    "anchor": null,
     "sidekick": null
    },
-   "gag": "NOT NECESSARY",
-   "photo": "spelling-letters.jpg",
-   "sample": true
-  },
-  {
-   "id": "salary",
-   "by": "rohan",
-   "people": [
-    "rohan",
-    "nandini"
-   ],
-   "topics": [
-    "money",
-    "wins"
-   ],
-   "show": "board",
-   "source": "First salary came. Called Mummy before I checked the balance.",
-   "headline": "Rohan gets his first salary",
-   "anchor": "Rohan got his very first salary! And he called Nandini before he checked the balance.",
-   "sidekick": "Attention please. A first salary has come in, and the first call went to Mummy.",
-   "ask": "Ask him what he will buy.",
-   "scene": {
-    "title": "Arrivals",
-    "rows": [
-     [
-      "Arrived",
-      "First salary"
-     ],
-     [
-      "First call",
-      "Mummy"
-     ],
-     [
-      "Balance",
-      "Not checked"
-     ]
-    ]
-   },
-   "audio": {
-    "anchor": "salary-1-0358c6",
-    "sidekick": null
-   },
-   "gag": "CALLED HOME FIRST",
-   "photo": "salary-notes.jpg",
+   "gag": "ONE MORE, PLEASE",
+   "photo": "resolutions.jpg",
    "sample": true
   },
   {
@@ -1233,17 +1061,17 @@
     "wins"
    ],
    "show": "card",
-   "source": "Walked to the temple and back. The stick stayed at home.",
-   "headline": "Dadi walks to the temple and back",
-   "anchor": "Dadi walked to the temple and back today, all by herself. Her stick stayed at home.",
-   "sidekick": "Her stick got the day off. Well done, Dadi.",
-   "ask": "Ask her who she met on the way.",
+   "source": "Walked to the temple and back today. Left the stick at home.",
+   "headline": "Dadi walked to the temple and back",
+   "anchor": "Dadi walked to the temple and back today, on her own. She left her walking stick at home.",
+   "sidekick": null,
+   "ask": "Call her, she’ll want to tell you herself.",
    "scene": {
     "title": "Shabash!",
     "sub": "To the temple and back"
    },
    "audio": {
-    "anchor": "walk-1-bffec4",
+    "anchor": null,
     "sidekick": null
    },
    "gag": "STICK ON LEAVE",
@@ -1251,30 +1079,60 @@
    "sample": true
   },
   {
-   "id": "resolutions",
-   "by": "nandini",
+   "id": "voicenote",
+   "by": "yash",
    "people": [
-    "nandini"
+    "yash"
    ],
    "topics": [
-    "celebrations"
+    "funny"
    ],
-   "show": "card",
-   "source": "Wrote everybody’s New Year resolutions. Nobody asked me to.",
-   "headline": "Nandini writes everyone’s New Year resolutions",
-   "anchor": "The New Year is nearly here. And Nandini has written a resolution for everyone at home. Nobody asked her to.",
-   "sidekick": "Mine says, talk less. I’ve broken it already.",
-   "ask": "Ask her what yours is.",
+   "show": "hello",
+   "source": "Hello? Is it on?",
+   "headline": "Yash sent his first voice note",
+   "anchor": "Yash sent his very first voice note to the family. It’s four seconds long. All he says is, “Hello? Is it on?”",
+   "sidekick": "Yes, we can hear you. Loud and clear.",
+   "ask": "Send him a voice note back.",
+   "voice": 4,
    "scene": {
-    "title": "New Year",
-    "sub": "One for everyone"
+    "title": "It was on!",
+    "sub": "Voice note",
+    "tag": "4 seconds"
    },
    "audio": {
-    "anchor": "resolutions-1-79d1de",
+    "anchor": null,
     "sidekick": null
    },
-   "gag": "YOURS IS READY",
-   "photo": "resolutions.jpg",
+   "gag": "IT WAS ON!",
+   "photo": "voice-mic.jpg",
+   "sample": true
+  },
+  {
+   "id": "newspaper",
+   "by": "yash",
+   "people": [
+    "yash"
+   ],
+   "topics": [
+    "funny",
+    "wins"
+   ],
+   "show": "topper",
+   "source": "First week of retirement. Read the whole newspaper. Even the tender notices.",
+   "headline": "Yash’s first week of retirement",
+   "anchor": "It’s Yash’s first week of retirement. He’s read the whole newspaper every day, even the tender notices.",
+   "sidekick": "He’s asking if anyone needs a tender.",
+   "ask": "Call and ask him what he’ll do next.",
+   "scene": {
+    "title": "Topper times",
+    "sub": "Every page"
+   },
+   "audio": {
+    "anchor": null,
+    "sidekick": null
+   },
+   "gag": "ASK ANYTHING",
+   "photo": "newspaper.jpg",
    "sample": true
   },
   {
@@ -1287,50 +1145,79 @@
     "memories"
    ],
    "show": "tender",
-   "source": "Found the key of my first scooter. The scooter went in 1991. The key still shines.",
+   "source": "Found the key of my first Bajaj scooter. 1984. Still kept it shining.",
    "headline": "Yash found the key of his first scooter",
-   "anchor": "Yash found the key of his very first scooter. The scooter is long gone. But he has kept the key shining.",
-   "sidekick": "Ask him where he used to ride it. He’ll have a story.",
+   "anchor": "While clearing his desk, Yash found the key of his first Bajaj scooter, from 1984. The scooter is long gone, but he’s kept the key shining.",
+   "sidekick": null,
    "ask": "Ask him where he used to ride it.",
    "scene": {
     "title": "From home",
     "sub": "One old key"
    },
    "audio": {
-    "anchor": "scooter-1-243148",
-    "sidekick": "scooter-2-d1c557"
+    "anchor": null,
+    "sidekick": null
    },
    "gag": "STILL SHINING",
    "photo": "scooter-key.jpg",
    "sample": true
   },
   {
-   "id": "driving",
+   "id": "kheer",
    "by": "nandini",
    "people": [
     "nandini",
+    "krish"
+   ],
+   "topics": [
+    "food"
+   ],
+   "show": "matchbox",
+   "source": "Kheer ready. Krish, wash hands first.",
+   "headline": "Nandini’s kheer is ready",
+   "anchor": "Nandini’s kheer is ready. There’s one rule: Krish washes his hands first.",
+   "sidekick": null,
+   "ask": "Tell her you want some saved for you.",
+   "live": true,
+   "scene": {
+    "title": "Kheer Alert",
+    "sub": "Ready since morning",
+    "corner": "Wash hands"
+   },
+   "audio": {
+    "anchor": null,
+    "sidekick": null
+   },
+   "gag": "HANDS FIRST!",
+   "photo": "kheer.jpg",
+   "sample": true
+  },
+  {
+   "id": "kite",
+   "by": "anjali",
+   "people": [
+    "krish",
     "rohan"
    ],
    "topics": [
-    "wins"
+    "funny"
    ],
-   "show": "truck",
-   "source": "Reversed the car today. Hit nothing. Rohan’s flowerpot would not believe it.",
-   "headline": "Nandini is learning to drive",
-   "anchor": "Nandini is learning to drive! Today she reversed the car, and she hit nothing at all.",
-   "sidekick": "Nothing at all. The flowerpots can relax now.",
-   "ask": "Ask her for a lift.",
+   "show": "house",
+   "source": "krish's kite is stuck on the neighbour's water tank. he says it lives there now",
+   "headline": "Krish’s kite is stuck next door",
+   "anchor": "Krish’s kite is stuck on the neighbour’s water tank. He’s decided it lives there now.",
+   "sidekick": "He’s already asking Rohan for a new one.",
+   "ask": "Rohan, bring a kite.",
    "scene": {
-    "title": "Learner",
-    "sub": "Reverse gear",
-    "tag": "Hit nothing"
+    "title": "Griha pravesh",
+    "sub": "One kite"
    },
    "audio": {
-    "anchor": "driving-1-c6f397",
+    "anchor": null,
     "sidekick": null
    },
-   "gag": "FLOWERPOTS SAFE",
-   "photo": "driving-hands.jpg",
+   "gag": "NEW ADDRESS",
+   "photo": "kite-stuck.jpg",
    "sample": true
   },
   {
@@ -1340,20 +1227,20 @@
     "krish"
    ],
    "topics": [
-    "celebrations"
+    "funny"
    ],
-   "show": "card",
-   "source": "The street dog had four puppies. I named them. All four are Rocket.",
-   "headline": "Four puppies on our street, all named Rocket",
-   "anchor": "There are four new puppies on our street! Krish has named them all. And all four are called Rocket.",
-   "sidekick": "Four puppies, all called Rocket. Good luck calling them for dinner.",
-   "ask": "Ask him which Rocket is the fastest.",
+   "show": "pets",
+   "source": "4 puppies on our street!!! I named them all Rocket",
+   "headline": "Four puppies on the street, all called Rocket",
+   "anchor": "There are four new puppies on the street. Krish has named every one of them Rocket.",
+   "sidekick": null,
+   "ask": "Ask Krish how he tells them apart.",
    "scene": {
     "title": "Welcome",
     "sub": "Four Rockets"
    },
    "audio": {
-    "anchor": "puppies-1-6187ba",
+    "anchor": null,
     "sidekick": null
    },
    "gag": "ROCKET x 4",
@@ -1361,47 +1248,91 @@
    "sample": true
   },
   {
-   "id": "dance",
-   "by": "poo",
+   "id": "fan",
+   "by": "rohan",
    "people": [
-    "poo"
+    "rohan",
+    "yash"
    ],
    "topics": [
-    "wins",
-    "celebrations"
+    "funny"
    ],
-   "show": "style",
-   "source": "Taught a whole class to dance today. Twelve people. Zero rhythm. Full marks for clothes.",
-   "headline": "Poo teaches her first dance class",
-   "anchor": "Poo taught her first dance class! Twelve people came. She says nobody had rhythm, but everybody looked wonderful.",
-   "sidekick": "No rhythm, but everyone looked lovely. Sounds like a good first class.",
-   "ask": "Ask her for one step.",
+   "show": "tech",
+   "source": "fixed the fan in my room. it now spins backwards. papa don't look",
+   "headline": "Rohan fixed the fan, sort of",
+   "anchor": "On his first day home, Rohan fixed the ceiling fan in his room. The fan works. It just spins the other way now.",
+   "sidekick": null,
+   "ask": "Tell Yash before he finds out.",
    "scene": {
-    "a": "Clothes",
-    "b": "Rhythm",
-    "score": "10 – 0",
-    "rows": [
-     [
-      "People",
-      "12"
-     ],
-     [
-      "Rhythm",
-      "0"
-     ],
-     [
-      "Clothes",
-      "Full marks"
-     ]
-    ],
-    "tag": "First class"
+    "title": "Tech Guruji",
+    "sub": "One fan"
    },
    "audio": {
-    "anchor": "dance-1-233b37",
+    "anchor": null,
     "sidekick": null
    },
-   "gag": "FULL MARKS, CLOTHES",
-   "photo": "dance-feet.jpg",
+   "gag": "FIXED. SORT OF.",
+   "photo": "fan.jpg",
+   "sample": true
+  },
+  {
+   "id": "resolutions",
+   "by": "nandini",
+   "people": [
+    "nandini",
+    "rahul"
+   ],
+   "topics": [
+    "celebrations"
+   ],
+   "show": "card",
+   "source": "Wrote everyone's new year resolution. Rahul's says call home every Sunday.",
+   "headline": "Nandini wrote everyone’s New Year resolutions",
+   "anchor": "Nandini has written a New Year resolution for everyone in the family. Rahul’s says: call home every Sunday.",
+   "sidekick": "Nobody asked her. Everyone is keeping theirs anyway.",
+   "ask": "Ask her what yours says.",
+   "scene": {
+    "title": "New Year",
+    "sub": "One for everyone"
+   },
+   "audio": {
+    "anchor": null,
+    "sidekick": null
+   },
+   "gag": "YOURS IS READY",
+   "photo": "resolutions.jpg",
+   "sample": true
+  },
+  {
+   "id": "transfer",
+   "by": "rahul",
+   "people": [
+    "rahul"
+   ],
+   "topics": [
+    "arrivals"
+   ],
+   "show": "board",
+   "source": "transfer came through!! back in Delhi from March. Tara you can tell everyone now",
+   "headline": "Rahul is moving back to Delhi",
+   "anchor": "Rahul’s transfer came through. He’s moving back to Delhi in March, for good. He wanted everyone to hear it from him.",
+   "sidekick": null,
+   "ask": "Call Rahul and say welcome back.",
+   "live": true,
+   "sensitive": true,
+   "scene": {
+    "title": "Coming Back",
+    "sub": "From March",
+    "rows": [
+     "Told with his yes"
+    ]
+   },
+   "audio": {
+    "anchor": null,
+    "sidekick": null
+   },
+   "gag": "BACK FOR GOOD",
+   "photo": "salary-notes.jpg",
    "sample": true
   }
  ],
@@ -1572,28 +1503,28 @@
    "by": "rohan",
    "at": "11:30 am",
    "story": "sunday",
-   "text": "Booked it. Home on Sunday. No fuss please."
+   "text": "booked it!! landing delhi 29th morning, in time for new year. pls don't make 10 dishes maa"
   },
   {
    "id": "c5",
    "by": "anjali",
    "at": "12:05 pm",
    "story": "marathon",
-   "text": "DID IT. 10K. First time ever 🏅"
+   "text": "DID IT. 10k in 1 hour 8 min. krish held his GO MUMMA sign the whole way"
   },
   {
    "id": "c6",
    "by": "poo",
    "at": "1:20 pm",
-   "story": "outfits",
-   "text": "changed 6 times for one lunch. at HOME. dal chawal."
+   "story": "poo-dal",
+   "text": "dadi taught me her dal on video call today!! mine was too watery but my flatmates ate it all"
   },
   {
    "id": "c7",
    "by": "anjali",
    "at": "3:45 pm",
-   "story": "homework",
-   "text": "Krish told his teacher the dog ate his homework. WHICH DOG"
+   "story": "spelling",
+   "text": "Krish came 2nd in spelling!! went out on 'necessary'. he wants to call Rahul in London and tell him himself"
   },
   {
    "id": "c8",
@@ -1601,35 +1532,35 @@
    "at": "5:10 pm",
    "voice": 9,
    "story": "letters",
-   "text": "Dada ki purani chitthiyan mil gayi. Ek padhi. Baaki kal."
+   "text": "Dada ki purani chitthiyan mil gayi almirah mein. Ek padhi. Roz ek padhungi."
   },
   {
    "id": "c9",
    "by": "poo",
    "at": "5:25 pm",
-   "story": "lehenga",
-   "text": "tried 14 lehengas. best one got 7 out of 10."
+   "story": "tiffin",
+   "text": "rohan came over with aunty's rajma he froze before leaving. first proper meal in weeks"
   },
   {
    "id": "c10",
    "by": "dadi",
    "at": "5:28 pm",
-   "story": "achaar",
-   "text": "Achaar dhoop mein rakh diya. Koi haath mat lagana."
+   "story": "walk",
+   "text": "Walked to the temple and back today. Left the stick at home."
   },
   {
    "id": "c11",
    "by": "nandini",
    "at": "6:31 pm",
-   "story": "dabba",
-   "text": "Sent 4 steel dabbas next door with halwa. Not one came back."
+   "story": "menu",
+   "text": "Rohan coming. Rajma, aloo parathe, gajar halwa. He said no fuss so only these three"
   },
   {
    "id": "c12",
    "by": "rohan",
    "at": "6:34 pm",
    "story": "fan",
-   "text": "Fixed the ceiling fan. It now spins backwards."
+   "text": "fixed the fan in my room. it now spins backwards. papa don't look"
   }
  ],
  "incoming": [
@@ -1638,7 +1569,7 @@
    "by": "nandini",
    "at": "7:02 pm",
    "story": "kheer",
-   "text": "Kheer is ready since morning. Rahul, wash your hands first."
+   "text": "Kheer ready. Krish, wash hands first."
   },
   {
    "id": "in-ok",
@@ -1647,32 +1578,32 @@
    "text": "ok"
   },
   {
-   "id": "in-engaged",
-   "by": "poo",
+   "id": "in-transfer",
+   "by": "rahul",
    "at": "7:20 pm",
-   "story": "engaged",
-   "text": "He asked. I said yes!! Tara, you can tell everyone 💍"
+   "story": "transfer",
+   "text": "transfer came through!! back in Delhi from March. Tara you can tell everyone now"
   },
   {
    "id": "in-train",
    "by": "rohan",
    "at": "7:31 pm",
    "story": "train",
-   "text": "missed the train by 1 min. was buying a samosa. worth it"
+   "text": "missed the train to heathrow by 1 min. was buying a samosa. got the next one dont worry"
   },
   {
-   "id": "in-dhaniya",
+   "id": "in-run",
    "by": "anjali",
    "at": "7:40 pm",
-   "story": "dhaniya",
-   "text": "Bhaiya gave dhaniya FREE. plus 2 chillies. I only said leave it"
+   "story": "run-5k",
+   "text": "ran 5k without stopping today! 10k is in 3 weeks"
   }
  ],
  "suggestions": {
   "rahul": [
    {
-    "story": "dal",
-    "text": "made Maa’s dal today. burnt the tadka. ate it anyway"
+    "story": "londonchai",
+    "text": "made chai with that tea bag again. not the same. raining in london since monday"
    }
   ]
  },

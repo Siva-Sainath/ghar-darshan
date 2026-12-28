@@ -139,7 +139,10 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
   function tell() { if (!b || zoomed || framed) return onSpots([]); pieces(); const found = Object.entries(boxes(b)).filter(([, q]) => q[2] - q[0] > 2), list = (glints = found.filter(([id]) => !id.startsWith('door-')).map(([, q]) => [Math.round(q[0] * .3 + q[2] * .7), Math.round(q[1] * .75 + q[3] * .25)]), found).map(([id, [x0, y0, x1, y1]]) => { const door = id.startsWith('door-'), m = now.memories?.find(q => q.id === id); return { id, kind: door ? 'door' : 'thing', label: door ? `Go to ${ROOM_NAMES[id.slice(5)]}` : m ? `${m.title}, ${m.year}` : LABELS[id] ?? (id.startsWith('m-new') ? 'Add a memory' : id), ...toCss(x0, y0, x1 - x0 + 1, y1 - y0 + 1) }; });
     for (const p of cast) { const [x, y] = b.at(p.x, p.y, p.z ?? 0); const tall = Math.round(tallness(p.id, p.pose) * 2 * ROOM_SCALE); list.push({ id: p.member ?? p.id, you: p.you, kind: 'person', here: p.here, label: p.label ?? p.name ?? p.id, ...toCss(x - 24, y - tall, 48, tall + 2) }); } if (K.dog && (K.dog.big || now.room === 'living')) { const [x, y] = b.at(K.dog.x, K.dog.y, 0); list.push({ id: 'moti', kind: 'thing', label: LABELS.moti, ...toCss(x - 30, y - (K.dog.big ? 72 : 44), 60, K.dog.big ? 76 : 48) }); }
     for (const d of pups()) { const [x, y] = b.at(d.x, d.y, 0); list.push({ id: d.id, kind: 'thing', label: d.label, ...toCss(x - 30, y - (d.big ? 72 : 44), 60, d.big ? 76 : 48) }); }
-    for (const s of eventSpots(happened)) list.push({ ...s, ...toCss(s.x, s.y, s.w, s.h) }); onSpots(list); }
+    for (const s of eventSpots(happened)) list.push({ ...s, ...toCss(s.x, s.y, s.w, s.h) });
+    // The cat on the wall can be tapped too. She has a name, and a view on Moti.
+    if (K.cat) { const [x, y] = b.at(K.cat.x, K.cat.y, K.cat.z); list.push({ id: 'q-cat', kind: 'thing', label: 'Billi the cat', ...toCss(x - 26, y - 34, 52, 40) }); }
+    onSpots(list); }
 
   // A person in the room: hidden behind what stands in front, and lit by the same lamps.
   const blit = (g, small, x, y, z = 0, bias = .1) => {

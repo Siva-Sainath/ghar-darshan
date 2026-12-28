@@ -80,7 +80,7 @@ test('the quiet part is told slowly and with no sting, and recordings are used w
   h.director.special(special);
   await h.ended();
   assert.ok(h.said.filter(s => s.text.startsWith('He was in Bombay')).every(s => s.pace === 'slow'));
-  assert.strictEqual(h.said.find(s => s.text.startsWith('Poo is engaged')).audio, 'engaged-1-ec6078');
+  assert.strictEqual(h.said.find(s => s.text.startsWith('And now, the family weather')).audio, 'big-weather-1-2508af');
 });
 
 test('a presenter turned off takes their line with them, and so does comedy off', async () => {
@@ -180,13 +180,13 @@ test('Next on a story that broke in goes back to the show, not past a part', asy
 
 test('each line is checked again just before it is said', async () => {
   const g = gated(), h = house({ say: g.say });
-  g.stop = 'Now over to Poo';
+  g.stop = 'And now, the family weather';
   h.director.special(special);
-  await h.until(() => g.said.some(t => t.startsWith('Now to Poo')));
-  h.state = { off: ['special-wardrobe', 'engaged'] };
+  await h.until(() => g.said.some(t => t.startsWith('And now, the family weather')));
+  h.state = { off: ['special-sport'] };
   g.go();
   await h.ended();
-  assert.ok(!g.said.some(t => t.startsWith('Fourteen lehengas') || t.startsWith('Poo is engaged')));
+  assert.ok(!g.said.some(t => t.startsWith('Ten kilometres! She') || t.startsWith('I ran ten kilometres')));
 });
 
 test('whoever has been watching stays unnamed, even after someone takes another seat', async () => {
@@ -296,7 +296,7 @@ test('the script may arrive later, and if it cannot, the usual evening is told',
 });
 
 // Timed from Rahul’s seat. Others are shorter by what is about them.
-test('the big show takes about four minutes', async () => {
+test('the big show takes about three minutes', async () => {
   for (const viewer of everyone) {
     const h = house({ viewer });
     h.director.special(special);
@@ -311,7 +311,7 @@ test('the big show takes about four minutes', async () => {
     spent.set(part, (spent.get(part) ?? 0) + h.clock - from);
     const total = h.clock / 1000;
     console.log(`# ${viewer}: ${total.toFixed(0)} s. ${[...spent].map(([id, ms]) => `${id} ${(ms / 1000).toFixed(1)}`).join(', ')}`);
-    assert.ok(total >= (viewer === 'rahul' ? 210 : 150) && total <= 255, `${viewer}: ${total}`);
+    assert.ok(total >= (viewer === 'rahul' ? 160 : 110) && total <= 240, `${viewer}: ${total}`);
   }
 });
 

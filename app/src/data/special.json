@@ -12,7 +12,7 @@
    "beats": [
     {
      "by": "krish",
-     "text": "11 laddoos last night. 9 this morning. I am opening a case."
+     "text": "there were 11 laddoos last night. now 9. I am investigating"
     }
    ]
   },
@@ -33,16 +33,6 @@
      ],
      "audio": null,
      "title": "Laddoos, missing"
-    },
-    {
-     "by": "tara",
-     "text": "Poo tries on fourteen lehengas, and says no to every single one.",
-     "photo": "lehenga.jpg",
-     "people": [
-      "poo"
-     ],
-     "audio": null,
-     "title": "Fourteen lehengas"
     },
     {
      "by": "tara",
@@ -152,45 +142,6 @@
    ]
   },
   {
-   "id": "wardrobe",
-   "kind": "live",
-   "show": "style",
-   "title": "WARDROBE WATCH",
-   "people": [
-    "poo"
-   ],
-   "reporter": "poo",
-   "place": "A lehenga shop",
-   "beats": [
-    {
-     "by": "tara",
-     "text": "Now to Poo, who has been in the same shop for three hours.",
-     "photo": "lehenga.jpg",
-     "audio": null
-    },
-    {
-     "by": "poo",
-     "text": "Fourteen lehengas, Tara. Number one looked like a curtain. Number nine looked like our curtain at home.",
-     "audio": null
-    },
-    {
-     "by": "tara",
-     "text": "And what are all these lehengas for?",
-     "photo": "outfits.jpg",
-     "audio": null
-    },
-    {
-     "by": "poo",
-     "text": "Just for something. You’ll find out soon. Seven out of ten so far.",
-     "audio": null,
-     "stamp": {
-      "words": "7/10",
-      "after": 1
-     }
-    }
-   ]
-  },
-  {
    "id": "turn",
    "kind": "turn",
    "show": null,
@@ -241,7 +192,7 @@
     },
     {
      "by": "tara",
-     "text": "And in London, it’s raining. Rohan missed his train, so he’s waiting with a samosa.",
+     "text": "And in London, it’s raining. Rohan nearly missed his train, for a samosa.",
      "photo": "station.jpg",
      "people": [
       "rohan"
@@ -277,39 +228,6 @@
      "by": "anjali",
      "text": "I ran ten kilometres! And at kilometre six, the sabzi-wala gave me free dhaniya. So I ran the last four holding dhaniya.",
      "photo": "dhaniya.jpg",
-     "audio": null
-    }
-   ]
-  },
-  {
-   "id": "justin",
-   "kind": "story",
-   "show": "card",
-   "title": "JUST IN",
-   "people": [
-    "poo"
-   ],
-   "story": "engaged",
-   "yes": [
-    "poo"
-   ],
-   "note": "Poo said we may tell you",
-   "quote": "He asked. I said yes!!",
-   "beats": [
-    {
-     "by": "tara",
-     "text": "Poo is engaged! He asked, and she said yes. And she wants all of us to know.",
-     "audio": "engaged-1-ec6078"
-    },
-    {
-     "by": "station",
-     "text": "Attention please. The whole family may now call Poo. One at a time, please!",
-     "audio": "engaged-2-6e20d4",
-     "joke": true
-    },
-    {
-     "by": "tara",
-     "text": "So that’s why she tried on fourteen lehengas.",
      "audio": null
     }
    ]

@@ -15,9 +15,9 @@ const raichand = familyOf('raichand');
 test('the first evening on a device leads with the hook, and after that they rotate as before', () => {
   for (let day = 0; day < 9; day++) {
     const items = evening(raichand, 'rahul', day, true);
-    assert.strictEqual(items[0].story.id, 'outfits', `day ${day}`);
+    assert.strictEqual(items[0].story.id, 'sunday', `day ${day}`);
     // The first label a visitor reads has to fit the story under it: this one once said CRICKET DESK.
-    assert.strictEqual(programmeFor(items[0].story.show).name, 'WARDROBE WATCH');
+    assert.strictEqual(programmeFor(items[0].story.show).name, 'ARRIVALS BOARD');
     assert.strictEqual(items.length, 3);
     assert.strictEqual(new Set(items.map(x => x.story.by)).size, 3);
     assert.strictEqual(new Set(items.map(x => x.story.show)).size, 3);
@@ -27,8 +27,8 @@ test('the first evening on a device leads with the hook, and after that they rot
   assert.deepStrictEqual(evening(raichand, 'rahul', 0, false), evening(raichand, 'rahul', 0, undefined));
 });
 
-test('Poo, whom the hook is about, gets the usual order', () => {
-  for (let day = 0; day < 9; day++) assert.deepStrictEqual(evening(raichand, 'poo', day, true), evening(raichand, 'poo', day, false), `day ${day}`);
+test('Rohan, whom the hook is about, gets the usual order', () => {
+  for (let day = 0; day < 9; day++) assert.deepStrictEqual(evening(raichand, 'rohan', day, true), evening(raichand, 'rohan', day, false), `day ${day}`);
 });
 
 test('the cold open never shows anyone a message about themselves', () => {
@@ -68,8 +68,8 @@ test('the line names the way it came in', () => {
 });
 
 test('the bubble is their words, their name and when they sent it', () => {
-  const of = story => messageOf(story, { name: () => 'Poo', chat: raichand.chat });
-  assert.deepStrictEqual(of(raichand.stories.find(s => s.id === 'outfits')), { by: 'poo', name: 'Poo', words: 'changed 6 times for one lunch. at HOME. dal chawal.', time: '1:20 pm', from: 'From Poo' });
+  const of = story => messageOf(story, { name: () => 'Rohan', chat: raichand.chat });
+  assert.deepStrictEqual(of(raichand.stories.find(s => s.id === 'sunday')), { by: 'rohan', name: 'Rohan', words: "booked it!! landing delhi 29th morning, in time for new year. pls don't make 10 dishes maa", time: '11:30 am', from: 'From Rohan' });
   assert.strictEqual(of({ id: 'x', by: 'poo', source: 'a  line\nof mine', at: START, via: 'whatsapp' }).words, 'a line of mine');
   for (const not of [{ source: '' }, { prank: true }, { by: 'desk' }]) assert.strictEqual(of({ id: 'x', by: 'poo', source: 'words', ...not }), null);
 });
@@ -91,9 +91,9 @@ test('from the door: static, their message, then the same story, with no greetin
   const { director, told, states, ended } = house();
   director.start({ cold: true });
   await ended();
-  assert.deepStrictEqual(states.filter(s => s.cold).map(s => `${s.at} ${s.cold} ${s.story.id}`).filter((x, i, all) => all.indexOf(x) === i), ['cold tune outfits', 'cold message outfits', 'story fly outfits']);
-  assert.ok(!states.some(s => s.at === 'open' || s.at === 'between' && s.story?.id === 'outfits'));
-  assert.strictEqual(told[0], 'outfits');
+  assert.deepStrictEqual(states.filter(s => s.cold).map(s => `${s.at} ${s.cold} ${s.story.id}`).filter((x, i, all) => all.indexOf(x) === i), ['cold tune sunday', 'cold message sunday', 'story fly sunday']);
+  assert.ok(!states.some(s => s.at === 'open' || s.at === 'between' && s.story?.id === 'sunday'));
+  assert.strictEqual(told[0], 'sunday');
   assert.strictEqual(told.length, 3);
 });
 
@@ -111,7 +111,7 @@ test('Next during the cold open goes to that story, not past it', async () => {
   assert.strictEqual(director.get().cold, 'tune');
   director.skip();
   for (let i = 0; i < 50 && !told.length; i++) await new Promise(r => setImmediate(r));
-  assert.strictEqual(told[0], 'outfits');
+  assert.strictEqual(told[0], 'sunday');
 });
 
 test('several arrivals queue, none is lost and none airs twice', async () => {

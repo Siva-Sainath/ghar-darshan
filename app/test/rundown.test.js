@@ -14,7 +14,7 @@ const sent = (id, by) => ({ id, by, people: [by], topics: ['food'], sent: true, 
 
 test('someone the script is not about gets the whole running order, with the kicker in place of the hidden part', () => {
   const out = run('rahul');
-  assert.deepStrictEqual(ids(out), ['cold', 'teases', 'case', 'yash', 'wardrobe', 'turn', 'weather', 'sport', 'justin', 'round', 'letters', 'kicker']);
+  assert.deepStrictEqual(ids(out), ['cold', 'teases', 'case', 'yash', 'turn', 'weather', 'sport', 'round', 'letters', 'kicker']);
   assert.strictEqual(out.heldBack, true);
   assert.ok(texts(out).includes('I can’t. Someone watching isn’t supposed to know yet.'));
   assert.ok(!texts(out).some(t => /nine laddoos in a box|quality check/.test(t)));
@@ -73,15 +73,14 @@ test('each city and each picture drops on its own, and a part with nothing left 
 });
 
 test('a part with a real story needs that story to be airable', () => {
-  assert.ok(!ids(run('rahul', { state: { off: ['engaged'] } })).includes('justin'), 'kept off');
-  assert.ok(!ids(run('rahul', { state: { off: ['laddoo-1'] } })).includes('cold'));
-  assert.ok(!ids(run('rahul', { stories: [] })).includes('justin'), 'no such story here');
-  assert.ok(!ids(run('poo')).includes('justin'));
+  assert.ok(!ids(run('rahul', { state: { off: ['laddoo-1'] } })).includes('cold'), 'kept off');
+  assert.ok(!ids(run('rahul', { stories: [] })).includes('cold'), 'no such story here');
+  assert.ok(!ids(run('krish')).includes('cold'));
 });
 
 test('a boundary holds for the script as for any story', () => {
-  const members = f.people.map(p => (p.id === 'poo' ? { ...p, prefs: { ...p.prefs, neverAbout: ['celebrations'] } } : p));
-  assert.ok(!ids(run('rahul', { members })).includes('justin'));
+  const members = f.people.map(p => (p.id === 'krish' ? { ...p, prefs: { ...p.prefs, neverAbout: ['funny'] } } : p));
+  assert.ok(!ids(run('rahul', { members })).includes('cold'));
 });
 
 test('news really sent goes in after the teases, and only its sender is not asked for theirs', () => {
@@ -98,9 +97,9 @@ test('your own news is never in your show, but it still ends your turn', () => {
 });
 
 test('a sample line someone really sent is told once, as theirs', () => {
-  const engaged = { ...f.stories.find(s => s.id === 'engaged'), sent: true };
-  const out = run('rahul', { sent: [engaged], state: { yes: { engaged: ['poo'] } } });
-  assert.ok(ids(out).includes('engaged') && !ids(out).includes('justin'));
+  const laddoos = { ...f.stories.find(s => s.id === 'laddoo-1'), sent: true };
+  const out = run('rahul', { sent: [laddoos] });
+  assert.ok(ids(out).includes('laddoo-1') && !ids(out).includes('cold'));
 });
 
 test('sent news never counts as held back', () => {

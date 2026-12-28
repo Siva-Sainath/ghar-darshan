@@ -28,10 +28,10 @@ test('every recorded line that is used exists on disk', () => {
 });
 
 test('big news needs the yes of the person it is about, and silence means no', () => {
-  const s = story('engaged');
-  assert.strictEqual(mayAir(s, ['rahul'], members, {}), false);
-  assert.strictEqual(mayAir(s, ['rahul'], members, { yes: { engaged: ['nandini'] } }), false);
-  assert.strictEqual(mayAir(s, ['rahul'], members, { yes: { engaged: ['poo'] } }), true);
+  const s = story('transfer');
+  assert.strictEqual(mayAir(s, ['dadi'], members, {}), false);
+  assert.strictEqual(mayAir(s, ['dadi'], members, { yes: { transfer: ['nandini'] } }), false);
+  assert.strictEqual(mayAir(s, ['dadi'], members, { yes: { transfer: ['rahul'] } }), true);
   assert.deepStrictEqual(concerned({ by: 'nandini', people: ['nandini', 'anjali'] }), ['anjali']);
 });
 
@@ -42,7 +42,7 @@ test('a boundary keeps news about a person off every TV', () => {
 
 test('no bulletin, not even its left-out list, holds news about anyone watching', () => {
   for (const a of members) for (const b of members) {
-    const { items, skipped } = bulletinFor([a.id, b.id], data.stories, members, { yes: { engaged: ['poo'] } });
+    const { items, skipped } = bulletinFor([a.id, b.id], data.stories, members, { yes: { transfer: ['rahul'] } });
     for (const { story: s } of [...items, ...skipped]) assert.ok(![a.id, b.id].some(id => s.by === id || s.people.includes(id)), `${a.id}+${b.id} ${s.id}`);
   }
 });
@@ -106,7 +106,7 @@ test('the director only speaks what this viewer may hear', async () => {
   });
   assert.strictEqual(director.play(story('kheer')), false);
   await director.start();
-  const forbidden = [...data.stories, ...data.tapes].filter(s => s.people.includes('nandini') || s.id === 'engaged');
+  const forbidden = [...data.stories, ...data.tapes].filter(s => s.people.includes('nandini') || s.id === 'transfer');
   for (const s of forbidden) assert.ok(!spoken.includes(s.anchor), s.id);
   // A quiet evening is three stories, and which three turns with the date.
   assert.strictEqual(data.stories.filter(s => spoken.includes(s.anchor)).length, 3);

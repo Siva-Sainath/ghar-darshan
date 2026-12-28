@@ -80,8 +80,8 @@ test('radio, silent TV and reactions are understood', () => {
 });
 
 test('the family answers a story, gently when it is big news, and never as you', async () => {
-  const dal = data.stories.find(s => s.id === 'dal');
-  assert.strictEqual(answersTo(dal, 'dadi', reactions).length, 3);
-  assert.ok(answersTo(dal, 'yash', reactions).every(r => r.by !== 'yash'));
-  assert.ok(answersTo(data.stories.find(s => s.id === 'engaged'), 'rahul', reactions).every(r => reactions.gentleOnly.includes(r.kind)));
+  const chai = data.stories.find(s => s.id === 'londonchai');
+  assert.strictEqual(answersTo(chai, 'dadi', reactions).length, 3);
+  assert.ok(answersTo(chai, 'yash', reactions).every(r => r.by !== 'yash'));
+  assert.ok(answersTo(data.stories.find(s => s.id === 'transfer'), 'dadi', reactions).every(r => reactions.gentleOnly.includes(r.kind)));
 });
