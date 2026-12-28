@@ -10,12 +10,13 @@ export function keeperOf(people = []) {
 export function almirahFor(family, viewer) {
   const own = data[family?.key ?? family?.id], book = own ?? data.any, people = family?.people ?? [];
   const keeper = book.owner && people.some(p => p.id === book.owner) ? book.owner : keeperOf(people);
+  const keeps = thing => (own && people.some(p => p.id === thing.ask) ? thing.ask : keeper);
   const askOf = thing => {
-    const want = own && people.some(p => p.id === thing.ask) ? thing.ask : keeper;
+    const want = keeps(thing);
     if (want && want !== viewer) return want;
     return people.find(p => p.id !== viewer && p.id === keeper)?.id ?? people.find(p => p.id !== viewer)?.id ?? null;
   };
-  return { title: book.title, line: book.line, shelves: book.shelves.map(row => row.map(thing => ({ ...thing, ask: thing.question ? askOf(thing) : null }))) };
+  return { title: book.title, line: book.line, shelves: book.shelves.map(row => row.map(thing => ({ ...thing, keeper: keeps(thing), ask: thing.question ? askOf(thing) : null }))) };
 }
 
 // "What's in the almirah", "open the cupboard": the words that open it.
