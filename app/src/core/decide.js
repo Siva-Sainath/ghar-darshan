@@ -3,6 +3,7 @@
 //   { say, open?, params?, do?: 'home' | 'go' | 'hush' | 'comfort' | 'react' | 'diya' | 'change', change?, room?, kind?, offer?: { label, plan }, miss? }
 // Nothing here ever points at a screen that does not exist.
 import { asksForHelpCorner } from './helpcorner.js';
+import { asksForRooms } from './memoryrooms.js';
 import { route, REACTIONS, DISHES } from './intent.js';
 import { peopleIn } from './feed.js';
 import { findTell, findMiss, isPrivate, compose } from './together.js';
@@ -34,6 +35,7 @@ export function shortcut(words) {
   if (/\b(simple|easy|big|big button) radio\b/.test(t)) return 'easyradio';
   if (/\b(what|which) (pranks?|tricks?)\b|\b(list|tell me|show me) (all )?(the |your |of the )?(pranks?|tricks?)\b|\bpranks? (can|do) you\b|\b(all|every) (the )?pranks?\b/.test(t)) return 'pranks';
   if (asksForHelpCorner(t)) return 'helpcorner';
+  if (asksForRooms(t)) return 'spaces';
   // "Show me the monkey prank on Rohan" is one of yours to play, not a secret to find.
   if (/\bprank\b/.test(t) && prankIn(t)) return 'prank';
   // Looking for what the house is hiding, as against playing a prank of your own.
@@ -159,6 +161,7 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
       return { say: prank && named ? `Ready for ${name(named)}. Say “do it”, or tap Set it up.` : named ? `Poor ${name(named)}. Which one?` : 'Who’s it for?', open: 'prank', params: { to: named, prank } };
     }
     case 'pranks': return { say: pranksSaid(), open: 'prank' };
+    case 'spaces': return { say: 'Here are your memory rooms. Name one, then bring a memory in.', open: 'spaces' };
     case 'helpcorner': return { say: 'Here is the help corner. Say what is hard, and the family can pitch in.', open: 'help' };
     case 'settings': return { say: 'Here are your settings.', open: 'easy' };
     case 'chat': return { say: 'Here are the family updates.', open: 'chat' };

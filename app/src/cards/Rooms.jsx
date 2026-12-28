@@ -1,8 +1,8 @@
 import { newFor } from '../core/share.js';
 import Icon from '../ui/Icon.jsx';
 
-// Seven things. Telling the family is on the dock, and the radio is in the living room or a word away.
-const DO = [['tv', 'tv', 'News'], ['everyone', 'phone', 'Call'], ['pictures', 'photo', 'Pictures'], ['paper', 'paper', 'Family newspaper'], ['prank', 'prank', 'Prank'], ['help', 'heart', 'Help each other'], ['invite', 'people', 'Bring your family in']];
+// Eight things. Telling the family is on the dock, and the radio is in the living room or a word away.
+const DO = [['tv', 'tv', 'News'], ['everyone', 'phone', 'Call'], ['pictures', 'photo', 'Pictures'], ['paper', 'paper', 'Family newspaper'], ['prank', 'prank', 'Prank'], ['help', 'heart', 'Help each other'], ['spaces', 'people', 'Memory rooms'], ['invite', 'people', 'Bring your family in']];
 
 export default function Rooms({ state, app }) {
   const fresh = newFor(state.pictures, state.viewer, state.seenPics).length;
