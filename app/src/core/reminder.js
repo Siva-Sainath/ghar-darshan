@@ -14,8 +14,8 @@ const stamp = at => at.toISOString().replace(/[-:]|\.\d+/g, '');
 const escaped = text => text.replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n');
 
 // Half an hour in their own calendar, which rings when it starts.
-export function calendarFile({ title, at, now = new Date() }) {
+export function calendarFile({ title, at, now = new Date(), weekly = false }) {
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ghar Darshan//EN', 'BEGIN:VEVENT', `UID:${stamp(at)}-${stamp(now)}@ghar-darshan`, `DTSTAMP:${stamp(now)}`,
-    `DTSTART:${stamp(at)}`, `DTEND:${stamp(new Date(+at + HOUR / 2))}`, `SUMMARY:${escaped(title)}`,
+    `DTSTART:${stamp(at)}`, `DTEND:${stamp(new Date(+at + HOUR / 2))}`, `SUMMARY:${escaped(title)}`, ...(weekly ? ['RRULE:FREQ=WEEKLY'] : []),
     'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escaped(title)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
 }

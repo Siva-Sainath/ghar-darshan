@@ -1,5 +1,6 @@
 // Tonight's running order, made from what the family sent in. Samples only fill a thin evening.
 import { airableFor, bulletinFor, mayAir } from './bulletin.js';
+import { sundayShow, WEEK } from './sunday.js';
 
 export const FRESH = 36 * 3600_000;
 const MOST = 7, PICTURES = 4, SHORT = 3;
@@ -87,9 +88,11 @@ export function episodeFor(audience, stories, members, state = {}, now = Date.no
   if (!all.length) return shortEvening(audience, stories, members, state, now);
   const usual = withSeries(audience, stories, members, state, now);
   const newest = Math.max(...all.map(s => s.at ?? 0));
-  const sent = all.filter(s => newest - (s.at ?? 0) < FRESH);
+  // On Sunday evening the family show looks back over the whole week, and runs two stories longer.
+  const sunday = sundayShow(now).live;
+  const sent = all.filter(s => newest - (s.at ?? 0) < (sunday ? WEEK : FRESH));
   const me = members.find(m => m.id === audience[0]), name = id => members.find(m => m.id === id)?.name ?? id;
-  const max = Math.min(MOST, me.prefs.length);
+  const max = Math.min(MOST + (sunday ? 2 : 0), me.prefs.length + (sunday ? 2 : 0));
   const close = s => s.people.filter(p => me.prefs.close.includes(p));
   const strength = s => close(s).length * 2 + s.topics.filter(t => me.prefs.cares.includes(t)).length + (s.clip ? 2 : 0) + (s.photo ? 1 : 0);
   const ranked = [...sent].sort((a, b) => strength(b) - strength(a) || (b.at ?? 0) - (a.at ?? 0));
@@ -110,7 +113,7 @@ export function episodeFor(audience, stories, members, state = {}, now = Date.no
 
   const item = why => story => ({ story, why: typeof why === 'function' ? why(story) : why });
   const items = [
-    item('Just in from the family')(lead),
+    item(sunday ? 'This week at home' : 'Just in from the family')(lead),
     ...apart(middle, lead.by).slice(0, room - shots).map(item(s => (close(s).length ? `Because it is ${close(s).map(name).join(' and ')}` : `${name(s.by)} sent it`))),
     ...apart(pictures.slice(0, shots), undefined).map(item('Picture round')),
     ...shouts.slice(0, shoutsIn).map(item(s => `A shout-out from ${name(s.by)}`)),
@@ -118,5 +121,5 @@ export function episodeFor(audience, stories, members, state = {}, now = Date.no
   ];
   if (sent.length < 3) items.push(...usual.items.filter(x => !x.story.sent).slice(0, max - items.length));
   const on = new Set(items.map(x => x.story));
-  return { items, skipped: [...ranked.filter(s => !on.has(s)).map(story => ({ story, why: `You keep your bulletin to ${me.prefs.length} stories` })), ...usual.skipped.filter(x => !x.story.sent)] };
+  return { sunday, items, skipped: [...ranked.filter(s => !on.has(s)).map(story => ({ story, why: `You keep your bulletin to ${me.prefs.length} stories` })), ...usual.skipped.filter(x => !x.story.sent)] };
 }

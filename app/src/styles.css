@@ -437,3 +437,11 @@ body:has(.happened) .room-notes { visibility: hidden; }
 .shot-more[open] summary { margin-bottom: 10px; }
 @media (max-height: 700px) { .person { gap: 10px; } .person .who-is .face { width: 64px; height: 64px; } }
 @media (max-width: 360px) { .btn.tile { font-size: 16px; padding-inline: 2px; } }
+
+/* The family show's weekly time, beside the clocks. On the night it glows. */
+.top .btn.sunday { gap: 8px; }
+.top .btn.sunday.live { color: #2a1206; background: linear-gradient(#ffd77a, #e9a93a); box-shadow: 0 0 0 2px #fff3c4, 0 0 18px rgb(255 200 90 / .7); }
+@media (max-width: 759px) {
+  .top .btn.sunday:not(.live) { width: 48px; padding: 0; font-size: 0; gap: 0; justify-content: center; }
+  .top .btn.sunday.live { font-size: 15px; white-space: nowrap; padding: 0 10px; }
+}
