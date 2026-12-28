@@ -261,16 +261,16 @@ export default function Say({ state, app, card }) {
       {card?.ask ? <><p className="by">{card.from ? `${nameOf(card.from)} wants to know` : 'A question for you'}</p><p className="huge-text"><b>{card.ask}</b></p></> : <p className="huge-text">Tell us anything. What you ate, or what you remembered today.</p>}
       {picture}
       <div className="say-main"><Recorder main label="Start talking" onDone={heard} /></div>
-      <p className="by">Talk for up to 30 seconds. The recording goes to Sarvam to be written down, and to be said in other languages if you tick that below. After that it goes only to who you choose.</p>
-      <section>
-        <h3>No mic? Tap a line</h3>
-        <div className="ready-lines">{readyLines(familyNow(state).id, state.viewer).map(line => <button type="button" key={line} className="btn" onClick={() => decide({ words: line, how: 'Picked' })}>{line}</button>)}</div>
-      </section>
+      <p className="by">Up to 30 seconds. Sarvam writes it down, and then you choose who hears it.</p>
       <form className="type-it" onSubmit={write}>
         <textarea aria-label="Or type it" placeholder="Or type it" rows="2" maxLength={400} value={typed} onChange={e => { setTyped(e.target.value); setNote(''); saveDraft(e.target.value.trim() ? { words: e.target.value, how: 'Typed' } : null); }} />
         <button type="submit" className="btn">Next</button>
       </form>
       <label className="btn file"><Icon name="photo" size={24} />{photo ? 'Another picture' : 'Add a picture'}<input type="file" accept="image/*" onChange={choose} /></label>
+      <section>
+        <h3>Or tap a line</h3>
+        <div className="ready-lines">{readyLines(familyNow(state).id, state.viewer).map(line => <button type="button" key={line} className="btn" onClick={() => decide({ words: line, how: 'Picked' })}>{line}</button>)}</div>
+      </section>
       <label className="check"><input type="checkbox" checked={own} onChange={e => setOwn(e.target.checked)} /><span>Say it in my voice to those who speak another language<small>Sarvam makes it from this recording. It’s used for this message only.</small></span></label>
       {alert}
       {ready && <button type="button" className="quiet-link" onClick={() => app.open('anywhere')}>Send news from anywhere</button>}
