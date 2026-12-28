@@ -304,19 +304,6 @@ test('the big show is asked for from the news and by name', async ({ page }) => 
 const boxesOf = async page => JSON.parse(await tv(page).getAttribute('data-boxes'));
 const apart = (a, b) => a.x + a.w <= b.x + 1 || b.x + b.w <= a.x + 1 || a.y + a.h <= b.y + 1 || b.y + b.h <= a.y + 1;
 
-test('just in shows the hands large, with the stamp clear of them and of her face', async ({ page }, info) => {
-  await start(page);
-  await dot(page, 'JUST IN').click();
-  await expect(tv(page)).toHaveAttribute('aria-label', /^JUST IN\. Poo is engaged!\. Poo wrote: He asked\. I said yes!!\. Poo said we may tell you\. Sample photo$/, { timeout: 15_000 });
-  await expect.poll(async () => Boolean((await boxesOf(page)).stamp)).toBe(true);
-  const { photo, person, stamp } = await boxesOf(page), canvas = await tv(page).boundingBox();
-  expect(photo.w, 'the photograph is large').toBeGreaterThan(canvas.width * (info.project.name === 'phone' ? .8 : .45));
-  expect(apart(stamp, photo), 'stamp on the hands').toBe(true);
-  expect(apart(stamp, person), 'stamp on her face').toBe(true);
-  expect(apart(photo, person)).toBe(true);
-  await frame(page, info, 'just-in');
-});
-
 test('the channel mark never lies under the buttons along the top', async ({ page }, info) => {
   await page.addInitScript(() => localStorage.setItem('ghar-device-v1', JSON.stringify({ watched: true })));
   await page.goto('/');
@@ -374,7 +361,7 @@ test('the buttons of your turn stay readable under a pointer', async ({ page }) 
 test('every screen of the show passes the accessibility checks', async ({ page }) => {
   test.setTimeout(150_000);
   await start(page);
-  for (const title of ['TONIGHT', 'CASE FILE', 'ON THE LINE', 'WARDROBE WATCH', 'FAMILY WEATHER', 'SPORT', 'JUST IN', 'PICTURE ROUND', 'FROM HOME', 'CASE CLOSED']) {
+  for (const title of ['TONIGHT', 'CASE FILE', 'ON THE LINE', 'FAMILY WEATHER', 'SPORT', 'PICTURE ROUND', 'FROM HOME', 'CASE CLOSED']) {
     await dot(page, title).click();
     await page.waitForTimeout(2200);
     await accessible(page, '.tvfull', title);
@@ -401,7 +388,7 @@ test('once the show has started, a lost connection leaves no empty frames', asyn
   const fetched = new Set();
   page.on('response', r => r.url().includes('/photos/') && fetched.add(r.url().split('/').pop()));
   await start(page);
-  await expect.poll(() => ['newspaper.jpg', 'dhaniya.jpg', 'station.jpg', 'sweet-hands.jpg', 'letters.jpg'].filter(f => !fetched.has(f)), { timeout: 20_000 }).toEqual([]);
+  await expect.poll(() => ['newspaper.jpg', 'dhaniya.jpg', 'station.jpg', 'letters.jpg'].filter(f => !fetched.has(f)), { timeout: 20_000 }).toEqual([]);
 });
 
 test('behind the TV nothing in the room takes the keyboard', async ({ page }) => {
