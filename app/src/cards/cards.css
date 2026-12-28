@@ -160,3 +160,6 @@
 .card a.btn { text-decoration: none; }
 /* Your own lines sit to the right, like any conversation. */
 .answers li.mine { flex-direction: row-reverse; background: rgb(255 214 130 / .35); }
+/* The nudge for small news someone was about to keep to themselves. */
+.slip.nudge { display: grid; gap: 8px; justify-items: start; }
+.slip.nudge p { margin: 0; }

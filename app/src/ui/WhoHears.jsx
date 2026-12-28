@@ -28,6 +28,9 @@ export function pickedFor(words, reader, mode) {
 export default function WhoHears({ words, reader, viewer, members, mode, person, onMode, onPerson, note, onSend }) {
   const { hint, picked } = pickedFor(words, reader, mode);
   const about = named(words, reader, members, viewer), names = about.map(nameOf);
+  // Who it would mean most to: the person they are closest to, or the eldest who isn't them.
+  const me = members.find(m => m.id === viewer), others = members.filter(m => m.id !== viewer && !about.includes(m.id));
+  const nudgeTo = others.find(m => m.id === me?.prefs?.close?.[0]) ?? others.find(m => /grand|dadi|nani|dada|nana|amma/i.test(`${m.role ?? ''} ${m.id}`)) ?? others[0];
   return (
     <>
       <section>
@@ -37,6 +40,13 @@ export default function WhoHears({ words, reader, viewer, members, mode, person,
         <div className="hears" role="group" aria-labelledby="who-hears">
           {[['all', 'Everyone', 'It can go on TV'], ['one', 'One person', 'Private, never on TV'], ['keep', 'Keep it with me', 'Stays on this phone']].map(([id, label, means]) => <button type="button" key={id} className="btn" aria-pressed={picked === id} onClick={() => onMode(id)}><b>{label}</b><small>{means}</small></button>)}
         </div>
+        {picked === 'keep' && hint && hint.to !== 'one' && nudgeTo && (
+          // People underestimate how much a small, unexpected message is enjoyed (Liu and others, 2022).
+          <div className="slip nudge" role="status">
+            <p>Small news counts. A little message out of nowhere means more to the one who gets it than the sender guesses.</p>
+            <button type="button" className="btn small" onClick={() => { onMode('one'); onPerson(nudgeTo.id); }}><Face id={nudgeTo.id} size={28} />Send it to {nudgeTo.name}</button>
+          </div>
+        )}
         {picked === 'one' && (
           <>
             <div className="choices" role="group" aria-label="Which person">
