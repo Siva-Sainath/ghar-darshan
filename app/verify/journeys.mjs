@@ -98,7 +98,7 @@ export const JOURNEYS = [
       await t.comeHome();
       await t.ask('keep listening'); await t.sees('I’m listening');
       // The mic opens again by itself. Nobody taps Speak.
-      await t.page.getByRole('button', { name: /^Stop$/ }).waitFor({ timeout: 8000 }); await t.shot('listening by itself');
+      await t.page.getByRole('button', { name: /Tap to send$/ }).waitFor({ timeout: 8000 }); await t.shot('listening by itself');
       await t.click(/Tap to send/); await t.sees('when you want me'); await t.page.waitForTimeout(2000);
       t.check(await t.page.getByRole('button', { name: /^Tap to talk$/ }).count() > 0, 'the mic opened again after stop listening');
     },
