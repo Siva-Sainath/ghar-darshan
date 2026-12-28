@@ -127,9 +127,9 @@ test('a ready line changed into something private asks first', async ({ page }) 
 
 // Press Next until the bulletin is over.
 const toTheEnd = async page => {
-  const again = page.getByRole('button', { name: 'Watch again' });
+  const again = page.getByRole('button', { name: /^(Watch again|फिर से देखें)$/ });
   await expect(async () => {
-    if (!(await again.isVisible())) await button(page, /^Next/).click({ timeout: 1000 });
+    if (!(await again.isVisible())) await button(page, /^(Next|आगे)/).click({ timeout: 1000 });
     await expect(again).toBeVisible({ timeout: 500 });
   }).toPass({ timeout: 60_000, intervals: [300] });
 };
@@ -143,7 +143,7 @@ test('notices are offered back in the room, never over the ending, which is in t
   await expect(page.locator('.tvfull canvas.news')).toHaveAttribute('aria-label', /आज रात घर पर\. अभी के लिए बस इतना/, { timeout: 20_000 }); // once Tara has said goodbye
   await page.waitForTimeout(500);
   await expect(page.getByText(/Shall I tell you/)).toHaveCount(0);
-  await button(page, /^Back/).click();
+  await button(page, /^वापस/).click();
   await expect(page.getByText(/Shall I tell you/)).toBeVisible();
 });
 
