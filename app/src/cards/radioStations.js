@@ -3,7 +3,7 @@ import { tonight, storyFor, messagesOf, nameOf, audienceOf, membersOf, consentOf
 import { airableFor } from '../core/bulletin.js';
 
 const news = state => tonight(state).map(({ story }) => ({
-  id: story.id, who: nameOf(story.by), title: story.headline,
+  id: story.id, by: story.by, who: nameOf(story.by), title: story.headline,
   lines: [{ text: story.anchor, role: 'tara', audio: story.audio?.anchor }, story.sidekick && { text: story.sidekick, role: story.show === 'board' || story.show === 'card' ? 'station' : 'bunty', audio: story.audio?.sidekick }].filter(Boolean),
 }));
 

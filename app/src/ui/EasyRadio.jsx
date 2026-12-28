@@ -1,7 +1,8 @@
 // The simple radio: one phone screen with very big buttons, that says out loud what each one did. For anyone who
 // doesn't want the house. What is said into it goes nowhere until they choose who hears it, as everywhere else.
 import { useEffect, useRef, useState } from 'react';
-import { voice, hearClip, nameOf, membersOf, tonight, storiesOf, consentOf, sayYes } from '../state/store.js';
+import { voice, hearClip, nameOf, membersOf, tonight, storiesOf, consentOf, sayYes, addReply } from '../state/store.js';
+import { sundayShow, SUNDAY } from '../core/sunday.js';
 import { sendLine, readDraft, saveDraft } from '../state/saying.js';
 import { toldFor } from '../state/telling.js';
 import { became } from '../core/audience.js';
@@ -14,6 +15,8 @@ import Icon from './Icon.jsx';
 import './easyradio.css';
 
 const WELCOME = 'This is your radio. Press play to hear the news. Press talk, and say next, again, or my messages. Or tell your family something.';
+// The family show keeps one time a week, so it is said out loud, and on the night the radio says it is on.
+const welcome = () => `${WELCOME} ${sundayShow().live ? 'It is Sunday evening, so the family show is on: the whole week at home.' : `The family show is ${SUNDAY.spoken}.`}`;
 
 export default function EasyRadio({ state, onClose, onCall }) {
   const [station, setStation] = useState('today');
@@ -22,7 +25,7 @@ export default function EasyRadio({ state, onClose, onCall }) {
   const [step, setStep] = useState('radio');
   const [draft, setDraft] = useState(null);
   const [mode, setMode] = useState(null), [person, setPerson] = useState(null), [note, setNote] = useState('');
-  const [sent, setSent] = useState(null);
+  const [sent, setSent] = useState(null), [aired, setAired] = useState(null);
   const talking = useRef(null), turn = useRef(0), told = useRef(null);
   // What is being said now, so what comes next can wait for it.
   const saying = useRef(Promise.resolve());
@@ -77,6 +80,18 @@ export default function EasyRadio({ state, onClose, onCall }) {
   // Any press makes what was on its way stale.
   const press = what => { turn.current++; voice.unlock(); hush(); what?.(); };
   const tune = id => press(() => { setStation(id); setAt(0); play(0, id); });
+
+  // Answering on air: one press, her own voice, back to whoever told the news. It plays in their next show.
+  async function onAir(to, storyId, { clip, seconds }) {
+    const mine = ++turn.current;
+    setStep('writing');
+    const { words } = await hearClip(clip);
+    if (mine !== turn.current) return;
+    addReply(storyId, to, { text: words, clip, seconds, onAir: true });
+    setAired({ to, words });
+    setStep('aired');
+    speak([line(`Thank you. ${nameOf(to)} will hear you in the next show, in your own voice.`)]);
+  }
 
   function ask(words, clip, seconds, wrote) {
     setDraft({ words, how: 'Heard', clip, seconds, wrote });
@@ -155,7 +170,7 @@ export default function EasyRadio({ state, onClose, onCall }) {
     // Words not sent before a reload are still here.
     const left = readDraft();
     if (left?.clip) ask(left.words ?? '', left.clip, left.seconds, left.wrote);
-    else speak([line(WELCOME)]);
+    else speak([line(welcome())]);
     return () => talking.current?.abort();
   }, []);
 
@@ -172,6 +187,11 @@ export default function EasyRadio({ state, onClose, onCall }) {
           <p>{item ? item.title : station === 'you' ? 'No messages for you yet.' : 'No news yet.'}</p>
         </div>
         {callButton(others.find(m => m.name === item?.who) ?? close)}
+        {station === 'today' && item && others.some(m => m.id === item.by) && (
+          <div className="easy-onair" onClickCapture={() => press()}>
+            <Recorder label={`Answer ${item.who} on air`} onDone={said => onAir(item.by, item.id, said)} />
+          </div>
+        )}
         <div className="easy-keys">
           <button type="button" className="btn primary easy-wide" onClick={() => press(() => { if (!playing) play(at); })}><Icon name={playing ? 'stop' : 'play'} size={36} />{playing ? 'Stop' : 'Play'}</button>
           <button type="button" className="btn" onClick={() => press(() => play(at))}>Again</button>
@@ -194,6 +214,13 @@ export default function EasyRadio({ state, onClose, onCall }) {
           onMode={id => { setNote(''); setMode(id); press(() => speak([line(id === 'all' ? 'Everyone. Now press send.' : id === 'one' ? 'One person. Press their name.' : 'Only you. Now press keep.')])); }}
           onPerson={id => { setPerson(id); press(() => speak([line(`${nameOf(id)}. Now press send.`)])); }} note={note} onSend={send} />
         <button type="button" className="btn" onClick={cancel}>Don’t send it</button>
+      </>}
+
+      {step === 'aired' && aired && <>
+        <p className="easy-big" role="status">Sent to {nameOf(aired.to)}. It plays in {nameOf(aired.to)}’s next show, in your own voice.</p>
+        {aired.words && <p>“{aired.words}”</p>}
+        {callButton(others.find(m => m.id === aired.to))}
+        <button type="button" className="btn primary" onClick={() => press(() => { setStep('radio'); setAired(null); })}>Back to the radio</button>
       </>}
 
       {step === 'sent' && <>

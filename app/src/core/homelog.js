@@ -66,7 +66,7 @@ const KINDS = {
     gag: isText, sample: isBool, voice: isNum, series: isSeries, via: isVia },
   picture: { ...said, words: isText, photo: isPhoto, about: v => v === 'moti', own: isBool, asked: isText, wrote: isText, hide: isList },
   note: { ...said, room: isId, private: isBool, thanked: isBool, about: isId, ask: isBool },
-  reply: { ...said, storyId: isId },
+  reply: { ...said, storyId: isId, onAir: isBool },
   wave: { id: isId },
   // One day's question, answered. By voice or typed, but always with the words, so that names in it are seen.
   answer: { ...said, day: v => /^\d{4}-\d\d-\d\d$/.test(v) },

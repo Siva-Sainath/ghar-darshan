@@ -164,7 +164,7 @@ function outgoing(s, me) {
   }
   for (const a of s.daily) if (a.from === me && !a.received) add(`ans:${a.day}`, a.at, { kind: 'answer', body: only({ ...a, id: `ans:${a.day}` }, ['id', 'day', 'text', 'clip', 'seconds', 'means', 'at']) },
     a.waiting ? { ready: false } : a.stays ? { ready: false, why: SENTENCE['no-words'] } : {});
-  for (const r of s.replies) if (r.from === me && !r.received) add(r.id, r.at, { kind: 'reply', to: r.to, body: only(r, ['id', 'storyId', 'text', 'clip', 'seconds']) });
+  for (const r of s.replies) if (r.from === me && !r.received) add(r.id, r.at, { kind: 'reply', to: r.to, body: only(r, ['id', 'storyId', 'text', 'clip', 'seconds', 'onAir']) });
   for (const r of s.reactions) if (r.from === me && !r.received) add(r.id, undefined, { kind: 'react', body: only(r, ['id', 'storyId', 'kind']) });
   for (const p of s.pranks) {
     if (samples.has(p.id) || p.id.startsWith('hello-')) continue;

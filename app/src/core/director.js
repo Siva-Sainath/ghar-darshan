@@ -127,7 +127,7 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep, flo
     set({ at: 'between', story: null, beat: null, speaker: null, justIn: false });
     cue('wipe');
     await pause(600, signal);
-    set({ at: 'story', story, beat: 'anchor', justIn: false, why: 'Your family answered today’s question', line: story.anchor, tape: null, reaction: null, own: null, cold: null });
+    set({ at: 'story', story, beat: 'anchor', justIn: false, why: story.onAir ? 'Answered on the radio, just for you' : 'Your family answered today’s question', line: story.anchor, tape: null, reaction: null, own: null, cold: null });
     await line(`${story.headline}. ${story.anchor}`, 'tara', null, signal);
     for (const v of story.voices) {
       // Asked again each time: somebody may have sat down since it began.
@@ -326,12 +326,15 @@ export function createDirector({ say, cue = () => {}, context, wait = sleep, flo
         current = urgent ?? item;
         await tell(item.story, item.why, Boolean(urgent?.justIn), signal, short);
       }
-      const answers = !only && context().extra?.();
-      if (answers && !seen.has(answers.id)) {
+      // Parts in the family's own voices: answers given on air for whoever is watching, and today's question.
+      const extra = !only && context().extra?.();
+      for (const answers of [extra || []].flat().filter(Boolean)) {
+        if (seen.has(answers.id)) continue;
         // Next moves past it; news that breaks in puts it back for afterwards, as it does any story.
         seen.add(answers.id);
         current = { story: answers };
         await together(answers, signal);
+        if (answers.onAir) context().aired?.(answers.onAir);
         current = null;
         if (queue.length) return run(false, signal);
       }

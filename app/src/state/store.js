@@ -22,6 +22,7 @@ import { createVoice } from '../voice/voice.js';
 import { toldFor, getReady, deskNow, tongueNow } from './telling.js';
 import { ownVoice } from '../voice/own.js';
 import { MOST_LINES, replyId } from '../core/talkback.js';
+import { onAirPart } from '../core/onair.js';
 
 // This device: which family, and how the screen behaves.
 const DEVICE = 'ghar-device-v1';
@@ -138,7 +139,7 @@ export const director = createDirector({
     const stories = storiesOf(state);
     // For the big show: every sample the family has, arrived or not, and what has really been sent lately.
     const samples = familyNow().stories, sent = stories.filter(x => x.sent && Date.now() - (x.at ?? 0) < FRESH);
-    return { audience: audienceOf(state), members: membersOf(state), stories, samples, sent, tapes: familyNow().tapes, state: showState(state), desk: deskNow(familyNow().desk), told: toldFor, own: ownFor, prepare: getReady, silent: state.silent, waits: needsOf(state).waits, answers: story => answersTo(story, state.viewer, answersIn()), extra: () => extraPart?.(audienceOf(state)) };
+    return { audience: audienceOf(state), members: membersOf(state), stories, samples, sent, tapes: familyNow().tapes, state: showState(state), desk: deskNow(familyNow().desk), told: toldFor, own: ownFor, prepare: getReady, silent: state.silent, waits: needsOf(state).waits, answers: story => answersTo(story, state.viewer, answersIn()), extra: () => [onAirPart({ replies: state.replies, stories, members: membersOf(state), audience: audienceOf(state), heard: state.heard }), extraPart?.(audienceOf(state))].filter(Boolean), aired: ids => set(s => ({ heard: [...new Set([...s.heard, ...ids])] })) };
   },
 });
 
@@ -394,8 +395,8 @@ export function arrive(things, me) {
       } else if (t.kind === 'note') {
         notes = put(notes, { id: b.id ?? t.id, at: t.at, from: by, to: t.to ?? 'all', text: b.text ?? '', clip: b.clip, seconds: b.seconds, room: b.room, private: b.private, thanked: false, about: b.about, ask: b.ask, ...mark });
       } else if (t.kind === 'reply' && t.to) {
-        // An answer from one person to one other. It is theirs to hear, and never goes on a TV.
-        if (!replies.some(r => r.id === t.id && r.from === by)) replies = [...replies, { id: t.id, storyId: b.storyId, from: by, to: t.to, text: b.text ?? '', clip: b.clip, seconds: b.seconds, at: t.at, ...mark }].slice(-60);
+        // An answer from one person to one other. It is theirs to hear: on a TV only when they watch alone.
+        if (!replies.some(r => r.id === t.id && r.from === by)) replies = [...replies, { id: t.id, storyId: b.storyId, from: by, to: t.to, text: b.text ?? '', clip: b.clip, seconds: b.seconds, at: t.at, ...(b.onAir && { onAir: true }), ...mark }].slice(-60);
       } else if (t.kind === 'react') {
         const picture = pictures.find(p => p.id === b.storyId || `m-${p.id}` === b.storyId);
         if (picture && (b.kind === 'heard' || PICTURE_ANSWERS.includes(b.kind))) {
