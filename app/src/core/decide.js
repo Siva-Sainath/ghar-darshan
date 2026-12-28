@@ -2,8 +2,9 @@
 // no drawing. Whatever draws the rooms calls this and carries out what comes back:
 //   { say, open?, params?, do?: 'home' | 'go' | 'hush' | 'comfort' | 'react' | 'diya' | 'change', change?, room?, kind?, offer?: { label, plan }, miss? }
 // Nothing here ever points at a screen that does not exist.
-import { asksForHelpCorner } from './helpcorner.js';
+import { asksForHelpCorner, hardThing } from './helpcorner.js';
 import { asksForRooms } from './memoryrooms.js';
+import { soundsTold } from './told.js';
 import { route, REACTIONS, DISHES } from './intent.js';
 import { peopleIn } from './feed.js';
 import { findTell, findMiss, isPrivate, compose } from './together.js';
@@ -62,7 +63,8 @@ export function shortcut(words) {
   // Asking for the paper by name needs nobody to work it out.
   if (/^((read|open|show)( me)? )?((the|my|our) )?(family )?(news ?paper|paper|akhbaa?r)( please)?$/.test(t)) return 'newspaper';
   if (/\b(share|send|add|put up)\b.*\b(pictures?|photos?|pics?)\b/.test(t)) return 'picture';
-  if (/\bpranks?\b/.test(t)) return 'prank';
+  // One that was already played is a story to tell.
+  if (/\bpranks?\b/.test(t) && !/\b(played|pulled|did|was|were|got)\b.*\bpranks?\b|\bpranked\b/.test(t)) return 'prank';
   if (/^what (do|did) you miss\??$/.test(t)) return 'miss';
   // Kept on the device: these words are never sent off to be understood.
   const own = findTell(t);
@@ -162,7 +164,10 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
     }
     case 'pranks': return { say: pranksSaid(), open: 'prank' };
     case 'spaces': return { say: 'Here are your memory rooms. Name one, then bring a memory in.', open: 'spaces' };
-    case 'helpcorner': return { say: 'Here is the help corner. Say what is hard, and the family can pitch in.', open: 'help' };
+    case 'helpcorner': {
+      const hard = hardThing(words);
+      return hard ? { say: 'Tap Ask the family, and they can pitch in.', open: 'help', params: { hard } } : { say: 'Here is the help corner. Say what is hard, and the family can pitch in.', open: 'help' };
+    }
     case 'settings': return { say: 'Here are your settings.', open: 'easy' };
     case 'chat': return { say: 'Here are the family updates.', open: 'chat' };
     case 'anywhere': return { say: 'Here is how your assistant can send news.', open: 'anywhere' };
@@ -207,7 +212,8 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
     case 'home': return { say: 'Going home.', do: 'home' };
     case 'cannot': return { say: actions.cannot.text, offer: news.offer, miss: true };
     default: {
-      if (!touches(words)) return { say: actions.unclear.text, offer: news.offer, miss: true };
+      // Enough words to be news, but not surely: one tap tells it, so it is never typed again.
+      if (!touches(words)) return { say: actions.unclear.text, offer: action === 'unclear' && words.trim().split(/\s+/).length > 2 ? { label: 'Tell the family', plan: asking(words.trim()) } : news.offer, miss: true };
       return { say: 'Thank you for telling me. You could tell one person.', offer: { label: 'Tell one person', plan: asking(words, 'one') } };
     }
   }
@@ -218,7 +224,10 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
 export function decide({ words, answer = null, ...home }) {
   const short = shortcut(words);
   if (short) return plan(short, { words, ...home });
-  if (!answer || !(answer.action in actions.actions)) return plan(/\bi miss\b/i.test(words) ? 'miss' : local(words, home.members, home.viewer), { words, ...home });
+  const alone = !answer || !(answer.action in actions.actions);
+  // With nobody to ask, what sounds like news is news: never a room, a recipe or the way out.
+  if (alone && !home.onAir && soundsTold(words) && !touches(words) && !/\bi miss\b/i.test(words)) return asking(words.trim());
+  if (alone) return plan(/\bi miss\b/i.test(words) ? 'miss' : local(words, home.members, home.viewer), { words, ...home });
   const { action, sure, person, room: to, reaction, change } = answer;
   const know = { words, ...home, pick: { person: home.members.some(m => m.id === person) ? person : null, room: to, reaction, change } };
   if (sure >= SURE.act) {

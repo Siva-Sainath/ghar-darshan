@@ -40,3 +40,14 @@ test('saying you need a hand opens the help corner', async () => {
   assert.strictEqual(shortcut('I need help with my laptop'), 'helpcorner');
   assert.strictEqual(shortcut('help me'), 'help');
 });
+
+test('news with help or a club in it stays news, and what was hard is not asked twice', async () => {
+  const { shortcut, decide } = await import('../src/core/decide.js');
+  for (const t of ['Our club won the match', 'our old gang came home today', 'we cleaned our hostel room', 'Papa needs help with the TV', 'The gas cylinder is over and I need help with it',
+    'the plumber said can anyone help lift the tank', 'Mummy played a prank on Papa', 'Rohan pranked Dadi']) assert.equal(shortcut(t), null, t);
+  for (const t of ['memory rooms', 'open our memory rooms', 'make a room for our cricket team', 'Show me the club room.']) assert.equal(shortcut(t), 'spaces', t);
+  assert.equal(shortcut('I need help with a recipe'), null);
+  const home = { members: [], viewer: 'rahul' };
+  assert.equal(decide({ words: 'I need help with my laptop.', ...home }).params.hard, 'I need help with my laptop.');
+  assert.equal(decide({ words: 'help corner', ...home }).params, undefined);
+});

@@ -14,5 +14,6 @@ export function spacesOf(notes, viewer) {
 }
 
 // The look comes from the name, so it travels with the words alone: "Hostel room 214" is a hostel room.
-export const lookIn = words => (/\bhostel|dorm|pg\b/i.test(words) ? 'hostel' : /\bschool|class|college|batch\b/i.test(words) ? 'school' : /\btrip|goa|holiday|tour\b/i.test(words) ? 'trip' : /\bcricket|football|ground|park|gully\b/i.test(words) ? 'ground' : 'club');
-export const asksForRooms = t => /\b(memory rooms|club rooms?|shared rooms?|make a (memory |club )?room for|our (old )?(club|gang|hostel|batch))\b/i.test(t);
+export const lookIn = words => (/\b(hostel|dorm|pg)s?\b/i.test(words) ? 'hostel' : /\b(school|class|classroom|college|batch)\b/i.test(words) ? 'school' : /\b(trip|goa|holiday|tour)s?\b/i.test(words) ? 'trip' : /\b(cricket|football|ground|playground|park|gully)\b/i.test(words) ? 'ground' : 'club');
+// Only asking to go there or to make one. "Our club won the match" is news, and is left to be told.
+export const asksForRooms = t => /^(?:(?:please|can you|let'?s|i want to) )*(?:(?:(?:open|show|show me|see|go to|take me to|visit) )?(?:the |our |my |all )*(?:memory rooms|club rooms?|shared rooms?)|(?:make|open|start|create) (?:a |our |another )?(?:new )?(?:memory |club |shared )?room for\b.*|(?:make|start|create) (?:a |another )?(?:new )?(?:memory|club|shared) room)$/i.test(t.trim().replace(/[.!?]+$/, ''));

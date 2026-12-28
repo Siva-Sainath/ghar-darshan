@@ -33,7 +33,7 @@ Before you ring someone, their card gives you a question you have probably never
 | Token Factory | Serves both chat models (`/v2/chat/completions`). DeepSeek V4.1 Flash on it is the brain behind anything you say or type: it picks the action, the person and the room, and answers in your language ([how it was chosen](docs/MODEL_CHOICE.md)) |
 | Voice Agents (not switched on yet) | Would make Poo's call to Dadi a live conversation once [set up](docs/POO_AGENT.md). Today that call runs on Saaras, 105B and Bulbul |
 
-Without Sarvam the sample shows still play from recordings, but nobody's own news can be made. The [team of agents](docs/ARCHITECTURE.md#the-newsroom-a-small-team-of-agents) and what each does when it fails is in the architecture page.
+If Sarvam can't be reached, the sample shows still play from recordings, and typed news still goes out in the sender's own words, checked on the phone, in the language it was typed in. The [team of agents](docs/ARCHITECTURE.md#the-newsroom-a-small-team-of-agents) and what each does when it fails is in the architecture page.
 
 ## Languages
 The opening show is recorded in English, Hindi, Tamil, Telugu, Bengali and Marathi. Your family's own news is told in Hindi, Telugu, Tamil, Malayalam, Kannada, Marathi, Gujarati, Punjabi, Bengali, Odia and English. Choose yours in Settings.

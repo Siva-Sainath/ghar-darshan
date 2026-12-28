@@ -11,7 +11,7 @@ export function stageOf(story, family, { look = {}, name = id => id, pose } = {}
   const at = stageFor(story, { home: family.home, sprites });
   const id = story.by && story.by !== 'desk' ? story.by : story.people?.find(p => p !== 'desk');
   const other = at.other && personFor(sprites[at.other] ?? at.other, name(at.other), 'stand');
-  return { room: roomSrc(at.room), who: at.who && personFor(at.who, name(id), pose ?? at.pose), other };
+  return { room: roomSrc(at.room), focus: at.focus, who: at.who && personFor(at.who, name(id), pose ?? at.pose), other };
 }
 
 const clamp = v => Math.max(0, Math.min(1, v));
@@ -20,11 +20,12 @@ const settle = v => 1 + 2.7 * (clamp(v) - 1) ** 3 + 1.7 * (clamp(v) - 1) ** 2;
 const chance = (i, k) => Math.abs(Math.sin(i * 127.1 + k * 311.7) * 43758.5453) % 1;
 
 // The room, slowly pushed in on, and pixel sharp.
-export function backdrop(g, room, w, h, t, dim = .16) {
+// `focus` is how far across the room to look, for screens too narrow to show all of it.
+export function backdrop(g, room, w, h, t, dim = .16, focus = .5) {
   const zoom = 1.04 + .08 * clamp(t / 16), scale = Math.max(w / room.width, h / room.height) * zoom;
   const wide = room.width * scale, high = room.height * scale;
   g.save(); g.imageSmoothingEnabled = false;
-  g.drawImage(room, (w - wide) / 2, Math.min(0, Math.max(h - high, h * .5 - high * .56)), wide, high);
+  g.drawImage(room, Math.min(0, Math.max(w - wide, w / 2 - wide * focus)), Math.min(0, Math.max(h - high, h * .5 - high * .56)), wide, high);
   g.fillStyle = `rgba(26,22,56,${dim})`; g.fillRect(0, 0, w, h);
   g.restore();
 }

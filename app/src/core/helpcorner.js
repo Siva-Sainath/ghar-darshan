@@ -16,5 +16,11 @@ export function problemsOf(notes, viewer) {
 // Problems from somebody else that nobody has offered to help with yet.
 export const waitingForHelp = (notes, viewer) => problemsOf(notes, viewer).filter(p => !p.sorted && p.from !== viewer && !p.offers.some(o => o.from === viewer));
 
-// Words that ask for the help corner, said or typed.
-export const asksForHelpCorner = t => /\b(help corner|problem (board|corner)|i need (some )?help with|i have a problem|i'?m stuck (with|on)|can (someone|anyone) help( me)?|need a hand)\b/i.test(t);
+// Words that ask for the help corner, said or typed. Only the asker's own ask, from its start: "the lift man said can
+// anyone help" and "Papa needs help with the TV" are news to tell, and news must never be swallowed by a screen.
+const PLACE = /^(?:(?:please|open|show me|show|go to|take me to) )*(?:the |our )?(?:help corner|problem (?:board|corner))$/i;
+const ASK = /^(?:(?:please|hey|tara)[, ]+)*(?:i need (?:a hand|(?:some )?help)(?: with\b(?! (?:the |a |my )?(?:cook|recipe)).*)?|i have a problem(?: with\b.*)?|i'?m stuck (?:with|on)\b.*|(?:can|could) (?:someone|anyone) (?:please )?help(?: me)?(?: (?:with|to)\b.*)?)$/i;
+const clean = t => t.trim().replace(/’/g, "'").replace(/[.!?]+$/, '');
+export const asksForHelpCorner = t => PLACE.test(clean(t)) || ASK.test(clean(t));
+// What they already said is hard, so nobody says it twice: "I need help with my laptop". Null when they only asked to come.
+export const hardThing = t => (ASK.test(clean(t)) && /\b(?:with|on|to|in) \S/i.test(clean(t)) ? t.trim() : null);

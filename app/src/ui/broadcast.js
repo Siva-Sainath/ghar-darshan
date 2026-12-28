@@ -115,7 +115,7 @@ function onSet(g, w, h, f, area, u, tall, lay = {}) {
   const { t, room } = f, who = f.stage.who, boxes = {};
   // Once the photograph fills the picture, the house behind it is not painted.
   const hidden = f.img && f.cut >= 1;
-  if (!hidden) backdrop(g, room, w, h, t);
+  if (!hidden) backdrop(g, room, w, h, t, undefined, tall ? f.stage.focus : undefined);
   if (!hidden && CHEER.has(f.show)) confetti(g, w, area, u, t);
   const other = f.stage.other, floor = lay.floor ?? area + (tall ? 3 : 7) * u, high = lay.high ?? area * (tall ? .66 : .84);
   if (other) boxes.other = actor(g, other, w * (tall ? (f.img ? .6 : .68) : .4), floor, high * (tall ? .91 : .9), u, t - .25, hidden);

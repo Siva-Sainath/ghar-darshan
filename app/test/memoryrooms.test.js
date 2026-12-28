@@ -21,6 +21,8 @@ test('the look is read from the name, and the rooms can be asked for in words', 
   assert.strictEqual(lookIn('Hostel room 214'), 'hostel');
   assert.strictEqual(lookIn('Goa trip 2018'), 'trip');
   assert.strictEqual(lookIn('Gully cricket'), 'ground');
+  assert.strictEqual(lookIn('Football goal gang'), 'ground');
+  assert.strictEqual(lookIn('Classic car club'), 'club');
   assert.ok(asksForRooms('open our memory rooms'));
   assert.ok(!asksForRooms('Dadi made kheer'));
 });

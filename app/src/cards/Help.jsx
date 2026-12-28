@@ -16,10 +16,12 @@ function allowed(words) {
 }
 
 // The help corner: say what is hard, and the family pitches in. Voice first, with typing beside it.
-export default function Help({ state }) {
+export default function Help({ state, card }) {
   const problems = problemsOf(state.notes, state.viewer), me = state.viewer;
   const [note, setNote] = useState('');
   const [open, setOpen] = useState(null);
+  // What they said to get here, waiting for their own tap: the whole family hears it.
+  const [hard, setHard] = useState(card?.hard ?? null);
   const who = id => (id === me ? 'You' : nameOf(id));
 
   function ask(words) {
@@ -27,7 +29,7 @@ export default function Help({ state }) {
     if (stop) return setNote(stop);
     addNote({ to: 'all', text: words.trim(), room: 'help' });
     setNote('Shared with the family. They can offer to help from here.');
-    voice.cue('ping');
+    setHard(null); voice.cue('ping');
   }
   function offer(p, words) {
     const stop = allowed(words);
@@ -41,6 +43,10 @@ export default function Help({ state }) {
   return (
     <div className="help-corner">
       <p className="huge-text">Something hard? Say it here, and the family can pitch in.</p>
+      {hard && <div className="slip"><div><p>“{hard}”</p><div className="choices">
+        <button type="button" className="btn primary" onClick={() => ask(hard)}>Ask the family</button>
+        <button type="button" className="btn quiet" onClick={() => setHard(null)}>Not now</button>
+      </div></div></div>}
       <TalkRow label="Type what is hard" onWords={ask} />
       {note && <p className="slip found" role="status">{note}</p>}
       {problems.length === 0 && <p className="by">Nobody has asked for a hand yet.</p>}
