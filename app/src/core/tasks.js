@@ -1,6 +1,7 @@
 // One breath, several jobs: "play a prank on Rohan, show me the train memory and then call him". Pure.
 // Also which prank, and which old day, the words are asking for.
 import { peopleIn } from './feed.js';
+import { PRANKS } from './share.js';
 
 export const MOST_TASKS = 4;
 // What can open a new job after "and" or a comma. "Pictures of mum and dad" stays one.
@@ -34,9 +35,30 @@ const PRANK_WORDS = {
   own: /\b(make|build) (my|your|our) own\b/, jump: /\b(jump ?scare|look (very )?closely)\b/, bounce: /\bbounc\w*\b/, spider: /\b(spider|makdi)\b/,
   lizard: /\b(lizard|chipkali)\b/, names: /\b(name ?tags?|swap (the )?names?)\b/, upside: /\b(upside|turn the room|room over)\b/, boxes: /\b(box(es)? in|gift box|box prank)\b/,
   station: /\b(railway|station|announcement|loudspeaker)\b/, calls: /\bmissed calls?\b/, breaking: /\bbreaking news\b/, motis: /\b(too many|nine|lots of|hundred) (motis?|dogs?)\b/,
-  powercut: /\b(power ?cut|light (gayi|goes|out|off)|lights? (out|off))\b/, monkey: /\b(monkey|bandar)\b/, chappal: /\b(chappal|slipper|sandal)\b/, rishta: /\b(rishta|proposal|aunty)\b/,
+  powercut: /\b(power ?cut|light (gayi|goes|out|off)|lights? (out|off))\b/, monkey: /\b(monkey|bandar)\b/,
+  slippers: /\b(slipper flood|flood (of|with) (chappals|slippers)|(lots|hundreds|every|all) (of )?(the )?(chappals|slippers))\b/, chappal: /\b(chappal|slipper|sandal)\b/, rishta: /\b(rishta|proposal|aunty)\b/,
+  holi: /\b(holi|colou?rs?|gulal|rang)\b/, cow: /\b(cow|gaay|gai)\b/, jump2: /\b(ghost|bhoot|scare)\b/,
 };
-export const prankIn = words => Object.keys(PRANK_WORDS).find(k => PRANK_WORDS[k].test(String(words).toLowerCase())) ?? null;
+export const prankIn = words => { const k = Object.keys(PRANK_WORDS).find(id => PRANK_WORDS[id].test(String(words).toLowerCase())); return k === 'jump2' ? 'jump' : k ?? null; };
+
+// A prank described in someone's own words, matched to the one it sounds most like by what each one does.
+// Nothing close enough means they want to make their own. Pure, and it spends nothing.
+const SMALL = new Set(['the', 'a', 'an', 'and', 'on', 'in', 'of', 'to', 'it', 'is', 'for', 'with', 'their', 'them', 'his', 'her', 'make', 'play', 'prank', 'trick', 'want', 'one', 'that', 'can', 'you', 'some', 'something', 'only', 'very', 'then', 'all', 'everyone']);
+const wordsOf = text => String(text).toLowerCase().match(/[a-z]+/g)?.filter(w => w.length > 2 && !SMALL.has(w)).map(w => w.replace(/(es|s)$/, '')) ?? [];
+export function prankFor(words) {
+  const named = prankIn(words);
+  if (named) return named;
+  const said = new Set(wordsOf(words));
+  if (!said.size) return null;
+  const best = Object.entries(PRANKS).filter(([id]) => id !== 'own').map(([id, p]) => [wordsOf(`${p.name} ${p.does}`).filter(w => said.has(w)).length, id]).sort((a, b) => b[0] - a[0])[0];
+  return best?.[0] >= 1 ? best[1] : null;
+}
+
+// Every prank the house can play, said out loud: a handful by name, and how to ask for any of them.
+export function pranksSaid(gentle = false) {
+  const list = Object.entries(PRANKS).filter(([id]) => id !== 'own' && (!gentle || !['jump', 'chappal'].includes(id))).map(([, p]) => p.name);
+  return `I know ${list.length} pranks: ${list.slice(0, -1).join(', ')} and ${list.at(-1)}. Or describe one in your own words, and I’ll find it or help you make your own.`;
+}
 
 const WORLDS = { train: /\btrain\b/, sea: /\b(sea|beach)\b/, monsoon: /\b(rain\w*|monsoon|pakoras?)\b/, diwali: /\bdiwali\b/, hills: /\b(hills?|mountains?)\b/ };
 const PLAIN = new Set(['that', 'with', 'from', 'memory', 'show', 'about', 'time', 'what', 'when', 'family', 'everyone', 'whole', 'feeds', 'dadi']);

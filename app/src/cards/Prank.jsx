@@ -1,5 +1,7 @@
 import { Fragment, useEffect, useState } from 'react';
-import { familyNow, membersOf, nameOf, playPrank, gentleOf, watchAs, set, get } from '../state/store.js';
+import { familyNow, membersOf, nameOf, playPrank, gentleOf, watchAs, set, get, voice } from '../state/store.js';
+import { prankFor } from '../core/tasks.js';
+import TalkRow from '../ui/TalkRow.jsx';
 import { PRANKS, ACTS, THINGS, NOISES, isLoud } from '../core/share.js';
 import { secretsFor } from '../core/eggs.js';
 import { phraseIn } from '../voice/phrase.js';
@@ -84,6 +86,16 @@ export default function Prank({ state, app, card }) {
       </div>
       {!to && <p>Who gets it tonight?</p>}
       {to && <p>{relation ? `${nameOf(to)}, ${relation.line}. What happens to them?` : `What happens to ${nameOf(to)}?`}</p>}
+      {to && (
+        <div className="describe-prank">
+          <p><b>Describe the prank you want.</b> Say it or type it, like “a cow walks into the room”, and I’ll find it.</p>
+          <TalkRow label="Describe your prank" onWords={said => {
+            const found = prankFor(said);
+            if (found && (!gentle || !isLoud(found))) { setKind(found); setNote(`That one is ${PRANKS[found].name}. ${PRANKS[found].does}`); voice.say({ text: `${PRANKS[found].name}. ${PRANKS[found].does}`, role: 'tara' }, new AbortController().signal).catch(() => {}); }
+            else { setKind('own'); setScene(s => ({ ...s, bait: said.slice(0, 90) })); setNote('I don’t have that one yet, so let’s make it your own.'); }
+          }} />
+        </div>
+      )}
       {to && <div className="people">{Object.entries(PRANKS).filter(([id]) => !gentle || id === 'own' || !isLoud(id)).map(([id, p]) => (
         <Fragment key={id}>
           <button type="button" className="btn row" aria-pressed={kind === id} onClick={() => { setKind(id); setNote(''); }}><b>{p.name}</b><small>{p.does}</small></button>
