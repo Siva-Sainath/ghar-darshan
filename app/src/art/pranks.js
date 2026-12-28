@@ -38,3 +38,18 @@ export const laddoo = () => sprite(18, 18, b => {
 export const diya = () => sprite(22, 20, b => {
   b.o(11, 13, 9, 5, '#b5532c').r(2, 10, 19, 4, '#e8743b').o(11, 6, 3, 4, '#ffb12e').o(11, 7, 1, 2, '#ffe27a');
 });
+// A bhoot, mouth open, straight at you.
+export const ghost = f => sprite(56, 60, b => {
+  const w = '#f4f1ff', s = '#c9c2ea', k = '#1b1230';
+  b.o(27, 24, 21, 22, w).r(6, 24, 43, 26, w);
+  for (let i = 0; i < 5; i++) b.r(6 + i * 9, 50, 6, 4 + ((i + f) % 2) * 3, w);
+  b.r(44, 22, 4, 28, s).o(17, 19, 5, 7, k).o(37, 19, 5, 7, k).r(16, 17 + f, 3, 3, '#ff4450').r(36, 17 + f, 3, 3, '#ff4450').o(27, 38, 9, 9 + f, k).o(27, 43, 5, 3, '#c8202f');
+  for (const x of [21, 26, 31]) b.r(x, 32, 3, 3, w);
+  b.r(0, 26 + f, 8, 5, w).r(47, 26 - f, 8, 5, w);
+});
+export const spider = f => sprite(52, 44, b => {
+  const k = '#2a1b33', d = '#4a3157';
+  for (const [i, y] of [[0, 12], [1, 18], [2, 25], [3, 31]]) { const u = (i + f) % 2 ? 3 : 0;
+    b.line(20, y + 4, 10, y - 4 + u, k).line(10, y - 4 + u, 3, y + 5 + u, k).line(20, y + 5, 10, y - 3 + u, k).line(32, y + 4, 42, y - 4 + u, k).line(42, y - 4 + u, 49, y + 5 + u, k).line(32, y + 5, 42, y - 3 + u, k); }
+  b.o(26, 26, 10, 11, k).o(26, 12, 7, 6, k).o(24, 23, 4, 4, d).r(21, 9, 2, 2, '#ff4450').r(29, 9, 2, 2, '#ff4450').r(24, 8, 1, 1, '#fff6e2').r(27, 8, 1, 1, '#fff6e2');
+});

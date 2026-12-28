@@ -4,7 +4,7 @@ import { peopleIn, needsYes, wordsOf } from './feed.js';
 import { topicsOf } from './topics.js';
 import { needsReading } from './tongues.js';
 import { familyOf, customFamily } from './families.js';
-import { PRANKS } from './share.js';
+import { PRANKS, ACTS, THINGS, NOISES } from './share.js';
 import { telLink } from './dial.js';
 import { isFileId, mayHaveFilePhoto } from './filephoto.js';
 
@@ -71,7 +71,10 @@ const KINDS = {
   // One day's question, answered. By voice or typed, but always with the words, so that names in it are seen.
   answer: { ...said, day: v => /^\d{4}-\d\d-\d\d$/.test(v) },
   react: { id: isId, storyId: isId, kind: isId },
-  prank: { id: isId, at: isNum, kind: v => Object.hasOwn(PRANKS, v), words: isText, hindi: isText, found: isNum, laughed: isBool, told: isBool },
+  prank: { id: isId, at: isNum, kind: v => Object.hasOwn(PRANKS, v), words: isText, hindi: isText,
+    // What a homemade trap is made of. Its photo is one taken on the phone.
+    act: v => Object.hasOwn(ACTS, v), thing: v => Object.hasOwn(THINGS, v), noise: v => Object.hasOwn(NOISES, v), bait: v => isText(v) && v.length <= 90, photo: picture, clip: isClip, seconds: isNum,
+    found: isNum, laughed: isBool, told: isBool },
   number: { id: isId, number: v => typeof v === 'string' && Boolean(telLink(v)) },
   held: { id: isId, text: isText, via: isVia, why: v => ['sensitive', 'unsure', 'unread'].includes(v), means: isText },
 };

@@ -75,6 +75,11 @@
 @keyframes fly-up { 0% { opacity: 0; transform: translateY(40px) scale(.3); } 15% { opacity: 1; transform: translateY(-8vh) scale(1.15); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-68vh) rotate(var(--turn)); } }
 :root[data-still] .flying-up { display: none; }
 @media (prefers-reduced-motion: reduce) { .flying-up { display: none; } }
+.cheers .more-toggle { display: none; min-height: 36px; font-size: 13px; color: #f5b63f; }
+@media (max-width: 640px) {
+  .cheers:not(.is-open) .extra { display: none; }
+  .cheers .more-toggle { display: grid; }
+}
 @media (max-width: 759px) {
   .tvfull header .wide { display: none; }
   .cheers { right: 6px; top: 62px; padding: 4px; gap: 3px; border-radius: 22px; }

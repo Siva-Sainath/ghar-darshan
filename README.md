@@ -60,7 +60,7 @@ To try the main thing: come in, tap **Tell family**. Talk, tap Stop, then **See 
 - The sample families are made up. Sample photos are marked on screen and credited in `app/public/photos/CREDITS.txt`.
 
 ## Not yet
-Everything is saved on one device. Two phones don't share a home yet, and there is no push when the app is closed.
+There is no push when the app is closed. Two phones can share a home through door links and QR codes (`api/home.js`), but that needs a Redis database and a secret in the settings, and the public link has neither yet: there, everything is saved on one device.
 
 ## Why it is built this way
 - People feel closer after hearing a voice than after typing, and expect it to be more awkward than it is ([Kumar and Epley, 2021](https://doi.org/10.1037/xge0000962)). So the voice comes first, and every story ends in a call.

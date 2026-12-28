@@ -1,23 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PRANKS } from '../core/share.js';
 import { nameOf, voice } from '../state/store.js';
 import { lizard, parcel, monkey, chappal, candle } from '../art/pranks.js';
 import { moti } from '../iso/home.js';
 import Face from './Face.jsx';
 import Icon from './Icon.jsx';
+import Sprite from './Sprite.jsx';
+import Trap, { Thing } from './Trap.jsx';
 
-export function Sprite({ draw, frames = 2, size, still }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    let f = 0;
-    const paint = () => { const c = ref.current, s = draw(f); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); f = (f + 1) % frames; };
-    paint();
-    if (still || frames < 2) return;
-    const t = setInterval(paint, 160);
-    return () => clearInterval(t);
-  }, [draw, still]);
-  return <canvas ref={ref} style={{ width: size, imageRendering: 'pixelated' }} aria-hidden="true" />;
-}
+export { Sprite };
 const nine = [...Array(9)].map((_, i) => ({ top: `${28 + (i * 37) % 44}%`, animationDelay: `${(i * .43).toFixed(2)}s`, left: `${(i * 11) % 90}%` }));
 
 // The prank itself, then who did it. Any tap ends it, and there is always a plain button that does.
@@ -37,7 +28,7 @@ export default function PrankShow({ prank, relation, still, onFound, onDone }) {
   const p = PRANKS[prank.kind], by = nameOf(prank.from);
   if (prank.found) return (
     <div className="gotcha" role="dialog" aria-label="It was a prank">
-      <Face id={prank.from} size={96} />
+      {prank.scene?.photo ? <Thing scene={prank.scene} from={prank.from} size={150} still /> : <Face id={prank.from} size={96} />}
       <h2>{by} got you!</h2>
       <p>{p.reveal}</p>
       {prank.words && <p className="huge-text">“{prank.words}”</p>}
@@ -50,6 +41,7 @@ export default function PrankShow({ prank, relation, still, onFound, onDone }) {
       </div>
     </div>
   );
+  if (prank.scene) return <Trap prank={prank} still={still} onFound={onFound} />;
   return (
     <div className={`prank is-${prank.kind}${still ? ' still' : ''}`}>
       {prank.kind === 'lizard' && <button type="button" className="crawl" onClick={onFound} aria-label="A lizard on the wall"><Sprite draw={lizard} size="92px" still={still} /></button>}

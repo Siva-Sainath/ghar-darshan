@@ -37,3 +37,19 @@ test('a prank waits for one person, in its room, once, and never for someone who
   assert.strictEqual(makePrank({ from: 'rohan', to: 'rahul', kind: 'names', words: 'idiot' }), null);
   for (const k of Object.values(PRANKS)) assert.ok(k.name && k.does && k.reveal);
 });
+test('nothing sudden reaches someone who should not get it, even if it was set before they said so', () => {
+  const base = { id: 'j', from: 'rohan', to: 'dadi', at: 1, gentle: ['dadi'] };
+  assert.strictEqual(makePrank({ ...base, kind: 'jump' }), null);
+  assert.strictEqual(makePrank({ ...base, kind: 'chappal' }), null);
+  assert.strictEqual(makePrank({ ...base, kind: 'own', scene: { act: 'jump' } }), null);
+  assert.ok(makePrank({ ...base, kind: 'bounce' }) && makePrank({ ...base, kind: 'own', scene: { act: 'bounce' } }));
+  const p = makePrank({ ...base, to: 'rahul', kind: 'jump' });
+  assert.strictEqual(waitingPrank([p], 'rahul', 'living'), p);
+  assert.strictEqual(waitingPrank([p], 'rahul', 'living', [], ['rahul']), null);
+});
+test('a homemade trap keeps only what it knows, and stays kind', () => {
+  const make = scene => makePrank({ id: 'o', from: 'rohan', to: 'rahul', kind: 'own', at: 1, scene });
+  assert.deepStrictEqual(make({ act: 'explode', thing: 'gun', noise: 'x', bait: ' Count the spoons. ', photo: 'https://a.b/c.jpg', clip: 'javascript:1' }).scene, { act: 'jump', thing: 'me', noise: 'boo', bait: 'Count the spoons.' });
+  assert.strictEqual(make({ photo: 'data:image/jpeg;base64,AA' }).scene.photo, 'data:image/jpeg;base64,AA');
+  assert.strictEqual(make({ bait: 'you idiot' }), null);
+});

@@ -31,6 +31,7 @@ export function tasksIn(words, members = [], viewer) {
 }
 
 const PRANK_WORDS = {
+  own: /\b(make|build) (my|your|our) own\b/, jump: /\b(jump ?scare|look (very )?closely)\b/, bounce: /\bbounc\w*\b/, spider: /\b(spider|makdi)\b/,
   lizard: /\b(lizard|chipkali)\b/, names: /\b(name ?tags?|swap (the )?names?)\b/, upside: /\b(upside|turn the room|room over)\b/, boxes: /\b(box(es)? in|gift box|box prank)\b/,
   station: /\b(railway|station|announcement|loudspeaker)\b/, calls: /\bmissed calls?\b/, breaking: /\bbreaking news\b/, motis: /\b(too many|nine|lots of|hundred) (motis?|dogs?)\b/,
   powercut: /\b(power ?cut|light (gayi|goes|out|off)|lights? (out|off))\b/, monkey: /\b(monkey|bandar)\b/, chappal: /\b(chappal|slipper|sandal)\b/, rishta: /\b(rishta|proposal|aunty)\b/,

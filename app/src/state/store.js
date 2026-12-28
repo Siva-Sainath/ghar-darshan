@@ -13,7 +13,7 @@ import { mayAir, concerned } from '../core/bulletin.js';
 import { episodeFor, FRESH } from '../core/episode.js';
 import { open as openGift } from '../core/gifts.js';
 import { answersTo } from '../core/family.js';
-import { checkPicture, makePrank, KEEP_PICTURES } from '../core/share.js';
+import { checkPicture, makePrank, sceneFor, KEEP_PICTURES } from '../core/share.js';
 import { sharedUpdates } from '../core/updates.js';
 import { goodYear, titleFrom } from '../core/memories.js';
 import reactions from '../data/reactions.json';
@@ -32,7 +32,7 @@ const KEY = 'ghar-darshan-v3';
 // The things in the house everyone shares; other tabs on this device see them change.
 const SHARED = 'ghar-shared-v1';
 const MINE = ['viewer', 'seat', 'room', 'sent', 'arrived', 'results', 'yes', 'off', 'prefs', 'silent', 'way', 'heard', 'needs', 'greeted', 'look', 'notify', 'visited', 'noticed', 'asked', 'seenPics', 'held', 'settled', 'lamp', 'glowed'];
-const OURS = ['decor', 'diyas', 'notes', 'gifts', 'reactions', 'memories', 'here', 'recipes', 'sat', 'moti', 'pictures', 'pranks', 'noPranks', 'read', 'eggs', 'replies', 'daily'];
+const OURS = ['decor', 'diyas', 'notes', 'gifts', 'reactions', 'memories', 'here', 'recipes', 'sat', 'moti', 'pictures', 'pranks', 'noPranks', 'noJumps', 'read', 'eggs', 'replies', 'daily'];
 // The Raichands keep the names these were first saved under.
 const under = (key, family) => (family === 'raichand' ? key : `${key}:${family}`);
 
@@ -44,7 +44,7 @@ function load(id, own) {
   const f = familyOf(id, own);
   const start = {
     viewer: f.you, seat: null, room: [], sent: [], arrived: [], results: {}, yes: f.yes, off: [], prefs: {}, silent: [], way: {}, heard: [], needs: {}, greeted: [], look: {}, notify: {}, visited: [], noticed: [], asked: false, seenPics: [], held: [], settled: [], lamp: '', glowed: '',
-    decor: f.decor, diyas: f.diyas, notes: [], gifts: [], reactions: [], memories: [], here: {}, recipes: [], sat: {}, moti: [], pictures: f.pictures ?? [], pranks: f.pranks ?? [], noPranks: [], read: {}, eggs: [], replies: [], daily: [],
+    decor: f.decor, diyas: f.diyas, notes: [], gifts: [], reactions: [], memories: [], here: {}, recipes: [], sat: {}, moti: [], pictures: f.pictures ?? [], pranks: f.pranks ?? [], noPranks: [], noJumps: [], read: {}, eggs: [], replies: [], daily: [],
   };
   const saved = { ...start, ...pick(read(under(KEY, f.key)), MINE), ...pick(read(under(SHARED, f.key)), OURS) };
   return f.people.some(p => p.id === saved.viewer) ? saved : { ...saved, viewer: f.you };
@@ -410,7 +410,7 @@ export function arrive(things, me) {
         const id = b.id ?? t.id, had = pranks.find(p => p.id === id);
         // Only the one it was played on can say it was found.
         if (had) { if (by === had.to && b.found) pranks = pranks.map(p => (p.id === id ? { ...p, found: p.found ?? b.found, laughed: p.laughed || Boolean(b.laughed) } : p)); }
-        else if (t.to === me && by !== me) pranks = [...pranks, { id, from: by, to: t.to, kind: b.kind, words: b.words ?? '', hindi: b.hindi, at: t.at, found: null, laughed: false, told: false, ...mark }].slice(-40);
+        else if (t.to === me && by !== me) pranks = [...pranks, { id, from: by, to: t.to, kind: b.kind, words: b.words ?? '', hindi: b.hindi, scene: sceneFor(b.kind, b) ?? undefined, at: t.at, found: null, laughed: false, told: false, ...mark }].slice(-40);
       }
     }
     pictures = [...pictures].sort((a, b) => b.at - a.at).slice(0, KEEP_PICTURES);
@@ -528,12 +528,15 @@ export const answerPicture = (id, kind) => set(s => ({ pictures: s.pictures.map(
 export const heardPicture = id => set(s => ({ pictures: s.pictures.map(p => (p.id === id && p.from !== s.viewer && !p.heardBy?.includes(s.viewer) ? { ...p, heardBy: [...(p.heardBy ?? []), s.viewer] } : p)) }));
 export const removePicture = id => set(s => ({ pictures: s.pictures.filter(p => p.id !== id || p.from !== s.viewer) }));
 export const seePictures = ids => { const fresh = ids.filter(id => !state.seenPics.includes(id)); if (fresh.length) set(s => ({ seenPics: [...s.seenPics, ...fresh].slice(-200) })); };
-export function playPrank({ to, kind, words, hindi }) {
-  const prank = makePrank({ id: stamp(), from: state.viewer, to, kind, words, hindi, at: Date.now(), noPranks: state.noPranks });
+// Nothing jumps at someone who likes no hurry, or who said so.
+export const gentleOf = (s = state) => [...(s.noJumps ?? []), ...membersOf(s).filter(m => m.prefs.pace === 'slow').map(m => m.id)];
+export function playPrank({ to, kind, words, hindi, scene }) {
+  const prank = makePrank({ id: stamp(), from: state.viewer, to, kind, words, hindi, scene, at: Date.now(), noPranks: state.noPranks, gentle: gentleOf() });
   if (prank) set(s => ({ pranks: [...s.pranks, prank].slice(-40) }));
   return prank;
 }
-export const markPrank = (id, patch) => set(s => ({ pranks: s.pranks.map(p => (p.id === id ? { ...p, ...patch } : p)) }));
+// Once it is over for either of them, its photo and sound are let go on that phone.
+export const markPrank = (id, patch) => set(s => ({ pranks: s.pranks.map(p => (p.id === id ? { ...p, ...patch, ...((patch.told || patch.open === false) && p.scene && { scene: { ...p.scene, photo: undefined, clip: undefined } }) } : p)) }));
 export function reset() {
   director.stop();
   try { for (const store of [localStorage, sessionStorage]) for (const k of Object.keys(store)) if (k.startsWith('ghar-')) store.removeItem(k); } catch { /* private mode */ }

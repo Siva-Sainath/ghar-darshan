@@ -16,7 +16,7 @@ export function sharedThings({ pictures = [], moti = [], pranks = [], noPranks =
 }
 
 const wordCount = text => text.split(/\s+/).filter(Boolean).length;
-const PRANK_LINES = { holi: 'got an early Holi', cow: 'found a cow in the living room', slippers: 'waded through a flood of slippers', lizard: 'met a rubber lizard', names: 'found the name tags swapped', upside: 'saw the room turn upside down', boxes: 'opened a box inside a box', motis: 'saw nine Motis', station: 'heard a railway announcement at home', calls: 'found 42 missed calls', breaking: 'was a suspect in a laddoo case', powercut: 'sat through a power cut', monkey: 'chased a monkey for their glasses', chappal: 'met a flying chappal', rishta: 'hid from a rishta aunty' };
+const PRANK_LINES = { own: 'walked into a homemade trap', jump: 'looked very closely, and jumped', bounce: 'was buried in bouncing laddoos', spider: 'chased a spider across the screen', holi: 'got an early Holi', cow: 'found a cow in the living room', slippers: 'waded through a flood of slippers', lizard: 'met a rubber lizard', names: 'found the name tags swapped', upside: 'saw the room turn upside down', boxes: 'opened a box inside a box', motis: 'saw nine Motis', station: 'heard a railway announcement at home', calls: 'found 42 missed calls', breaking: 'was a suspect in a laddoo case', powercut: 'sat through a power cut', monkey: 'chased a monkey for their glasses', chappal: 'met a flying chappal', rishta: 'hid from a rishta aunty' };
 
 function prankStory({ id, by, at, prank: { to, kind } }, members) {
   const name = x => members.find(m => m.id === x)?.name;

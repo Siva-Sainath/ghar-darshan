@@ -34,6 +34,11 @@ export function createSounds(getContext) {
     missing: () => { tone(120, 0, .5, 'sine', .4, 40); tone(330, .1, .5, 'sawtooth', .04, 311); },
     ping: () => { tone(880, 0, .14, 'sine', .1); tone(1175, .09, .2, 'sine', .1); },
     thump: () => { tone(90, 0, .25, 'sine', .5, 40); noise(.05, .3, .2, 3000); },
+    // For the pranks: sudden, but never louder than the news.
+    boo: () => { tone(900, 0, .9, 'sawtooth', .16, 260); tone(1240, 0, .7, 'square', .06, 420); noise(0, .6, .3, 1500); tone(70, 0, .6, 'sine', .5, 40); },
+    crack: () => { tone(110, 0, .2, 'sine', .5, 45); noise(0, .09, .5, 3200); [.1, .17, .22, .31].forEach(t => noise(t, .06, .22, 6000)); },
+    boing: () => { tone(180, 0, .28, 'triangle', .3, 520); tone(520, .2, .25, 'triangle', .16, 240); },
+    scuttle: () => [0, .06, .12, .18, .24, .3].forEach(t => noise(t, .03, .22, 4200)),
     // Reactions, about a second each.
     scold: () => [0, .16, .32].forEach(t => tone(300, t, .1, 'square', .05, 240)),
     tease: () => [660, 520, 660, 520].forEach((f, i) => tone(f, i * .12, .1, 'triangle', .12)),

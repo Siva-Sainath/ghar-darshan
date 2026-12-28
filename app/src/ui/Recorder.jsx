@@ -4,8 +4,8 @@ import { HEARING, whyNot } from '../voice/listen.js';
 import { audioSession } from '../voice/session.js';
 import { floor } from '../voice/floor.js';
 
-// A voice note of up to 30 seconds, kept on this device.
-export default function Recorder({ onDone, onFail, label = 'Voice note', main, auto }) {
+// A voice note of up to 30 seconds, or less if `most` says so, kept on this device.
+export default function Recorder({ onDone, onFail, label = 'Voice note', main, auto, most = 30 }) {
   const [secs, setSecs] = useState(null);
   const [failed, setFailed] = useState('');
   const rec = useRef(null), timer = useRef(0), given = useRef(null);
@@ -44,7 +44,7 @@ export default function Recorder({ onDone, onFail, label = 'Voice note', main, a
       r.start();
       setSecs(0);
       // Sarvam takes 30 seconds at most, and a clip runs a little over its count.
-      timer.current = setInterval(() => { n += 1; setSecs(n); if (n >= 29) stop(); }, 1000);
+      timer.current = setInterval(() => { n += 1; setSecs(n); if (n >= Math.min(29, most)) stop(); }, 1000);
     } catch (error) { over(); audioSession('playback'); if (!gone.current) { setFailed(whyNot(error)); onFail?.(); } }
     finally { asking.current = false; }
   }

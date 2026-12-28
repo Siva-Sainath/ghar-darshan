@@ -8,6 +8,8 @@ import { floor } from './floor.js';
 // A moment of nothing. An iPhone lets an <audio> element speak later only if it was first played inside a tap.
 const QUIET = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
 
+const STUCK = 5;
+
 export function createVoice({ isMuted }) {
   let ctx = null, analyser = null, player = null, sounds = null, held = false, primed = false;
   const unlock = () => {
@@ -57,11 +59,12 @@ export function createVoice({ isMuted }) {
     await file(url, signal, rate);
   };
 
-  async function say({ text, role, audio, clip, seconds, pace, tongue }, signal) {
+  async function say({ text, role, audio, clip, seconds, pace, tongue, noise }, signal) {
     if (signal.aborted) return;
-    // A family member's own recording is played as it is, or waited out in silence. Whoever hears it has the floor.
+    // A family member's own recording is played as it is, or waited out in silence. Whoever hears it has the floor,
+    // unless it is only the noise a prank makes.
     if (clip) {
-      const done = floor.take();
+      const done = noise ? () => {} : floor.take();
       try {
         if (!isMuted() && ctx) {
           try { return await file(clip, signal, 1); } catch { if (signal.aborted) return; }
@@ -78,7 +81,7 @@ export function createVoice({ isMuted }) {
       () => server(text, role, tongue, signal, rate),
     ].filter(Boolean);
     for (const attempt of tries) {
-      try { return await attempt(); } catch { if (signal.aborted) return; }
+      try { return await attempt(); } catch (e) { if (signal.aborted) return; if (e.stalled) break; }
     }
     return silent(text, signal, pace);
   }

@@ -9,7 +9,7 @@ import { phraseIn } from './voice/phrase.js';
 import { mayAir } from './core/bulletin.js';
 import { listen, HEARING } from './voice/listen.js';
 import { floor } from './voice/floor.js';
-import { useStore, get, set, membersOf, audienceOf, consentOf, storiesOf, messagesOf, storyFor, tonight, receive, nameOf, applyNeeds, needsOf, director, voice, familyNow, watchAgain, watchBigShow, chooseTongue, lightDiya, markPrank, chooseFamily, watchAs, returnSeat, canAir } from './state/store.js';
+import { useStore, get, set, membersOf, audienceOf, consentOf, storiesOf, messagesOf, storyFor, tonight, receive, nameOf, applyNeeds, needsOf, director, voice, familyNow, watchAgain, watchBigShow, chooseTongue, lightDiya, markPrank, gentleOf, chooseFamily, watchAs, returnSeat, canAir } from './state/store.js';
 import { readDraft } from './state/saying.js';
 import TopBar from './ui/TopBar.jsx';
 import Dock from './ui/Dock.jsx';
@@ -197,9 +197,9 @@ export default function App() {
     say('Back in the living room. Try saying “go to the kitchen” or “give me a hint”.');
     const s = get();
     // The cousins tease once a visit. Anything more is somebody playing it on purpose.
-    if (teased.current || familyNow().id !== 'raichand' || needsOf(s).easy || s.noPranks.includes(s.viewer) || waitingPrank(s.pranks, s.viewer, at, s.noPranks)) return;
+    if (teased.current || familyNow().id !== 'raichand' || needsOf(s).easy || s.noPranks.includes(s.viewer) || waitingPrank(s.pranks, s.viewer, at, s.noPranks, gentleOf(s))) return;
     const next = nextPrank(s.viewer, s.pranks);
-    const prank = next && makePrank({ ...next, at: Date.now() });
+    const prank = next && makePrank({ ...next, at: Date.now(), gentle: gentleOf(s) });
     if (prank) { teased.current = true; set({ pranks: [...s.pranks, prank] }); }
   }
 
@@ -720,7 +720,7 @@ export default function App() {
   const [prank, setPrank] = useState(null);
   // Never while somebody is watching, speaking or being answered.
   const talking = busy || voiceState === 'listening' || voiceState === 'thinking';
-  const waiting = entered && !card && !full && !talking && !easy && !prank && !state.quiet ? waitingPrank(state.pranks, state.viewer, at, state.noPranks) : null;
+  const waiting = entered && !card && !full && !talking && !easy && !prank && !state.quiet ? waitingPrank(state.pranks, state.viewer, at, state.noPranks, gentleOf(state)) : null;
   useEffect(() => { if (!waiting) return; const t = setTimeout(() => { voice.cue('ping'); setPrank(waiting); }, 2600); return () => clearTimeout(t); }, [waiting?.id]);
   useEffect(() => { setPrank(null); }, [state.viewer]);
   // The ones that happen to the room itself.
@@ -732,11 +732,12 @@ export default function App() {
   useEffect(() => { if (!prank || prank.found) return; document.addEventListener('input', endPrank, { once: true }); return () => document.removeEventListener('input', endPrank); }, [prank?.id, prank?.found]);
   useEffect(() => {
     if (!prank || prank.found) return;
-    const by = prank.from;
-    const t = setTimeout(() => { endPrank(); say(`${nameOf(by)} played a prank on you.`, { label: `Get ${nameOf(by)} back`, run: () => open('prank', { to: by }) }); }, 12_000);
+    const by = prank.from, mine = prank.trial;
+    const t = setTimeout(() => { endPrank(); if (!mine) say(`${nameOf(by)} played a prank on you.`, { label: `Get ${nameOf(by)} back`, run: () => open('prank', { to: by }) }); }, 12_000);
     return () => clearTimeout(t);
   }, [prank?.id, prank?.found]);
-  function found() { markPrank(prank.id, { found: Date.now(), open: true }); setPrank({ ...prank, found: Date.now() }); voice.cue('laugh'); }
+  // Trying one on yourself ends without a word.
+  function found() { if (prank.trial) return setPrank(null); markPrank(prank.id, { found: Date.now(), open: true }); setPrank({ ...prank, found: Date.now() }); voice.cue('laugh'); }
   function afterPrank(what) { const p = prank; markPrank(p.id, { open: false }); if (what === 'laugh') { markPrank(p.id, { laughed: true }); voice.cue('laugh'); } setPrank(null); if (what === 'call') open('person', { person: p.from }); else if (what === 'back') open('prank', { to: p.from }); else say(what === 'laugh' ? `${nameOf(p.from)} will hear that you laughed.` : ''); }
   // The one who set it up hears that it worked, and new pictures are mentioned once.
   const fell = entered && !card && !prank ? prankNews(state.pranks, state.viewer) : null;
@@ -765,7 +766,7 @@ export default function App() {
   const guestLabel = spot => (spot.kind !== 'person' ? spot.label : !behind && spot.id === visit.as ? 'You' : guest.people.find(p => p.id === spot.id)?.name ?? spot.label);
   const shown = card && CARDS[card.name];
   const someone = members.find(m => m.id !== state.viewer)?.name;
-  const app = { open, hear, home: goHome, go, room: at, say, card, fly, chatOpened, closeMore: () => setMore(false), mark: throwIt, taken: () => setHanded(null) };
+  const app = { open, hear, home: goHome, go, room: at, say, card, fly, chatOpened, closeMore: () => setMore(false), mark: throwIt, taken: () => setHanded(null), tryPrank: p => setPrank({ id: 'trial', from: state.viewer, ...p, trial: true }) };
 
   // The family's memories, then the ones added here; and the newest pictures this person may see.
   const memories = useMemo(() => [...(family.memories ?? []), ...state.memories.filter(m => m.door)].sort((a, b) => a.year - b.year), [family, state.memories]);
@@ -810,7 +811,7 @@ export default function App() {
           {secret && <Secret key={secret.at} secret={secret} still={state.still || stillWanted()} onDone={() => setSecret(null)} />}
           {/* A card's own buttons come first: the prank waits behind until the card is closed. */}
           {/* Found or not, it waits while you are telling the family something or watching. */}
-          {prank && !card && !full && <PrankShow prank={prank} relation={family.relation(state.viewer, prank.from)} still={state.still || stillWanted()} onFound={found} onDone={afterPrank} />}
+          {prank && (prank.trial || !card) && !full && <PrankShow prank={prank} relation={family.relation(state.viewer, prank.from)} still={state.still || stillWanted()} onFound={found} onDone={afterPrank} />}
           <Dock easy={needs.easy && !card} fresh={fresh.length} onOpen={open} dockRef={dockRef} inputRef={inputRef} card={card?.name ?? null}
             // One thing to press: the other offer to watch steps aside while news is waiting.
             feedback={came.length && feedback.action?.news ? { text: '' } : feedback} hint={card || !someone ? '' : `Say: call ${someone}`} voiceState={voiceState} heard={heard}

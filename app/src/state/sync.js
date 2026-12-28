@@ -168,7 +168,7 @@ function outgoing(s, me) {
   for (const r of s.reactions) if (r.from === me && !r.received) add(r.id, undefined, { kind: 'react', body: only(r, ['id', 'storyId', 'kind']) });
   for (const p of s.pranks) {
     if (samples.has(p.id) || p.id.startsWith('hello-')) continue;
-    if (p.from === me && !p.received) add(p.id, p.at, { kind: 'prank', to: p.to, body: only(p, ['id', 'at', 'kind', 'words', 'hindi']) });
+    if (p.from === me && !p.received) add(p.id, p.at, { kind: 'prank', to: p.to, body: only({ ...p, ...(p.kind === 'own' && p.scene) }, ['id', 'at', 'kind', 'words', 'hindi', 'act', 'thing', 'noise', 'bait', 'photo', 'clip', 'seconds']) });
     if (p.to === me && p.remote) for (const k of ['found', 'laughed']) if (p[k]) add(`${p.id}:${k}`, p.at, { kind: 'prank', to: p.from, body: { id: p.id, kind: p.kind, found: p.found, laughed: p.laughed } });
   }
   return out;

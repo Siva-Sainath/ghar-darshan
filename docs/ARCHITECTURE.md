@@ -105,7 +105,7 @@ love, a hug and pride. The person whose news it was is told once who answered, w
 - Every voice is Sarvam's or a family member's own recording. If a line can't be made, the captions stay up. The phone's robot voice is never used.
 
 ## Server
-`app/api/` holds eleven small functions: `home` (a shared family log, which the screens do not use yet), `call` (Voice Agents), `ask` (105B), `hear` (Dictate, Saaras), `own` (105B, voice cloning), `phrase` (Mayura), `route` (Prism), `write` and `cook` (105B), `speak` (Bulbul), `read` (Document AI, then 105B). They reach Sarvam
+`app/api/` holds twelve small functions: `home` (a shared family log used by `state/sync.js` for door links across phones), `agent` (the way in for somebody's own assistant; 105B writes up what it sends), `call` (Voice Agents), `ask` (105B), `hear` (Dictate, Saaras), `own` (105B, voice cloning), `phrase` (Mayura), `route` (DeepSeek V4.1 Flash on Token Factory, then 105B, then Prism), `write` and `cook` (105B), `speak` (Bulbul), `read` (Document AI, then 105B). They reach Sarvam
 through `api/_sarvam.js`, the only place the key is used; it retries when Sarvam is busy and has a limit per running server.
 Allergy, illness and food safety questions are refused by `core/cooking.js` before any call. The Vite dev server runs these functions locally.
 `scripts/tell-check.mjs` sends sample messages through the whole team, with planted mistakes the checks must catch.
@@ -115,7 +115,7 @@ Allergy, illness and food safety questions are refused by `core/cooking.js` befo
 There is no push server: nothing arrives once the app is fully closed.
 
 ## Not built yet
-Push when the app is closed, and real device and tracker connections. The screens still save everything on one device.
+Push when the app is closed, and real device and tracker connections. The public link has no Redis yet, so there the screens still save everything on one device.
 
 ## The credit limit online
 Everyone who opens the public link spends the same Sarvam credits. `api/_spend.js` keeps what was spent in Redis where there is one, else in one private Vercel Blob file.

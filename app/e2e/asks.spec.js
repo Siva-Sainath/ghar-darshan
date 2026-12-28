@@ -150,7 +150,8 @@ test('notices are offered back in the room, never over the ending, which is in t
 test('the prank button sits right under the prank chosen, in view', async ({ page }) => {
   await comeHome(page);
   await type(page, 'play a prank on Rohan');
-  const rows = page.locator('.composer .people > .btn.row');
+  // All but the homemade one, which has its own things to choose in between.
+  const rows = page.locator('.composer .people > .btn.row').filter({ hasNotText: 'Make your own' });
   for (const n of [0, 3, (await rows.count()) - 1]) {
     await rows.nth(n).click();
     const set = button(page, 'Set it up');

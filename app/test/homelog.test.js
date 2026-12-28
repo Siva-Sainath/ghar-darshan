@@ -27,3 +27,12 @@ test('a finished thing carries its sender from the key and drops what stays on t
 test('a sender nobody knows is refused', () => {
   assert.equal(check(thing({ by: 'someone' }), people).ok, false);
 });
+
+test('a homemade trap travels with its photo and sound, and only with parts it may have', () => {
+  const trap = more => check(thing({ kind: 'prank', to: 'yash', body: { id: 'p-1', kind: 'own', act: 'bounce', thing: 'me', noise: 'boing', bait: 'Count the spoons.', photo: 'data:image/jpeg;base64,AAAA', clip: 'data:audio/webm;codecs=opus;base64,AAAA', seconds: 2, ...more } }), people);
+  const out = trap();
+  assert.ok(out.ok, out.why);
+  assert.equal(out.thing.body.photo, 'data:image/jpeg;base64,AAAA');
+  assert.equal(out.thing.to, 'yash');
+  for (const bad of [{ act: 'explode' }, { thing: 'gun' }, { noise: 'constructor' }, { photo: 'https://a.b/c.jpg' }, { photo: 'kitchen-fridge.jpg' }, { clip: 'javascript:1' }, { bait: 'x'.repeat(91) }]) assert.equal(trap(bad).ok, false, JSON.stringify(bad).slice(0, 40));
+});

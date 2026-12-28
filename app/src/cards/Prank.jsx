@@ -1,10 +1,41 @@
 import { Fragment, useEffect, useState } from 'react';
-import { familyNow, membersOf, nameOf, playPrank, watchAs, set, get } from '../state/store.js';
-import { PRANKS } from '../core/share.js';
+import { familyNow, membersOf, nameOf, playPrank, gentleOf, watchAs, set, get } from '../state/store.js';
+import { PRANKS, ACTS, THINGS, NOISES, isLoud } from '../core/share.js';
 import { secretsFor } from '../core/eggs.js';
 import { phraseIn } from '../voice/phrase.js';
 import { ROOM_NAMES } from '../iso/rooms.js';
+import { shrink } from '../ui/photo.js';
 import Face from '../ui/Face.jsx';
+import Recorder from '../ui/Recorder.jsx';
+
+const Pick = ({ label, from, value, onPick }) => (
+  <><h3>{label}</h3><div className="choices" role="group" aria-label={label}>{Object.entries(from).map(([id, name]) => <button type="button" key={id} className="btn chip small" aria-pressed={value === id} onClick={() => onPick(id)}>{name}</button>)}</div></>
+);
+
+// Your own trap: what comes, how it comes, and what it sounds like.
+function Workshop({ scene, onChange, gentle }) {
+  const put = patch => onChange({ ...scene, ...patch }), [note, setNote] = useState('');
+  const acts = gentle ? { bounce: ACTS.bounce, crawl: ACTS.crawl } : ACTS;
+  async function choose(e) {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try { put({ photo: await shrink(f, 520) }); setNote(''); } catch { setNote('That one didn’t open. Try another picture.'); }
+  }
+  return (
+    <>
+      <Pick label="What comes" from={THINGS} value={scene.photo ? null : scene.thing} onPick={thing => put({ thing, photo: undefined })} />
+      <label className="btn file">{scene.photo && <img className="tiny" src={scene.photo} alt="" />}{scene.photo ? 'Another photo' : 'Or use your own photo'}<input type="file" accept="image/*" onChange={choose} /></label>
+      <Pick label="What it does" from={acts} value={scene.act} onPick={act => put({ act })} />
+      <Pick label="What they hear" from={NOISES} value={scene.clip ? null : scene.noise} onPick={noise => put({ noise, clip: undefined })} />
+      <Recorder most={5} label={scene.clip ? 'Yours is in. Record again' : 'Or scream it yourself'} onDone={({ clip, seconds }) => put({ clip, seconds })} />
+      <input className="line" aria-label="What makes them look" placeholder="What makes them look? Count the spoons." maxLength={90} value={scene.bait} onChange={e => put({ bait: e.target.value })} />
+      {note && <p className="announce" role="alert">{note}</p>}
+    </>
+  );
+}
+
+// Once, as it opens: not again on every tap inside it.
+const intoView = el => { el?.scrollIntoView({ block: 'nearest' }); };
 
 export default function Prank({ state, app, card }) {
   const people = membersOf(state).filter(p => p.id !== state.viewer && !state.noPranks.includes(p.id));
@@ -15,6 +46,10 @@ export default function Prank({ state, app, card }) {
   const [note, setNote] = useState('');
   const secrets = secretsFor(familyNow(state).id, state.viewer), got = secrets.filter(e => state.eggs.includes(e.id));
   const mine = state.pranks.filter(p => p.from === state.viewer).slice(-4).reverse();
+  const [scene, setScene] = useState(PRANKS.own.scene);
+  const gentle = to && gentleOf(state).includes(to);
+  // Someone who gets nothing sudden is offered the ones that only bounce and crawl.
+  const mineNow = gentle && isLoud('own', scene) ? { ...scene, act: 'bounce' } : scene;
   const [busy, setBusy] = useState(false);
   // Asked for by voice while this is already open.
   useEffect(() => {
@@ -28,8 +63,8 @@ export default function Prank({ state, app, card }) {
     setBusy(true);
     const hindi = kind === 'station' && words.trim() ? (await phraseIn(words.trim(), 'hi', { formal: true }))?.text : undefined;
     setBusy(false);
-    const prank = playPrank({ to, kind, words, hindi });
-    prank ? setDone(prank) : setNote('Keep it kind. Try other words.');
+    const prank = playPrank({ to, kind, words, hindi, scene: kind === 'own' ? mineNow : undefined });
+    prank ? setDone(prank) : setNote(gentle && isLoud(kind) && kind !== 'own' ? `Not that one for ${nameOf(to)}. Pick a gentler one.` : 'Keep it kind. Try other words.');
   }
   if (done) {
     const room = PRANKS[done.kind].room;
@@ -49,18 +84,21 @@ export default function Prank({ state, app, card }) {
       </div>
       {!to && <p>Who gets it tonight?</p>}
       {to && <p>{relation ? `${nameOf(to)}, ${relation.line}. What happens to them?` : `What happens to ${nameOf(to)}?`}</p>}
-      {to && <div className="people">{Object.entries(PRANKS).map(([id, p]) => (
+      {to && <div className="people">{Object.entries(PRANKS).filter(([id]) => !gentle || id === 'own' || !isLoud(id)).map(([id, p]) => (
         <Fragment key={id}>
-          <button type="button" className="btn row" aria-pressed={kind === id} onClick={() => setKind(id)}><b>{p.name}</b><small>{p.does}</small></button>
+          <button type="button" className="btn row" aria-pressed={kind === id} onClick={() => { setKind(id); setNote(''); }}><b>{p.name}</b><small>{p.does}</small></button>
           {/* Right under the one chosen, so nobody has to scroll past all the others to find the button. */}
           {kind === id && (
-            <div className="composer" ref={el => el?.scrollIntoView({ block: 'nearest' })}>
+            <div className="composer" ref={intoView}>
+              {id === 'own' && <Workshop scene={mineNow} onChange={setScene} gentle={gentle} />}
               <textarea aria-label={id === 'station' ? 'What the announcement says' : 'What they see at the end'} placeholder={id === 'station' ? p.says : 'A line for the end, if you like'} rows="2" maxLength={140} value={words} onChange={e => setWords(e.target.value)} />
               <button type="button" className="btn primary big" disabled={busy} onClick={play}>{busy ? 'Finding the grandest Hindi' : 'Set it up'}</button>
+              {p.scene && <button type="button" className="btn" onClick={() => app.tryPrank({ kind: id, scene: id === 'own' ? mineNow : p.scene })}>Try it on me</button>}
             </div>
           )}
         </Fragment>
       ))}</div>}
+      {gentle && <p className="note">Nothing that jumps out is offered for {nameOf(to)}.</p>}
       {note && <p className="announce" role="alert">{note}</p>}
       {mine.length > 0 && <><h3>Your pranks</h3>{mine.map(p => <p key={p.id}>{PRANKS[p.kind].name}: {p.laughed ? `${nameOf(p.to)} laughed.` : p.found ? `${nameOf(p.to)} fell for it.` : `${nameOf(p.to)} hasn’t found it yet.`}</p>)}</>}
       {secrets.length > 0 && (
@@ -71,6 +109,7 @@ export default function Prank({ state, app, card }) {
         </>
       )}
       <label className="check"><input type="checkbox" checked={state.noPranks.includes(state.viewer)} onChange={e => set({ noPranks: e.target.checked ? [...get().noPranks, state.viewer] : get().noPranks.filter(x => x !== state.viewer) })} /><span>No pranks on me, please</span></label>
+      <label className="check"><input type="checkbox" checked={(state.noJumps ?? []).includes(state.viewer)} onChange={e => set({ noJumps: e.target.checked ? [...(get().noJumps ?? []), state.viewer] : (get().noJumps ?? []).filter(x => x !== state.viewer) })} /><span>Nothing that jumps out at me</span></label>
     </div>
   );
 }

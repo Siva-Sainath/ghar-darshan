@@ -168,6 +168,15 @@ test('two phones, one home, and a third that must not hear about itself', async 
   await a.click(/^Set it up/);
   await expect.poll(async () => (await b.kept()).shared.pranks.filter(p => p.from === 'rahul' && p.kind === 'lizard' && p.to === 'dadi').length, { timeout: 12_000 }).toBe(1);
 
+  // So does a homemade one, with its photo.
+  await a.click(/^One more/);
+  await a.click(/^Make your own/);
+  await a.page.locator('input[type=file]').first().setInputFiles({ name: 'noise.png', mimeType: 'image/png', buffer: Buffer.from(noisy, 'base64') });
+  await a.click(/^Bounces everywhere/);
+  await expect(a.page.locator('.composer img.tiny')).toBeVisible();
+  await a.click(/^Set it up/);
+  await expect.poll(async () => (await b.kept()).shared.pranks.find(p => p.kind === 'own')?.scene, { timeout: 12_000 }).toMatchObject({ act: 'bounce', photo: expect.stringMatching(/^data:image\/jpeg/) });
+
   // A refusal is said kindly, leaves the list, and does not hold up what follows.
   a.refuse = { error: 'sensitive', words: 'painted the old gate' };
   await a.click(/^Close/);
@@ -681,7 +690,7 @@ test('two at home see each other, and wave', async ({ browser }, info) => {
   for (const p of [rahul, dadi]) await p.context.close();
 });
 
-test('news answered: a laddoo at once, a voice back, and one answer the other way', async ({ browser }, info) => {
+test('news answered: a laddoo at once, a voice back, and a typed answer the other way', async ({ browser }, info) => {
   test.setTimeout(240_000);
   const store = redis(), handle = homeApi({ env: ENV, send: store.send });
   const { rahul, dadi, join } = await twoAtHome(browser, info, handle);
@@ -712,7 +721,7 @@ test('news answered: a laddoo at once, a voice back, and one answer the other wa
   await dadi.click(/^Say it/);
   await dadi.page.waitForTimeout(1600);
   await dadi.click(/^Stop \(/);
-  await expect(dadi.page.getByText('Sent. Only Rahul gets your answer.')).toBeVisible();
+  await expect(dadi.page.getByRole('dialog', { name: 'Answer Rahul' }).locator('.answers .mine audio')).toHaveCount(1);
   await dadi.page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
   await expect(rahul.page.getByText('Dadi answered you.')).toBeVisible({ timeout: 12_000 });
   await rahul.click(/^Hear it/);
@@ -722,15 +731,15 @@ test('news answered: a laddoo at once, a voice back, and one answer the other wa
   await accessible(rahul, '.card');
   await shot(rahul, info, 'f2-voice-reply');
 
-  // And may answer back, once.
+  // And may answer back, with the talk still open to both.
   await sheet.getByRole('textbox', { name: 'Your answer' }).fill('Thank you, Dadi.');
   await sheet.getByRole('button', { name: 'Send' }).click();
-  await expect(sheet.getByText('Sent. Only Dadi gets your answer.')).toBeVisible();
-  await expect(sheet.getByRole('textbox')).toHaveCount(0);
+  await expect(sheet.locator('.answers .mine')).toContainText('Thank you, Dadi.');
+  await expect(sheet.getByRole('textbox')).toHaveCount(1);
   await expect(dadi.page.getByText('Rahul answered you.').first()).toBeVisible({ timeout: 20_000 });
   await dadi.click(/^Read it/);
   await expect(dadi.page.getByRole('dialog', { name: 'Answer Rahul' })).toContainText('Thank you, Dadi.');
-  await expect(dadi.page.getByRole('dialog').getByRole('textbox')).toHaveCount(0);
+  await expect(dadi.page.getByRole('dialog', { name: 'Answer Rahul' }).locator('.answers li')).toHaveCount(2);
 
   // Maa was there all along and got neither answer.
   await expect.poll(() => maa.answers.join('\n').includes('marathon'), { timeout: 15_000 }).toBe(true);
