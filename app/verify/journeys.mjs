@@ -36,7 +36,7 @@ export const JOURNEYS = [
       t.page.on('response', r => r.url().includes('/audio/') && r.status() < 400 && audio.push(r.url()));
       await t.arrive(); await t.click('Watch tonight’s news');
       await t.page.locator('.tvwords').waitFor(); await t.shot('opening');
-      for (let i = 1; i <= 3; i++) { await t.click(/^Next/); await t.page.waitForTimeout(1500); await t.shot(`story ${i}`); }
+      for (let i = 1; i <= 3; i++) { await t.click(/^(Next|आगे)/); await t.page.waitForTimeout(1500); await t.shot(`story ${i}`); }
       t.check(audio.length >= 2, 'the recorded Bulbul lines were not played');
       await t.click(/Back/); await t.shot('back in the room');
     },
@@ -245,10 +245,10 @@ export const JOURNEYS = [
       await t.menu(/^News$/); await t.page.locator('.tvwords').waitFor();
       await t.reached('Sarvam 105B'); await t.shot('opening in hindi');
       // Story voices are fetched as the show opens, so look for the story's line among all Bulbul calls, not only new ones.
-      await t.click(/^Next/); // The headline is painted on the TV's canvas, so it is read from the canvas's label.
+      await t.click(/^(Next|आगे)/); // The headline is painted on the TV's canvas, so it is read from the canvas's label.
       // A story with a number in it stays in English with the stand-in, which writes no numbers, so go on to one without.
       const hindi = t.page.locator('[aria-label*="घर पर आम का अचार बना"]').first();
-      for (let i = 0; i < 2 && !(await hindi.waitFor({ timeout: 6000 }).then(() => true, () => false)); i++) await t.click(/^Next/);
+      for (let i = 0; i < 2 && !(await hindi.waitFor({ timeout: 6000 }).then(() => true, () => false)); i++) await t.click(/^(Next|आगे)/);
       await hindi.waitFor({ timeout: 15000 }); await t.shot('story in hindi');
       await t.page.waitForTimeout(1500);
       t.check(t.calls('Bulbul').some(c => c.request.language_code === 'hi-IN' && c.request.text.includes('अचार')), 'Bulbul was not asked to read the story in Hindi');

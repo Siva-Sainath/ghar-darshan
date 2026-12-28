@@ -4,7 +4,8 @@ import { director, needsOf, nameOf, tonight, get, canAir, watchAgain } from '../
 import { PRESENTERS } from '../voice/presenters.js';
 import reactions from '../data/reactions.json';
 import endcard from '../data/endcard.json';
-import { familyNow } from '../state/store.js';
+import { familyNow, askedTongue } from '../state/store.js';
+import { showWords } from '../core/showwords.js';
 import { NewsCanvas } from './Screen.jsx';
 import { drawNews, newsOf, cachedImage } from './broadcast.js';
 import { sceneFor } from '../core/scene.js';
@@ -199,7 +200,7 @@ export function Picture({ state, mark, style, foot = 0, side = 0, head = 0 }) {
 
 // The words, large, under the set, with the show's two buttons.
 export function Caption({ state, style, more, onMore, onTell, onCall, note }) {
-  const show = useShow();
+  const show = useShow(), w = showWords(askedTongue(state));
   const { story, tape } = show;
   const onAir = ['story', 'replay'].includes(show.at) && story;
   const idle = show.at === 'idle' || show.at === 'off';
@@ -219,14 +220,14 @@ export function Caption({ state, style, more, onMore, onTell, onCall, note }) {
         {onAir && show.beat === 'voice' && show.own && <p className="means">{nameOf(story.by)}’s own voice, put into {TONGUES[show.own].name} by Sarvam.</p>}
         {onAir && show.beat === 'voice' && !show.own && story.means && !story.tongue && needsReading(story.source) && <p className="means">{story.means}</p>}
       </div>
-      <div className={idle ? 'choices idle' : 'choices'}>
+      <div className={idle ? 'choices idle' : 'choices'} lang={idle ? undefined : w.lang}>
         {idle
           ? <>{onTell && <button type="button" className="btn primary" onClick={onTell}><Icon name="mic" size={24} />Now tell them something</button>}
             <button type="button" className={onTell ? 'btn' : 'btn primary'} onClick={watchAgain}><Icon name="play" size={24} />Watch again</button></>
-          : <><button type="button" className="btn primary" aria-describedby="up-next" onClick={() => director.skip()}><Icon name="next" size={24} />Next</button>
-            {call ? <button type="button" className="btn" onClick={() => onCall(call)}><Icon name="phone" size={24} />Call {nameOf(call)}</button>
-              : <button type="button" className="btn" onClick={() => director.stop()}><Icon name="stop" size={24} />Stop</button>}</>}
-        <button type="button" className="btn more" aria-expanded={more} onClick={onMore}>{more ? 'Close' : 'Answer or send'}</button>
+          : <><button type="button" className="btn primary" aria-describedby="up-next" onClick={() => director.skip()}><Icon name="next" size={24} />{w.next}</button>
+            {call ? <button type="button" className="btn" onClick={() => onCall(call)}><Icon name="phone" size={24} />{w.call(nameOf(call))}</button>
+              : <button type="button" className="btn" onClick={() => director.stop()}><Icon name="stop" size={24} />{w.stop}</button>}</>}
+        <button type="button" className="btn more" aria-expanded={more} onClick={onMore}>{more ? w.close : w.answer}</button>
       </div>
     </div>
   );

@@ -5,11 +5,10 @@ import { useShow, bubbleFor } from './OnAir.jsx';
 import { still } from './Screen.jsx';
 import Face from './Face.jsx';
 import { htmlLang } from '../core/showtongues.js';
-import { director, familyNow } from '../state/store.js';
+import { director, familyNow, askedTongue } from '../state/store.js';
 import { roomSrc } from '../core/stage.js';
 import { FLY_MS } from '../core/coldopen.js';
-
-const LINE = 'Your family’s messages, told as the evening news.';
+import { showWords } from '../core/showwords.js';
 
 // Where the headline is on the screen, once the news behind has drawn this story.
 function headline(tv, id) {
@@ -35,12 +34,13 @@ function fly(bubble, to) {
 
 export default function ColdOpen({ state }) {
   const show = useShow(), phase = show.cold, story = show.story;
+  const { opening, lang } = showWords(askedTongue(state));
   const msg = phase && story ? bubbleFor(story, state) : null;
   const bubble = useRef(null), layer = useRef(null);
   // Said once, to a screen reader, when the message appears.
   const [said, setSaid] = useState('');
   useEffect(() => {
-    if (phase === 'message') setSaid(`${msg.from}: ${msg.words} ${LINE}`);
+    if (phase === 'message') setSaid(`${msg.from}: ${msg.words} ${opening}`);
     else if (!phase) setSaid('');
   }, [phase]);
 
@@ -84,7 +84,7 @@ export default function ColdOpen({ state }) {
                   <p className="cold-who"><Face id={msg.by} size={64} /><span><b>{story.via || story.clip ? msg.from : msg.name}</b>{msg.time && <time>{msg.time}</time>}</span></p>
                   <p className="cold-words" lang={htmlLang(show.lang)}>{msg.words}</p>
                 </div>
-                <p className="cold-line">{LINE}</p>
+                <p className="cold-line" lang={lang}>{opening}</p>
               </>
             )}
           </div>

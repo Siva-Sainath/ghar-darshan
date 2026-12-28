@@ -68,6 +68,9 @@ test('the first evening is in Hindi, through their turn to the ending', async ({
   expect(hindiWords(), 'the front door stays light').toEqual([]);
   await button(page, /Watch tonight|Come in|आज की ख़बरें|अंदर आइए/).click();
   await expect(page.locator('.cold-words')).toHaveText(line('cold', 1));
+  await expect(page.locator('.cold-line')).toHaveText('आपके परिवार के संदेश, शाम की ख़बरों की तरह।');
+  // The buttons around it are read in Hindi too.
+  for (const name of ['वापस', 'टैप करके बोलें', 'आगे', 'जवाब दें या भेजें']) await expect(page.locator('.tvfull').getByRole('button', { name, exact: true })).toBeVisible();
   await frame(page, info, '1-message');
   await expect(words(page)).toContainText(line('teases', 1), { timeout: 15_000 });
   await expect(words(page).locator('p[lang=hi]')).toHaveCount(1);
@@ -94,13 +97,13 @@ test('the first evening is in Hindi, through their turn to the ending', async ({
   await dot(page, 'Goodnight').click();
   const ending = page.locator('.ending');
   await expect(ending.getByRole('status')).toHaveText(hindi.end[0].text, { timeout: 20_000 });
-  await expect(ending.getByRole('button')).toContainText(['Call Papa', 'See what Dadi saw', 'Watch again']);
+  await expect(ending.getByRole('button')).toContainText(['Papa को फ़ोन करें', 'देखें, Dadi ने क्या देखा', 'फिर से देखें']);
   await frame(page, info, '6-ending');
   const { violations } = await new AxeBuilder({ page }).include('.tvfull').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(violations.map(v => v.id)).toEqual([]);
   // Every line heard was a Hindi recording.
   expect(asked.filter(n => /^(big|engaged)-.*\.mp3$/.test(n) && !n.startsWith('big-hi-'))).toEqual([]);
-  await ending.getByRole('button', { name: 'Watch again' }).click();
+  await ending.getByRole('button', { name: 'फिर से देखें' }).click();
   await expect(page.locator('.cold-words')).toHaveText(line('cold', 1));
 });
 
@@ -177,9 +180,9 @@ test('from Dadi’s seat the language chosen is your own, not hers', async ({ pa
 async function ask(page, text) {
   await page.route('**/api/hear', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ text, by: 'Dictate' }) }));
   await page.route('**/api/route', route => route.fulfill({ status: 503, body: '{}' }));
-  await page.locator('.tvfull header').getByRole('button', { name: 'Tap to talk' }).click();
+  await page.locator('.tvfull header').getByRole('button', { name: /^(Tap to talk|टैप करके बोलें)$/ }).click();
   await page.waitForTimeout(1200);
-  await page.locator('.tvfull header').getByRole('button', { name: 'Tap to send' }).click();
+  await page.locator('.tvfull header').getByRole('button', { name: /^(Tap to send|टैप करके भेजें)$/ }).click();
 }
 
 test('a language the big show is not ready in: the first evening is the short news instead, told in that language', async ({ page }) => {

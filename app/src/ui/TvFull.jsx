@@ -12,6 +12,7 @@ import TuneIn from './TuneIn.jsx';
 import Tongues from './Tongues.jsx';
 import { htmlLang, showTongue } from '../core/showtongues.js';
 import { TONGUES } from '../core/tongues.js';
+import { showWords } from '../core/showwords.js';
 import ColdOpen from './ColdOpen.jsx';
 import { TUNE_MS } from '../core/coldopen.js';
 import { useHome, askReady, canAnswer } from '../state/sync.js';
@@ -24,6 +25,7 @@ import '../cards/cards.css';
 export default function TvFull({ state, app, handed, cold, under, mark, onMark, more, onMore, onBack, onSound, onTell, onAnywhere, onPaper, onCall, onMic, voiceState, heard, feedback }) {
   const show = useShow();
   const { ready } = useHome();
+  const w = showWords(askedTongue(state));
   useEffect(() => { askReady(); }, []);
   // Your own news, seen from someone else's seat.
   const borrowed = state.seat && show.story?.by === state.seat;
@@ -43,7 +45,7 @@ export default function TvFull({ state, app, handed, cold, under, mark, onMark, 
   if (show.at === 'signoff' && show.special) held.current = show.heldBack;
   const peeked = peek.current && Boolean(state.seat);
   const ending = over && (big.current || peeked)
-    ? endingFor({ viewer: state.seat ?? state.viewer, relation: familyNow(state).relation, name: nameOf, heldBack: held.current, peeked, draft: Boolean(readDraft()) })
+    ? endingFor({ viewer: state.seat ?? state.viewer, relation: familyNow(state).relation, name: nameOf, heldBack: held.current, peeked, draft: Boolean(readDraft()), words: w })
     : null;
   const press = {
     call: b => onCall(b.person),
@@ -66,7 +68,7 @@ export default function TvFull({ state, app, handed, cold, under, mark, onMark, 
     setTuned(n => n + 1);
     director.play(aired, { last: true });
   }
-  const say = <button type="button" className={elder ? 'btn small' : 'btn primary main'} onClick={onTell}><Icon name="mic" size={24} />Now you say something</button>;
+  const say = <button type="button" className={elder ? 'btn small' : 'btn primary main'} onClick={onTell}><Icon name="mic" size={24} />{w.mine}</button>;
   // Answering somebody over the news: the broadcast waits where it is, and carries on when the panel is closed.
   const [answering, setAnswering] = useState(null);
   useEffect(() => {
@@ -76,7 +78,7 @@ export default function TvFull({ state, app, handed, cold, under, mark, onMark, 
   }, [answering]);
   const answer = story => setAnswering({ story: story.id, to: story.by });
   const answerAired = canAnswer(state, aired)
-    ? <button type="button" className="btn small" onClick={() => answer(aired)}>Answer {nameOf(aired.by)}</button> : null;
+    ? <button type="button" className="btn small" onClick={() => answer(aired)}>{w.reply(nameOf(aired.by))}</button> : null;
   const words = useRef(null), [foot, setFoot] = useState(0);
   useLayoutEffect(() => {
     const watch = new ResizeObserver(() => setFoot(words.current?.offsetHeight ?? 0));
@@ -110,10 +112,10 @@ export default function TvFull({ state, app, handed, cold, under, mark, onMark, 
   return (
     <section className="tvfull" aria-label="Family TV" style={{ '--foot': `${foot}px` }} inert={under}>
       <header>
-        <button type="button" className="btn" onClick={onBack}><Icon name="home" size={24} />Back<span className="wide">to the room</span></button>
+        <button type="button" className="btn" lang={w.lang} onClick={onBack}><Icon name="home" size={24} />{w.back}{!w.lang && <span className="wide">to the room</span>}</button>
         <h1 className="sr-only">Family TV</h1>
-        <button type="button" className="btn" aria-pressed={!state.muted} onClick={onSound}><Icon name={state.muted ? 'soundOff' : 'soundOn'} size={24} />{state.muted ? 'Sound off' : 'Sound on'}</button>
-        <button type="button" className={`btn mic${listening ? ' on' : ''}`} aria-pressed={listening} onClick={onMic}><Icon name="mic" size={24} />{listening ? 'Tap to send' : 'Tap to talk'}</button>
+        <button type="button" className="btn" lang={w.lang} aria-pressed={!state.muted} onClick={onSound}><Icon name={state.muted ? 'soundOff' : 'soundOn'} size={24} />{state.muted ? w.soundOff : w.soundOn}</button>
+        <button type="button" className={`btn mic${listening ? ' on' : ''}`} lang={w.lang} aria-pressed={listening} onClick={onMic}><Icon name="mic" size={24} />{listening ? w.send : w.talk}</button>
         {big.current && <Tongues state={state} />}
       </header>
       <div className="tvheard" role="status" aria-live="polite">
@@ -133,28 +135,28 @@ export default function TvFull({ state, app, handed, cold, under, mark, onMark, 
       <div className="tvwords" ref={words}>
         {!over && <Dots show={show} />}
         {ending ? (
-          <div className="ending of-big">
-            <p role="status" lang={!ending.line && show.at === 'signoff' ? htmlLang(show.lang) : undefined}>{ending.line ?? (show.at === 'signoff' ? show.line : 'That’s the news from home.')}</p>
+          <div className="ending of-big" lang={w.lang}>
+            <p role="status" lang={!ending.line && show.at === 'signoff' ? htmlLang(show.lang) : undefined}>{ending.line ?? (show.at === 'signoff' ? show.line : w.home)}</p>
             {ending.buttons.filter(b => b.big).map(choice)}
             <div className="ending-more">
               {ending.buttons.filter(b => !b.big).map(choice)}
-              {!peeked && elder && <button type="button" className="btn small" onClick={retune}>Hear it as {elder.name}</button>}
-              {!peeked && ready && <button type="button" className="btn small from-phone" onClick={onAnywhere}>Send from your phone</button>}
-              {!peeked && <button type="button" className="btn small more" aria-expanded={more} onClick={onMore}>{more ? 'Close' : 'Send it on'}</button>}
+              {!peeked && elder && <button type="button" className="btn small" onClick={retune}>{w.as(elder.name)}</button>}
+              {!peeked && ready && <button type="button" className="btn small from-phone" onClick={onAnywhere}>{w.phone}</button>}
+              {!peeked && <button type="button" className="btn small more" aria-expanded={more} onClick={onMore}>{more ? w.close : w.on}</button>}
             </div>
           </div>
         ) : over ? (
-          <div className="ending">
-            <p role="status">{show.at === 'signoff' ? show.line : 'That’s the news from home.'}</p>
-            {elder ? <button type="button" className="btn primary main" onClick={retune}>Hear it as {elder.name}</button> : say}
+          <div className="ending" lang={w.lang}>
+            <p role="status">{show.at === 'signoff' ? show.line : w.home}</p>
+            {elder ? <button type="button" className="btn primary main" onClick={retune}>{w.as(elder.name)}</button> : say}
             <div className="ending-more">
               {elder && say}
               {answerAired}
-              <button type="button" className="btn small" onClick={watchAgain}><Icon name="play" size={24} />Watch again</button>
-              <button type="button" className="btn small" onClick={onPaper}>Read the paper</button>
-              {call && <button type="button" className="btn small" onClick={() => onCall(call)}><Icon name="phone" size={24} />Call {nameOf(call)}</button>}
-              {ready && <button type="button" className="btn small from-phone" onClick={onAnywhere}>Send from your phone</button>}
-              <button type="button" className="btn small more" aria-expanded={more} onClick={onMore}>{more ? 'Close' : 'Send it on'}</button>
+              <button type="button" className="btn small" onClick={watchAgain}><Icon name="play" size={24} />{w.again}</button>
+              <button type="button" className="btn small" onClick={onPaper}>{w.paper}</button>
+              {call && <button type="button" className="btn small" onClick={() => onCall(call)}><Icon name="phone" size={24} />{w.call(nameOf(call))}</button>}
+              {ready && <button type="button" className="btn small from-phone" onClick={onAnywhere}>{w.phone}</button>}
+              <button type="button" className="btn small more" aria-expanded={more} onClick={onMore}>{more ? w.close : w.on}</button>
             </div>
           </div>
         ) : show.at !== 'off' && <Caption state={state} onCall={onCall} more={more} onMore={onMore} note={whose || unready} />}
