@@ -99,10 +99,13 @@ export function episodeFor(audience, stories, members, state = {}, now = Date.no
   const prank = rest.find(s => s.prank);
   const light = rest.findLast(s => !s.prank && !s.picture && s.show !== 'tender' && s.topics.some(t => t === 'funny' || t === 'food'));
   const tail = [prank, light].filter(Boolean).slice(0, max - 1);
-  const middle = rest.filter(s => !s.picture && !s.prank && s !== light);
+  // Thank-yous and birthday wishes are read out together, just before the end.
+  const shouts = rest.filter(s => s.show === 'shoutout' && !s.picture && !s.prank && s !== light);
+  const middle = rest.filter(s => !s.picture && !s.prank && s !== light && !shouts.includes(s));
   const pictures = rest.filter(s => s.picture).slice(0, PICTURES);
   // A small show still keeps two places for the picture round.
-  const room = max - 1 - tail.length;
+  const shoutsIn = Math.max(0, Math.min(shouts.length, 2, max - 1 - tail.length));
+  const room = Math.max(0, max - 1 - tail.length - shoutsIn);
   const shots = Math.min(pictures.length, Math.max(room - middle.length, Math.min(2, room)));
 
   const item = why => story => ({ story, why: typeof why === 'function' ? why(story) : why });
@@ -110,6 +113,7 @@ export function episodeFor(audience, stories, members, state = {}, now = Date.no
     item('Just in from the family')(lead),
     ...apart(middle, lead.by).slice(0, room - shots).map(item(s => (close(s).length ? `Because it is ${close(s).map(name).join(' and ')}` : `${name(s.by)} sent it`))),
     ...apart(pictures.slice(0, shots), undefined).map(item('Picture round')),
+    ...shouts.slice(0, shoutsIn).map(item(s => `A shout-out from ${name(s.by)}`)),
     ...tail.map(s => item(s.prank ? 'Prank report' : 'Something light to end on')(s)),
   ];
   if (sent.length < 3) items.push(...usual.items.filter(x => !x.story.sent).slice(0, max - items.length));

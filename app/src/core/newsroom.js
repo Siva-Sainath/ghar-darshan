@@ -1,4 +1,5 @@
 // One message in, one decision out. Fixed steps, each recorded so the family can see how a line became news.
+import { isShoutout } from './programmes.js';
 import { peopleIn, unsureWords, isNews, needsYes } from './feed.js';
 import { topicsOf } from './topics.js';
 import { refusalFor, REFUSAL } from './safety.js';
@@ -63,7 +64,7 @@ export async function toStory(message, members, { writer, always } = {}) {
   const sensitive = big || topics.includes('health');
   const story = {
     id: `m-${message.id}`, by: sender.id, people, unsure, sensitive, source: text, ...(means && { means }), live: true,
-    topics: topics.length ? topics : ['funny'], show: sensitive && topics.includes('health') ? 'tender' : topics.includes('celebrations') ? 'card' : topics.includes('arrivals') ? 'board' : 'matchbox',
+    topics: topics.length ? topics : ['funny'], show: sensitive && topics.includes('health') ? 'tender' : !sensitive && isShoutout(read) ? 'shoutout' : topics.includes('celebrations') ? 'card' : topics.includes('arrivals') ? 'board' : 'matchbox',
     photo: message.photo, audio: {}, ...script,
     scene: { title: sender.name, sub: 'From the family chat', rows: topics.includes('arrivals') ? [['From', sender.name]] : [] },
   };
