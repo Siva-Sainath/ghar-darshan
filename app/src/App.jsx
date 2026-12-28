@@ -26,6 +26,7 @@ import Secret from './ui/Secret.jsx';
 import { wordSecret, tapSecret, secretsFor, foundCount, nextPrank } from './core/eggs.js';
 import TalkIn from './ui/TalkIn.jsx';
 import { ROOM_NAMES, beside, QUIRKS } from './iso/rooms.js';
+import { isProblem } from './core/helpcorner.js';
 import { firstView } from './iso/draw.js';
 import { picturesFor, waitingPrank, prankNews, newFor, makePrank, PRANKS } from './core/share.js';
 import { readInvite } from './core/invite.js';
@@ -602,7 +603,10 @@ export default function App() {
   const seenNotes = useRef(null), seenHere = useRef(Date.now());
   useEffect(() => {
     const fresh = state.notes.filter(n => n.to === state.viewer && seenNotes.current && !seenNotes.current.has(n.id));
+    // Someone asking the family for a hand is said once, with the way to help.
+    const asking = state.notes.filter(n => isProblem(n) && n.to === 'all' && n.from !== state.viewer && seenNotes.current && !seenNotes.current.has(n.id));
     seenNotes.current = new Set(state.notes.map(n => n.id));
+    for (const n of asking.slice(-1)) say(`${nameOf(n.from)} could use a hand: ${n.text}`, { label: 'Help', run: () => open('help') });
     for (const n of fresh) announce(kindOfNote(n), { name: nameOf(n.from) });
   }, [state.notes, state.viewer]);
   useEffect(() => {
