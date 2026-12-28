@@ -1,4 +1,4 @@
-// The microphone. Records until you stop talking (or tap again, 14 seconds at most), then asks our server
+// The microphone. Records until you stop talking (or tap again, 20 seconds at most), then asks our server
 // for the words. Loudness is reported as you speak. If the server cannot hear, you are told, and can type.
 // Returns stop(), which finishes and sends; stop.cancel() throws the recording away.
 import { asWav } from '../ui/wav.js';
@@ -9,6 +9,7 @@ import { floor } from './floor.js';
 export const HEARING = {
   silent: 'I didn’t hear anything. Tap Speak and try again.',
   server: 'I couldn’t catch that just now. Could you type it?',
+  resting: 'The voice service is resting for a bit. Could you type it for now?',
   blocked: 'The mic is blocked for this site. Allow it in your browser’s site settings (on iPhone: the “aA” button, then Website Settings), then tap Speak.',
   nomic: 'I can’t find a microphone here. You can type instead.',
   unsupported: 'This browser can’t use the mic. Open the link in Safari or Chrome, or type instead.',
@@ -16,11 +17,33 @@ export const HEARING = {
 };
 export const whyNot = error => (/NotAllowed|Security|PermissionDenied/.test(error?.name) ? 'blocked' : /NotFound|DevicesNotFound|Overconstrained/.test(error?.name) ? 'nomic' : 'mic');
 
-// Chrome's own recordings go as they are. An iPhone's are put into plain WAV first, which every Sarvam ear reads.
-async function ready(blob) {
+// Chrome's and Firefox's own recordings go as they are. An iPhone's (mp4) are put into plain WAV first, which every
+// Sarvam ear reads. Used for the Speak button and for voice notes alike.
+export async function ready(blob, longest = 30) {
   if (/webm|ogg|wav/.test(blob.type)) return blob;
   const url = URL.createObjectURL(blob);
-  try { return await (await fetch(await asWav(url))).blob(); } catch { return blob; } finally { URL.revokeObjectURL(url); }
+  try { return await (await fetch(await asWav(url, longest))).blob(); } catch { return blob; } finally { URL.revokeObjectURL(url); }
+}
+
+// The recording kind this browser makes best: Opus where it can, an iPhone's mp4 otherwise, or whatever it likes.
+export function recorderFor(stream, options = {}) {
+  const kinds = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
+  const mimeType = kinds.find(k => globalThis.MediaRecorder?.isTypeSupported?.(k));
+  try { return new MediaRecorder(stream, { ...(mimeType && { mimeType }), ...options }); } catch { return new MediaRecorder(stream); }
+}
+export const canRecord = () => Boolean(globalThis.isSecureContext !== false && globalThis.navigator?.mediaDevices?.getUserMedia && globalThis.MediaRecorder);
+
+// When someone is speaking, from how loud the room was a moment before they began: a quiet laptop mic and a loud
+// phone both work. Pure, so it can be tested.
+export function speechGate() {
+  let floor = null, n = 0;
+  return level => {
+    n += 1;
+    if (n <= 4) { floor = floor === null ? level : Math.min(floor, level); return false; }
+    // The room's own level follows quiet moments quickly and loud ones only slowly, so a long sentence stays speech.
+    floor = level < floor ? floor * .8 + level * .2 : Math.min(floor * 1.0015, level);
+    return level > Math.max(.035, floor * 2.6 + .015);
+  };
 }
 
 export function listen({ onInterim, onWords, onFail, onLevel }) {
@@ -46,8 +69,12 @@ export function listen({ onInterim, onWords, onFail, onLevel }) {
     if (cancelled) return;
     onInterim('One moment.');
     try {
-      const body = await ready(new Blob(parts, { type: rec.mimeType || parts[0]?.type || 'audio/webm' }));
+      const said = new Blob(parts, { type: rec.mimeType || parts[0]?.type || 'audio/webm' });
+      // Nothing came out of the mic at all: say so, rather than send an empty recording.
+      if (!said.size) { if (!cancelled) onFail('mic'); return; }
+      const body = await ready(said, 20);
       const res = await fetch('/api/hear', { method: 'POST', headers: { 'content-type': body.type }, body, signal: AbortSignal.timeout(20_000) });
+      if (res.status === 429) { if (!cancelled) onFail('resting'); return; }
       if (!res.ok) throw new Error('hear');
       const { text, tongue, english } = await res.json();
       // Said in another language: the home acts on what it means, and shows what was really said.
@@ -56,7 +83,7 @@ export function listen({ onInterim, onWords, onFail, onLevel }) {
   }
 
   // Callers set up their own state right after this returns, so failures are told a moment later.
-  if (!globalThis.navigator?.mediaDevices?.getUserMedia || !globalThis.MediaRecorder) { queueMicrotask(() => fail('unsupported')); return stop; }
+  if (!canRecord()) { queueMicrotask(() => fail('unsupported')); return stop; }
   audioSession('play-and-record');
   // Made now, while the tap still counts: an iPhone leaves one made later asleep.
   try { ctx = new (globalThis.AudioContext || globalThis.webkitAudioContext)(); ctx.resume?.(); } catch { ctx = null; }
@@ -66,7 +93,7 @@ export function listen({ onInterim, onWords, onFail, onLevel }) {
     clearTimeout(asking);
     if (cancelled || stopped) { s.getTracks().forEach(t => t.stop()); fail('silent'); return; }
     stream = s;
-    rec = new MediaRecorder(s);
+    rec = recorderFor(s);
     rec.ondataavailable = e => e.data.size && parts.push(e.data);
     rec.onstop = send;
     rec.start(250);
@@ -78,7 +105,7 @@ export function listen({ onInterim, onWords, onFail, onLevel }) {
       analyser.fftSize = 512;
       ctx.createMediaStreamSource(s).connect(analyser);
     } catch { analyser = null; }
-    const began = performance.now();
+    const began = performance.now(), speaking = speechGate();
     let spoke = 0;
     timer = setInterval(() => {
       const now = performance.now();
@@ -89,11 +116,11 @@ export function listen({ onInterim, onWords, onFail, onLevel }) {
         for (const v of data) sum += (v - 128) ** 2;
         const level = Math.min(1, Math.sqrt(sum / data.length) / 30);
         onLevel(level);
-        if (level > .12) spoke = now;
-        // A pause after speaking ends it. So do seven seconds of nothing.
-        if ((spoke && now - spoke > 1500) || (!spoke && now - began > 7000)) stop();
+        if (speaking(level)) spoke = now;
+        // A pause after speaking ends it. So do ten seconds of nothing. Tapping again always ends it too.
+        if ((spoke && now - spoke > 2000) || (!spoke && now - began > 10_000)) stop();
       }
-      if (now - began > 14_000) stop();
+      if (now - began > 20_000) stop();
     }, 80);
   }).catch(error => fail(rec ? 'mic' : whyNot(error)));
 

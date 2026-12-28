@@ -1,9 +1,9 @@
 // The first 14 seconds of a recording as a small WAV, which is what voice cloning listens to.
 const RATE = 16_000, LONGEST = 14;
-export async function asWav(clip) {
+export async function asWav(clip, longest = LONGEST) {
   const ctx = new OfflineAudioContext(1, RATE, RATE);
   const heard = await ctx.decodeAudioData(await (await fetch(clip)).arrayBuffer());
-  const length = Math.floor(Math.min(heard.duration, LONGEST) * RATE);
+  const length = Math.floor(Math.min(heard.duration, longest) * RATE);
   const out = new OfflineAudioContext(1, length, RATE), from = out.createBufferSource();
   from.buffer = heard; from.connect(out.destination); from.start();
   const sound = (await out.startRendering()).getChannelData(0);

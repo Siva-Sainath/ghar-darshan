@@ -23,6 +23,7 @@ import { toldFor, getReady, deskNow, tongueNow } from './telling.js';
 import { ownVoice } from '../voice/own.js';
 import { MOST_LINES, replyId } from '../core/talkback.js';
 import { onAirPart } from '../core/onair.js';
+import { ready } from '../voice/listen.js';
 
 // This device: which family, and how the screen behaves.
 const DEVICE = 'ghar-device-v1';
@@ -209,7 +210,8 @@ export function remoteWriter(message, sender) {
 const unreached = new Set();
 export async function hearClip(clip) {
   try {
-    const said = await (await fetch(clip)).blob();
+    // An iPhone's mp4 goes as plain WAV, which every Sarvam ear reads, like the Speak button's.
+    const said = await ready(await (await fetch(clip)).blob(), 30);
     const res = await fetch('/api/hear', { method: 'POST', headers: { 'content-type': said.type, 'x-names': encodeURIComponent(JSON.stringify(familyNow().people.map(p => p.name))) }, body: said, signal: AbortSignal.timeout(16_000) });
     const { text, by } = res.ok ? await res.json() : {};
     unreached.delete(clip);

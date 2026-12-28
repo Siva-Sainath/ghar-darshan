@@ -5,14 +5,16 @@ import { sarvam, json } from './_sarvam.js';
 export async function POST(request) {
   const stop = guard(request, 'hear', 60);
   if (stop) return stop;
-  const type = (request.headers.get('content-type') ?? 'audio/webm').split(';')[0];
+  const type = (request.headers.get('content-type') ?? 'audio/webm').split(';')[0].trim().toLowerCase();
+  // Saaras goes by the file's ending: an iPhone's mp4 sound is an .m4a.
+  const ending = { 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/mpeg': 'mp3', 'audio/wave': 'wav', 'audio/x-wav': 'wav' }[type] ?? type.split('/')[1] ?? 'webm';
   const audio = await request.arrayBuffer();
   if (!audio.byteLength || audio.byteLength > 2_000_000) return json({ error: 'recording is empty or too long' }, 400);
   // Something to tell the family: Dictate writes what the person meant, without the ums, and spells the family's names.
   const names = namesIn(request.headers.get('x-names'));
   if (names) {
     const form = new FormData();
-    form.set('file', new Blob([audio], { type }), `said.${type.split('/')[1] ?? 'webm'}`);
+    form.set('file', new Blob([audio], { type }), `said.${ending}`);
     if (names.length) form.set('vocabulary', JSON.stringify(names.map(word => ({ word }))));
     const { data } = await sarvam('/v2/dictate', { method: 'POST', body: form }, .3);
     if (data?.text?.trim()) return json({ text: data.text.trim(), tongue: (data.language_code ?? 'en').split('-')[0].replace(/^or$/, 'od'), by: 'Dictate' });
@@ -22,7 +24,7 @@ export async function POST(request) {
   // the home's own buttons are in English. The words that were said are always kept.
   const listen = mode => {
     const form = new FormData();
-    form.set('file', new Blob([audio], { type }), `said.${type.split('/')[1] ?? 'webm'}`);
+    form.set('file', new Blob([audio], { type }), `said.${ending}`);
     form.set('model', 'saaras:v4');
     form.set('language_code', 'unknown');
     form.set('mode', mode);

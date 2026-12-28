@@ -7,7 +7,7 @@ import { peopleIn } from './feed.js';
 import { findTell, findMiss, isPrivate, compose } from './together.js';
 import { placeIn, roomNamed } from './places.js';
 import { changeIn } from './changes.js';
-import { prankIn, memoryIn } from './tasks.js';
+import { prankIn, prankFor, pranksSaid, memoryIn } from './tasks.js';
 import { withPerson } from './memories.js';
 import { touches } from './audience.js';
 import { secretsFor } from './eggs.js';
@@ -31,6 +31,7 @@ export function shortcut(words) {
   const t = words.trim().toLowerCase().replace(/’/g, "'").replace(/[.!?]+$/, '');
   if (/^(help|help me|what can i (do|say)( here)?|what do i say|what can you do)$/.test(t)) return 'help';
   if (/\b(simple|easy|big|big button) radio\b/.test(t)) return 'easyradio';
+  if (/\b(what|which) (pranks?|tricks?)\b|\b(list|tell me|show me) (all )?(the |your |of the )?(pranks?|tricks?)\b|\bpranks? (can|do) you\b|\b(all|every) (the )?pranks?\b/.test(t)) return 'pranks';
   // "Show me the monkey prank on Rohan" is one of yours to play, not a secret to find.
   if (/\bprank\b/.test(t) && prankIn(t)) return 'prank';
   // Looking for what the house is hiding, as against playing a prank of your own.
@@ -150,9 +151,10 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
     }
     case 'prank': {
       // Named or not, it is still only set up by their own yes.
-      const prank = prankIn(words);
+      const prank = prankFor(words);
       return { say: prank && named ? `Ready for ${name(named)}. Say “do it”, or tap Set it up.` : named ? `Poor ${name(named)}. Which one?` : 'Who’s it for?', open: 'prank', params: { to: named, prank } };
     }
+    case 'pranks': return { say: pranksSaid(), open: 'prank' };
     case 'settings': return { say: 'Here are your settings.', open: 'easy' };
     case 'chat': return { say: 'Here are the family updates.', open: 'chat' };
     case 'anywhere': return { say: 'Here is how your assistant can send news.', open: 'anywhere' };
