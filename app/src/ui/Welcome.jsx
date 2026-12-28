@@ -96,7 +96,7 @@ export default function Welcome({ onDone, boxRef }) {
   return (
     <section className={`welcome-wrap step-${step}`} aria-labelledby="welcome-ask">
       <div className="board welcome" ref={boxRef}>
-        <h2 id="welcome-ask" aria-live="polite">{reply ? reply.text : own ? 'Tell me about your family.' : step === 'who' && !picked ? 'Which family shall we visit?' : step === 'hard' ? welcome.ask.text : welcome[step].text}</h2>
+        <h2 id="welcome-ask" aria-live="polite">{reply ? reply.text : own ? 'Tell me about your family or friends.' : step === 'who' && !picked ? 'Which family shall we visit?' : step === 'hard' ? welcome.ask.text : welcome[step].text}</h2>
 
         {!reply && step === 'who' && (own ? <OwnFamily onDone={entry => { pickFamily('own', entry); setStep('look'); }} onBack={() => setOwn(false)} /> : (
           <>
@@ -119,7 +119,7 @@ export default function Welcome({ onDone, boxRef }) {
                     <b>{f.name}</b><span>{f.line}</span>{f.wink && <small>If you love {f.wink}</small>}
                   </button>
                 ))}
-                <button type="button" className="btn family" onClick={() => setOwn(true)}><FamilyPicture still={state.still} /><b>Your own family</b><span>Type your names. It takes a minute.</span></button>
+                <button type="button" className="btn family" onClick={() => setOwn(true)}><FamilyPicture still={state.still} /><b>Your own family or friends</b><span>Type your names and pick a house. Friends can make a hangout of their own.</span></button>
               </div>
             )}
           </>

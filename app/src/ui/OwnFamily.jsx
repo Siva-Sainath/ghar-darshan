@@ -65,7 +65,7 @@ export default function OwnFamily({ from, onDone, onBack, onAdd }) {
         <Pick label="You live in" value={me.city} onChange={v => setMe({ ...me, city: v })}>{cities}</Pick>
         <div className="field"><span>At home you’re a</span><div className="choices">{[['f', 'Daughter'], ['m', 'Son']].map(([v, t]) => <button type="button" key={v} className="btn small" aria-pressed={me.sex === v} onClick={() => setMe({ ...me, sex: v })}>{t}</button>)}</div></div>
       </fieldset>}
-      {people.length > 0 && <ul className="whoswho">{people.map(p => <li key={p.id}><b>{p.name}</b> {relation(tree, 'me', p.id)?.detail ?? 'like family'}{!here.has(p.id) && <button type="button" className="btn small" aria-label={`Take out ${p.name}`} onClick={() => setPeople(people.filter(q => q !== p))}>Remove</button>}</li>)}</ul>}
+      {people.length > 0 && <ul className="whoswho">{people.map(p => <li key={p.id}><b>{p.name}</b> {relation(tree, 'me', p.id)?.detail ?? 'a friend'}{!here.has(p.id) && <button type="button" className="btn small" aria-label={`Take out ${p.name}`} onClick={() => setPeople(people.filter(q => q !== p))}>Remove</button>}</li>)}</ul>}
       {ready && people.length < MOST_PEOPLE - 1 && (
         <fieldset>
           <legend>{people.length ? 'Who else?' : 'Who’s at home?'}</legend>

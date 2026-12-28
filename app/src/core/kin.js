@@ -93,7 +93,7 @@ export const RELATIONS = {
   cousinf: { label: 'Cousin (she)', sex: 'f', group: 'Cousins, nieces, nephews', age: 0, childOf: ['chacha', 'bua', 'mama', 'masi'] }, cousinm: { label: 'Cousin (he)', sex: 'm', group: 'Cousins, nieces, nephews', age: 0, childOf: ['chacha', 'bua', 'mama', 'masi'] },
   niece: { label: 'Niece', sex: 'f', group: 'Cousins, nieces, nephews', age: 1, childOf: ['brother', 'sister'] }, nephew: { label: 'Nephew', sex: 'm', group: 'Cousins, nieces, nephews', age: 1, childOf: ['brother', 'sister'] },
   granddaughter: { label: 'Granddaughter', sex: 'f', group: 'Children', age: 2, childOf: ['son', 'daughter'] }, grandson: { label: 'Grandson', sex: 'm', group: 'Children', age: 2, childOf: ['son', 'daughter'] },
-  friend: { label: 'Like family', sex: null, group: 'Like family', age: 0 },
+  friend: { label: 'A friend', sex: null, group: 'Friends', age: 0 },
 };
 const ELSE = { chacha: 'Another of my father’s brothers', bua: 'Another of my father’s sisters', mama: 'Another of my mother’s brothers', masi: 'Another of my mother’s sisters', brother: 'A brother who isn’t here', sister: 'A sister who isn’t here', son: 'A son who isn’t here', daughter: 'A daughter who isn’t here' };
 

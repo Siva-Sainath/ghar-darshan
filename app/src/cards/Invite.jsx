@@ -161,7 +161,7 @@ export function HomeShare({ state, group }) {
       {note && <p className="announce wrap" role="status">{note}</p>}
       {mayAdd ? others.map(p => (
         <div key={p.id} className="invitee">
-          <Face id={p.id} size={48} /><p><b>{p.name}</b><br /><small>{family.relation(me, p.id)?.detail ?? 'like family'}</small></p>
+          <Face id={p.id} size={48} /><p><b>{p.name}</b><br /><small>{family.relation(me, p.id)?.detail ?? 'a friend'}</small></p>
           <button type="button" className="btn small" aria-pressed={who === p.id && Boolean(open)} disabled={busy} onClick={() => { setTalk(t => ({ ...t, [p.id]: undefined })); show(p.id); }}>Add {p.name}</button>
         </div>
       )) : <p>You’re in this shared home as {my.name}. To bring someone else in, ask whoever started it.</p>}
@@ -191,7 +191,7 @@ function Links({ state }) {
       <p>Each person gets their own link. It opens straight into this home, as them. There’s no form to fill.</p>
       {others.map(p => (
         <div key={p.id} className="invitee">
-          <Face id={p.id} size={48} /><p><b>{p.name}</b><br /><small>{family.relation(state.viewer, p.id)?.detail ?? 'like family'}</small></p>
+          <Face id={p.id} size={48} /><p><b>{p.name}</b><br /><small>{family.relation(state.viewer, p.id)?.detail ?? 'a friend'}</small></p>
           <button type="button" className="btn small" onClick={() => invite(p)}>Invite</button>
           <label className="check"><input type="checkbox" checked={elders.includes(p.id)} onChange={e => setElders(e.target.checked ? [...elders, p.id] : elders.filter(x => x !== p.id))} /><span>Tara talks them in</span></label>
         </div>
