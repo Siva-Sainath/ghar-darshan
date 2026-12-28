@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { familyNow, membersOf, nameOf, addMemory, addNote, addDoor, removeDoor, set, get, voice } from '../state/store.js';
+import { familyNow, membersOf, nameOf, addMemory, addNote, addDoor, removeDoor, set, get, voice, hearClip } from '../state/store.js';
 import { allMemories, neighbours, withPerson, nearest, goodYear, FIRST_YEAR } from '../core/memories.js';
 import { onThisDay } from '../core/onthisday.js';
 import { talkOn, waitingFor, ownerOf } from '../core/photoask.js';
+import { missingYear } from '../core/missingyear.js';
+import { keeperOf } from '../core/almirah.js';
+import Recorder from '../ui/Recorder.jsx';
 import { isShared } from '../state/sync.js';
 import { shrink, photoSrc, shareFile, readPage } from '../ui/photo.js';
 import { postcard } from '../ui/postcard.js';
@@ -18,7 +21,7 @@ export default function Memory({ state, app, card }) {
   const family = familyNow(state);
   const all = allMemories(family, state.memories);
   const m = all.find(x => x.id === card.id);
-  if (!m) return <Hang state={state} app={app} />;
+  if (!m) return <Hang state={state} app={app} trunk={card.id === 'trunk'} />;
   return <Page state={state} app={app} card={card} all={all} m={m} />;
 }
 
@@ -190,8 +193,9 @@ function Page({ state, app, card, all, m }) {
 }
 
 // An empty door: one photo or a few words, the year, and who was there.
-function Hang({ state, app }) {
+function Hang({ state, app, trunk }) {
   const now = new Date().getFullYear();
+  const family = familyNow(state), keeper = keeperOf(family.people), gap = !trunk && missingYear(allMemories(family, state.memories), now);
   const [photo, setPhoto] = useState(null);
   const [year, setYear] = useState(String(now));
   const [words, setWords] = useState('');
@@ -217,7 +221,24 @@ function Hang({ state, app }) {
     if (!f) return;
     setNote(''); setLetter(null); setReading(false);
     page.current = f;
-    try { setPhoto(await shrink(f)); } catch { setNote('That photo didn’t open. Try another one.'); }
+    try { setPhoto(await shrink(f)); } catch { setNote('That photo didn’t open. Try another one.'); return; }
+    if (trunk) readIt();
+  }
+  // The elder tells the missing year in her own voice. The voice is kept on the new page, as it was said.
+  const [telling, setTelling] = useState(false);
+  async function tellYear({ clip, seconds }) {
+    setTelling(true); setNote('');
+    const { words: said } = await hearClip(clip);
+    const out = addDoor({ year: gap, words: said || `What ${nameOf(keeper)} remembers of ${gap}.`, people: [keeper] });
+    setTelling(false);
+    if (!out.ok) return setNote(out.why === 'needs-yes' ? 'That is somebody else’s news to tell. Try another memory.' : out.why);
+    set(s => ({ memories: [...s.memories, { id: `v${Date.now().toString(36)}`, itemId: out.id, from: s.viewer, words: said, clip, seconds }] }));
+    voice.cue('ping');
+    app.open('memory', { id: out.id });
+  }
+  function askYear() {
+    addNote({ to: keeper, text: `What happened in ${gap}? Open an empty door in the memories room and tell it in your own voice.`, room: 'archive', private: true, ask: true });
+    setNote(`${nameOf(keeper)} will find your question. Only ${nameOf(keeper)} can see it.`);
   }
   const step = by => setYear(y => String(Math.min(now, Math.max(FIRST_YEAR, (Number(goodYear(y)) || now) + by))));
   function hang() {
@@ -229,7 +250,20 @@ function Hang({ state, app }) {
   const decades = [1960, 1970, 1980, 1990, 2000, 2010, 2020];
   return (
     <article className="album hang">
-      <h3 className="hang-title">Hang a memory here</h3>
+      {trunk && <section className="trunk-intro"><h3 className="hang-title">{family.key === 'raichand' ? 'Dadi’s trunk' : 'The old trunk'}</h3><p>Photograph an old letter or a handwritten recipe. Sarvam reads the handwriting, tells you what it says, and reads it out in the language it was written in. Then it is kept here for everyone.</p></section>}
+      {gap && keeper && (
+        <section className="missing-year">
+          <Face id={keeper} size={56} />
+          <div>
+            <h3>What happened in {gap}?</h3>
+            <p>The album has nothing from the {gap.slice(0, 3)}0s. {keeper === state.viewer ? 'Tell it in your own voice, and it becomes a new door.' : `${nameOf(keeper)} was there.`}</p>
+            {keeper === state.viewer
+              ? (telling ? <p role="status">Keeping it safe…</p> : <Recorder main label={`Tell ${gap} in your voice`} onDone={tellYear} />)
+              : <button type="button" className="btn" onClick={askYear}><Face id={keeper} size={28} />Ask {nameOf(keeper)} about {gap}</button>}
+          </div>
+        </section>
+      )}
+      {!trunk && <h3 className="hang-title">{gap ? 'Or hang any memory here' : 'Hang a memory here'}</h3>}
       <div className="print">
         {photo ? <img src={photo} alt="The photo you chose" /> : <div className="no-photo"><Icon name="photo" size={48} /><span>Your photo goes here</span></div>}
         <div className="choices">

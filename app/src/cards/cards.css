@@ -188,3 +188,11 @@
 .photo-line.mine { justify-self: end; flex-direction: row-reverse; text-align: right; background: #f3ead8; }
 .photo-line p { margin: 0; }
 .photo-line audio { max-width: 260px; }
+
+/* An empty door asking the elder about a year the album is missing; and the trunk of old letters. */
+.missing-year { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; background: linear-gradient(#fff3d6, #fde6b4); box-shadow: inset 0 0 0 2px #e0b45a; }
+.missing-year h3 { margin: 0 0 4px; color: #7d1f2b; }
+.missing-year p { margin: 0 0 8px; }
+.trunk-intro { padding: 12px 14px; border-radius: 14px; color: #fff6e2; background: linear-gradient(#2f6f78, #275c64); box-shadow: inset 0 0 0 2px #d9a02e; }
+.trunk-intro .hang-title { color: #ffd77a; margin: 0 0 4px; }
+.trunk-intro p { margin: 0; }
