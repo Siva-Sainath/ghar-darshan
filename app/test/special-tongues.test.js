@@ -109,9 +109,9 @@ const show = inTongue(special, hindi, 'hi');
 
 test('switched on a line, the same line is said again in the new words and the show goes on', async () => {
   const h = house();
-  h.stop = 'It’s on, Yash ji';
+  h.stop = 'Yes, we can hear you';
   h.director.special(special);
-  await h.until(h.heard('It’s on'));
+  await h.until(h.heard('Yes, we can hear'));
   h.stop = null;
   const before = h.said.length;
   assert.strictEqual(await h.director.retell(Promise.resolve(show)), true);
@@ -139,7 +139,7 @@ test('switched during your turn, a turn being kept open stays open', async () =>
 
 test('switched while news is being told, the news is told again and not lost', async () => {
   const h = house(), story = { id: 'm-a', by: 'dadi', people: ['dadi'], topics: ['food'], show: 'matchbox', headline: 'Pickle', anchor: 'Dadi made pickle.', ask: '', audio: {}, source: 'pickle', sent: true };
-  h.stop = 'Checking what?';
+  h.stop = 'Checking them for what?';
   h.director.special(special);
   await h.until(h.heard('Checking'));
   h.stop = 'Dadi made pickle.';

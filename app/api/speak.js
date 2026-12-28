@@ -3,6 +3,7 @@ import { guard } from './_guard.js';
 import { sarvam, json } from './_sarvam.js';
 import { TONGUES } from '../src/core/tongues.js';
 import cast from '../src/voice/cast.json' with { type: 'json' };
+import { styleFor } from '../src/voice/style.js';
 
 // Only the object's own keys count, so a role such as "constructor" never picks something odd.
 const own = (obj, key) => (typeof key === 'string' && obj && Object.hasOwn(obj, key) ? obj[key] : undefined);
@@ -28,7 +29,7 @@ export async function POST(request) {
   const other = own(TONGUES, tongue) && tongue !== 'en' ? TONGUES[tongue] : null;
   const speaker = voiceFor(role, tongue);
   const say = voice => sarvam('/text-to-speech', { method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ text: text.trim(), speaker: voice, model: cast.model, language_code: other?.code ?? 'en-IN', output_audio_codec: 'mp3', speech_sample_rate: 24000 }) }, text.length * .002 + .01);
+    body: JSON.stringify({ text: text.trim(), speaker: voice, model: cast.model, language_code: other?.code ?? 'en-IN', output_audio_codec: 'mp3', speech_sample_rate: 24000, enable_preprocessing: true, ...styleFor(role) }) }, text.length * .002 + .01);
   let { data, error } = await say(speaker);
   // A voice Sarvam does not know (any more) must not leave the person silent: Tara reads it instead.
   const tara = voiceFor('tara', tongue);

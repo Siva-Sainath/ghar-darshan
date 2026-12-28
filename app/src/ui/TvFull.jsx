@@ -113,7 +113,7 @@ export default function TvFull({ state, app, handed, cold, under, mark, onMark, 
         <button type="button" className="btn" onClick={onBack}><Icon name="home" size={24} />Back<span className="wide">to the room</span></button>
         <h1 className="sr-only">Family TV</h1>
         <button type="button" className="btn" aria-pressed={!state.muted} onClick={onSound}><Icon name={state.muted ? 'soundOff' : 'soundOn'} size={24} />{state.muted ? 'Sound off' : 'Sound on'}</button>
-        <button type="button" className={`btn mic${listening ? ' on' : ''}`} aria-pressed={listening} onClick={onMic}><Icon name="mic" size={24} />{listening ? 'Stop' : 'Speak'}</button>
+        <button type="button" className={`btn mic${listening ? ' on' : ''}`} aria-pressed={listening} onClick={onMic}><Icon name="mic" size={24} />{listening ? 'Tap to send' : 'Tap to talk'}</button>
         {big.current && <Tongues state={state} />}
       </header>
       <div className="tvheard" role="status" aria-live="polite">

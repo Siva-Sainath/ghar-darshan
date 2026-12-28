@@ -432,7 +432,7 @@
    "source": "made Maa’s dal today. burnt the tadka. ate it anyway",
    "headline": "Rahul burnt the tadka, and ate it anyway",
    "anchor": "Rahul made Maa’s dal today. He burnt the tadka. And then he ate it anyway.",
-   "sidekick": "Burnt, but finished! That is how you know it’s home food!",
+   "sidekick": "Burnt, but he still finished it. That’s home food for you.",
    "ask": "Ask him if he wants help next time.",
    "live": true,
    "scene": {
@@ -441,7 +441,7 @@
    },
    "audio": {
     "anchor": "dal-1-c79b10",
-    "sidekick": "dal-2-0fe57b"
+    "sidekick": null
    },
    "gag": "BURNT. PROUD.",
    "photo": "dal.jpg",
@@ -460,7 +460,7 @@
    "source": "Hello? Is it on?",
    "headline": "Yash sent a voice note",
    "anchor": "Yash sent the family a voice note. It’s four seconds long. All he says is, “Hello? Is it on?”",
-   "sidekick": "Yes sir, it’s on! We can all hear you!",
+   "sidekick": "Yes, we can hear you, loud and clear.",
    "ask": "Ask him to send another one.",
    "voice": 4,
    "scene": {
@@ -470,7 +470,7 @@
    },
    "audio": {
     "anchor": "voicenote-1-768e0a",
-    "sidekick": "voicenote-2-4e30f8"
+    "sidekick": null
    },
    "gag": "IT WAS ON!",
    "photo": "voice-mic.jpg",
@@ -491,7 +491,7 @@
    "source": "changed 6 times for one lunch. at HOME. dal chawal.",
    "headline": "Six outfits for one lunch",
    "anchor": "Poo changed her outfit six times, just for lunch. And lunch was dal chawal, at home!",
-   "sidekick": "Six outfits for one lunch! That is a SIX, straight out of the cupboard!",
+   "sidekick": "Six outfits, for dal chawal at home. That’s our Poo.",
    "ask": "Ask her which outfit won.",
    "scene": {
     "a": "Poo",
@@ -515,7 +515,7 @@
    },
    "audio": {
     "anchor": "outfits-1-c32a3f",
-    "sidekick": "outfits-2-9fb7fc"
+    "sidekick": null
    },
    "gag": "6 OUTFITS, 1 LUNCH",
    "photo": "outfits.jpg",
@@ -536,7 +536,7 @@
    "source": "Krish told his teacher the dog ate his homework. WHICH DOG",
    "headline": "The dog ate Krish’s homework. Which dog?",
    "anchor": "Krish told his teacher that the dog ate his homework. Anjali just wants to know one thing. Which dog?",
-   "sidekick": "If you see this dog, please check it for homework!",
+   "sidekick": "Moti says it wasn’t him.",
    "ask": "Ask him the dog’s name.",
    "scene": {
     "title": "Wanted",
@@ -549,7 +549,7 @@
    },
    "audio": {
     "anchor": "homework-1-124856",
-    "sidekick": "homework-2-d2d718"
+    "sidekick": null
    },
    "gag": "WHICH DOG?!",
    "photo": "homework.jpg",
@@ -596,7 +596,7 @@
    "source": "DID IT. 10K. First time ever 🏅",
    "headline": "Anjali ran her first 10K",
    "anchor": "Anjali just ran ten kilometres, for the first time ever! She did it!",
-   "sidekick": "Ten K! Somebody give her a medal! Oh wait, she’s already got one!",
+   "sidekick": "Ten K. That’s really big. Somebody call her and say well done.",
    "ask": "Ask her how her legs feel.",
    "scene": {
     "title": "Congratulations!",
@@ -605,7 +605,7 @@
    },
    "audio": {
     "anchor": "marathon-1-a733c5",
-    "sidekick": "marathon-2-2a2a19"
+    "sidekick": null
    },
    "gag": "10K: DONE!",
    "photo": "marathon.jpg",
@@ -624,7 +624,7 @@
    "source": "Booked it. Home on Sunday. No fuss please.",
    "headline": "Rohan is coming home on Sunday",
    "anchor": "Rohan is coming home this Sunday! His ticket is booked. And he says, please, no fuss.",
-   "sidekick": "Attention please. Rohan arrives on Sunday. Please do not make a fuss. We know you will.",
+   "sidekick": "Attention please. Rohan arrives on Sunday. He says no fuss. We’ll see about that.",
    "ask": "Ask him what he wants to eat first.",
    "scene": {
     "title": "Arrivals",
@@ -649,10 +649,69 @@
    },
    "audio": {
     "anchor": "sunday-1-a3ce0d",
-    "sidekick": "sunday-2-b2a62d"
+    "sidekick": null
    },
    "gag": "NO FUSS. SURE.",
    "photo": "sunday.jpg",
+   "sample": true
+  },
+  {
+   "id": "poo-calls",
+   "by": "nandini",
+   "people": [
+    "poo"
+   ],
+   "topics": [
+    "funny"
+   ],
+   "show": "house",
+   "source": "Poo is on the terrace on the phone every evening this week. She says it is work. On a Sunday!",
+   "headline": "Poo’s evening phone calls",
+   "anchor": "Poo has been on the terrace, on the phone, every evening this week. She says it’s work. Even on Sunday.",
+   "sidekick": "Work calls, on a Sunday, with that big smile. Hmm.",
+   "ask": "Call Poo and ask who keeps calling.",
+   "live": true,
+   "scene": {
+    "title": "Terrace Calls",
+    "sub": "Every evening",
+    "corner": "Work?"
+   },
+   "audio": {
+    "anchor": null,
+    "sidekick": null
+   },
+   "gag": "WORK, SHE SAYS",
+   "photo": "on-the-phone.jpg",
+   "sample": true
+  },
+  {
+   "id": "poo-bangles",
+   "by": "dadi",
+   "people": [
+    "poo",
+    "dadi"
+   ],
+   "topics": [
+    "family"
+   ],
+   "show": "matchbox",
+   "source": "Poo asked me if I still have Nani's gold bangles. I said yes. She did not say why.",
+   "headline": "Poo asks about the bangles",
+   "anchor": "Poo asked Dadi if she still has Nani’s gold bangles. Dadi said yes. Poo didn’t say why.",
+   "sidekick": "Dadi has a feeling about this. She isn’t saying anything yet.",
+   "ask": "Ask Dadi what she thinks it’s about.",
+   "live": true,
+   "scene": {
+    "title": "The Bangles",
+    "sub": "Still in the almirah",
+    "corner": "Why?"
+   },
+   "audio": {
+    "anchor": null,
+    "sidekick": null
+   },
+   "gag": "WHY THE BANGLES?",
+   "photo": "mehndi.jpg",
    "sample": true
   },
   {
@@ -667,8 +726,8 @@
    "show": "card",
    "source": "He asked. I said yes!! Tara, you can tell everyone 💍",
    "headline": "Poo is engaged!",
-   "anchor": "Poo is engaged! He asked, and she said yes. And she wants all of us to know.",
-   "sidekick": "Attention please. The whole family may now call Poo. One at a time, please!",
+   "anchor": "Poo is engaged! So that’s who was on all those terrace phone calls. And she wants all of us to know.",
+   "sidekick": "Attention please. Everyone can call Poo now. One at a time, please.",
    "ask": "Call and congratulate her.",
    "live": true,
    "sensitive": true,
@@ -680,8 +739,8 @@
     ]
    },
    "audio": {
-    "anchor": "engaged-1-ec6078",
-    "sidekick": "engaged-2-6e20d4"
+    "anchor": null,
+    "sidekick": null
    },
    "gag": "SHE SAID YES!",
    "photo": "sweet-hands.jpg",
@@ -702,7 +761,7 @@
    "source": "Kheer is ready since morning. Rahul, wash your hands first.",
    "headline": "Nandini’s kheer is ready",
    "anchor": "Nandini’s kheer has been ready since morning. She has just one rule. Rahul has to wash his hands first.",
-   "sidekick": "Wash your hands first, then eat! Every house has this rule!",
+   "sidekick": "Every house has this rule. Hands first, then kheer.",
    "ask": "Ask her to save you a bowl.",
    "live": true,
    "scene": {
@@ -712,7 +771,7 @@
    },
    "audio": {
     "anchor": "kheer-1-ad71d8",
-    "sidekick": "kheer-2-ebd49d"
+    "sidekick": null
    },
    "gag": "HANDS FIRST!",
    "photo": "kheer.jpg",
@@ -732,7 +791,7 @@
    "source": "missed the train by 1 min. was buying a samosa. worth it",
    "headline": "Rohan missed his train for a samosa",
    "anchor": "Rohan missed his train by one minute, because he was buying a samosa. He says it was worth it.",
-   "sidekick": "Attention please. The train has left. Rohan has not. But he does have a samosa.",
+   "sidekick": "Attention please. The train has left. Rohan is still on the platform, with a samosa.",
    "ask": "Ask him how the samosa was.",
    "live": true,
    "scene": {
@@ -758,7 +817,7 @@
    },
    "audio": {
     "anchor": "train-1-50490d",
-    "sidekick": "train-2-2af38c"
+    "sidekick": null
    },
    "gag": "SAMOSA: 1, TRAIN: 0",
    "photo": "station.jpg",
@@ -779,7 +838,7 @@
    "source": "Bhaiya gave dhaniya FREE. plus 2 chillies. I only said leave it",
    "headline": "Free dhaniya, and two chillies too",
    "anchor": "Anjali got her dhaniya for free, and two chillies with it. All she said was, “leave it.”",
-   "sidekick": "She said leave it, and the price left!",
+   "sidekick": "Free dhaniya and two chillies. That’s a good day.",
    "ask": "Ask her how she does it.",
    "live": true,
    "scene": {
@@ -789,7 +848,7 @@
    },
    "audio": {
     "anchor": "dhaniya-1-cc8a49",
-    "sidekick": "dhaniya-2-86c0f2"
+    "sidekick": null
    },
    "gag": "DHANIYA: FREE!",
    "photo": "dhaniya.jpg",
@@ -810,7 +869,7 @@
    "source": "11 laddoos last night. 9 this morning. I am opening a case.",
    "headline": "Laddoos are missing, and Krish is on it",
    "anchor": "Last night there were 11 laddoos. This morning there are 9. Krish has opened a case.",
-   "sidekick": "Nobody leaves the house! Except for school.",
+   "sidekick": "Nobody leave the house. Except for school, of course.",
    "ask": "Ask him who he suspects.",
    "scene": {
     "title": "Case file",
@@ -818,7 +877,7 @@
    },
    "audio": {
     "anchor": "laddoo-1-1-91250a",
-    "sidekick": "laddoo-1-2-1811bf"
+    "sidekick": null
    },
    "gag": "CASE OPEN",
    "series": {
@@ -844,7 +903,7 @@
    "source": "Clue: crumbs on the newspaper. And on somebody's glasses.",
    "headline": "Krish finds crumbs on the newspaper",
    "anchor": "Krish has a clue. There are crumbs on the newspaper. And on somebody’s glasses.",
-   "sidekick": "Somebody in this house wears glasses. I am only saying!",
+   "sidekick": "Only one person here wears glasses. I’m just saying.",
    "ask": "Ask him who wears glasses.",
    "scene": {
     "title": "Case file",
@@ -852,7 +911,7 @@
    },
    "audio": {
     "anchor": "laddoo-2-1-467701",
-    "sidekick": "laddoo-2-2-0f2aa4"
+    "sidekick": null
    },
    "gag": "A CLUE!",
    "series": {
@@ -879,7 +938,7 @@
    "source": "Case closed. It was Yash. He says he was only checking them.",
    "headline": "Yash was only checking the laddoos",
    "anchor": "Case closed! It was Yash. He says he was only checking the laddoos.",
-   "sidekick": "Very careful checking. He checked them all the way down!",
+   "sidekick": "He checked them very carefully. All the way down.",
    "ask": "Ask Krish what his next case is.",
    "scene": {
     "title": "Case file",
@@ -887,7 +946,7 @@
    },
    "audio": {
     "anchor": "laddoo-3-1-b7a7b7",
-    "sidekick": "laddoo-3-2-96e326"
+    "sidekick": null
    },
    "gag": "CASE CLOSED",
    "series": {
@@ -912,7 +971,7 @@
    "source": "tried 14 lehengas. best one got 7 out of 10.",
    "headline": "Poo gives her best lehenga 7 out of 10",
    "anchor": "Poo tried 14 lehengas today. The best one got 7 out of 10.",
-   "sidekick": "Fourteen tries and not one century!",
+   "sidekick": "Fourteen tries, and she’s still looking. For what, she won’t say.",
    "ask": "Ask her what a 10 looks like.",
    "scene": {
     "title": "Scorecard",
@@ -920,7 +979,7 @@
    },
    "audio": {
     "anchor": "lehenga-1-fd0c98",
-    "sidekick": "lehenga-2-d7c37a"
+    "sidekick": null
    },
    "gag": "7 OUT OF 10",
    "photo": "lehenga.jpg",
@@ -939,7 +998,7 @@
    "source": "Achaar dhoop mein rakh diya. Koi haath mat lagana.",
    "headline": "Dadi’s pickle is out in the sun",
    "anchor": "Dadi has put her pickle out in the sun. Please, nobody touch it!",
-   "sidekick": "Not even to check if it is ready!",
+   "sidekick": "Not even to check if it’s ready. She will know.",
    "ask": "Ask her to save you a jar.",
    "scene": {
     "title": "Achaar watch",
@@ -947,7 +1006,7 @@
    },
    "audio": {
     "anchor": "achaar-1-bd4e03",
-    "sidekick": "achaar-2-735348"
+    "sidekick": null
    },
    "gag": "HANDS OFF",
    "photo": "pickle.jpg",
@@ -967,7 +1026,7 @@
    "source": "Sent 4 steel dabbas next door with halwa. Not one came back.",
    "headline": "Nandini’s steel dabbas have not come home",
    "anchor": "Nandini sent 4 steel dabbas next door, with halwa. Not one has come back.",
-   "sidekick": "The halwa was good. The dabbas liked it there!",
+   "sidekick": "The halwa must have been that good.",
    "ask": "Ask her which dabba she misses most.",
    "scene": {
     "title": "Missing",
@@ -975,7 +1034,7 @@
    },
    "audio": {
     "anchor": "dabba-1-f811d8",
-    "sidekick": "dabba-2-a3439c"
+    "sidekick": null
    },
    "gag": "DABBA KAHAN?",
    "photo": "dabba.jpg",
@@ -995,7 +1054,7 @@
    "source": "Read the whole newspaper. Even the tender notices. Ask me anything.",
    "headline": "Yash read the whole newspaper",
    "anchor": "Yash has read the whole newspaper, even the tender notices. He says ask him anything.",
-   "sidekick": "Sir, where are your glasses?",
+   "sidekick": "Ask him where his glasses are first.",
    "ask": "Ask him one hard question.",
    "scene": {
     "title": "Topper times",
@@ -1003,7 +1062,7 @@
    },
    "audio": {
     "anchor": "newspaper-1-919d2a",
-    "sidekick": "newspaper-2-5c045a"
+    "sidekick": null
    },
    "gag": "ASK ANYTHING",
    "photo": "newspaper.jpg",
@@ -1022,7 +1081,7 @@
    "source": "Fixed the ceiling fan. It now spins backwards.",
    "headline": "Rohan fixed the fan, and now it spins backwards",
    "anchor": "Rohan fixed the ceiling fan. Now it spins backwards.",
-   "sidekick": "A new feature! Nobody asked, and you still got it.",
+   "sidekick": "The fan works, at least. It just spins the other way round.",
    "ask": "Ask him what he will fix next.",
    "scene": {
     "title": "Tech Guruji",
@@ -1030,7 +1089,7 @@
    },
    "audio": {
     "anchor": "fan-1-dc987f",
-    "sidekick": "fan-2-c6913d"
+    "sidekick": null
    },
    "gag": "FIXED. SORT OF.",
    "photo": "fan.jpg",
@@ -1078,7 +1137,7 @@
    "source": "Krish’s kite is stuck on the neighbour’s water tank. He says it lives there now.",
    "headline": "Krish’s kite has moved next door",
    "anchor": "Krish’s kite is stuck on the neighbour’s water tank. He says it lives there now.",
-   "sidekick": "New address, same kite!",
+   "sidekick": "So the kite has a new address now.",
    "ask": "Ask him if the kite pays rent.",
    "scene": {
     "title": "Griha pravesh",
@@ -1086,7 +1145,7 @@
    },
    "audio": {
     "anchor": "kite-1-bc42ae",
-    "sidekick": "kite-2-3ba652"
+    "sidekick": null
    },
    "gag": "NEW ADDRESS",
    "photo": "kite-stuck.jpg",
@@ -1106,7 +1165,7 @@
    "source": "Second in the spelling contest. I lost on “necessary”. It was not necessary.",
    "headline": "Krish comes second in the spelling contest",
    "anchor": "Krish came second in his school spelling contest! He lost on one word. The word was, necessary.",
-   "sidekick": "He says it was not necessary. I agree with him completely!",
+   "sidekick": "He says it wasn’t necessary. Honestly, fair enough.",
    "ask": "Ask him to spell necessary.",
    "scene": {
     "title": "Second place",
@@ -1115,7 +1174,7 @@
    },
    "audio": {
     "anchor": "spelling-1-26deed",
-    "sidekick": "spelling-2-dcf0fc"
+    "sidekick": null
    },
    "gag": "NOT NECESSARY",
    "photo": "spelling-letters.jpg",
@@ -1136,7 +1195,7 @@
    "source": "First salary came. Called Mummy before I checked the balance.",
    "headline": "Rohan gets his first salary",
    "anchor": "Rohan got his very first salary! And he called Nandini before he checked the balance.",
-   "sidekick": "Attention please. A first salary has arrived. The phone call arrived first.",
+   "sidekick": "Attention please. A first salary has come in, and the first call went to Mummy.",
    "ask": "Ask him what he will buy.",
    "scene": {
     "title": "Arrivals",
@@ -1157,7 +1216,7 @@
    },
    "audio": {
     "anchor": "salary-1-0358c6",
-    "sidekick": "salary-2-1d9b1c"
+    "sidekick": null
    },
    "gag": "CALLED HOME FIRST",
    "photo": "salary-notes.jpg",
@@ -1177,7 +1236,7 @@
    "source": "Walked to the temple and back. The stick stayed at home.",
    "headline": "Dadi walks to the temple and back",
    "anchor": "Dadi walked to the temple and back today, all by herself. Her stick stayed at home.",
-   "sidekick": "The stick had a day off! It has earned one!",
+   "sidekick": "Her stick got the day off. Well done, Dadi.",
    "ask": "Ask her who she met on the way.",
    "scene": {
     "title": "Shabash!",
@@ -1185,7 +1244,7 @@
    },
    "audio": {
     "anchor": "walk-1-bffec4",
-    "sidekick": "walk-2-31282b"
+    "sidekick": null
    },
    "gag": "STICK ON LEAVE",
    "photo": "walk-path.jpg",
@@ -1204,7 +1263,7 @@
    "source": "Wrote everybody’s New Year resolutions. Nobody asked me to.",
    "headline": "Nandini writes everyone’s New Year resolutions",
    "anchor": "The New Year is nearly here. And Nandini has written a resolution for everyone at home. Nobody asked her to.",
-   "sidekick": "Mine says, talk less. I have already broken it!",
+   "sidekick": "Mine says, talk less. I’ve broken it already.",
    "ask": "Ask her what yours is.",
    "scene": {
     "title": "New Year",
@@ -1212,7 +1271,7 @@
    },
    "audio": {
     "anchor": "resolutions-1-79d1de",
-    "sidekick": "resolutions-2-7cd0c1"
+    "sidekick": null
    },
    "gag": "YOURS IS READY",
    "photo": "resolutions.jpg",
@@ -1259,7 +1318,7 @@
    "source": "Reversed the car today. Hit nothing. Rohan’s flowerpot would not believe it.",
    "headline": "Nandini is learning to drive",
    "anchor": "Nandini is learning to drive! Today she reversed the car, and she hit nothing at all.",
-   "sidekick": "Nothing at all! The flowerpots may come out now!",
+   "sidekick": "Nothing at all. The flowerpots can relax now.",
    "ask": "Ask her for a lift.",
    "scene": {
     "title": "Learner",
@@ -1268,7 +1327,7 @@
    },
    "audio": {
     "anchor": "driving-1-c6f397",
-    "sidekick": "driving-2-97dfc3"
+    "sidekick": null
    },
    "gag": "FLOWERPOTS SAFE",
    "photo": "driving-hands.jpg",
@@ -1287,7 +1346,7 @@
    "source": "The street dog had four puppies. I named them. All four are Rocket.",
    "headline": "Four puppies on our street, all named Rocket",
    "anchor": "There are four new puppies on our street! Krish has named them all. And all four are called Rocket.",
-   "sidekick": "Rocket! Come here! No, not you. The other Rocket!",
+   "sidekick": "Four puppies, all called Rocket. Good luck calling them for dinner.",
    "ask": "Ask him which Rocket is the fastest.",
    "scene": {
     "title": "Welcome",
@@ -1295,7 +1354,7 @@
    },
    "audio": {
     "anchor": "puppies-1-6187ba",
-    "sidekick": "puppies-2-b4b344"
+    "sidekick": null
    },
    "gag": "ROCKET x 4",
    "photo": "puppies.jpg",
@@ -1315,7 +1374,7 @@
    "source": "Taught a whole class to dance today. Twelve people. Zero rhythm. Full marks for clothes.",
    "headline": "Poo teaches her first dance class",
    "anchor": "Poo taught her first dance class! Twelve people came. She says nobody had rhythm, but everybody looked wonderful.",
-   "sidekick": "Zero rhythm. Full marks for clothes. That is a very good class, darling.",
+   "sidekick": "No rhythm, but everyone looked lovely. Sounds like a good first class.",
    "ask": "Ask her for one step.",
    "scene": {
     "a": "Clothes",
@@ -1339,7 +1398,7 @@
    },
    "audio": {
     "anchor": "dance-1-233b37",
-    "sidekick": "dance-2-40570c"
+    "sidekick": null
    },
    "gag": "FULL MARKS, CLOTHES",
    "photo": "dance-feet.jpg",

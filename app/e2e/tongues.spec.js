@@ -175,7 +175,7 @@ test('from Dadi’s seat the language chosen is your own, not hers', async ({ pa
 async function ask(page, text) {
   await page.route('**/api/hear', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ text, by: 'Dictate' }) }));
   await page.route('**/api/route', route => route.fulfill({ status: 503, body: '{}' }));
-  await page.locator('.tvfull header').getByRole('button', { name: 'Speak' }).click();
+  await page.locator('.tvfull header').getByRole('button', { name: 'Tap to talk' }).click();
   await page.waitForTimeout(1200);
   await page.locator('.tvfull header > button').filter({ hasText: 'Stop' }).click();
 }

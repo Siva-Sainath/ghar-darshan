@@ -1,7 +1,8 @@
 // Records the lines that have no recording yet through our own live site, for when there is no key here.
 // It asks from a page of the site itself, so the key stays on the server. The site allows 120 lines an hour.
 // The voice is the one the DEPLOYED cast.json gives: after changing a voice, deploy before recording it.
-// Run from app/: node scripts/record-live.mjs [--tongue=hi,ta] [--dry-run]   (--tongue records those words files only)
+// Run from app/: node scripts/record-live.mjs [--tongue=hi,ta] [--dry-run] [--all]   (--tongue records those words files only;
+// --all records every English line again, for after the voices' pace and feeling in src/voice/style.js change)
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -9,16 +10,17 @@ import { VOICE_FOR } from '../src/core/director.js';
 import { TONGUES } from '../src/core/tongues.js';
 import { linesOf, speakCost } from '../src/core/showcheck.js';
 import { voiceFor } from '../api/speak.js';
+import { styleFor } from '../src/voice/style.js';
 
 const SITE = 'https://ghar-darshan.vercel.app/';
-const args = process.argv.slice(2), dry = args.includes('--dry-run');
+const args = process.argv.slice(2), dry = args.includes('--dry-run'), again = args.includes('--all');
 const only = args.find(a => a.startsWith('--tongue='))?.slice(9).split(',');
 const cast = JSON.parse(readFileSync('src/voice/cast.json')), jobs = [], files = [];
 const read = path => { const data = JSON.parse(readFileSync(path)); files.push([path, data]); return data; };
 const add = (holder, key, role, text, name, tongue) => {
-  if (!text || holder[key]) return;
-  const speaker = voiceFor(role, tongue, cast);
-  jobs.push({ role, text, tongue, id: `${name}-${createHash('sha1').update(cast.model + speaker + text).digest('hex').slice(0, 6)}`, save: id => { holder[key] = id; } });
+  if (!text || (holder[key] && !(again && !tongue))) return;
+  const speaker = voiceFor(role, tongue, cast), style = again && !tongue ? JSON.stringify(styleFor(role)) : '';
+  jobs.push({ role, text, tongue, id: `${name}-${createHash('sha1').update(cast.model + speaker + style + text).digest('hex').slice(0, 6)}`, save: id => { holder[key] = id; } });
 };
 const english = JSON.parse(readFileSync('src/data/special.json'));
 if (!only) for (const path of ['src/data/raichand.json', 'src/data/special.json']) {

@@ -28,7 +28,7 @@ export default function TalkRow({ label, onWords, onStart, speakOnly }) {
   return (
     <>
       <form className={`tell${speakOnly && !failed ? ' only' : ''}`} onSubmit={e => { e.preventDefault(); done(text); }}>
-        <button type="button" className={`btn${hearing ? ' recording' : ''}`} aria-pressed={hearing} onClick={mic}><Icon name="mic" size={24} />{hearing ? 'Stop' : 'Speak'}</button>
+        <button type="button" className={`btn${hearing ? ' recording' : ''}`} aria-pressed={hearing} onClick={mic}><Icon name="mic" size={24} />{hearing ? 'Tap to send' : 'Tap to talk'}</button>
         {(!speakOnly || failed) && (
           <>
             <label className="sr-only" htmlFor="talk-row">{label}</label>

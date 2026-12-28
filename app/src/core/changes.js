@@ -116,7 +116,7 @@ export function changeTo(change, now) {
     const tint = kind === 'wear' ? (value === 'usual' ? undefined : value) : colour;
     return { say: kind === 'wear' ? (tint ? `You’re in ${tint} now.` : 'Back to your usual colours.') : 'Here’s your new look.', look: [as, tint].filter(Boolean).join('~') || null, house: true };
   }
-  if (kind === 'listen') return { say: value === 'on' ? 'I’m listening. Say “stop listening” when you’re done.' : 'All right. Tap Speak when you want me.', listen: value === 'on' };
+  if (kind === 'listen') return { say: value === 'on' ? 'I’m listening. Say “stop listening” when you’re done.' : 'All right. Tap “Tap to talk” when you want me.', listen: value === 'on' };
   if (kind === 'words') {
     const big = Math.max(0, Math.min(2, now.big + (value === 'bigger' ? 1 : -1)));
     return big === now.big ? { say: `The words are already ${SIZES[big]}.` } : { say: `The words are ${SIZES[big]} now.`, patch: { big } };
