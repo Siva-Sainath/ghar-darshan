@@ -1,20 +1,21 @@
 # Ghar Darshan
 
-**The news from your own home.** Ammamma says one sentence in Telugu. Sarvam understands it, writes it as news, checks that
-nothing was added, and tells each person in the family in their own language, with the word they call her. Then they hear her: if she says yes, in her own voice, speaking their language.
+**Say what happened at home. The house shows it, the family hears it, and somebody calls.**
 
-**[Open it](https://ghar-darshan.vercel.app)** and tap "Watch tonight's news". Works on a phone.
+Tell it "the dog tore the sofa", in your own language. Sarvam understands it, writes it as news and checks that nothing was added. The sofa in the little house is torn too, Tara tells it on the family TV, and everyone who hears it gets a button to call you.
+
+**[Open it](https://ghar-darshan.vercel.app)** and tap "Watch tonight's news". You are Rahul Raichand, far from home, and tonight's show asks what happened in your day. Works on a phone.
 
 **[Watch the 35-second demo](docs/video/ghar-darshan-demo.mp4)**: the real app, live Sarvam calls, one sentence told to three people in three languages. (Ammamma's voice in it is made with Bulbul.)
 
 Built for the Sarvam Year-End Hackathon, track "Call Family More", for people who miss home and can't talk every day.
 
 ## What happens
-1. Someone at home talks, or shares a picture. Any Indian language.
-2. A few seconds later a family broadcast is ready. Tara reads it on a full-screen TV, then plays the person's own voice.
-3. One tap sends back love, a laddoo or a chappal. The sender is told, with a button to call.
+1. Tap to talk, and say what happened or send a picture. In a shared home, news can also come from your own AI assistant, through [one address](docs/ARCHITECTURE.md) it can post to.
+2. You choose who hears it. A few seconds later it is on the family TV, told by Tara in each person's language, and the house changes with it: a torn sofa, a broken cup, a power cut, a new plant, guests at the door.
+3. They send back love, a laddoo or a chappal, or answer in their own voice. Every answer ends in a call button.
 
-Around it is a small shared house: a kitchen with jars and recipes, evening chai, a memory room where Ammamma's handwritten recipe can be read out in her own language, the dog's courtyard, and pranks.
+You move around the house by voice too: "go to the kitchen", "play a prank on Poo", "call Dadi". Around the TV are the things a family shares: recipes, evening chai, a memories room with the album read aloud, Dadi's almirah and its stories, a guessing game in the family's own voices, and pranks that end by themselves.
 
 Before you ring someone, their card gives you a question you have probably never asked them, and one line in their language to open with.
 
@@ -35,7 +36,7 @@ Before you ring someone, their card gives you a question you have probably never
 Without Sarvam the sample shows still play from recordings, but nobody's own news can be made. The [team of agents](docs/ARCHITECTURE.md#the-newsroom-a-small-team-of-agents) and what each does when it fails is in the architecture page.
 
 ## Languages
-Tara tells the news in Hindi, Telugu, Tamil, Malayalam, Kannada, Marathi, Gujarati, Punjabi, Bengali, Odia and English. Choose yours in Settings.
+The opening show is recorded in English, Hindi, Tamil, Telugu, Bengali and Marathi. Your family's own news is told in Hindi, Telugu, Tamil, Malayalam, Kannada, Marathi, Gujarati, Punjabi, Bengali, Odia and English. Choose yours in Settings.
 You can talk to the home in the 23 languages Saaras hears.
 
 ## Run it
@@ -50,7 +51,7 @@ You need Node 22 or newer.
 For live news, [make a Sarvam key](https://indus.sarvam.ai/key-management), put `SARVAM_API_KEY=...` in `app/.env.local` (never committed), and start again.
 Without it the sample families still work.
 
-To try the main thing: come in, tap **Tell family**. Talk, tap Stop, then **See it on TV**.
+To try the main thing: come in, tap **Tell family**. Talk, tap Stop, choose who hears it, then **See it on TV**.
 
 ## Rules the product keeps
 - Nobody sees news about themselves.
@@ -60,7 +61,7 @@ To try the main thing: come in, tap **Tell family**. Talk, tap Stop, then **See 
 - The sample families are made up. Sample photos are marked on screen and credited in `app/public/photos/CREDITS.txt`.
 
 ## Not yet
-There is no push when the app is closed. Two phones can share a home through door links and QR codes (`api/home.js`), but that needs a Redis database and a secret in the settings, and the public link has neither yet: there, everything is saved on one device.
+There is no push when the app is closed. Two phones can share a home through door links and QR codes (`api/home.js`), and an AI assistant can send it news (`api/agent.js`), but both need a Redis database and a secret in the settings, and the public link has neither yet: there, everything is saved on one device.
 
 ## Why it is built this way
 - People feel closer after hearing a voice than after typing, and expect it to be more awkward than it is ([Kumar and Epley, 2021](https://doi.org/10.1037/xge0000962)). So the voice comes first, and every story ends in a call.
