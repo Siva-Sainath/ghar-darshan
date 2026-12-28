@@ -1,3 +1,6 @@
+/* The words lie on the photo, so the whole photo stays in view: the card reaches up on a phone, the photo is never taller than the card. */
+@media (max-width: 759px) { .card:has(.slideshow) { top: 72px; } }
+.slide { max-height: calc(100dvh - var(--dock, 220px) - 240px); min-height: 180px; }
 /* Sitting with the album: a big photo that drifts slowly, like a hand moving over it, and soft page turns. */
 .slideshow { display: grid; gap: 12px; justify-items: center; }
 .slide { position: relative; width: 100%; margin: 0; overflow: hidden; border-radius: 14px; background: #2a1a20; box-shadow: 0 0 0 6px #fbf6ea, 0 10px 30px rgb(20 8 16 / .45); animation: slide-in .9s ease; aspect-ratio: 4 / 3; }

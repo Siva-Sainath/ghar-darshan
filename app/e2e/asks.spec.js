@@ -249,3 +249,23 @@ test('with one phone, the pretend family’s news can be answered, and the answe
   await sheet.getByRole('button', { name: /^Call / }).click();
   await expect(page.locator('.card').getByRole('button', { name: /^Call / }).first()).toBeVisible();
 });
+
+test('the newest screens fit: the memories room’s buttons, the album’s words and every face in the guessing game', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('ghar-device-v1', JSON.stringify({ watched: true })));
+  await comeHome(page);
+  const whole = async (box, name) => {
+    const size = page.viewportSize(), dock = await page.locator('.dock').boundingBox();
+    await expect.poll(async () => { const b = await box.boundingBox(); return Boolean(b) && b.x >= 0 && b.x + b.width <= size.width && b.y >= 0 && b.y + b.height <= dock.y; }, { message: `${name} is on the screen` }).toBe(true);
+  };
+  const frame = name => process.env.FRAMES && page.screenshot({ path: `${process.env.FRAMES}/${name}-${page.viewportSize().width}.png` });
+  await type(page, 'go to the memories room');
+  await whole(button(page, 'Sit with the album'), 'Sit with the album');
+  await whole(button(page, /^On this day/), 'On this day');
+  await frame('memories');
+  await type(page, 'show me the album');
+  await whole(page.locator('.slide-line'), 'the words being read');
+  await frame('album');
+  await type(page, 'guess who');
+  for (const face of await page.locator('.guess-face').all()) await face.scrollIntoViewIfNeeded().then(() => whole(face, 'a face'));
+  await frame('guess');
+});
