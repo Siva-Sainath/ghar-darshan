@@ -15,7 +15,7 @@ const mod = (v, m) => ((v % m) + m) % m, SIDE = 7.9, UP = 3.42; // the room's si
 const fineOf = new WeakMap(), fine = c => { if (c.fine) return c; let f = fineOf.get(c); if (!f) fineOf.set(c, f = remaster(c, false)); return f; };
 const cv = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 
-// ---- Moti and the cat, drawn with rounded blobs and one dark edge.
+// ---- Sultan the dog and Mishti the tabby cat, drawn with rounded blobs and one dark edge.
 function blobs(w, h, parts) { const c = cv(w, h), g = c.getContext('2d'), grid = Array(w * h); for (const [cx, cy, rx, ry, col, hi] of parts) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const a = (x + .5 - cx) / rx, e = (y + .5 - cy) / ry; if (a * a + e * e <= 1) grid[y * w + x] = hi && a + e < -.55 ? hi : a + e > .85 ? '#' + rgb(col).map(v => Math.round(v * .8).toString(16).padStart(2, '0')).join('') : col; }
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = grid[y * w + x]; if (v) { g.fillStyle = v; g.fillRect(x, y, 1, 1); } else if (grid[y * w + x - 1] || grid[y * w + x + 1] || grid[(y - 1) * w + x] || grid[(y + 1) * w + x]) { g.fillStyle = '#4a2a20'; g.fillRect(x, y, 1, 1); } } return c; }
 const Wt = '#fbeedb', K0 = '#251513', pet = new Map();
@@ -27,7 +27,7 @@ export function moti(f, big, coat = 'tan') { const [T, L, E] = COATS[coat], key 
   const c = big ? blobs(34, 38, [[27 + w, 25 - w, 3, 6, T, L], [17, 27, 9, 9, T, L], [17, 28, 5, 7, Wt], [11.5, 34, 3, 2.6, Wt], [22.5, 34, 3, 2.6, Wt], [7, 9 + w, 3, 5.5, E], [27, 9 + w, 3, 5.5, E], [17, 12, 9.5, 8.5, T, L], [17, 16, 5.5, 4.4, Wt], [17, 20 + w * .5, 1.8, 2.6, '#e8667a'], [17, 14.2, 2, 1.5, K0], [13, 10.5, 1.4, 1.9, K0], [21, 10.5, 1.4, 1.9, K0], [17, 21.6, 6, 1.5, '#c4334a'], [17, 23.4, 1.5, 1.5, '#ffd04a']])
     : blobs(28, 24, [[23 + w, 8 - w, 2.2, 4.4, T, L], [15, 14, 8.5, 5, T, L], [15, 17, 6, 2.6, Wt], [9, 20, 1.7, 3, Wt], [13, 20.4, 1.6, 2.6, T], [18, 20.4, 1.6, 2.6, T], [21, 20, 1.7, 3, Wt], [9.5, 3.2, 1.7, 3, E], [7, 8, 5.4, 4.8, T, L], [3.6, 9.8, 2.8, 2.2, Wt], [1.8, 9, 1.1, 1, K0], [6, 7, 1, 1.3, K0], [10.5, 12, 2, 2.4, '#c4334a']]);
   pet.set(key, c); return c; }
-function cat(f) { const key = 'cat' + f; if (pet.has(key)) return pet.get(key); const G = '#8b8794', c = blobs(26, 20, [[21 + f, 9 - f, 1.7, 6, G], [14, 14.5, 7.5, 4, G, '#aaa6b2'], [5.5, 3.6, 1.5, 2.4, G], [10.5, 3.6, 1.5, 2.4, G], [8, 8, 5, 4.4, G, '#aaa6b2'], [8, 10, 2.6, 1.8, Wt], [6, 7.6, .9, f ? .5 : 1.2, '#ffd04a'], [10, 7.6, .9, f ? .5 : 1.2, '#ffd04a'], [8, 9.2, .8, .6, '#e8667a']]); pet.set(key, c); return c; }
+function cat(f) { const key = 'cat' + f; if (pet.has(key)) return pet.get(key); const G = '#8a6a4c', S = '#5a412e', c = blobs(26, 20, [[21 + f, 9 - f, 1.7, 6, G], [14, 14.5, 7.5, 4, G, '#b08d69'], [11, 13, .9, 3.2, S], [14.5, 12.6, .9, 3.4, S], [18, 13, .9, 3.2, S], [5.5, 3.6, 1.5, 2.4, G], [10.5, 3.6, 1.5, 2.4, G], [8, 8, 5, 4.4, G, '#b08d69'], [8, 5.2, 1.6, .6, S], [8, 10, 2.6, 1.8, Wt], [6, 7.6, .9, f ? .5 : 1.2, '#c9d96a'], [10, 7.6, .9, f ? .5 : 1.2, '#c9d96a'], [8, 9.2, .8, .6, '#e8667a']]); pet.set(key, c); return c; }
 
 function ident(u, v, t) { const x = u * 60, y = v * 34, k = Math.floor(t / 5) % 2; if (v < .17) return v > .15 ? '#ffd56a' : (mod(Math.floor(x + t * 9), 7) < 4 && v > .05 && v < .11) ? '#fff2cf' : '#a5263a'; if (k) { const cx = x - 30, cy = y - 18; return Math.hypot(cx, cy) < 7 ? '#ffcf5a' : mod(Math.atan2(cy, cx) + t * .25, .52) < .26 ? '#e8743b' : '#c8455a'; } const fy = y - 12 - Math.round(Math.sin(t * 5)) * .4, fx = x - 30; if (y < 11) return '#6a4a35'; if (Math.abs(fx) < 5 && fy > 0 && fy < 9) return '#cc3d34'; if (Math.hypot(fx, fy - 12) < 4.2) return fy > 13.5 ? '#33221f' : '#cd8f66'; if (Math.abs(fx - 8) < 2.4 && fy > -1 && fy < 5) return '#d9a02e'; return y > 25 && mod(x, 12) < 5 ? '#ffe2a0' : '#3f7d86'; }
 
@@ -140,8 +140,8 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
     for (const p of cast) { const [x, y] = b.at(p.x, p.y, p.z ?? 0); const tall = Math.round(tallness(p.id, p.pose) * 2 * ROOM_SCALE); list.push({ id: p.member ?? p.id, you: p.you, kind: 'person', here: p.here, label: p.label ?? p.name ?? p.id, ...toCss(x - 24, y - tall, 48, tall + 2) }); } if (K.dog && (K.dog.big || now.room === 'living')) { const [x, y] = b.at(K.dog.x, K.dog.y, 0); list.push({ id: 'moti', kind: 'thing', label: LABELS.moti, ...toCss(x - 30, y - (K.dog.big ? 72 : 44), 60, K.dog.big ? 76 : 48) }); }
     for (const d of pups()) { const [x, y] = b.at(d.x, d.y, 0); list.push({ id: d.id, kind: 'thing', label: d.label, ...toCss(x - 30, y - (d.big ? 72 : 44), 60, d.big ? 76 : 48) }); }
     for (const s of eventSpots(happened)) list.push({ ...s, ...toCss(s.x, s.y, s.w, s.h) });
-    // The cat on the wall can be tapped too. She has a name, and a view on Moti.
-    if (K.cat) { const [x, y] = b.at(K.cat.x, K.cat.y, K.cat.z); list.push({ id: 'q-cat', kind: 'thing', label: 'Billi the cat', ...toCss(x - 26, y - 34, 52, 40) }); }
+    // The cat on the wall can be tapped too. She has a name, and a view on Sultan.
+    if (K.cat) { const [x, y] = b.at(K.cat.x, K.cat.y, K.cat.z); list.push({ id: 'q-cat', kind: 'thing', label: 'Mishti the cat', ...toCss(x - 26, y - 34, 52, 40) }); }
     onSpots(list); }
 
   // A person in the room: hidden behind what stands in front, and lit by the same lamps.

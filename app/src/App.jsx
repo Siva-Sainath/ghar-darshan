@@ -54,7 +54,7 @@ import { viaWords, capital } from './core/message.js';
 // The things that open a screen, and the room each room's screens belong to.
 const OPENS = { tv: 'tv', radio: 'radio', phone: 'picture', photos: 'pictures', clock: 'everyone', stove: 'cook', cups: 'chai', chair: 'chai', voicenote: 'chai', moti: 'moti', bowl: 'moti', ball: 'moti', petphoto: 'moti', 'q-alarm': 'remind', almirah: 'almirah' };
 const ROOM_OF = { cook: 'kitchen', jar: 'kitchen', chai: 'chai', memory: 'archive', moti: 'pets' };
-const HERE = { bedroom: 'Bedroom. Quiet, someone may be napping.', living: 'Living room. Tap the TV for the news.', chai: 'Evening chai. Sit a while, or pour a cup.', kitchen: 'Kitchen. Look in the jars, or cook something.', archive: 'Memories. Tap a year to go back.', pets: 'Moti’s courtyard. He’s been waiting.' };
+const HERE = { bedroom: 'Bedroom. Quiet, someone may be napping.', living: 'Living room. Tap the TV for the news.', chai: 'Evening chai. Sit a while, or pour a cup.', kitchen: 'Kitchen. Look in the jars, or cook something.', archive: 'Memories. Tap a year to go back.', pets: 'Sultan’s courtyard. He’s been waiting.' };
 const NONE = [];
 const tidy = words => words.replace(/[.!?]+$/, '');
 const stillWanted = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -700,6 +700,8 @@ export default function App() {
     const egg = tapSecret(spot.id, family.id, state.viewer);
     if (egg) return reveal(egg);
     if (ROOM_PRANKS.includes(spot.id.slice(2)) && prank && !prank.found) return found();
+    // Mishti, the cat on the wall, has her photograph in the pets' scrapbook.
+    if (spot.id === 'q-cat') { voice.cue('ping'); say(QUIRKS['q-cat']); return open('moti', { cat: true }); }
     if (QUIRKS[spot.id]) { voice.cue('ping'); return say(QUIRKS[spot.id]); }
     if (OPENS[spot.id]) return open(OPENS[spot.id]);
     if (spot.id.startsWith('jar-')) return open('jar', { id: spot.id.slice(4) });

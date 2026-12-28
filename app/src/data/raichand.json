@@ -1248,6 +1248,33 @@
    "sample": true
   },
   {
+   "id": "wall",
+   "by": "krish",
+   "people": [
+    "krish"
+   ],
+   "topics": [
+    "funny"
+   ],
+   "show": "pets",
+   "source": "Sultan sat right under Mishti's wall for 5 minutes today. No barking. Mishti did not even move",
+   "headline": "Sultan and Mishti share the wall for five minutes",
+   "anchor": "Sultan sat right under Mishti's wall today. Five minutes, and no barking.",
+   "sidekick": "Mishti did not even move. A first for this house.",
+   "ask": "Ask Krish who blinked first.",
+   "scene": {
+    "title": "Peace talks",
+    "sub": "Five minutes"
+   },
+   "audio": {
+    "anchor": null,
+    "sidekick": null
+   },
+   "gag": "NO BARKING",
+   "photo": "mishti.jpg",
+   "sample": true
+  },
+  {
    "id": "fan",
    "by": "rohan",
    "people": [

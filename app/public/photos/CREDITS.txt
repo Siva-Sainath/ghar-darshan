@@ -347,3 +347,5 @@ file/cow-face.jpg: StockSnap photo DHLMWHDJY0 by World Wildlife, licence CC0 (pu
   https://stocksnap.io/photo/cow-animal-DHLMWHDJY0
 
 small/: smaller copies of the photos above with the same name, under the same licences.
+mishti.jpg: "india" by Paulo Valdivieso, licence BY-SA 2.0
+  https://www.flickr.com/photos/58446476@N00/4220941868

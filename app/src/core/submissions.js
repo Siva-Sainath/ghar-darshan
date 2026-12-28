@@ -39,7 +39,7 @@ function prankStory({ id, by, at, prank: { to, kind } }, members) {
 // `used` answers the file photos told so far, oldest first, and `take` hears which one was chosen.
 export async function newsFrom(message, members, { writer, library = fileLibrary, used = () => [], take } = {}) {
   const out = await decided(message, members, writer), { story } = out;
-  // Moti is a real dog, so a stranger's dog is never put up for him.
+  // Sultan is a real dog, so a stranger's dog is never put up for him.
   if (!story || message.photo || message.video || message.moti || !mayHaveFilePhoto(story)) return out;
   const id = pickPhoto(await library().catch(() => []), story, members, used());
   if (!id) return out;

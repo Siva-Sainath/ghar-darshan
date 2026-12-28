@@ -6,7 +6,7 @@ const story = (means, extra = {}) => ({ id: `s-${means.length}-${extra.at ?? 0}`
 
 test('a plain report of what happened at home is found, from the checked English meaning', () => {
   assert.deepEqual(eventsIn(story('Rahul said the dog tore the sofa.')).happened, ['sofa']);
-  assert.deepEqual(eventsIn(story('Moti ripped the cushions on the couch')).happened, ['sofa']);
+  assert.deepEqual(eventsIn(story('Sultan ripped the cushions on the couch')).happened, ['sofa']);
   assert.deepEqual(eventsIn(story("Krish broke Dadi's cup")).happened, ['cup']);
   assert.deepEqual(eventsIn(story('The power went off at nine')).happened, ['power']);
   assert.deepEqual(eventsIn(story('We planted a tulsi today')).happened, ['plant']);

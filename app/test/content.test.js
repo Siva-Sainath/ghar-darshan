@@ -121,6 +121,7 @@ const UNDER_SIZE = {
   'marathon.jpg': 'Flickr offers the original to signed-in people only',
   'mehndi.jpg': 'the copy kept here is 960 pixels, as it came',
   'kite-stuck.jpg': 'Flickr offers 1024 pixels without signing in',
+  'mishti.jpg': 'Flickr offers 1024 pixels without signing in',
   'pickle.jpg': 'Wikimedia Commons refused a larger download (too many requests)',
   'london-rain.jpg': 'Wikimedia Commons refused a larger download (too many requests)',
 };

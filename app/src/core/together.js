@@ -19,7 +19,7 @@ const MISS_WORDS = {
   'maa-food': /\b(maa|mom|mum|mummy|amma)('?s)? (food|cooking|khana)\b/i,
   chai: /\bchai\b/i, eating: /\beat(ing)?\b|\bmeals?\b|\bdinner\b/i, tv: /\b(tv|television)\b/i, teasing: /\bteas(e|ed|ing)\b/i,
   'old-stories': /\bstor(y|ies)\b/i, photos: /\bphotos?\b|\balbum\b/i, goodnight: /\bgood ?night\b/i, sitting: /\bsit(ting)?\b/i,
-  festivals: /\bfestivals?\b|\bdiwali\b|\bholi\b|\bonam\b/i, pet: /\b(dog|moti|cat|pet)\b/i, sundays: /\bsundays?\b|\bweekends?\b/i,
+  festivals: /\bfestivals?\b|\bdiwali\b|\bholi\b|\bonam\b/i, pet: /\b(dog|moti|sultan|cat|mishti|billi|pet)\b/i, sundays: /\bsundays?\b|\bweekends?\b/i,
   scolding: /\bscold(ing)?\b/i, helping: /\bhelp(ing)?\b/i,
 };
 const first = (patterns, text) => Object.keys(patterns).find(k => patterns[k].test(text.replace(/’/g, "'"))) ?? null;
@@ -52,7 +52,7 @@ const MISS_SEND = {
   photos: { line: 'Let’s look at the old photos together. Which one comes to mind?', button: 'Ask them' },
   goodnight: { line: 'Good night. Sleep well.', button: 'Leave a good night' },
   sitting: { line: 'I’m sitting on the balcony. No need to talk.', button: 'Sit here' },
-  pet: { line: 'I threw the ball for Moti. Your turn.', button: 'Throw the ball' },
+  pet: { line: 'I threw the ball for Sultan. Your turn.', button: 'Throw the ball' },
   sundays: { line: 'Shall we keep this time on Sunday?', button: 'Send the time', sundays: true },
   helping: { line: 'Is there one small thing I can do for you from here?', button: 'Ask' },
   scolding: { line: 'I skipped lunch today.', button: 'Tell them', to: 'all' },
