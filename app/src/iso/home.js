@@ -15,7 +15,7 @@ const mod = (v, m) => ((v % m) + m) % m, SIDE = 7.9, UP = 3.42; // the room's si
 const fineOf = new WeakMap(), fine = c => { if (c.fine) return c; let f = fineOf.get(c); if (!f) fineOf.set(c, f = remaster(c, false)); return f; };
 const cv = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 
-// ---- Sultan the dog and Mishti the tabby cat, drawn with rounded blobs and one dark edge.
+// ---- Bruno the dog and Oreo the tabby cat, drawn with rounded blobs and one dark edge.
 function blobs(w, h, parts) { const c = cv(w, h), g = c.getContext('2d'), grid = Array(w * h); for (const [cx, cy, rx, ry, col, hi] of parts) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const a = (x + .5 - cx) / rx, e = (y + .5 - cy) / ry; if (a * a + e * e <= 1) grid[y * w + x] = hi && a + e < -.55 ? hi : a + e > .85 ? '#' + rgb(col).map(v => Math.round(v * .8).toString(16).padStart(2, '0')).join('') : col; }
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = grid[y * w + x]; if (v) { g.fillStyle = v; g.fillRect(x, y, 1, 1); } else if (grid[y * w + x - 1] || grid[y * w + x + 1] || grid[(y - 1) * w + x] || grid[(y + 1) * w + x]) { g.fillStyle = '#4a2a20'; g.fillRect(x, y, 1, 1); } } return c; }
 const Wt = '#fbeedb', K0 = '#251513', pet = new Map();
@@ -140,8 +140,8 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
     for (const p of cast) { const [x, y] = b.at(p.x, p.y, p.z ?? 0); const tall = Math.round(tallness(p.id, p.pose) * 2 * ROOM_SCALE); list.push({ id: p.member ?? p.id, you: p.you, kind: 'person', here: p.here, label: p.label ?? p.name ?? p.id, ...toCss(x - 24, y - tall, 48, tall + 2) }); } if (K.dog && (K.dog.big || now.room === 'living')) { const [x, y] = b.at(K.dog.x, K.dog.y, 0); list.push({ id: 'moti', kind: 'thing', label: LABELS.moti, ...toCss(x - 30, y - (K.dog.big ? 72 : 44), 60, K.dog.big ? 76 : 48) }); }
     for (const d of pups()) { const [x, y] = b.at(d.x, d.y, 0); list.push({ id: d.id, kind: 'thing', label: d.label, ...toCss(x - 30, y - (d.big ? 72 : 44), 60, d.big ? 76 : 48) }); }
     for (const s of eventSpots(happened)) list.push({ ...s, ...toCss(s.x, s.y, s.w, s.h) });
-    // The cat on the wall can be tapped too. She has a name, and a view on Sultan.
-    if (K.cat) { const [x, y] = b.at(K.cat.x, K.cat.y, K.cat.z); list.push({ id: 'q-cat', kind: 'thing', label: 'Mishti the cat', ...toCss(x - 26, y - 34, 52, 40) }); }
+    // The cat on the wall can be tapped too. She has a name, and a view on Bruno.
+    if (K.cat) { const [x, y] = b.at(K.cat.x, K.cat.y, K.cat.z); list.push({ id: 'q-cat', kind: 'thing', label: 'Oreo the cat', ...toCss(x - 26, y - 34, 52, 40) }); }
     onSpots(list); }
 
   // A person in the room: hidden behind what stands in front, and lit by the same lamps.

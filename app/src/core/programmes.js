@@ -10,7 +10,7 @@ export const PROGRAMMES = {
   matchbox: { name: 'KITCHEN SPECIAL', accent: '#c4571f', ink: '#fff6e2', motif: 'rays', badge: 'GARAM' },
   truck: { name: 'HORN OK PLEASE', accent: '#0f7d86', ink: '#fff1b8', motif: 'truck', badge: 'BEST DEAL' },
   tender: { name: 'FROM HOME', accent: '#5a4a86', ink: '#f4ecff', motif: null, badge: null },
-  pets: { name: 'SULTAN & FRIENDS', accent: '#7a4e2d', ink: '#fff1b8', motif: 'bunting', badge: 'CUTE ALERT' },
+  pets: { name: 'BRUNO & FRIENDS', accent: '#7a4e2d', ink: '#fff1b8', motif: 'bunting', badge: 'CUTE ALERT' },
   farm: { name: 'KHET KHABAR', accent: '#5f7d1e', ink: '#eafff0', motif: 'rays', badge: 'FRESH' },
   music: { name: 'SUR AUR SHOR', accent: '#7b2d8e', ink: '#f4ecff', motif: 'score', badge: 'ENCORE' },
   tech: { name: 'TECH GURUJI', accent: '#2b6777', ink: '#eaf4ff', motif: 'flaps', badge: 'REBOOT?' },

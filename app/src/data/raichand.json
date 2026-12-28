@@ -1257,10 +1257,10 @@
     "funny"
    ],
    "show": "pets",
-   "source": "Sultan sat right under Mishti's wall for 5 minutes today. No barking. Mishti did not even move",
-   "headline": "Sultan and Mishti share the wall for five minutes",
-   "anchor": "Sultan sat right under Mishti's wall today. Five minutes, and no barking.",
-   "sidekick": "Mishti did not even move. A first for this house.",
+   "source": "Bruno sat right under Oreo's wall for 5 minutes today. No barking. Oreo did not even move",
+   "headline": "Bruno and Oreo share the wall for five minutes",
+   "anchor": "Bruno sat right under Oreo's wall today. Five minutes, and no barking.",
+   "sidekick": "Oreo did not even move. A first for this house.",
    "ask": "Ask Krish who blinked first.",
    "scene": {
     "title": "Peace talks",
@@ -1271,7 +1271,7 @@
     "sidekick": null
    },
    "gag": "NO BARKING",
-   "photo": "mishti.jpg",
+   "photo": "oreo.jpg",
    "sample": true
   },
   {

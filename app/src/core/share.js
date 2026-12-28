@@ -20,7 +20,7 @@ export const newFor = (pictures, viewer, seen = []) => picturesFor(pictures, vie
 // Every prank is about the room, never the person, and one tap undoes it. `room` is where it waits; none means wherever they are.
 // `scene` is what a trap is made of: how it comes, what comes, its sound, and the line that makes them look.
 export const ACTS = { jump: 'Jumps at them', bounce: 'Bounces everywhere', crawl: 'Crawls on the glass', crack: 'Hits the screen' };
-export const THINGS = { ghost: 'Bhoot', spider: 'Spider', lizard: 'Lizard', chappal: 'Chappal', laddoo: 'Laddoo', moti: 'Sultan', me: 'Me' };
+export const THINGS = { ghost: 'Bhoot', spider: 'Spider', lizard: 'Lizard', chappal: 'Chappal', laddoo: 'Laddoo', moti: 'Bruno', me: 'Me' };
 export const NOISES = { boo: 'Scream', whistle: 'Pressure cooker', boing: 'Boing', laugh: 'Laugh' };
 const LOUD = ['jump', 'crack'];
 export const PRANKS = {
@@ -34,8 +34,8 @@ export const PRANKS = {
   boxes: { name: 'A box in a box', does: 'A gift. Then a smaller gift. Then a smaller one.', reveal: 'All that ribbon, and this was inside.' },
   station: { name: 'Railway announcement', does: 'Your line, in very grand Hindi, over the loudspeaker.', reveal: 'No train is late. It was only this:', says: 'Would the person who ate the last laddoo please come to the kitchen.', hindi: 'जिसने भी आख़िरी लड्डू खाया है, कृपया तुरंत रसोई में पधारें।' },
   calls: { name: '42 missed calls', does: 'Their phone will not stop ringing.', reveal: 'It was only to ask if you have eaten.' },
-  breaking: { name: 'Breaking news', does: 'The last laddoo is gone. Everyone is a suspect.', reveal: 'The laddoo is safe. Your secret too.', news: ['The last laddoo is missing', 'Everybody in this house is a suspect. Sultan has already been questioned. He licked the officer.'] },
-  motis: { name: 'Too many Sultans', does: 'Nine of him run through the room.', reveal: 'There is only one Sultan. Thankfully.' },
+  breaking: { name: 'Breaking news', does: 'The last laddoo is gone. Everyone is a suspect.', reveal: 'The laddoo is safe. Your secret too.', news: ['The last laddoo is missing', 'Everybody in this house is a suspect. Bruno has already been questioned. He licked the officer.'] },
+  motis: { name: 'Too many Brunos', does: 'Nine of him run through the room.', reveal: 'There is only one Bruno. Thankfully.' },
   powercut: { name: 'Light gayi', does: 'A power cut. Only a candle will save them.', reveal: 'The bill is paid. Somebody was only at the switch.' },
   monkey: { name: 'Monkey business', does: 'A monkey runs off with their glasses.', reveal: 'He only wanted a banana. Your glasses are on your head.' },
   chappal: { name: 'Flying chappal', does: 'It comes straight at them. It never misses.', reveal: 'Thrown with love. It always is.', scene: { act: 'crack', thing: 'chappal', noise: 'crack', bait: '' } },

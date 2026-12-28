@@ -15,7 +15,7 @@
     "nandini": { "status": "ladle", "room": "kitchen", "doing": "Cooking in the kitchen", "cook": ["dal", "kheer", "roti", "paratha"], "advice": ["Money"] },
     "yash": { "status": "book", "room": "living", "doing": "Reading in the living room", "cook": ["chai"], "advice": ["Career", "Money"] },
     "anjali": { "status": "watch", "room": "living", "doing": "Watching TV in the living room", "cook": ["paratha", "chai"], "advice": ["Studies", "Career"] },
-    "krish": { "status": "chai", "room": "pets", "doing": "Out in the courtyard with Sultan", "cook": [], "advice": [] },
+    "krish": { "status": "chai", "room": "pets", "doing": "Out in the courtyard with Bruno", "cook": [], "advice": [] },
     "poo": { "status": "chai", "room": "chai", "doing": "On the balcony with chai", "cook": ["cake"], "advice": ["Career"] },
     "rohan": { "status": "book", "room": "archive", "doing": "Looking at old memories", "cook": ["maggi", "chai"], "advice": ["Studies"] },
     "rahul": { "status": "chai", "room": "living", "doing": "In the living room", "cook": ["chai"], "advice": ["Career", "Money"] }

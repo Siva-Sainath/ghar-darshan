@@ -97,7 +97,7 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
   switch (action) {
     case 'walk': {
       const to = placeIn(words, room)?.room ?? pick.room ?? roomNamed(words);
-      return to ? { say: 'This way.', do: 'go', room: to } : { say: 'Which room? Kitchen, memories, evening chai, bedroom, Sultan’s courtyard or the living room.', open: 'rooms' };
+      return to ? { say: 'This way.', do: 'go', room: to } : { say: 'Which room? Kitchen, memories, evening chai, bedroom, Bruno’s courtyard or the living room.', open: 'rooms' };
     }
     case 'change': {
       const change = changeIn(words) ?? pick.change;
@@ -145,7 +145,7 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
       // Missing a person is a message to them.
       return named ? { say: `Tell ${name(named)}.`, open: 'compose', params: { type: 'tell', id: 'miss-you', person: named } } : { say: 'What do you miss?', open: 'miss' };
     }
-    case 'picture': return { say: 'Choose a picture. Then one line about it.', open: 'picture', params: { to: named ?? 'all', about: /\b(moti|sultan|dog)\b/.test(t) ? 'moti' : undefined } };
+    case 'picture': return { say: 'Choose a picture. Then one line about it.', open: 'picture', params: { to: named ?? 'all', about: /\b(moti|bruno|dog)\b/.test(t) ? 'moti' : undefined } };
     case 'pictures': {
       // "That day on the train" is a page of the album, not the latest pictures.
       const id = memoryIn(words, memories);

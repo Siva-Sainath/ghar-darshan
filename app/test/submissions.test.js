@@ -29,8 +29,8 @@ test('a prank airs only once found out, and not for someone who turned pranks of
   assert.strictEqual(mayAir(story, ['dadi'], members, {}), true);
 });
 
-test('a line about Sultan goes on, and a fed biscuit does not', () => {
-  const things = sharedThings({ moti: [{ id: 'm1', from: 'dadi', what: 'said', words: 'Sultan ate my slipper.' }, { id: 'm2', from: 'dadi', what: 'fed' }] });
+test('a line about Bruno goes on, and a fed biscuit does not', () => {
+  const things = sharedThings({ moti: [{ id: 'm1', from: 'dadi', what: 'said', words: 'Bruno ate my slipper.' }, { id: 'm2', from: 'dadi', what: 'fed' }] });
   assert.deepStrictEqual(things.map(t => t.id), ['m1']);
 });
 

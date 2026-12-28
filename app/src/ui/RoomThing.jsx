@@ -8,7 +8,7 @@ const THINGS = {
   chai: ['chai', 'Who’s free to talk?', 'everyone'],
   kitchen: ['ladle', 'Cook something together', 'cook'],
   archive: ['photo', 'Family pictures', 'pictures'],
-  pets: ['heart', 'Spend time with Sultan', 'moti'],
+  pets: ['heart', 'Spend time with Bruno', 'moti'],
   bedroom: ['heart', 'Notes left for you', 'notes'],
 };
 // A second, lighter thing in the room where the family sits together.

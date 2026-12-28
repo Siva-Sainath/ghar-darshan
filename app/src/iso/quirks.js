@@ -5,7 +5,7 @@ export const QUIRKS = {
   'q-carrom': 'Carrom. The queen has been missing since 2009.',
   'q-peas': 'Peas to shell. Whoever walks past gets a handful to do.',
   'q-prints': 'Old photos, all over the floor. Somebody only came to look for one.',
-  'q-cat': 'Mishti, the cat. She lives on the wall and comes down only for milk. She and Sultan pretend not to see each other.',
+  'q-cat': 'Oreo, the cat. She lives on the wall and comes down only for milk. She and Bruno pretend not to see each other.',
   'q-doily': 'The TV wears a crochet cover. The TV did not ask for this.',
   'q-remote': 'The remote is still in its plastic cover. It’ll stay fresh for years.',
   'q-lizard': 'He was here first. He pays no rent.',
@@ -20,7 +20,7 @@ export const QUIRKS = {
   'q-cassette': 'A cassette and a pencil. If you know, you know.',
   'q-top': 'A wooden top. It still spins, if you still can.',
   'q-kite': 'Last January’s kite. The tree won.',
-  'q-chappal': 'One chappal. Sultan knows where the other one is.',
+  'q-chappal': 'One chappal. Bruno knows where the other one is.',
   'q-sheru': 'Sheru. Guards the house from the postman and nobody else.',
   'q-laddoo': 'Laddoo, the youngest. Named after what he ate first.',
 };

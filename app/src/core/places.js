@@ -9,7 +9,7 @@ const ROOMS = {
   kitchen: 'kitchen|rasoi( ghar)?',
   archive: 'archives?|memor(y|ies)( room)?|museum|old photos room',
   chai: '(evening )?(chai|tea)( room| time| corner)?|balcony|verandah?',
-  pets: "((moti|sultan)'?s? |dog'?s? )?courtyard|(moti|sultan)(('s)? room)?|the dog|dog|garden|yard|aangan",
+  pets: "((moti|bruno)'?s? |dog'?s? )?courtyard|(moti|bruno)(('s)? room)?|the dog|dog|garden|yard|aangan",
 };
 const SCREENS = {
   tv: '(family )?(tv|television|news)',
