@@ -7,6 +7,7 @@ import { around } from './around.js';
 import { inRoom, person, tallness, ROOM_SCALE } from '../art/people.js';
 import { remaster } from '../art/remaster.js';
 import { drawUnder, drawOver, eventSpots } from './events.js';
+import { drawAmbient } from './ambient.js';
 import { drawCow } from './cousins.js';
 
 const mod = (v, m) => ((v % m) + m) % m, SIDE = 7.9, UP = 3.42; // the room's side and height with its roof edge, in metres
@@ -193,6 +194,7 @@ export function createHome(canvas, { still = false, framed = false, onSpots = ()
       if (l.flame) { const [x, y] = b.at(...l.flame).map(Math.round), q = still ? 0 : Math.round(Math.sin(t * 11 + x) * 1.4); g.fillStyle = '#ff8a24'; g.fillRect(x - 3, y - 5, 6, 6); g.fillRect(x - 2, y - 8 - q, 4, 4); g.fillStyle = '#ffd35c'; g.fillRect(x - 2, y - 5, 4, 5); g.fillStyle = '#fff6cc'; g.fillRect(x - 1, y - 4 - q, 2, 4); }
       if (l.steam && !still) { const [x, y] = b.at(...l.steam), many = l.big ? 9 : 5; for (let i = 0; i < many; i++) { const u = mod(t * .32 + i / many + x, 1), r = (l.big ? 5 : 2.4) * (.6 + u); g.fillStyle = `rgba(255,246,230,${(.3 * Math.sin(u * Math.PI)).toFixed(2)})`; g.beginPath(); g.arc(x + Math.sin(u * 5 + i) * (l.big ? 7 : 3), y - u * (l.big ? 50 : 26), r, 0, 7); g.fill(); } }
     }
+    drawAmbient(g, { b, K, room: now.room, t, still, hot });
     drawOver(g, { b, K, room: now.room, events: now.events, t, still, W, H });
     if (now.prank === 'cow' && now.room === 'living' && !framed) drawCow(g, b, t, still);
     if (hot) { glow ??= { id: hot, art: edge(hot) }; if (glow.id !== hot) glow = { id: hot, art: edge(hot) }; if (glow.art) g.drawImage(glow.art, 0, 0); }

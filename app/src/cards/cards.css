@@ -175,3 +175,8 @@
 @keyframes guess-pop { 50% { transform: scale(1.08); } }
 @keyframes guess-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) { .guess-face.right, .guess-face.wrong { animation: none; } }
+
+/* On this day: a ribbon across the top of today's page. */
+.on-this-day { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; padding: 8px 14px; border-radius: 12px; color: #3b1a10; background: linear-gradient(90deg, #ffe3a0, #f6c86a); box-shadow: 0 2px 6px rgb(60 30 10 / .25); animation: ribbon-in .6s ease; }
+@keyframes ribbon-in { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .on-this-day { animation: none; } }

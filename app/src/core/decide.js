@@ -15,7 +15,7 @@ import actions from '../data/actions.json' with { type: 'json' };
 
 export const SURE = { act: .7, ask: .4 };
 // The screens that are built.
-export const SCREENS = ['rooms', 'poo', 'tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who', 'tell', 'miss', 'compose', 'notes', 'cook', 'picture', 'pictures', 'prank', 'say', 'paper', 'memory', 'remind', 'anywhere', 'almirah', 'sunday', 'guess'];
+export const SCREENS = ['rooms', 'poo', 'tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who', 'tell', 'miss', 'compose', 'notes', 'cook', 'picture', 'pictures', 'prank', 'say', 'paper', 'memory', 'remind', 'anywhere', 'almirah', 'sunday', 'guess', 'slideshow'];
 
 const BY_CARD = { tv: 'news', radio: 'radio', see: 'quiet', paper: 'newspaper', year: 'year', react: 'react', cook: 'cooking', study: 'advice', person: 'call', everyone: 'who', court: 'activity', decorate: 'decorate', needs: 'comfort', quiet: 'hush' };
 const ASK = {
@@ -40,6 +40,7 @@ export function shortcut(words) {
   // "Make it a village house", "bigger words", "speak in Telugu": done on the device.
   // Asked of us, not a message for somebody: "tell mum to remind me" is left alone.
   if (/^(?:(?:please|can you|could you|will you|hey|tara)[, ]+)*(?:remind (?:me|us)\b|(?:set|make|add|put) (?:a |an |my )?reminder\b)|\byaad dila(?:na|do|o|iye| do| dena)\b|याद दिला(?:ना|ओ|इए| दो| देना)/.test(t)) return 'remind';
+  if (/^(let'?s )?(sit with|look at|show me|play) (the |our )?(family )?(album|old photos)$/.test(t)) return 'slideshow';
   if (/\bguess who said it\b|^(let'?s )?(play )?guess who\??$/.test(t)) return 'guess';
   if (/\b(when is|when'?s|what time is) (the |our )?(family |sunday )+show\b|\bsunday show\b/.test(t)) return 'sunday';
   if (/^(what'?s|what is|show me what'?s|let me see what'?s) (kept )?in(side)? (the |dadi'?s |our )?(godrej |steel )?(almirah|almari|alamari|almira|cupboard|wardrobe)\??$/.test(t)) return 'almirah';
@@ -120,6 +121,7 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
     }
     case 'news': return { say: 'Putting on the TV.', open: 'tv', params: named ? { about: named } : {} };
     case 'radio': return { say: 'Turning on the radio.', open: 'radio' };
+    case 'slideshow': return { say: 'Here is the album. Sit back.', open: 'slideshow' };
     case 'guess': return { say: 'Listen carefully. Who said it?', open: 'guess' };
     case 'sunday': return { say: 'The family show is every Sunday at seven in the evening.', open: 'sunday' };
     case 'almirah': return { say: 'Opening the almirah. Mind the mothballs.', open: 'almirah' };

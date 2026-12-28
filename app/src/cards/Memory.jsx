@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { familyNow, membersOf, nameOf, addMemory, addNote, addDoor, removeDoor, set, get, voice } from '../state/store.js';
 import { allMemories, neighbours, withPerson, nearest, goodYear, FIRST_YEAR } from '../core/memories.js';
+import { onThisDay } from '../core/onthisday.js';
 import { shrink, photoSrc, shareFile, readPage } from '../ui/photo.js';
 import { postcard } from '../ui/postcard.js';
 import TalkRow from '../ui/TalkRow.jsx';
@@ -69,6 +70,7 @@ function Page({ state, app, card, all, m }) {
   // Someone who was there, to ask one thing.
   const elder = m.ask && family.people.find(p => m.people.includes(p.id) && p.id !== state.viewer && m.ask.includes(p.name));
   const told = (m.tell ?? []).join(' ');
+  const today = onThisDay(all, Date.now(), state.viewer);
 
   // A swipe across the photo turns the page too.
   const start = useRef(null);
@@ -104,6 +106,9 @@ function Page({ state, app, card, all, m }) {
   return (
     <article className="album">
       <Turn app={app} card={card} all={all} m={m} />
+      {today?.memory.id === m.id && (
+        <p className="on-this-day"><b>On this day</b>, {today.ago.toLowerCase()}.{today.call && <button type="button" className="btn small" onClick={() => app.open('person', { person: today.call })}><Icon name="phone" size={20} />Call {nameOf(today.call)} about it</button>}</p>
+      )}
       <figure className="print" onPointerDown={e => { start.current = { x: e.clientX, y: e.clientY }; }} onPointerUp={swipe} onPointerCancel={() => { start.current = null; }}>
         {m.photo ? <img src={photoSrc(m.photo)} alt={m.title} draggable="false" /> : <div className="no-photo"><span>No photo of this day yet</span></div>}
         <figcaption><span className="big-year">{m.year}</span><span className="title">{m.title}</span></figcaption>
@@ -124,6 +129,7 @@ function Page({ state, app, card, all, m }) {
       {m.door && <p className="by">{m.from === state.viewer ? 'You hung this one.' : `${nameOf(m.from)} hung this one.`}</p>}
       <div className="choices">
         {told && <button type="button" className="btn primary" onClick={() => read(`${m.year}. ${told}`)}>Read it to me</button>}
+        <button type="button" className="btn" onClick={() => app.open('slideshow', { id: m.id })}><Icon name="play" size={24} />Sit with the album</button>
         {m.find && <button type="button" className="btn" onClick={() => { setFound(true); voice.cue('ping'); }}>{m.find.replace(/^Tap/, 'Look at')}</button>}
         {m.photo && <button type="button" className="btn" onClick={sendOn}><Icon name="send" size={24} />Send it on</button>}
       </div>

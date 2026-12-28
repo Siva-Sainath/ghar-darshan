@@ -27,6 +27,7 @@ import Anywhere from './Anywhere.jsx';
 import Remind from './Remind.jsx';
 import Sunday from './Sunday.jsx';
 import Guess from './Guess.jsx';
+import Slideshow from './Slideshow.jsx';
 import Almirah from './Almirah.jsx';
 import { createElement, lazy, Suspense } from 'react';
 import { compose } from '../core/together.js';
@@ -70,6 +71,7 @@ export const CARDS = {
   look: { title: 'How I look', small: true, Body: Avatars },
   sunday: { title: 'The Sunday family show', Body: Sunday },
   guess: { title: 'Guess who said it', Body: Guess },
+  slideshow: { title: 'Sitting with the album', wide: true, Body: Slideshow },
   almirah: { title: () => (familyNow().key === 'raichand' ? 'Dadi’s almirah' : 'The almirah'), Body: Almirah },
   who: { title: 'Who is holding this?', line: 'Each person sees news about the others.', Body: Who },
 };
