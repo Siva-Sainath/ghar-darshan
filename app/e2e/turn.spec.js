@@ -227,9 +227,9 @@ test('what is said to the home during your turn goes to the panel, not over the 
   await myTurn(page);
   await page.route('**/api/route', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ action: 'share', sure: 1 }) }));
   await words(page, WORDS);
-  await page.locator('.tvfull header').getByRole('button', { name: 'Speak' }).click();
+  await page.locator('.tvfull header').getByRole('button', { name: 'Tap to talk' }).click();
   await page.waitForTimeout(1200);
-  await page.locator('.tvfull header').getByRole('button', { name: 'Stop' }).click();
+  await page.locator('.tvfull header').getByRole('button', { name: 'Tap to send' }).click();
   await expect(panel(page).getByRole('heading', { name: 'Who should hear this?' })).toBeVisible({ timeout: 15_000 });
   await expect(panel(page).getByText(`“${WORDS}”`)).toBeVisible();
   await expect(page.locator('.card .say')).toHaveCount(0);

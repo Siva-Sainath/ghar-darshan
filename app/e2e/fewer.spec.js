@@ -36,7 +36,7 @@ test('a prank that fills the screen ends by itself, and does not come back', asy
   await expect(page.locator('.prank')).toHaveCount(0);
 });
 
-for (const [how, act] of [['typing a request', page => ask(page, 'give me a hint')], ['speaking', page => button(page, /^Speak$/).click()], ['opening something', page => button(page, /^Settings/).click()]]) {
+for (const [how, act] of [['typing a request', page => ask(page, 'give me a hint')], ['speaking', page => button(page, /^Tap to talk$/).click()], ['opening something', page => button(page, /^Settings/).click()]]) {
   test(`a prank ends at once on ${how}`, async ({ page }) => {
     await comeHome(page, [{ from: 'anjali', kind: 'motis' }]);
     await expect(page.locator('.prank')).toBeVisible({ timeout: 10_000 });
@@ -49,7 +49,7 @@ for (const [how, act] of [['typing a request', page => ask(page, 'give me a hint
 async function say(page, text) {
   await page.unroute('**/api/hear');
   await page.route('**/api/hear', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ text, by: 'Dictate' }) }));
-  await button(page, /^Speak$/).click();
+  await button(page, /^Tap to talk$/).click();
   await page.waitForTimeout(1200);
   await button(page, /^Stop$/).click();
 }

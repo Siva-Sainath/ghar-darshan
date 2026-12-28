@@ -7,10 +7,10 @@ import { floor } from './floor.js';
 
 // What to say for each way it can fail. `silent` and `server` are ours; the rest are the phone's.
 export const HEARING = {
-  silent: 'I didn’t hear anything. Tap Speak and try again.',
+  silent: 'I didn’t hear anything. Tap “Tap to talk” and try again.',
   server: 'I couldn’t catch that just now. Could you type it?',
   resting: 'The voice service is resting for a bit. Could you type it for now?',
-  blocked: 'The mic is blocked for this site. Allow it in your browser’s site settings (on iPhone: the “aA” button, then Website Settings), then tap Speak.',
+  blocked: 'The mic is blocked for this site. Allow it in your browser’s site settings (on iPhone: the “aA” button, then Website Settings), then tap “Tap to talk”.',
   nomic: 'I can’t find a microphone here. You can type instead.',
   unsupported: 'This browser can’t use the mic. Open the link in Safari or Chrome, or type instead.',
   mic: 'I couldn’t hear the mic here. Could you type it?',

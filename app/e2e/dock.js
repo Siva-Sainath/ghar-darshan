@@ -8,5 +8,5 @@ export async function ask(page, words) {
   await typeIn(page, words);
   await page.keyboard.press('Enter');
 }
-// In the house: the bar is there, with Speak on it.
-export const inside = page => page.locator('.dock').getByRole('button', { name: /^(Speak|Stop)$|^Or just tell me/ });
+// In the house: the bar is there, with the talk button on it.
+export const inside = page => page.locator('.dock').getByRole('button', { name: /^(Tap to talk|Listening for \d+ seconds?\. Tap to send|Stop)$|^Or just tell me/ });

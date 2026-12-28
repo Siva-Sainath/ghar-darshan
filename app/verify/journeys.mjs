@@ -52,7 +52,7 @@ export const JOURNEYS = [
     id: 'ask-home-voice', feature: 'Say what you want (Saaras, then the Token Factory brain)', products: ['Saaras', 'DeepSeek'],
     async run(t) {
       await t.comeHome();
-      await t.click(/^Speak$/); await t.page.waitForTimeout(1800); await t.shot('listening'); await t.click(/^Stop$/);
+      await t.click(/^Tap to talk$/); await t.page.waitForTimeout(1800); await t.shot('listening'); await t.click(/Tap to send/);
       await t.reached('Saaras'); await t.reached('DeepSeek'); await asksWho(t, HEARD); await t.shot('heard');
     },
   },
@@ -99,8 +99,8 @@ export const JOURNEYS = [
       await t.ask('keep listening'); await t.sees('I’m listening');
       // The mic opens again by itself. Nobody taps Speak.
       await t.page.getByRole('button', { name: /^Stop$/ }).waitFor({ timeout: 8000 }); await t.shot('listening by itself');
-      await t.click(/^Stop$/); await t.sees('Tap Speak when you want me'); await t.page.waitForTimeout(2000);
-      t.check(await t.page.getByRole('button', { name: /^Speak$/ }).count() > 0, 'the mic opened again after stop listening');
+      await t.click(/Tap to send/); await t.sees('when you want me'); await t.page.waitForTimeout(2000);
+      t.check(await t.page.getByRole('button', { name: /^Tap to talk$/ }).count() > 0, 'the mic opened again after stop listening');
     },
   },
   {
@@ -108,7 +108,7 @@ export const JOURNEYS = [
     async run(t) {
       await t.page.route('**/api/hear', r => r.fulfill({ json: { text: 'रसोई दिखाओ', tongue: 'hi', english: 'Go to the kitchen.' } }));
       await t.comeHome();
-      await t.click(/^Speak$/); await t.page.waitForTimeout(1500); await t.click(/^Stop$/);
+      await t.click(/^Tap to talk$/); await t.page.waitForTimeout(1500); await t.click(/Tap to send/);
       await t.reached('Mayura'); await t.sees('रसोई दिखाओ'); await t.shot('answered in hindi');
     },
   },
@@ -119,7 +119,7 @@ export const JOURNEYS = [
       let sent;
       await t.page.route('**/api/hear', r => { sent = r.request().headers()['content-type']; return r.fulfill({ json: { text: 'Go to the kitchen.', tongue: 'en' } }); });
       await t.comeHome();
-      await t.click(/^Speak$/); await t.page.waitForTimeout(1500); await t.click(/^Stop$/);
+      await t.click(/^Tap to talk$/); await t.page.waitForTimeout(1500); await t.click(/Tap to send/);
       await t.sees('Kitchen. Look in the jars'); t.check(sent === 'audio/wav', `the recording went as ${sent}`); await t.shot('heard from mp4');
     },
   },
@@ -128,7 +128,7 @@ export const JOURNEYS = [
     async run(t) {
       await t.page.addInitScript(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError')); });
       await t.comeHome();
-      await t.click(/^Speak$/); await t.sees('The mic is blocked for this site'); await t.shot('mic blocked');
+      await t.click(/^Tap to talk$/); await t.sees('The mic is blocked for this site'); await t.shot('mic blocked');
     },
   },
   {
@@ -178,7 +178,7 @@ export const JOURNEYS = [
       // The stand-in always hears one sentence, so the words are set here.
       await t.page.route('**/api/hear', r => r.fulfill({ json: { text: 'Go to the kitchen.', tongue: 'en' } }));
       await t.arrive(); await t.click('Watch tonight’s news'); await t.page.locator('.tvwords').waitFor();
-      await t.click(/^Speak$/); await t.page.waitForTimeout(1500); await t.shot('listening on tv'); await t.click(/^Stop$/);
+      await t.click(/^Tap to talk$/); await t.page.waitForTimeout(1500); await t.shot('listening on tv'); await t.click(/Tap to send/);
       await t.sees('Kitchen. Look in the jars'); await t.shot('walked from the tv');
     },
   },

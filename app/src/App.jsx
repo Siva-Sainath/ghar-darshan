@@ -375,7 +375,7 @@ export default function App() {
         voice.release(); setVoiceState('error');
         // Nothing more to say ends hands-free, so the mic is never left opening on an empty room.
         setHandsFree(false);
-        if (handsFree && why === 'silent') return say('I’ll stop listening now. Tap Speak when you want me.');
+        if (handsFree && why === 'silent') return say('I’ll stop listening now. Tap “Tap to talk” when you want me.');
         say(HEARING[why] ?? HEARING.mic); inputRef.current?.focus();
       },
       onLevel: () => {},

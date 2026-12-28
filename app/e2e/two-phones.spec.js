@@ -874,7 +874,7 @@ test('three phones talking at once: every voice arrives once, in one order, and 
   for (const [p, as] of [[b, 'dadi'], [c, 'nandini']]) {
     await p.page.goto(inviteLink(base, { family: 'raichand', as, key: keys[as] }));
     await p.click(/^Come in as/);
-    await expect(p.page.getByRole('button', { name: /^Speak/ })).toBeVisible();
+    await expect(p.page.getByRole('button', { name: /^Tap to talk/ })).toBeVisible();
   }
   // Rahul comes in from the door.
   await a.click(/^Back$/);

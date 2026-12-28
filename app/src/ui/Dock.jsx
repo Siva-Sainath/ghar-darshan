@@ -1,7 +1,7 @@
 import { useEffect, useImperativeHandle, useRef, useState, useSyncExternalStore } from 'react';
 import Icon from './Icon.jsx';
 
-const PROMPT = { listening: 'Listening. Say what happened, or where to go.', thinking: 'One moment.', idle: 'Say what happened at home, or type it' };
+const PROMPT = { listening: 'I’m listening. Talk now, then tap the red button to send.', thinking: 'One moment.', idle: 'Say what happened at home, or type it' };
 // For someone who wants it simple: four things, said plainly, each a big button.
 const EASY = [['tv', 'tv', 'Family news'], ['say', 'mic', 'Say something'], ['pictures', 'photo', 'Pictures'], ['everyone', 'phone', 'Call someone']];
 
@@ -31,7 +31,28 @@ export default function Dock({ dockRef, card, feedback, hint, voiceState, heard,
         placeholder={voiceState === 'idle' || !PROMPT[voiceState] ? (phone ? 'Ask me' : PROMPT.idle) : PROMPT[voiceState]} autoComplete="off" enterKeyHint="send" />
     </>
   );
-  const speak = <button type="button" className={`btn mic${listening ? ' on' : ' primary'}`} aria-pressed={listening} onClick={onMic}><Icon name="mic" />{listening ? 'Stop' : 'Speak'}</button>;
+  // How long it has been listening, so it is plain that it is recording and that a tap sends it.
+  const [secs, setSecs] = useState(0);
+  useEffect(() => { if (!listening) return setSecs(0); const t = setInterval(() => setSecs(n => n + 1), 1000); return () => clearInterval(t); }, [listening]);
+  // The first time, a note points at the button and says what to do. Gone once it has been used, or put away.
+  // A browser driven by the walkthrough checks is not a first-time visitor, so it is not shown there.
+  const [coach, setCoach] = useState(() => { try { return !navigator.webdriver && !localStorage.getItem('gd-spoke'); } catch { return false; } });
+  const spoke = () => { try { localStorage.setItem('gd-spoke', '1'); } catch { /* private mode keeps nothing */ } setCoach(false); };
+  const press = () => { spoke(); onMic(); };
+  const speak = (
+    <span className="mic-wrap">
+      {coach && !listening && !card && (
+        <span className="mic-coach" role="note">
+          <b>Tap here and just talk.</b> Say what happened at home, like “Dadi made kheer”, or where to go, like “the kitchen”.
+          <button type="button" className="btn small" onClick={spoke}>Got it</button>
+        </span>
+      )}
+      <button type="button" className={`btn mic${listening ? ' on' : ' primary'}${coach && !listening ? ' beckon' : ''}`} aria-pressed={listening} onClick={press}
+        aria-label={listening ? `Listening for ${secs} seconds. Tap to send` : 'Tap to talk'}>
+        <Icon name="mic" />{listening ? <span className="mic-live"><span className="mic-dot" aria-hidden="true" />{`Tap to send · ${secs}s`}</span> : 'Tap to talk'}
+      </button>
+    </span>
+  );
   const submit = <button type="submit" className="btn primary"><Icon name="send" size={24} />Send</button>;
   const tell = <button type="button" className="btn tell-family" onClick={() => onOpen('say')}><Icon name="heart" size={24} />Tell family</button>;
   const more = <button type="button" className="btn" aria-current={card === 'rooms' ? 'page' : undefined} onClick={onRooms}><Icon name="home" size={24} />More</button>;
