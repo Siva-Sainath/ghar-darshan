@@ -25,49 +25,49 @@
    "beats": [
     {
      "by": "tara",
-     "text": "Tonight. Laddoos are missing, and a nine-year-old is asking the questions.",
+     "text": "Tonight, some laddoos have gone missing, and a nine-year-old is looking into it.",
      "photo": "laddoo-box.jpg",
      "people": [
       "krish",
       "yash"
      ],
-     "audio": "big-teases-1-6d380f",
+     "audio": null,
      "title": "Laddoos, missing"
     },
     {
      "by": "tara",
-     "text": "Poo tries fourteen lehengas. Not one of them passes.",
+     "text": "Poo tries on fourteen lehengas, and says no to every single one.",
      "photo": "lehenga.jpg",
      "people": [
       "poo"
      ],
-     "audio": "big-teases-2-a4d0ec",
+     "audio": null,
      "title": "Fourteen lehengas"
     },
     {
      "by": "tara",
-     "text": "Anjali runs ten kilometres, and nobody was even chasing her.",
+     "text": "Anjali runs ten kilometres. Yes, ten.",
      "photo": "marathon.jpg",
      "people": [
       "anjali"
      ],
-     "audio": "big-teases-3-481a17",
+     "audio": null,
      "title": "Ten kilometres"
     },
     {
      "by": "tara",
-     "text": "And Dadi opens a letter she has kept for years.",
+     "text": "And Dadi opens a letter she’s kept for years.",
      "photo": "letters.jpg",
      "people": [
       "dadi"
      ],
-     "audio": "big-teases-4-63c902",
+     "audio": null,
      "title": "Dada’s letters"
     },
     {
      "by": "tara",
-     "text": "I’m Tara, and this is Ghar Darshan.",
-     "audio": "big-teases-5-fadd94"
+     "text": "I’m Tara. Welcome to Ghar Darshan.",
+     "audio": null
     }
    ]
   },
@@ -85,15 +85,15 @@
    "beats": [
     {
      "by": "tara",
-     "text": "Last night there were eleven laddoos. This morning there are nine. Krish is at the scene.",
+     "text": "Last night there were eleven laddoos. This morning, nine. Krish is in the kitchen right now.",
      "photo": "laddoo-box.jpg",
-     "audio": "big-case-1-446e55"
+     "audio": null
     },
     {
      "by": "krish",
-     "text": "Thank you, Tara. I’m in the kitchen. There are crumbs on the newspaper.",
+     "text": "Hi, Tara. So, there are crumbs on the newspaper. Lots of crumbs.",
      "photo": "laddoo-clue.jpg",
-     "audio": "big-case-2-fa0f8d"
+     "audio": null
     },
     {
      "by": "tara",
@@ -102,8 +102,8 @@
     },
     {
      "by": "krish",
-     "text": "I can’t say. He’s sitting right behind me.",
-     "audio": "big-case-4-b24bad",
+     "text": "Umm, I can’t really say. He’s sitting right behind me.",
+     "audio": null,
      "behind": "yash"
     }
    ]
@@ -120,34 +120,34 @@
    "beats": [
     {
      "by": "tara",
-     "text": "Yash ji joins us on the phone. Yash ji, good evening.",
-     "audio": "big-yash-1-5b595b"
+     "text": "Yash ji is on the phone with us. Good evening, Yash ji.",
+     "audio": null
     },
     {
      "by": "yash",
-     "text": "Hello? Hello? Is it on?",
+     "text": "Hello? Hello? Is this thing on?",
      "photo": "newspaper.jpg",
-     "audio": "big-yash-2-baa304"
+     "audio": null
     },
     {
      "by": "tara",
-     "text": "It’s on, Yash ji. We wanted to ask about the laddoos.",
-     "audio": "big-yash-3-a71336"
+     "text": "Yes, we can hear you. We wanted to ask about the laddoos.",
+     "audio": null
     },
     {
      "by": "yash",
-     "text": "I was only checking them.",
-     "audio": "big-yash-4-5ec1a2"
+     "text": "Arre, I was only checking them.",
+     "audio": null
     },
     {
      "by": "tara",
-     "text": "Checking what?",
-     "audio": "big-yash-5-05f535"
+     "text": "Checking them for what?",
+     "audio": null
     },
     {
      "by": "yash",
-     "text": "That they were laddoos.",
-     "audio": "big-yash-6-d53c16"
+     "text": "That they were still good. They were.",
+     "audio": null
     }
    ]
   },
@@ -164,25 +164,25 @@
    "beats": [
     {
      "by": "tara",
-     "text": "Now over to Poo, who has been in one shop for three hours.",
+     "text": "Now to Poo, who has been in the same shop for three hours.",
      "photo": "lehenga.jpg",
-     "audio": "big-wardrobe-1-d7f25e"
+     "audio": null
     },
     {
      "by": "poo",
-     "text": "Fourteen lehengas, Tara. Number one looked like a curtain. Number nine looked like OUR curtain.",
-     "audio": "big-wardrobe-2-9dcf37"
+     "text": "Fourteen lehengas, Tara. Number one looked like a curtain. Number nine looked like our curtain at home.",
+     "audio": null
     },
     {
      "by": "tara",
-     "text": "And the best one?",
+     "text": "And what are all these lehengas for?",
      "photo": "outfits.jpg",
-     "audio": "big-wardrobe-3-75790b"
+     "audio": null
     },
     {
      "by": "poo",
-     "text": "Seven out of ten. I’d give it more, but I’m not in it.",
-     "audio": "big-wardrobe-4-973698",
+     "text": "Just for something. You’ll find out soon. Seven out of ten so far.",
+     "audio": null,
      "stamp": {
       "words": "7/10",
       "after": 1
@@ -199,8 +199,8 @@
    "beats": [
     {
      "by": "tara",
-     "text": "One person hasn’t told us anything today. You. What happened?",
-     "audio": "big-turn-1-9a9b95"
+     "text": "One person hasn’t told us anything today. That’s you. What happened?",
+     "audio": null
     }
    ]
   },
@@ -219,35 +219,35 @@
     },
     {
      "by": "tara",
-     "text": "Full sun in Delhi, so Dadi’s pickle is on the roof. Please, nobody touch it.",
+     "text": "It’s sunny in Delhi, so Dadi’s pickle is up on the roof. Please don’t touch it.",
      "photo": "pickle.jpg",
      "people": [
       "dadi"
      ],
      "city": "Delhi",
-     "audio": "big-weather-2-d48b67",
+     "audio": null,
      "sky": "sun"
     },
     {
      "by": "tara",
-     "text": "Strong winds later. Krish’s kite has moved in with the neighbours.",
+     "text": "It gets windy later. Krish’s kite is already stuck at the neighbours’ place.",
      "photo": "kite-stuck.jpg",
      "people": [
       "krish"
      ],
      "city": "Delhi",
-     "audio": "big-weather-3-021d13",
+     "audio": null,
      "sky": "wind"
     },
     {
      "by": "tara",
-     "text": "And in London, rain, with a chance of samosas. Rohan has missed his train.",
+     "text": "And in London, it’s raining. Rohan missed his train, so he’s waiting with a samosa.",
      "photo": "station.jpg",
      "people": [
       "rohan"
      ],
      "city": "London",
-     "audio": "big-weather-4-3d8423",
+     "audio": null,
      "sky": "rain"
     }
    ]
@@ -264,10 +264,10 @@
    "beats": [
     {
      "by": "bunty",
-     "text": "Ten kilometres! TEN! And she did it in one piece!",
+     "text": "Ten kilometres! She actually did it!",
      "photo": "marathon.jpg",
      "joke": true,
-     "audio": "big-sport-1-7c52ed",
+     "audio": null,
      "stamp": {
       "words": "10 KM!",
       "after": 0.3
@@ -275,9 +275,9 @@
     },
     {
      "by": "anjali",
-     "text": "I RAN TEN KILOMETRES! And at kilometre six, the sabzi-wala gave me free dhaniya. So I ran the last four holding dhaniya!",
+     "text": "I ran ten kilometres! And at kilometre six, the sabzi-wala gave me free dhaniya. So I ran the last four holding dhaniya.",
      "photo": "dhaniya.jpg",
-     "audio": "big-sport-2-63af26"
+     "audio": null
     }
    ]
   },
@@ -309,8 +309,8 @@
     },
     {
      "by": "tara",
-     "text": "So that’s why it was fourteen lehengas.",
-     "audio": "big-justin-3-cbe515"
+     "text": "So that’s why she tried on fourteen lehengas.",
+     "audio": null
     }
    ]
   },
@@ -323,42 +323,42 @@
    "beats": [
     {
      "by": "tara",
-     "text": "Four steel dabbas went next door. Four are still next door.",
+     "text": "Four steel dabbas went next door. All four are still next door.",
      "photo": "dabba.jpg",
      "people": [
       "nandini"
      ],
-     "audio": "big-round-1-99cae4",
+     "audio": null,
      "title": "Four dabbas, still out"
     },
     {
      "by": "tara",
-     "text": "Rohan fixed the fan. It now spins the other way.",
+     "text": "Rohan fixed the fan. It works now. It just spins the other way.",
      "photo": "fan.jpg",
      "people": [
       "rohan"
      ],
-     "audio": "big-round-2-89f94c",
+     "audio": null,
      "title": "The fan, reversed"
     },
     {
      "by": "tara",
-     "text": "Nandini’s kheer. Ready since morning, and guarded since morning.",
+     "text": "Nandini’s kheer has been ready since morning, and she’s been guarding it since morning.",
      "photo": "kheer.jpg",
      "people": [
       "nandini"
      ],
-     "audio": "big-round-3-606a6d",
+     "audio": null,
      "title": "Kheer, under guard"
     },
     {
      "by": "tara",
-     "text": "And Yash ji’s newspaper. He has read all of it. Ask him anything.",
+     "text": "And Yash ji has read the whole newspaper, front to back. Ask him anything.",
      "photo": "newspaper.jpg",
      "people": [
       "yash"
      ],
-     "audio": "big-round-4-7e9106",
+     "audio": null,
      "title": "Read. All of it."
     }
    ]
@@ -376,19 +376,19 @@
    "beats": [
     {
      "by": "tara",
-     "text": "Dadi has found Dada’s old letters. Dadi, will you read us a little?",
+     "text": "Dadi found Dada’s old letters. Dadi, will you read us a little?",
      "photo": "letters.jpg",
-     "audio": "big-letters-1-00c36b"
+     "audio": null
     },
     {
      "by": "dadi",
-     "text": "He was away in Bombay for work. He wrote me four pages. And all of it is about the food.",
-     "audio": "big-letters-2-2af885"
+     "text": "He was in Bombay for work then. He wrote me four pages, and all of it is about the food.",
+     "audio": null
     },
     {
      "by": "tara",
-     "text": "Did he say that he missed you?",
-     "audio": "big-letters-3-0083c0"
+     "text": "Did he say he missed you?",
+     "audio": null
     },
     {
      "by": "dadi",
@@ -410,19 +410,19 @@
    "beats": [
     {
      "by": "krish",
-     "text": "Tara, the case is closed. I found the laddoos. I know who, and I know why.",
+     "text": "Tara, I’ve solved it. I found the laddoos. I know who took them, and why.",
      "photo": "laddoo-last.jpg",
-     "audio": "big-kicker-1-71096b"
+     "audio": null
     },
     {
      "by": "tara",
-     "text": "Tell us!",
-     "audio": "big-kicker-2-9fd4b5"
+     "text": "Okay, tell us!",
+     "audio": null
     },
     {
      "by": "krish",
-     "text": "I can’t. Somebody watching isn’t allowed to know yet.",
-     "audio": "big-kicker-3-a14855"
+     "text": "I can’t. Someone watching isn’t supposed to know yet.",
+     "audio": null
     }
    ],
    "instead": {
@@ -439,9 +439,9 @@
     "beats": [
      {
       "by": "krish",
-      "text": "Dadu has packed nine laddoos in a box, for Papa, in London. On the form he wrote, machine parts.",
+      "text": "Dadu packed nine laddoos in a box for Papa, in London. On the form, he wrote machine parts.",
       "photo": "laddoo-box.jpg",
-      "audio": "big-secret-1-520bc1",
+      "audio": null,
       "stamp": {
        "words": "MACHINE PARTS",
        "after": 4.5
@@ -454,8 +454,8 @@
      },
      {
       "by": "krish",
-      "text": "He says that was the quality check.",
-      "audio": "big-secret-3-83ed0e"
+      "text": "He says he had to taste them first. Quality check.",
+      "audio": null
      }
     ]
    }
@@ -463,7 +463,7 @@
  ],
  "end": {
   "by": "tara",
-  "text": "That’s the news from home. Somebody there would love to hear your voice.",
-  "audio": "big-end-2bf784"
+  "text": "That’s the news from home. Someone there would love to hear from you.",
+  "audio": null
  }
 }

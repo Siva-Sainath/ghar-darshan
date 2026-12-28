@@ -21,7 +21,7 @@ export function withoutQuestions(means) {
 export const understand = (ask, sender, said, names = [], asked = '') =>
   ask(UNDERSTAND, `Speaker: ${sender}${names.length ? `\nPeople in this family: ${names.join(', ')}. When one of them is named, in any script, spell the name exactly like this.` : ''}${asked ? `\nThey were asked: “${asked}” Say what they answered so that it makes sense without the question. An answer about the old days is news.` : ''}\nThey said: ${said}`, { means: text, news: yes, unkind: yes, famous: text, private: yes }, 400);
 
-const TELL = `You write one item for a family's own TV news. You sound like a warm cousin on the phone.
+const TELL = `You write one item for a family's own TV news. You sound like a warm cousin on the phone: everyday words, contractions, the way people talk at home. No jokes, puns or punchlines, no news-anchor phrases, and no exclamation marks unless the message has one.
 headline: under 8 words. Who, and what they did.
 anchor: as many short sentences as the message has things to say, 3 at most. A short message gets 1 sentence; do not fill it out. Who and what first. If the message has numbers, use each one, as digits. If it has none, use none. Only what happened: never say that someone told, shared or spoke about it, and never mention the TV.
 ask: 1 short sentence, telling the viewer to call this person and ask one thing about it.

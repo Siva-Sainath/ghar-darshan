@@ -16,7 +16,7 @@ test('someone the script is not about gets the whole running order, with the kic
   const out = run('rahul');
   assert.deepStrictEqual(ids(out), ['cold', 'teases', 'case', 'yash', 'wardrobe', 'turn', 'weather', 'sport', 'justin', 'round', 'letters', 'kicker']);
   assert.strictEqual(out.heldBack, true);
-  assert.ok(texts(out).includes('I can’t. Somebody watching isn’t allowed to know yet.'));
+  assert.ok(texts(out).includes('I can’t. Someone watching isn’t supposed to know yet.'));
   assert.ok(!texts(out).some(t => /nine laddoos in a box|quality check/.test(t)));
   assert.strictEqual(out.parts[0].story.source, out.parts[0].beats[0].text);
 });
