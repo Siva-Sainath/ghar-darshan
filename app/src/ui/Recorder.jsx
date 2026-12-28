@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
-import { HEARING, whyNot } from '../voice/listen.js';
+import { HEARING, whyNot, recorderFor, canRecord } from '../voice/listen.js';
 import { audioSession } from '../voice/session.js';
 import { floor } from '../voice/floor.js';
 
@@ -23,25 +23,30 @@ export default function Recorder({ onDone, onFail, label = 'Voice note', main, a
     if (asking.current) return;
     asking.current = true;
     setFailed('');
+    if (!canRecord()) { asking.current = false; setFailed('unsupported'); onFail?.(); return; }
     given.current ??= floor.take();
     audioSession('play-and-record');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (gone.current) { over(); return stream.getTracks().forEach(t => t.stop()); }
       // Small enough that half a minute can also travel to another phone.
-      const r = new MediaRecorder(stream, { audioBitsPerSecond: 32_000 }), parts = [];
+      const r = recorderFor(stream, { audioBitsPerSecond: 32_000 }), parts = [];
       let n = 0;
-      r.ondataavailable = e => parts.push(e.data);
+      r.ondataavailable = e => e.data?.size && parts.push(e.data);
       r.onstop = () => {
         stream.getTracks().forEach(t => t.stop());
         audioSession('playback');
         setSecs(null);
+        const said = new Blob(parts, { type: r.mimeType || parts[0]?.type || 'audio/webm' });
+        // Nothing came out of the mic: say so, and hand nothing on.
+        if (!said.size) { over(); if (!gone.current) { setFailed('mic'); onFail?.(); } return; }
         const reader = new FileReader();
         reader.onload = () => { if (!gone.current) onDone({ clip: reader.result, seconds: Math.max(1, n) }); over(); };
-        reader.readAsDataURL(new Blob(parts, { type: r.mimeType }));
+        reader.readAsDataURL(said);
       };
       rec.current = r;
-      r.start();
+      // In small pieces, so a phone that drops the last one still leaves the rest.
+      r.start(250);
       setSecs(0);
       // Sarvam takes 30 seconds at most, and a clip runs a little over its count.
       timer.current = setInterval(() => { n += 1; setSecs(n); if (n >= Math.min(29, most)) stop(); }, 1000);
