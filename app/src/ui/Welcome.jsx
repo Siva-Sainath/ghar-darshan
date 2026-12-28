@@ -165,7 +165,7 @@ export default function Welcome({ onDone, boxRef }) {
             </div>
           </>
         )}
-        {!reply && !own && step !== 'hard' && <button type="button" className="skip" onClick={() => setStep('hard')}>Skip</button>}
+        {!reply && !own && step !== 'hard' && <button type="button" className="skip" onClick={() => { hush(); done([], {}); }}>Skip, go straight in</button>}
       </div>
     </section>
   );

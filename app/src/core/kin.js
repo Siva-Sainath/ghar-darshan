@@ -65,7 +65,11 @@ export function relation(tree, a, b) {
   const short = word ?? (way === 'PS' || way === 'PSW' ? pick(sex(last), 'aunt', 'uncle') : way === 'SC' ? pick(sex(last), 'niece', 'nephew') : ['SW', 'WS', 'WSW'].includes(way) ? pick(sex(last), 'sister-in-law', 'brother-in-law') : said.join('’s '));
   const side = sex(path[0].id), words = both(CALL[`${way}:${sex(last)}`], CALL[`${way[0]}${side}${way.slice(1)}:${sex(last)}`]);
   // Which side a grandparent or a cousin is on is worth saying too.
-  const detail = word && way !== 'PSC' && path.length === 2 && way !== 'CW' && way !== 'WP' ? long : way === 'PSC' ? `your ${pick(side, 'mother', 'father')}’s ${pick(sex(path[1].id), 'sister', 'brother')}’s ${pick(sex(last), 'daughter', 'son')}` : line;
+  // The longest start of the way that has a word of its own, then the rest: "your granddaughter-in-law’s sister".
+  let named = long;
+  if (!word) for (let n = path.length - 1; n > 1; n--) { const w = WORD[way.slice(0, n)]; if (w) { named = `your ${[pick(sex(path[n - 1].id), ...w), ...said.slice(n)].join('’s ')}`; break; } }
+  // A grandparent's side is worth saying; a grandchild is just a grandchild.
+  const detail = word && way !== 'PSC' && path.length === 2 && way !== 'CW' && way !== 'WP' && way !== 'CC' ? long : way === 'PSC' ? `your ${pick(side, 'mother', 'father')}’s ${pick(sex(path[1].id), 'sister', 'brother')}’s ${pick(sex(last), 'daughter', 'son')}` : word ? line : named;
   return { line, short, detail, words };
 }
 

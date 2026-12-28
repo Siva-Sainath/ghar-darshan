@@ -89,8 +89,8 @@ let asking = null;
 export function askReady() {
   asking ??= call({ op: 'ready' }).then(out => {
     ready = out.status === 200 && out.ready === true;
-    // No answer is not an answer: ask again next time.
-    if (out.status === 0) asking = null;
+    // No answer, or a busy server, is not an answer: ask again next time.
+    if (out.status !== 200) asking = null;
     changed();
     return ready;
   });
@@ -584,6 +584,10 @@ if (globalThis.window) {
   addEventListener('pagehide', leave);
   for (const kind of ['pointerdown', 'keydown']) addEventListener(kind, () => { const idle = !using(); touched = Date.now(); if (idle) schedule(); }, { capture: true, passive: true });
   addEventListener('online', () => { heard = null; askedAt = 0; retryAt = 0; failures = 0; now(); readAgain(); });
+  // A phone brought back from the background (Safari keeps whole pages) or a window clicked into asks at once.
+  const back = () => { if (document.hidden) return; askedAt = 0; heard = null; touched = Date.now(); now(); };
+  addEventListener('pageshow', e => { if (e.persisted) back(); });
+  addEventListener('focus', back);
   addEventListener('offline', () => reached(false));
   setTimeout(() => { collect(); now(); });
 }
