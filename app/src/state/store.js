@@ -303,8 +303,8 @@ export const send = (text, extra = {}) => post({ by: state.viewer, text, ...extr
 
 // A line that was on its way from the rest of the family.
 export function receive(line) {
-  // A sample yes: Poo's own words say "you can tell everyone".
-  if (line.story === 'engaged') set(s => ({ yes: { ...s.yes, engaged: ['poo'] } }));
+  // A sample yes: Rahul's own words say "you can tell everyone".
+  if (line.story === 'transfer') set(s => ({ yes: { ...s.yes, transfer: ['rahul'] } }));
   return post(line, { received: true });
 }
 

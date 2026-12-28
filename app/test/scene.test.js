@@ -14,15 +14,10 @@ const scene = (p, beat, speaker = p.beats[beat].by, at = 'part') => sceneFor({ a
 
 test('each part has its own kind of picture', () => {
   const kinds = Object.fromEntries(parts('rahul').filter(p => p.kind !== 'cold').map(p => [p.id, scene(p, 0).kind]));
-  assert.deepStrictEqual(kinds, { teases: 'teases', case: 'live', yash: 'phone', wardrobe: 'live', turn: 'turn', weather: 'weather', sport: 'phone', justin: 'justin', round: 'round', letters: 'letters', kicker: 'live' });
+  assert.deepStrictEqual(kinds, { teases: 'teases', case: 'live', yash: 'phone', turn: 'turn', weather: 'weather', sport: 'phone', round: 'round', letters: 'letters', kicker: 'live' });
   // Their own message, and news the family has really sent, keep the pictures the news already has.
   assert.strictEqual(sceneFor({ at: 'cold', part: part('cold'), beat: 0 }, { people: f.people, clocks }), null);
-  assert.strictEqual(sceneFor({ at: 'part', part: { ...part('justin'), sent: true, beats: [] }, beat: 0 }, { people: f.people, clocks }), null);
-});
-test('good news told with a yes has their photograph, their face, their words and the stamp', () => {
-  const s = scene(part('justin'), 2, 'tara');
-  assert.deepStrictEqual([s.photo, s.who.id, s.words, s.stamp.words, s.headline, s.note], ['sweet-hands.jpg', 'poo', 'He asked. I said yes!!', 'SHE SAID YES!', 'Poo is engaged!', 'Poo said we may tell you']);
-  assert.deepStrictEqual(s.photos, ['sweet-hands.jpg']);
+  assert.strictEqual(sceneFor({ at: 'part', part: { ...part('letters'), sent: true, beats: [] }, beat: 0 }, { people: f.people, clocks }), null);
 });
 test('a photograph holds until the next one in the same part, and each is a real file', () => {
   const p = part('case');
@@ -32,9 +27,9 @@ test('a photograph holds until the next one in the same part, and each is a real
 test('the teases have a few huge words each, and end on the name of the channel', () => {
   const p = part('teases');
   const all = p.beats.map((b, i) => scene(p, i));
-  assert.deepStrictEqual(all.map(s => s.words), ['Laddoos, missing', 'Fourteen lehengas', 'Ten kilometres', 'Dada’s letters', '']);
+  assert.deepStrictEqual(all.map(s => s.words), ['Laddoos, missing', 'Ten kilometres', 'Dada’s letters', '']);
   assert.ok(all.every(s => s.hard));
-  assert.strictEqual(all[4].kind, 'title');
+  assert.strictEqual(all[3].kind, 'title');
 });
 test('who is talking is one of the two on the line, and nobody moves when nobody speaks', () => {
   const p = part('yash');
@@ -69,11 +64,9 @@ test('the letters are quiet: no line crawls along the bottom', () => {
   assert.strictEqual(scene(part('letters'), 1).ticker, false);
   assert.strictEqual(scene(part('yash'), 1).ticker, true);
 });
-test('the box is stamped, the score is given, and somebody sits behind Krish', () => {
+test('the box is stamped, and somebody sits behind Krish', () => {
   assert.strictEqual(scene(part('secret', 'dadi'), 0).stamp.words, 'MACHINE PARTS');
   assert.strictEqual(scene(part('secret', 'dadi'), 1).stamp.words, 'MACHINE PARTS');
-  assert.strictEqual(scene(part('wardrobe'), 2).stamp, null);
-  assert.strictEqual(scene(part('wardrobe'), 3).stamp.words, '7/10');
   assert.strictEqual(scene(part('case'), 2).behind, null);
   assert.strictEqual(scene(part('case'), 3).behind, 'yash');
   // Yash is never shown the part he would be peeking into.
