@@ -10,12 +10,21 @@ import { radioKey, radioAnswer } from '../core/radiowords.js';
 import { STATIONS } from '../cards/radioStations.js';
 import WhoHears, { useReader, pickedFor } from './WhoHears.jsx';
 import Recorder from './Recorder.jsx';
-import Icon from './Icon.jsx';
 import './easyradio.css';
 
 const WELCOME = 'This is your radio. Press play to hear the news. Press talk, and say next, again, or my messages. Or tell your family something.';
 // The family show keeps one time a week, so it is said out loud, and on the night the radio says it is on.
 const welcome = () => `${WELCOME} ${sundayShow().live ? 'It is Sunday evening, so the family show is on: the whole week at home.' : `The family show is ${SUNDAY.spoken}.`}`;
+
+// The set's own marks, drawn smooth: the house's pixel icons look out of place on polished keys.
+const SHAPES = {
+  play: 'M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.8l-10-6.5a1 1 0 0 0-1.5.9z',
+  stop: 'M7 6h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z',
+  again: 'M12 5a7 7 0 1 1-6.7 9h2.2A5 5 0 1 0 12 7H9.8l2 2-1.5 1.4L5.9 6l4.4-4.4L11.8 3l-2 2z',
+  next: 'M5 6.3v11.4a.8.8 0 0 0 1.3.7L14 12.7v5.1h3V6.2h-3v5.1L6.3 5.6a.8.8 0 0 0-1.3.7z',
+  phone: 'M6.6 2.8 9 2.3a1 1 0 0 1 1.1.6l1.6 3.8a1 1 0 0 1-.3 1.2L9.6 9.4a12 12 0 0 0 5 5l1.5-1.8a1 1 0 0 1 1.2-.3l3.8 1.6a1 1 0 0 1 .6 1.1l-.5 2.4a3 3 0 0 1-3 2.4C10 19.4 4.600 14 4.200 5.800a3 3 0 0 1 2.400-3z',
+};
+const Glyph = ({ name }) => <svg className="easy-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d={SHAPES[name]} /></svg>;
 
 export default function EasyRadio({ state, onClose, onCall }) {
   const [station, setStation] = useState('today');
@@ -32,10 +41,14 @@ export default function EasyRadio({ state, onClose, onCall }) {
   const [reader, read] = useReader(me);
   const items = STATIONS[station].items(state);
   const item = items[Math.min(at, items.length - 1)];
+  // The places along the dial are where the family lives, as old sets named their cities.
+  const towns = [...new Set(members.map(m => m.city).filter(Boolean))].slice(0, 4);
+  // The needle sits where this story is along the dial.
+  const needle = items.length ? (Math.min(at, items.length - 1) + .5) / items.length * 100 : 50;
   // Who to ring: whoever this is from, or else the one this person is closest to.
   const others = members.filter(m => m.id !== state.viewer);
   const close = others.find(m => m.id === me.prefs?.close?.[0]) ?? others[0];
-  const callButton = who => who && <button type="button" className="btn easy-call" onClick={() => press(() => onCall(who.id))}><Icon name="phone" size={32} />Call {who.name}</button>;
+  const callButton = who => who && <button type="button" className="btn easy-call" onClick={() => press(() => onCall(who.id))}><Glyph name="phone" />Call {who.name}</button>;
 
   function hush() { talking.current?.abort(); setPlaying(false); }
   // Says the lines one after another. Answers false if something else was pressed meanwhile.
@@ -182,25 +195,29 @@ export default function EasyRadio({ state, onClose, onCall }) {
       </header>
 
       {step === 'radio' && <>
-        {/* The cloth over the speaker. Its lamp lights, and the bars move, while the set is talking. */}
+        {/* The cloth over the speaker, behind brass bars. The green eye opens while the set is talking. */}
         <div className={`easy-grille${playing ? ' on' : ''}`} aria-hidden="true"><b /><i /></div>
         <div className="easy-now" role="status">
-          {/* The needle sits where this story is along the dial. */}
-          <span className="easy-scale" aria-hidden="true"><b style={{ left: `${items.length ? (Math.min(at, items.length - 1) + .5) / items.length * 100 : 50}%` }} /></span>
+          <span className="easy-scale" aria-hidden="true">
+            <span className="easy-towns">{towns.map(t => <em key={t}>{t}</em>)}</span>
+            <b style={{ left: `${needle}%` }} />
+          </span>
           <p className="easy-who">{item ? item.who : STATIONS[station].label}</p>
           <p>{item ? item.title : station === 'you' ? 'No messages for you yet.' : 'No news yet.'}</p>
         </div>
-        {callButton(others.find(m => m.name === item?.who) ?? close)}
-        {station === 'today' && item && others.some(m => m.id === item.by) && (
-          <div className="easy-onair" onClickCapture={() => press()}>
-            <Recorder label={`Answer ${item.who} on air`} onDone={said => onAir(item.by, item.id, said)} />
-          </div>
-        )}
-        {/* A knob either side of the big one, and the two bands below, as on the set in the front room. */}
-        <div className="easy-knobs">
-          <button type="button" className="btn easy-knob" onClick={() => press(() => play(at))}>Again</button>
-          <button type="button" className="btn easy-knob easy-play" onClick={() => press(() => { if (!playing) play(at); })}><Icon name={playing ? 'stop' : 'play'} size={36} />{playing ? 'Stop' : 'Play'}</button>
-          <button type="button" className="btn easy-knob" onClick={() => press(() => play(at + 1))}>Next</button>
+        <div className="easy-pair">
+          {callButton(others.find(m => m.name === item?.who) ?? close)}
+          {station === 'today' && item && others.some(m => m.id === item.by) && (
+            <div className="easy-onair" onClickCapture={() => press()}>
+              <Recorder label={`Answer ${item.who} on air`} onDone={said => onAir(item.by, item.id, said)} />
+            </div>
+          )}
+        </div>
+        {/* Piano keys, as on the set in the front room, with the two bands below. */}
+        <div className="easy-piano">
+          <button type="button" className="btn" onClick={() => press(() => play(at))}><Glyph name="again" />Again</button>
+          <button type="button" className="btn easy-play" onClick={() => press(() => { if (!playing) play(at); })}><Glyph name={playing ? 'stop' : 'play'} />{playing ? 'Stop' : 'Play'}</button>
+          <button type="button" className="btn" onClick={() => press(() => play(at + 1))}><Glyph name="next" />Next</button>
         </div>
         <div className="easy-bands">
           <button type="button" className="btn" aria-pressed={station === 'today'} onClick={() => tune('today')}>News</button>
@@ -235,7 +252,7 @@ export default function EasyRadio({ state, onClose, onCall }) {
         {sent.mode === 'all' && !outcome && <p role="status">Tara is reading it.</p>}
         {outcome?.story && <>
           <p className="easy-big">{outcome.story.anchor}</p>
-          <button type="button" className="btn primary" onClick={() => press(() => speak(broadcast()))}><Icon name="play" size={32} />Hear it on the news</button>
+          <button type="button" className="btn primary" onClick={() => press(() => speak(broadcast()))}><Glyph name="play" />Hear it on the news</button>
         </>}
         {outcome && !outcome.story && <p className="easy-big" role="status">{outcome.why}</p>}
         {outcome?.ask && <button type="button" className="btn primary" onClick={() => press(() => sayYes(outcome.ask.id, state.viewer))}>Yes, tell them</button>}

@@ -1,77 +1,95 @@
-/* The simple radio: a wooden transistor set with a lit dial, round knobs and piano keys. Large words, one column. */
-.easy-radio { position: fixed; inset: 0; z-index: 60; overflow: auto; display: flex; flex-direction: column; padding: max(22px, env(safe-area-inset-top)) max(8px, calc(50% - 240px)) max(16px, env(safe-area-inset-bottom)); color: #fdf0d5; background: radial-gradient(120% 80% at 50% 20%, #4a3570, var(--stage)); font-size: max(var(--fs), 22px); text-align: center; }
-/* The cabinet: teak with a brass rim, on two feet, with its aerial up. */
-.easy-set { position: relative; flex: 1 0 auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; padding: 12px 12px 16px; border: 3px solid #2a1206; border-radius: 30px 30px 18px 18px; background: repeating-linear-gradient(176deg, rgb(255 214 150 / .09) 0 2px, transparent 2px 9px, rgb(40 14 2 / .22) 9px 11px, transparent 11px 23px), linear-gradient(160deg, #94522a, #6b3517 55%, #4d220e); box-shadow: inset 0 0 0 3px #d9a441, inset 0 0 0 6px #3b1a0a, inset 0 8px 14px rgb(255 220 160 / .18), 0 14px 28px rgb(8 3 18 / .55); }
-.easy-set::before { content: ''; position: absolute; right: 40px; bottom: 100%; width: 4px; height: 22px; border-radius: 4px; background: linear-gradient(90deg, #fff, #8d8f98); transform-origin: bottom; transform: rotate(32deg); }
-.easy-set::after { content: ''; position: absolute; left: 34px; right: 34px; top: 100%; height: 9px; background: linear-gradient(90deg, #2a1206 0 44px, transparent 44px calc(100% - 44px), #2a1206 calc(100% - 44px)); border-radius: 0 0 8px 8px; }
+/* The simple radio: a 1960s table set. Polished walnut, woven speaker cloth behind brass bars, a dark glass dial with
+   warm lettering, ivory piano keys. One column, large words, every key deep enough to press without looking. */
+.easy-radio { --brass: linear-gradient(180deg, #fff3c4, #d9ab52 40%, #9c6f22 62%, #e8c573); --ivory: linear-gradient(180deg, #fffdf6, #f3e6c8 62%, #e2cd9f); --ink-key: #2b160b;
+  position: fixed; inset: 0; z-index: 60; overflow: auto; display: flex; flex-direction: column; padding: max(14px, env(safe-area-inset-top)) max(8px, calc(50% - 232px)) max(18px, env(safe-area-inset-bottom)); color: #fbeed3; background: radial-gradient(90% 55% at 50% 8%, #5b3f4f, transparent 70%), linear-gradient(#21121c, #120a10); font-size: max(var(--fs), 21px); text-align: center; }
+/* The cabinet: walnut under lacquer, a brass bead round the edge, short turned feet. */
+.easy-set { position: relative; flex: 1 0 auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 9px; padding: 12px 14px 16px; border-radius: 34px 34px 22px 22px;
+  background: linear-gradient(115deg, transparent 18%, rgb(255 228 190 / .14) 30%, transparent 42%), repeating-radial-gradient(130% 34% at 20% -8%, transparent 0 7px, rgb(30 8 0 / .16) 8px 10px, transparent 11px 19px), linear-gradient(180deg, #8a3f1f, #5c2412 48%, #34120a);
+  box-shadow: inset 0 2px 1px rgb(255 220 180 / .55), inset 0 0 0 1px #1d0803, inset 0 0 0 4px rgb(232 190 105 / .85), inset 0 0 0 5px #1d0803, inset 0 -14px 22px rgb(0 0 0 / .35), 0 22px 34px rgb(0 0 0 / .6); }
+.easy-set::after { content: ''; position: absolute; left: 30px; right: 30px; top: 100%; height: 10px; background: linear-gradient(90deg, #2a120a, #6b3a1f 22px, #2a120a 46px, transparent 46px calc(100% - 46px), #2a120a calc(100% - 46px), #6b3a1f calc(100% - 22px), #2a120a); border-radius: 0 0 12px 12px; }
 .easy-set p { margin: 0; }
-.easy-set header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.easy-set h1 { margin: 0; padding: 4px 14px; font-size: 1.1em; color: #3b1a0a; border-radius: 8px; background: linear-gradient(#f7dc8e, #c8922f 55%, #eac66a); box-shadow: inset 0 0 0 2px #8a5d17, 0 2px 0 #2a1206; }
+.easy-set header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 4px 0; }
+/* The maker's name, in raised gold on the wood. */
+.easy-set h1 { margin: 0; font-size: 1.35em; line-height: 1.25; color: transparent; background: var(--brass); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 2px 0 rgb(0 0 0 / .55)); }
 
-/* Every key: ivory bakelite that goes down when pressed. */
-.easy-radio .easy-set .btn { justify-content: center; min-height: 58px; font-size: 1em; font-weight: 700; color: #3b1a0a; border: 2px solid #2a1206; border-radius: 12px; background: linear-gradient(#fffaf0, #efdcb4); box-shadow: inset 0 2px 0 #fff, 0 5px 0 #2a1206; animation: none; }
-.easy-radio .easy-set .btn:active:not(:disabled) { translate: 0 4px; box-shadow: inset 0 2px 0 #fff, 0 1px 0 #2a1206; }
+/* Every key is ivory with a lip, and goes down when pressed. */
+.easy-radio .easy-set .btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 58px; padding: 6px 12px; font-size: 1em; font-weight: 700; line-height: 1.15; color: var(--ink-key); border: 0; border-radius: 14px; background: var(--ivory); box-shadow: inset 0 1px 0 #fff, inset 0 -3px 0 #c9ac72, 0 0 0 1px #1d0803, 0 5px 8px rgb(0 0 0 / .45); animation: none; transition: translate .08s; }
+.easy-radio .easy-set .btn:active:not(:disabled) { translate: 0 3px; box-shadow: inset 0 3px 6px rgb(70 35 0 / .35), 0 0 0 1px #1d0803, 0 1px 2px rgb(0 0 0 / .4); }
 .easy-radio .easy-set .btn:disabled { opacity: .55; }
-.easy-radio .easy-set header .btn { min-height: 48px; min-width: 84px; border-radius: 999px; }
+.easy-radio .easy-set header .btn { min-height: 48px; min-width: 88px; border-radius: 999px; }
+.easy-glyph { flex: none; width: 1.25em; height: 1.25em; fill: currentColor; }
+/* The recorder brings the house's pixel microphone: here it is a smooth one, in the key's own colour. */
+.easy-radio .easy-set .btn .icon { display: none; }
+.easy-set .easy-onair .btn::before, .easy-set .easy-talk .btn::before, .easy-set .easy-answer .btn::before { content: ''; flex: none; width: 1.3em; height: 1.3em; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a3.5 3.5 0 0 0-3.5 3.5v6a3.500 3.500 0 0 0 7 0v-6A3.500 3.500 0 0 0 12 2zM5 11h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.900V20h3v2H8v-2h3v-2.100A7 7 0 0 1 5 11z'/%3E%3C/svg%3E") center / contain no-repeat; }
 
-.easy-grille { position: relative; flex: 1 1 44px; min-height: 44px; display: grid; place-items: center; border-radius: 14px; border: 3px solid #d9a441; background: radial-gradient(circle, #1c0d05 2px, transparent 2.6px) 0 0 / 10px 10px, repeating-linear-gradient(90deg, #b98a4e 0 6px, #a5763d 6px 12px); box-shadow: inset 0 4px 12px rgb(0 0 0 / .5); }
-.easy-grille i { position: absolute; right: 12px; top: 50%; translate: 0 -50%; width: 18px; height: 18px; border-radius: 50%; background: #4d2a22; border: 2px solid #2a1206; }
-.easy-grille.on i { background: #7dff9b; box-shadow: 0 0 12px 4px rgb(125 255 155 / .7); }
-.easy-grille b { height: 70%; aspect-ratio: 1; max-height: 74px; border-radius: 50%; background: radial-gradient(circle, #e7c377 0 16%, #2a1206 18% 34%, #5a3418 36% 62%, #2a1206 64% 72%, #d9a441 74%); }
-.easy-grille.on b { animation: easy-beat .5s ease-in-out infinite alternate; }
-@keyframes easy-beat { to { scale: 1.1; } }
+/* Woven cloth, three brass bars, and the green magic eye. */
+.easy-grille { position: relative; flex: 1 1 64px; min-height: 56px; overflow: hidden; border-radius: 80px 80px 16px 16px / 46px 46px 16px 16px;
+  background: repeating-linear-gradient(45deg, rgb(90 55 20 / .34) 0 1px, transparent 1px 4px), repeating-linear-gradient(-45deg, rgb(255 240 205 / .35) 0 1px, transparent 1px 4px), radial-gradient(80% 120% at 50% 10%, #e6cf9b, #b8965c 65%, #7d6034);
+  box-shadow: inset 0 6px 16px rgb(40 18 0 / .6), 0 0 0 3px #d5a851, 0 0 0 4px #1d0803; }
+.easy-grille b { position: absolute; inset: 0; background: repeating-linear-gradient(180deg, transparent 0 17px, #6e4a14 17px 18px, #fbe6a8 18px 20px, #b4842f 20px 22px, rgb(50 25 0 / .35) 22px 24px, transparent 24px 26px); }
+.easy-grille i { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle, #0c1c10 0 30%, #1f4a2c 32% 100%); box-shadow: 0 0 0 4px #d9ab52, 0 0 0 5px #1d0803, 0 4px 8px rgb(0 0 0 / .5); }
+.easy-grille.on i { background: radial-gradient(circle, #06140a 0 26%, transparent 28%), conic-gradient(#8dffa6 0 140deg, #1c5a30 140deg 220deg, #8dffa6 220deg); box-shadow: 0 0 0 4px #d9ab52, 0 0 0 5px #1d0803, 0 0 18px 7px rgb(120 255 160 / .6); animation: easy-eye .7s ease-in-out infinite alternate; }
+@keyframes easy-eye { to { filter: brightness(1.3); } }
 
-/* The dial glass, lit from behind. */
-.easy-now { display: grid; gap: 2px; padding: 8px 12px 10px; color: #3b1a0a; border-radius: 14px; border: 3px solid #2a1206; background: radial-gradient(90% 120% at 50% 0, #fff6cf, #f6cd6d 70%, #e2a63f); box-shadow: inset 0 0 16px rgb(150 80 0 / .45), 0 0 0 3px #d9a441, 0 0 22px rgb(255 196 90 / .35); line-height: 1.25; }
-.easy-scale { position: relative; display: block; height: 18px; margin-bottom: 2px; background: repeating-linear-gradient(90deg, #6b3517 0 2px, transparent 2px 10%) bottom / 100% 9px no-repeat, linear-gradient(#6b3517, #6b3517) bottom / 100% 2px no-repeat; }
-.easy-scale b { position: absolute; top: -2px; bottom: -2px; width: 5px; margin-left: -2px; border-radius: 3px; background: #c0182b; box-shadow: 0 0 6px rgb(192 24 43 / .7); transition: left .35s; }
-.easy-who { font-weight: 700; font-size: 1.25em; }
+/* The dial: dark glass lit from behind, the family's towns along it, a red needle, and what is on in amber. */
+.easy-now { position: relative; display: grid; gap: 3px; padding: 6px 12px 12px; line-height: 1.25; color: #ffdf9a; border-radius: 16px; background: linear-gradient(168deg, rgb(255 255 255 / .16), transparent 34%), radial-gradient(100% 130% at 50% 110%, #5a3208, #1f1206 55%, #0d0a07);
+  box-shadow: inset 0 3px 12px rgb(0 0 0 / .8), 0 0 0 3px #d5a851, 0 0 0 4px #1d0803, 0 0 24px rgb(255 176 60 / .28); text-shadow: 0 0 10px rgb(255 180 70 / .55); }
+.easy-scale { position: relative; display: block; padding-bottom: 14px; margin-bottom: 4px; }
+.easy-scale::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: repeating-linear-gradient(90deg, #e9b659 0 1px, transparent 1px 2.5%) bottom / 100% 6px no-repeat, repeating-linear-gradient(90deg, #ffd98c 0 2px, transparent 2px 12.5%) bottom / 100% 10px no-repeat; border-bottom: 1px solid #e9b659; }
+.easy-towns { display: flex; justify-content: space-between; gap: 4px; font-size: .62em; letter-spacing: .12em; text-transform: uppercase; color: #e9b659; }
+.easy-towns em { font-style: normal; }
+.easy-scale b { position: absolute; z-index: 1; top: 0; bottom: -3px; width: 3px; margin-left: -1px; border-radius: 3px; background: #ff4434; box-shadow: 0 0 8px 2px rgb(255 68 52 / .8); transition: left .45s cubic-bezier(.3, 1.4, .5, 1); }
+.easy-who { font-weight: 700; font-size: 1.3em; color: #fff0c4; }
 
-/* Three round knobs with ridged brass collars. The middle one is the big one. */
-.easy-knobs { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 2px 4px; }
-.easy-radio .easy-set .easy-knob { flex: none; width: 92px; height: 92px; min-height: 0; padding: 0; border-radius: 50%; border: 7px solid transparent; background: radial-gradient(circle at 38% 30%, #fffaf0, #e8d1a0 75%) padding-box, repeating-conic-gradient(#f2cf74 0 6deg, #8a5d17 6deg 12deg) border-box; box-shadow: 0 0 0 2px #2a1206, 0 7px 0 #2a1206; }
-.easy-radio .easy-set .easy-knob.easy-play { width: 124px; height: 124px; flex-direction: column; gap: 0; font-size: 1.3em; color: #fff4dc; background: radial-gradient(circle at 38% 30%, #e0505c, #8e1626 75%) padding-box, repeating-conic-gradient(#f2cf74 0 6deg, #8a5d17 6deg 12deg) border-box; }
-
-/* Band keys: the one in use stays down, with its lamp lit. */
-.easy-bands { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; border-radius: 14px; background: #2a1206; }
-.easy-radio .easy-set .easy-bands .btn::before { content: ''; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; background: #9b8a72; }
-.easy-radio .easy-set .easy-bands .btn[aria-pressed='true'] { translate: 0 3px; background: linear-gradient(#e6cf9c, #f6e8c6); box-shadow: inset 0 4px 8px rgb(60 30 0 / .35); }
-.easy-radio .easy-set .easy-bands .btn[aria-pressed='true']::before { background: #ff5a3c; box-shadow: 0 0 8px 3px rgb(255 90 60 / .7); }
-
-.easy-radio .easy-set .easy-call { color: #fff; background: linear-gradient(#3f9a62, #1f6b41); box-shadow: inset 0 2px 0 rgb(255 255 255 / .3), 0 5px 0 #2a1206; }
+/* Call, and answer on air, side by side. */
+.easy-pair { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
 .easy-onair, .easy-talk, .easy-answer, .easy-set .say-main { display: grid; gap: 8px; }
-/* Answering on air: in the show's gold, so it is found without reading. */
-.easy-radio .easy-set .easy-onair .btn { min-height: 68px; font-size: 1.15em; background: linear-gradient(#ffd97a, #f0a92f); }
-.easy-talk { margin-top: auto; padding-top: 4px; }
-.easy-radio .easy-set .easy-talk .btn { min-height: 100px; font-size: 1.45em; border-radius: 22px; color: #fff4dc; background: linear-gradient(#d23f4c, #8e1626); box-shadow: inset 0 0 0 3px #f2cf74, 0 6px 0 #2a1206; }
+.easy-radio .easy-set .easy-pair .btn { min-height: 66px; height: 100%; font-size: .95em; }
+.easy-radio .easy-set .easy-call .easy-glyph { color: #1f7a45; }
+
+/* Piano keys in their black bed. */
+.easy-piano { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 4px; padding: 6px 6px 9px; border-radius: 16px; background: linear-gradient(#0d0503, #2a120a); box-shadow: inset 0 4px 8px rgb(0 0 0 / .8), 0 1px 0 rgb(255 215 170 / .35); }
+.easy-radio .easy-set .easy-piano .btn { flex-direction: column; gap: 4px; min-height: 92px; font-size: 1.1em; border-radius: 5px 5px 14px 14px; box-shadow: inset 0 1px 0 #fff, inset 0 -8px 0 #c9ac72, 0 4px 4px rgb(0 0 0 / .5); }
+.easy-radio .easy-set .easy-piano .btn:active { translate: 0 4px; box-shadow: inset 0 3px 8px rgb(70 35 0 / .4), inset 0 -3px 0 #c9ac72; }
+.easy-radio .easy-set .easy-piano .easy-play { color: #fff5e0; font-size: 1.3em; background: linear-gradient(180deg, #d8414a, #a81c2c 62%, #86101f); box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), inset 0 -8px 0 #5f0915, 0 4px 4px rgb(0 0 0 / .5); }
+
+/* The band keys: the one in use stays down with its lamp lit. */
+.easy-bands { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.easy-radio .easy-set .easy-bands .btn { min-height: 54px; border-radius: 999px; color: #f6e4bd; background: linear-gradient(#4a2012, #2a0f08); box-shadow: inset 0 1px 0 rgb(255 215 170 / .3), 0 0 0 2px #b98c3c, 0 4px 6px rgb(0 0 0 / .45); }
+.easy-bands .btn::before { content: ''; width: 11px; height: 11px; border-radius: 50%; background: #7a6249; box-shadow: inset 0 1px 2px rgb(0 0 0 / .6); }
+.easy-radio .easy-set .easy-bands .btn[aria-pressed='true'] { color: var(--ink-key); background: var(--ivory); }
+.easy-bands .btn[aria-pressed='true']::before { background: #ff4434; box-shadow: 0 0 9px 3px rgb(255 68 52 / .75); }
+
+/* Talk: a broad red key in a brass surround, the biggest thing on the set. */
+.easy-talk { margin-top: auto; padding: 4px; border-radius: 28px; background: var(--brass); box-shadow: 0 0 0 1px #1d0803, 0 6px 12px rgb(0 0 0 / .5); }
+.easy-radio .easy-set .easy-talk .btn { min-height: 92px; font-size: 1.45em; color: #fff5e0; border-radius: 24px; background: radial-gradient(120% 100% at 50% 0, #e4535c, #a81c2c 55%, #7c0e1d); box-shadow: inset 0 2px 1px rgb(255 255 255 / .35), inset 0 -6px 0 #5f0915, 0 0 0 1px #3d060d; }
 .easy-radio .easy-set .btn.recording { color: #fff; background: #c0182b; animation: easy-rec 1s ease-in-out infinite alternate; }
-@keyframes easy-rec { to { filter: brightness(1.35); } }
+@keyframes easy-rec { to { filter: brightness(1.4); } }
 
 /* Who hears it, and after: the same cabinet. */
 .easy-set .easy-big { font-size: 1.3em; line-height: 1.35; }
 .easy-set section, .easy-set .hears { display: grid; gap: 12px; }
 .easy-set .hears { grid-template-columns: 1fr; }
-.easy-set h3, .easy-set .note { color: #fdf0d5; }
+.easy-set h3, .easy-set .note { color: #fbeed3; }
 .easy-set .hears .btn small { display: block; }
 .easy-radio .easy-set .hears .btn { flex-direction: column; }
-.easy-radio .easy-set .btn[aria-pressed='true'] { outline: 4px solid #ffd27a; outline-offset: 1px; }
+.easy-radio .easy-set .btn[aria-pressed='true'] { outline: 4px solid #ffd27a; outline-offset: 2px; }
+.easy-radio .easy-set .easy-bands .btn[aria-pressed='true'] { outline: 0; }
 .easy-set .choices { justify-content: center; }
 .easy-set .slip, .easy-set .announce { color: #3b1a0a; }
 
-/* A short phone: the speaker cloth goes, and the keys draw in, so Talk stays on the screen. */
+/* A short phone: the keys draw in so Talk stays on the screen, and the speaker takes what is left. */
 @media (max-height: 720px) {
-  .easy-radio { padding-top: 10px; padding-bottom: 10px; font-size: 19px; }
-  .easy-set { gap: 7px; padding: 8px 10px 10px; }
-  .easy-set::before { display: none; }
-  .easy-grille { flex: 1 1 0; min-height: 0; overflow: hidden; }
-  .easy-scale { height: 10px; }
-  .easy-now { padding: 4px 10px 6px; }
+  .easy-radio { padding-top: 6px; padding-bottom: 10px; font-size: 18px; }
+  .easy-set { gap: 8px; padding: 8px 12px 10px; }
+  .easy-grille { flex: 1 1 0; min-height: 0; }
+  .easy-grille i { width: 22px; height: 22px; }
+  .easy-now { padding: 3px 10px 6px; }
+  .easy-scale { padding-bottom: 9px; margin-bottom: 1px; }
   .easy-radio .easy-set header .btn { min-height: 44px; }
-  .easy-radio .easy-set .btn { min-height: 48px; }
-  .easy-knobs { padding: 0 2px 2px; }
-  .easy-radio .easy-set .easy-knob { width: 72px; height: 72px; min-height: 0; border-width: 5px; }
-  .easy-radio .easy-set .easy-knob.easy-play { width: 90px; height: 90px; font-size: 1.1em; }
-  .easy-bands { padding: 4px; }
-  .easy-radio .easy-set .easy-onair .btn { min-height: 52px; }
-  .easy-radio .easy-set .easy-talk .btn { min-height: 70px; }
+  .easy-radio .easy-set .btn { min-height: 46px; }
+  .easy-radio .easy-set .easy-pair .btn { min-height: 52px; }
+  .easy-radio .easy-set .easy-piano .btn { min-height: 70px; }
+  .easy-radio .easy-set .easy-bands .btn { min-height: 44px; }
+  .easy-radio .easy-set .easy-talk .btn { min-height: 66px; }
 }
