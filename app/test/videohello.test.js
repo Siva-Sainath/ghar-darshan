@@ -82,3 +82,17 @@ test('asked for by voice, and news about a video stays news', () => {
   assert.deepEqual([out.open, out.params.to], ['video', 'dadi']);
   assert.ok(SCREENS.includes('video'));
 });
+
+// On 29 Dec every "is it ready?" was refused on the live site: a browser sends no Origin with a GET from its own page.
+test('online, a page may ask how its own video is getting on, and another site may not', () => withSarvam([['/live-status', { data: { status: 'in_progress', progress: 5 } }]], async () => {
+  const was = process.env.VERCEL;
+  process.env.VERCEL = '1';
+  const ask = headers => GET(new Request('https://ghar.example/api/own?as=dub&job=job-1234', { headers: { host: 'ghar.example', 'x-real-ip': '9.9.9.9', ...headers } }));
+  try {
+    assert.equal((await ask({ 'sec-fetch-site': 'same-origin' })).status, 200);
+    assert.equal((await ask({ referer: 'https://ghar.example/' })).status, 200, 'an older Safari says only where it came from');
+    for (const other of [{}, { 'sec-fetch-site': 'cross-site' }, { referer: 'https://evil.example/' }, { origin: 'https://evil.example', 'sec-fetch-site': 'same-origin' }]) assert.equal((await ask(other)).status, 403);
+    const post = new Request('https://ghar.example/api/own', { method: 'POST', headers: { host: 'ghar.example', 'sec-fetch-site': 'same-origin' }, body: '{}' });
+    assert.equal((await POST(post)).status, 403, 'a POST must still say its origin');
+  } finally { if (was === undefined) delete process.env.VERCEL; else process.env.VERCEL = was; }
+}));

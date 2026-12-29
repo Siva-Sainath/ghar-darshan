@@ -22,10 +22,7 @@ export async function GET(request) {
   // With no `p`, the screen is only asking whether a live call can be made.
   if (!new URL(request.url).searchParams.get('p')) return json(set ? { live: true, config: set.config, minutes: set.minutes } : { live: false });
   if (!set) return json({ error: 'not set up' }, 503);
-  // A browser sends no Origin with a GET from its own page, but says so another way.
-  const headers = new Headers(request.headers);
-  if (!headers.get('origin') && headers.get('sec-fetch-site') === 'same-origin') headers.set('origin', `https://${headers.get('x-forwarded-host') ?? headers.get('host')}`);
-  const stop = guard({ headers }, 'call', 4);
+  const stop = guard(request, 'call', 4);
   if (stop) return stop;
   if (process.env.VERCEL && !await purse(callCost(set.minutes))) return json({ error: 'resting' }, 429);
   // Only our own agent, whatever address the page asked for.

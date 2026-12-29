@@ -9,7 +9,9 @@ export function guard(request, name, perHour, now = Date.now()) {
   if (!process.env.VERCEL) return null;
   {
     let from = null;
-    try { from = new URL(origin).host; } catch { /* no origin, or not an address */ }
+    // A browser sends no Origin with a GET from its own page, but says so in other ways.
+    const asking = request.method === 'GET' && !origin;
+    try { from = asking && request.headers.get('sec-fetch-site') === 'same-origin' ? host : new URL(asking ? request.headers.get('referer') : origin).host; } catch { /* no origin, or not an address */ }
     if (!from || from !== host) return new Response('{"error":"not from this site"}', { status: 403, headers: { 'content-type': 'application/json' } });
   }
   const who = `${name}|${request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0] ?? 'local'}`;
