@@ -220,6 +220,9 @@ export const JOURNEYS = [
       await t.reached('Content Studio'); await t.sees('You can close this'); await t.shot('being made');
       await t.click(/^Close/); await t.ask('video hello'); await t.sees('Watch it first', 30000); await t.shot('watch it first');
       await t.click('Send to Dadi'); await t.sees('Left for you'); await t.shot('sent');
+      await t.page.evaluate(() => { const k = 'ghar-darshan-v3', s = JSON.parse(localStorage.getItem(k)); s.viewer = 'dadi'; s.greeted = ['rahul', 'dadi']; localStorage.setItem(k, JSON.stringify(s)); });
+      await t.page.reload(); await t.click(/^(Come in as|अंदर आइए)/); await t.ask('what is left for me');
+      await t.page.getByLabel('A video from Rahul').waitFor({ timeout: 15000 }); await t.shot('dadi opens it');
     },
   },
   {

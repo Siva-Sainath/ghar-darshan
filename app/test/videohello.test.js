@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { GET, POST } from '../api/own.js';
-import { videoSeconds } from '../api/_video.js';
+import { videoSeconds, withLength } from '../api/_video.js';
 import { asksForVideo, helloCost } from '../src/core/videohello.js';
 import { decide, shortcut, SCREENS } from '../src/core/decide.js';
 import data from '../src/data/raichand.json' with { type: 'json' };
@@ -13,6 +13,19 @@ const near = (a, b) => assert.ok(Math.abs(a - b) < 1.1, `${a} is not about ${b}`
 test('how long a video is comes from its own bytes, whole, in pieces or as WebM', () => {
   near(videoSeconds(film('plain.mp4')), 4); near(videoSeconds(film('pieces.mp4')), 5); near(videoSeconds(film('live.webm')), 6); near(videoSeconds(film('long.mp4')), 40);
   for (const bad of [Buffer.from('not a video at all'), Buffer.alloc(0), film('plain.mp4').subarray(0, 40)]) assert.equal(videoSeconds(bad), null);
+});
+
+// Tried with the real Sarvam on 29 Dec: without this it answers "Video duration (0.0s) is below minimum".
+test('a WebM from the browser is told how long it is, once, and other videos are left alone', () => {
+  const out = withLength(film('live.webm'), 6), at = out.indexOf(Buffer.from([0x44, 0x89, 0x88]));
+  assert.ok(at > 0); assert.equal(out.readDoubleBE(at + 3), 6000);
+  near(videoSeconds(out), 6);
+  assert.deepEqual(withLength(out, 6), out);
+  // A file with an index names its facts there first. That must not be mistaken for them.
+  const facts = film('live.webm').indexOf(Buffer.from([0x15, 0x49, 0xa9, 0x66])), index = Buffer.from([0x11, 0x4d, 0x9b, 0x74, 0x8a, 0x4d, 0xbb, 0x87, 0x53, 0xab, 0x84, 0x15, 0x49, 0xa9, 0x66]);
+  const whole = Buffer.concat([film('live.webm').subarray(0, facts), index, film('live.webm').subarray(facts)]);
+  near(videoSeconds(withLength(whole, 6)), 6); assert.ok(withLength(whole, 6).includes(index));
+  assert.deepEqual(withLength(film('pieces.mp4'), 5), film('pieces.mp4'));
 });
 
 // Sarvam, played by a few fixed answers.
@@ -32,6 +45,7 @@ test('a video goes to Sarvam in their language and the sender’s own voice, and
   const asked = JSON.parse(calls[0].init.body);
   assert.deepEqual([asked.target_langs, asked.voice_cloning, asked.export_options, asked.editor_flow], [['or-IN'], true, ['video'], undefined]);
   assert.ok(!JSON.stringify(calls[1].init.headers).includes('test-key'));
+  assert.ok(calls[1].init.body.includes(Buffer.from([0x44, 0x89, 0x88])), 'sent without its length');
 }));
 
 test('no yes, a long one, not a video or no such language: refused before anything is spent', () => withSarvam(JOBS, async calls => {

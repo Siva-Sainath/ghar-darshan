@@ -2,7 +2,7 @@
 // sender's own voice and only with their yes. The video is handed straight on to Sarvam; nothing is kept here.
 import { guard } from './_guard.js';
 import { sarvam, json } from './_sarvam.js';
-import { videoSeconds } from './_video.js';
+import { videoSeconds, withLength } from './_video.js';
 import { TONGUES } from '../src/core/tongues.js';
 import { BIGGEST, LONGEST, helloCost } from '../src/core/videohello.js';
 
@@ -32,7 +32,7 @@ export async function startDub(request) {
   const { job_id: job, upload_url: address } = made.data.data ?? {};
   if (!job || !/^https:\/\//.test(address ?? '')) return json({ error: 'no place to put it' }, 502);
   // This address belongs to the storage, so our key is never sent there.
-  const put = await fetch(address, { method: 'PUT', headers: { 'content-type': type, 'x-ms-blob-type': 'BlockBlob' }, body: bytes, signal: AbortSignal.timeout(20_000) }).catch(() => null);
+  const put = await fetch(address, { method: 'PUT', headers: { 'content-type': type, 'x-ms-blob-type': 'BlockBlob' }, body: withLength(bytes, seconds), signal: AbortSignal.timeout(20_000) }).catch(() => null);
   if (!put?.ok) return json({ error: 'the upload was refused' }, 502);
   const begun = await sarvam(`/dubbing/jobs/${encodeURIComponent(job)}/start`, { method: 'POST' }, 0);
   return begun.error ?? json({ job });

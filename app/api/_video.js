@@ -87,3 +87,30 @@ export function videoSeconds(bytes) {
   } catch { /* cut short or not what it says */ }
   return null;
 }
+
+// A WebM recorded in the browser never says how long it is, and Sarvam then reads it as 0 seconds and refuses it.
+// This writes the length into the file's facts. Anything else comes back as it was.
+export function withLength(bytes, seconds) {
+  const b = Buffer.from(bytes);
+  if (b.length < 12 || b.readUInt32BE(0) !== 0x1a45dfa3) return b;
+  // Step through the file's opening elements to its facts. Their number also appears in the index, so a search won't do.
+  const sized = at => { const len = Math.clz32(b[at]) - 23; let v = b[at] & ((1 << (8 - len)) - 1); for (let i = 1; i < len; i++) v = v * 256 + b[at + i]; return { len, v }; };
+  let info = 0, found = false;
+  for (let n = 0; n < 40 && info + 12 < b.length && b[info]; n++) {
+    const idLen = Math.clz32(b[info]) - 23, id = b.readUIntBE(info, Math.min(idLen, 4)), s = sized(info + idLen);
+    if (!b[info + idLen]) return b;
+    if (id === 0x1549a966) { found = true; break; }
+    info += idLen + s.len + (id === 0x18538067 ? 0 : s.v);
+  }
+  if (!found) return b;
+  const { len, v: size } = sized(info + 4), from = info + 4 + len;
+  if (from + size > b.length) return b;
+  const facts = b.subarray(from, from + size);
+  if (facts.includes(Buffer.from([0x44, 0x89, 0x88])) || facts.includes(Buffer.from([0x44, 0x89, 0x84]))) return b;
+  const tick = facts.indexOf(Buffer.from([0x2a, 0xd7, 0xb1]));
+  const each = tick < 0 ? 1e6 : facts.readUIntBE(tick + 4, facts[tick + 3] & 0x7f);
+  const long = Buffer.alloc(11), room = Buffer.alloc(8);
+  long.set([0x44, 0x89, 0x88]); long.writeDoubleBE(seconds * 1e9 / each, 3);
+  room.writeBigUInt64BE(0x0100000000000000n | BigInt(size + long.length));
+  return Buffer.concat([b.subarray(0, info + 4), room, facts, long, b.subarray(from + size)]);
+}

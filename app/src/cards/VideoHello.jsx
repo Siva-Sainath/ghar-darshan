@@ -64,8 +64,8 @@ export default function VideoHello({ state, card }) {
   }
   function choose(e) { const f = e.target.files[0]; e.target.value = ''; if (f) have(f); }
   function sendOn() {
-    addNote({ to: mine.to, text: `A video hello from ${nameOf(state.viewer)}, in ${TONGUES[mine.tongue].name}.`, video: mine.url, room: 'chai', private: true });
-    setNote(`${nameOf(mine.to)} will find it under “Left for you”${isShared() ? '' : ', on this device'}. The video stays there for a day.`);
+    addNote({ to: mine.to, text: `A video hello from ${nameOf(state.viewer)}, in ${TONGUES[mine.tongue].name}.`, video: mine.id, room: 'chai', private: true });
+    setNote(`${nameOf(mine.to)} will find it under “Left for you”${isShared() ? '' : ', on this device'}.`);
     voice.cue('ping'); dropHello(); setTake(null);
   }
   async function share() {
@@ -77,7 +77,7 @@ export default function VideoHello({ state, card }) {
     <div className="hello">
       <p className="huge-text">Watch it first. This is you, in {TONGUES[mine.tongue].name}.</p>
       <video src={mine.url} controls playsInline aria-label={`Your video, in ${TONGUES[mine.tongue].name}`} />
-      <p className="note">Sarvam Content Studio made this voice from yours.</p>
+      <p className="note">Sarvam Content Studio made this voice from yours.{typeof navigator.share === 'function' && ' A link you send lasts about 6 hours.'}</p>
       <button type="button" className="btn primary big" onClick={sendOn}>Send to {nameOf(mine.to)}</button>
       <div className="choices">
         {typeof navigator.share === 'function' && <button type="button" className="btn" onClick={share}>Send it on WhatsApp or anywhere</button>}

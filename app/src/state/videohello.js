@@ -16,6 +16,8 @@ export const WHY = {
 
 // { step: 'working', line } | { step: 'ready', url } | { step: 'failed', why }, each with who it is for.
 export const useVideoHello = () => useSyncExternalStore(f => { ears.add(f); return () => ears.delete(f); }, () => now);
+// Sarvam's own link ends after 6 hours, so a note keeps the job's number and asks for a fresh link when it is opened.
+export const freshVideo = job => fetch(`/api/own?as=dub&job=${encodeURIComponent(job)}`, { signal: AbortSignal.timeout(20_000) }).then(r => (r.ok ? r.json() : null)).then(got => (got?.state === 'ready' ? got.url : null)).catch(() => null);
 export function dropHello() { run++; keep(null); say(null); }
 
 async function follow(job, gap = 5000) {
@@ -24,7 +26,7 @@ async function follow(job, gap = 5000) {
   for (let i = 0; i < 180; i++) {
     const got = await fetch(`/api/own?as=dub&job=${encodeURIComponent(job.id)}`, { signal: AbortSignal.timeout(20_000) }).then(r => (r.ok ? r.json() : null)).catch(() => null);
     if (mine !== run) return;
-    if (got?.state === 'ready') { keep({ ...job, url: got.url }); return say({ ...job, step: 'ready', url: got.url }); }
+    if (got?.state === 'ready') { return say({ ...job, step: 'ready', url: got.url }); }
     if (got?.state === 'failed') { keep(null); return say({ ...job, step: 'failed', why: WHY.failed }); }
     // A phone goes through lifts and tunnels. Only a long silence counts.
     misses = got ? 0 : misses + 1;
@@ -51,14 +53,13 @@ export async function startHello({ blob, to, tongue, from }, gap) {
   return follow(job, gap);
 }
 
-// Whatever was being made before a reload. Links to the finished video last a day.
+// Whatever was being made before a reload.
 export function resumeHello(from) {
   if (now && !now.later) return;
   try {
     const job = JSON.parse(localStorage.getItem(KEY));
     if (!job?.id || job.from !== from) return;
     if (Date.now() - job.at > 20 * 3600_000) return keep(null);
-    if (job.url) return say({ ...job, step: 'ready' });
     say({ ...job, step: 'working', line: 'Sarvam is still working on your video.' });
     follow(job);
   } catch { /* nothing kept */ }
