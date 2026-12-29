@@ -5,7 +5,7 @@
 Ghar Darshan is a web app for people who live away from their family. It turns small news from home into the family's own TV show.
 
 - **Try it:** https://ghar-darshan.vercel.app (no login or test account needed, works on a phone). Tap "Watch tonight's news".
-- **Watch it:** [35-second demo](docs/video/ghar-darshan-demo.mp4). Real app, live Sarvam calls.
+- **Watch it:** [demo video on YouTube](https://youtu.be/TlSbKYdDIh4). The problem, the solution and the app working.
 - **Built for:** the Sarvam Year-End Hackathon, track "Call Family More", by Siva Bandi.
 
 ## Screenshots
