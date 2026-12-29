@@ -52,6 +52,7 @@ export default function Person({ state, app, card }) {
         <div>
           <AskThem m={m} relation={relation} />
           <button type="button" className="btn" onClick={() => app.open('picture', { to: m.id })}><Icon name="photo" size={24} />Send a picture</button>
+          <button type="button" className="btn" onClick={() => app.open('video', { to: m.id })}><Icon name="tv" size={24} />Send a video in their language</button>
           {!state.noPranks.includes(m.id) && <button type="button" className="btn" onClick={() => app.open('prank', { to: m.id })}><Icon name="prank" size={24} />Play a prank</button>}
           {last && (
             <figure className="print">

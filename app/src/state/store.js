@@ -395,7 +395,7 @@ export function arrive(things, me) {
         // News of mine that waits for my yes. It is never read out, and never goes on a TV from here.
         held = keepWaiting(held, settled, t, me);
       } else if (t.kind === 'note') {
-        notes = put(notes, { id: b.id ?? t.id, at: t.at, from: by, to: t.to ?? 'all', text: b.text ?? '', clip: b.clip, seconds: b.seconds, room: b.room, private: b.private, thanked: false, about: b.about, ask: b.ask, ...mark });
+        notes = put(notes, { id: b.id ?? t.id, at: t.at, from: by, to: t.to ?? 'all', text: b.text ?? '', clip: b.clip, seconds: b.seconds, video: b.video, room: b.room, private: b.private, thanked: false, about: b.about, ask: b.ask, ...mark });
       } else if (t.kind === 'reply' && t.to) {
         // An answer from one person to one other. It is theirs to hear: on a TV only when they watch alone.
         if (!replies.some(r => r.id === t.id && r.from === by)) replies = [...replies, { id: t.id, storyId: b.storyId, from: by, to: t.to, text: b.text ?? '', clip: b.clip, seconds: b.seconds, at: t.at, ...(b.onAir && { onAir: true }), ...mark }].slice(-60);

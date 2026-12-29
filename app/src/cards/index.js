@@ -18,6 +18,7 @@ import Memory, { memoryOf } from './Memory.jsx';
 import Moti from './Moti.jsx';
 import Help from './Help.jsx';
 import Spaces from './Spaces.jsx';
+import VideoHello from './VideoHello.jsx';
 import Pictures, { NewPicture } from './Pictures.jsx';
 import Prank from './Prank.jsx';
 import Say from './Say.jsx';
@@ -66,6 +67,7 @@ export const CARDS = {
   moti: { title: 'Bruno and Oreo', small: true, Body: Moti },
   help: { title: 'Help each other', Body: Help },
   spaces: { title: 'Memory rooms', Body: Spaces },
+  video: { title: 'A video hello', Body: VideoHello },
   tell: { title: 'Tell them something', Body: Tell },
   miss: { title: 'What do you miss?', Body: Miss },
   compose: { title: card => compose(card.type, card.id).title, Body: Compose },

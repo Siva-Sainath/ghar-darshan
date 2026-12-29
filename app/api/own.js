@@ -3,6 +3,7 @@
 // made only for a message whose sender ticked the box.
 import { guard } from './_guard.js';
 import { sarvam, chat, json } from './_sarvam.js';
+import { startDub, dubState } from './_dub.js';
 import { TONGUES, digitsIn, wellWritten, plainEnglish } from '../src/core/tongues.js';
 
 const PICKLE = /ఆవకాయ|అవకాయ|పచ్చడి|अचार|ஊறுகா|അച്ചാർ|ಉಪ್ಪಿನಕಾಯಿ|ਅਚਾਰ|અથાણ|আচার|ଆଚାର|avakaya|achaar|pickle/i;
@@ -18,7 +19,12 @@ When they call to someone (Ammamma, Nani, Dadi, Achan, Bebe and the like), keep 
 Calling a younger person nanna, kanna, amma, beta or raja is a pet name. Put it as a pet name too, such as "dear", never as father or mother.`;
 
 // { clip: a WAV data address, text: the words in it, to, she, agreed: true } gives { text, audio }.
+// A whole video in somebody else's language is Content Studio's work: see _dub.js. It shares this file because the free
+// plan allows twelve functions, and they are all used.
+const isDub = request => /[?&]as=dub\b/.test(request.url ?? '');
+export const GET = request => (isDub(request) ? dubState(request) : json({ error: 'not here' }, 404));
 export async function POST(request) {
+  if (isDub(request)) return startDub(request);
   const stop = guard(request, 'own', 6);
   if (stop) return stop;
   const { clip, text, to, she, agreed } = await request.json().catch(() => ({}));

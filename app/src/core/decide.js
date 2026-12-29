@@ -3,6 +3,7 @@
 //   { say, open?, params?, do?: 'home' | 'go' | 'hush' | 'comfort' | 'react' | 'diya' | 'change', change?, room?, kind?, offer?: { label, plan }, miss? }
 // Nothing here ever points at a screen that does not exist.
 import { asksForHelpCorner, hardThing } from './helpcorner.js';
+import { asksForVideo } from './videohello.js';
 import { asksForRooms } from './memoryrooms.js';
 import { soundsTold } from './told.js';
 import { route, REACTIONS, DISHES } from './intent.js';
@@ -18,7 +19,7 @@ import actions from '../data/actions.json' with { type: 'json' };
 
 export const SURE = { act: .7, ask: .4 };
 // The screens that are built.
-export const SCREENS = ['rooms', 'poo', 'tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who', 'tell', 'miss', 'compose', 'notes', 'cook', 'picture', 'pictures', 'prank', 'say', 'paper', 'memory', 'remind', 'anywhere', 'almirah', 'sunday', 'guess', 'slideshow'];
+export const SCREENS = ['rooms', 'poo', 'tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who', 'tell', 'miss', 'compose', 'notes', 'cook', 'picture', 'pictures', 'prank', 'say', 'paper', 'memory', 'remind', 'anywhere', 'almirah', 'sunday', 'guess', 'slideshow', 'help', 'spaces', 'video'];
 
 const BY_CARD = { tv: 'news', radio: 'radio', see: 'quiet', paper: 'newspaper', year: 'year', react: 'react', cook: 'cooking', study: 'advice', person: 'call', everyone: 'who', court: 'activity', decorate: 'decorate', needs: 'comfort', quiet: 'hush' };
 const ASK = {
@@ -37,6 +38,7 @@ export function shortcut(words) {
   if (/\b(what|which) (pranks?|tricks?)\b|\b(list|tell me|show me) (all )?(the |your |of the )?(pranks?|tricks?)\b|\bpranks? (can|do) you\b|\b(all|every) (the )?pranks?\b/.test(t)) return 'pranks';
   if (asksForHelpCorner(t)) return 'helpcorner';
   if (asksForRooms(t)) return 'spaces';
+  if (asksForVideo(t)) return 'video';
   // "Show me the monkey prank on Rohan" is one of yours to play, not a secret to find.
   if (/\bprank\b/.test(t) && prankIn(t)) return 'prank';
   // Looking for what the house is hiding, as against playing a prank of your own.
@@ -163,6 +165,7 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
       return { say: prank && named ? `Ready for ${name(named)}. Say “do it”, or tap Set it up.` : named ? `Poor ${name(named)}. Which one?` : 'Who’s it for?', open: 'prank', params: { to: named, prank } };
     }
     case 'pranks': return { say: pranksSaid(), open: 'prank' };
+    case 'video': return { say: named ? `Say it to the camera. ${name(named)} will watch it in their language, in your voice.` : 'Say it to the camera. They will watch it in their language, in your voice.', open: 'video', params: { to: named } };
     case 'spaces': return { say: 'Here are your memory rooms. Name one, then bring a memory in.', open: 'spaces' };
     case 'helpcorner': {
       const hard = hardThing(words);

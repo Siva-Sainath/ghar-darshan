@@ -42,7 +42,7 @@ function answer(body) {
 
 export const PRODUCTS = {
   '/speech-to-text': 'Saaras', '/v2/dictate': 'Dictate', '/voices/clone': 'Voice cloning', '/translate': 'Mayura',
-  '/v2/chat/completions': 'Sarvam 105B', '/v1/chat/completions': 'Sarvam 105B', '/text-to-speech': 'Bulbul', '/v2/systemone': 'Sarvam Prism', '/doc-ai/v1/job': 'Document AI',
+  '/v2/chat/completions': 'Sarvam 105B', '/v1/chat/completions': 'Sarvam 105B', '/text-to-speech': 'Bulbul', '/v2/systemone': 'Sarvam Prism', '/doc-ai/v1/job': 'Document AI', '/dubbing/jobs': 'Content Studio',
 };
 export const productOf = path => PRODUCTS[Object.keys(PRODUCTS).find(p => path.startsWith(p))] ?? `unknown ${path}`;
 
@@ -52,6 +52,8 @@ export function installSarvam(log, { live = false, fail = () => false } = {}) {
   globalThis.fetch = async (url, init = {}) => {
     const u = new URL(url instanceof Request ? url.url : url);
     if (u.hostname !== 'api.sarvam.ai') return real(url, init);
+    // The upload goes to storage, which never sees the key.
+    if (u.pathname === '/stand-in-upload') return new Response('', { status: init.headers?.['api-subscription-key'] ? 403 : 201 });
     const path = u.pathname, product = productOf(path);
     const form = init.body instanceof FormData ? init.body : null;
     const body = typeof init.body === 'string' ? JSON.parse(init.body) : null;
@@ -76,6 +78,10 @@ export function installSarvam(log, { live = false, fail = () => false } = {}) {
     }
     if (path === '/doc-ai/v1/job/parse') return json({ job_id: 'fake-1', status: 'completed' });
     if (path.endsWith('/results')) return json({ documents: [{ pages: [{ blocks: [{ reading_order: 1, layout_tag: 'paragraph', text: 'आम का अचार: नमक, मिर्च और धूप।' }] }] }] });
+    if (path === '/dubbing/jobs') return json({ status: 'success', data: { job_id: 'dub-fake-1', upload_url: 'https://api.sarvam.ai/stand-in-upload' } });
+    if (/^\/dubbing\/jobs\/[^/]+\/start$/.test(path)) return json({ status: 'success', data: { status: 'queued' } });
+    if (path.endsWith('/live-status')) return json({ data: log.filter(x => x.path === path).length > 1 ? { status: 'completed', progress: 98 } : { status: 'in_progress', progress: 40, current_step_label: 'Translating' } });
+    if (path.endsWith('/export-status')) return json({ data: { exports: [{ export_type: 'video', target_language: 'hi-IN', status: 'completed', download_url: 'https://files.example/hello.mp4' }] } });
     return json({ error: `the stand-in has no ${path}` }, 404);
   };
   return () => { globalThis.fetch = real; };

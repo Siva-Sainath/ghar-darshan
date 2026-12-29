@@ -166,7 +166,7 @@ function outgoing(s, me) {
   for (const n of s.notes) {
     // A private note with nobody to read it stays here.
     if (n.from !== me || n.received || !reachable(n.to) || (n.private && !other(n.to))) continue;
-    const body = only({ ...n, about: typeof n.about === 'string' ? n.about : undefined, ask: n.ask === true ? true : undefined }, ['id', 'text', 'clip', 'seconds', 'room', 'private', 'about', 'ask']);
+    const body = only({ ...n, about: typeof n.about === 'string' ? n.about : undefined, ask: n.ask === true ? true : undefined }, ['id', 'text', 'clip', 'seconds', 'video', 'room', 'private', 'about', 'ask']);
     withClip(n.id, n.at, 'note', other(n.to) ? n.to : undefined, body);
   }
   for (const a of s.daily) if (a.from === me && !a.received) add(`ans:${a.day}`, a.at, { kind: 'answer', body: only({ ...a, id: `ans:${a.day}` }, ['id', 'day', 'text', 'clip', 'seconds', 'means', 'at']) },

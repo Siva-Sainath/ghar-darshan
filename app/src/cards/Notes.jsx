@@ -14,6 +14,7 @@ export default function Notes({ state, app }) {
             <p className="meta"><b>{nameOf(n.from)}</b>{n.ask && ' asks'}</p>
             {n.text && <p>{n.text}</p>}
             {n.clip && <audio controls src={n.clip} />}
+            {/^https:\/\//.test(n.video ?? '') && <video src={n.video} controls playsInline aria-label={`A video from ${nameOf(n.from)}`} />}
             <div className="choices">
               {n.ask && <button type="button" className="btn small primary" onClick={() => app.open('say', { ask: n.text, from: n.from })}>Answer out loud</button>}
               {n.text && <button type="button" className="btn small" onClick={() => { voice.unlock(); voice.say({ text: n.text, role: 'tara' }, new AbortController().signal); }}>Read it to me</button>}

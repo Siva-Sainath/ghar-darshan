@@ -207,6 +207,20 @@ export const JOURNEYS = [
     },
   },
   {
+    id: 'video-hello', feature: 'A short video for Dadi, dubbed into Hindi in your own voice', products: ['Content Studio'],
+    async run(t) {
+      await t.page.route('https://files.example/**', r => r.fulfill({ path: 'test/videos/plain.mp4', contentType: 'video/mp4' }));
+      await t.comeHome();
+      await t.ask('send Dadi a video'); await t.sees('Up to 20 seconds'); await t.shot('who and which language');
+      await t.click('Record a video'); await t.button(/^Stop \(/).waitFor({ timeout: 15000 }); await t.page.waitForTimeout(2500); await t.shot('on camera'); await t.click(/^Stop \(/);
+      const go = t.button('Put it in Hindi'); await go.waitFor(); t.check(await go.isDisabled(), 'a voice could be copied without a yes');
+      await t.page.getByRole('checkbox').check(); await t.shot('yes given'); await go.click();
+      await t.reached('Content Studio'); await t.sees('You can close this'); await t.shot('being made');
+      await t.click(/^Close/); await t.ask('video hello'); await t.sees('Watch it first', 30000); await t.shot('watch it first');
+      await t.click('Send to Dadi'); await t.sees('Left for you'); await t.shot('sent');
+    },
+  },
+  {
     id: 'poo-calls', feature: 'Poo rings Dadi and what Dadi says becomes news', products: ['Saaras', 'Sarvam 105B', 'Bulbul'],
     async run(t) {
       await t.comeHome();
