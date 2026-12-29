@@ -62,6 +62,7 @@ export default function Dock({ dockRef, card, feedback, hint, voiceState, heard,
       <div className={`feedback is-${voiceState}`} role="status" aria-live="polite">
         <p>{line}</p>
         {!listening && feedback.action && <button type="button" className="btn primary" onClick={feedback.action.run}>{feedback.action.label}</button>}
+        {!listening && feedback.action?.also && <button type="button" className="btn" onClick={feedback.action.also.run}>{feedback.action.also.label}</button>}
       </div>
       <button type="button" className="btn sound" aria-pressed={!muted} onClick={onSound}><Icon name={muted ? 'soundOff' : 'soundOn'} size={24} />{muted ? 'Sound off' : 'Sound on'}</button>
       {easy ? (

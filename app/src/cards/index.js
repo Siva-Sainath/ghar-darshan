@@ -27,6 +27,7 @@ import Today from './Today.jsx';
 import Invite from './Invite.jsx';
 import PooCall from './PooCall.jsx';
 import Anywhere from './Anywhere.jsx';
+import Sayable from './Sayable.jsx';
 import Remind from './Remind.jsx';
 import Sunday from './Sunday.jsx';
 import Guess from './Guess.jsx';
@@ -76,6 +77,7 @@ export const CARDS = {
   poo: { title: 'Family calls', Body: PooCall },
   look: { title: 'How I look', small: true, Body: Avatars },
   sunday: { title: 'The Sunday family show', Body: Sunday },
+  sayable: { title: 'What can I say?', Body: Sayable },
   guess: { title: 'Guess who said it', Body: Guess },
   slideshow: { title: 'Sitting with the album', wide: true, Body: Slideshow },
   almirah: { title: () => (familyNow().key === 'raichand' ? 'Dadi’s almirah' : 'The almirah'), Body: Almirah },

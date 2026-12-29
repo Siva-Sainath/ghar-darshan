@@ -10,7 +10,8 @@ const home = { members: data.people, viewer: 'rahul', cooks: { dal: ['dadi', 'na
 const said = (words, action, sure = .9, extra = {}) => decide({ words, answer: action && { action, sure }, ...home, ...extra });
 
 // Every screen a plan can reach, however deep its offers go.
-const screens = plan => [plan.open, ...(plan.offer ? screens(plan.offer.plan) : [])].filter(Boolean);
+// An offer of words is simply said again (suggest.test.js checks each one is understood).
+const screens = plan => [plan.open, ...(plan.offer?.plan ? screens(plan.offer.plan) : [])].filter(Boolean);
 
 test('every action, sure or unsure, lands only on screens that exist and always says something', () => {
   for (const action of [...Object.keys(actions.actions), undefined]) for (const sure of [.95, .5, .1]) for (const words of ['dal for Dadi', 'tell me about Rohan', 'hmm']) {
@@ -27,7 +28,7 @@ test('sure does it, half sure asks, unsure explains', () => {
   assert.match(ask.say, /Did you mean the family news/);
   assert.strictEqual(ask.offer.plan.open, 'tv');
   assert.strictEqual(said('anything happen today', 'news', .39).say, actions.unclear.text);
-  assert.strictEqual(said('order me a pizza', 'cannot', .5).say, actions.cannot.text);
+  assert.strictEqual(said('beam me up to the moon', 'cannot', .5).say, actions.cannot.text);
 });
 
 test('names and dishes come from the words', () => {
@@ -42,7 +43,7 @@ test('names and dishes come from the words', () => {
 });
 
 // What a yes would do, however deep the offers go, ends somewhere real.
-const leads = plan => Boolean(plan.open && SCREENS.includes(plan.open)) || ['go', 'diya', 'home', 'hush', 'comfort', 'react'].includes(plan.do) || Boolean(plan.offer && leads(plan.offer.plan));
+const leads = plan => Boolean(plan.open && SCREENS.includes(plan.open)) || ['go', 'diya', 'home', 'hush', 'comfort', 'react'].includes(plan.do) || Boolean(plan.offer?.words) || Boolean(plan.offer?.plan && leads(plan.offer.plan));
 
 test('every action leads to a screen that is built or something that happens, and none says it is not ready', () => {
   for (const action of Object.keys(actions.actions)) for (const words of ['please', 'something for Dadi', 'play carrom', 'a diya for the house']) for (const onAir of [false, true]) {

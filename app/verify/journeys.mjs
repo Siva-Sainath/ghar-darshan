@@ -165,6 +165,17 @@ export const JOURNEYS = [
     },
   },
   {
+    id: 'not-understood', feature: 'Asking for what the home can’t do suggests what works, and lists what can be said', products: [],
+    async run(t) {
+      await t.page.route('**/api/route', r => r.fulfill({ json: { action: 'cannot', sure: 1 } }));
+      await t.comeHome();
+      await t.ask('order me a pizza'); await t.sees('I can’t order anything'); await t.shot('suggested');
+      await t.click('Try “go to the kitchen”'); await t.sees('Kitchen. Look in the jars'); await t.shot('the suggestion done');
+      await t.ask('order me a pizza'); await t.click('What can I say?'); await t.sees('News and family'); await t.shot('what can be said');
+      await t.click('“give me a hint”'); await t.sees(/secrets found/); await t.shot('tapped a line');
+    },
+  },
+  {
     id: 'many-things', feature: 'Several things asked in one breath, with a named prank and a named day', products: [],
     async run(t) {
       await t.comeHome();

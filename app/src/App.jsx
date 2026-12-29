@@ -276,7 +276,12 @@ export default function App() {
   function answerIn(how, english, { heard, tail = '', action, speak }) {
     const n = asked.current, show = (text, tongue) => { say(`Heard: “${heard}”. ${text}${tail}`, action); if (speak) answerAloud(text, tongue); };
     if (!how.tongue || how.tongue === 'en') return show(english, 'en');
-    phraseIn(english.slice(0, 200), how.tongue).then(put => { if (n === asked.current) show(put?.text || english, put?.text ? how.tongue : 'en'); });
+    phraseIn(english.slice(0, 200), how.tongue).then(async put => {
+      // The buttons under a suggestion are read in their language too.
+      const label = async b => b && { ...b, label: (await phraseIn(b.label.slice(0, 200), how.tongue))?.text || b.label };
+      if (action?.also && put?.text) action = { ...await label(action), also: await label(action.also) };
+      if (n === asked.current) show(put?.text || english, put?.text ? how.tongue : 'en');
+    });
   }
   function carryOut(out, words, how = {}) {
     const quoted = how.quoted ?? words;
@@ -296,7 +301,8 @@ export default function App() {
     // The lamp stands in the living room, so that is where you see it lit.
     if (out.do === 'diya') { lightDiya(get().viewer); lightLamp(); voice.cue('ping'); go('living'); return say(`Heard: “${tidy(words)}”. ${out.say}`); }
     if (out.do === 'react') open('react', { kind: out.kind });
-    let reply = out.say, offered = out.offer && { label: out.offer.label, run: () => carryOut(out.offer.plan, words, how) };
+    const button = o => o && { label: o.label, run: () => (o.words ? act(o.words) : carryOut(o.plan, words, how)) };
+    let reply = out.say, offered = out.offer && { ...button(out.offer), also: button(out.also) };
     if (out.open) {
       open(out.open, out.open === 'say' ? { ...out.params, how: how.spoken ? 'Heard' : 'Typed' } : out.params);
       // "Any news of Rohan?" goes straight to his story, or says there is none and offers a call.

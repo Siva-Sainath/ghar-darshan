@@ -15,11 +15,12 @@ import { prankIn, prankFor, pranksSaid, memoryIn } from './tasks.js';
 import { withPerson } from './memories.js';
 import { touches } from './audience.js';
 import { secretsFor } from './eggs.js';
+import { everyday, suggestFor } from './suggest.js';
 import actions from '../data/actions.json' with { type: 'json' };
 
 export const SURE = { act: .7, ask: .4 };
 // The screens that are built.
-export const SCREENS = ['rooms', 'poo', 'tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who', 'tell', 'miss', 'compose', 'notes', 'cook', 'picture', 'pictures', 'prank', 'say', 'paper', 'memory', 'remind', 'anywhere', 'almirah', 'sunday', 'guess', 'slideshow', 'help', 'spaces', 'video'];
+export const SCREENS = ['rooms', 'poo', 'tv', 'radio', 'see', 'chat', 'everyone', 'person', 'easy', 'who', 'tell', 'miss', 'compose', 'notes', 'cook', 'picture', 'pictures', 'prank', 'say', 'paper', 'memory', 'remind', 'anywhere', 'almirah', 'sunday', 'guess', 'slideshow', 'help', 'spaces', 'video', 'sayable'];
 
 const BY_CARD = { tv: 'news', radio: 'radio', see: 'quiet', paper: 'newspaper', year: 'year', react: 'react', cook: 'cooking', study: 'advice', person: 'call', everyone: 'who', court: 'activity', decorate: 'decorate', needs: 'comfort', quiet: 'hush' };
 const ASK = {
@@ -73,7 +74,7 @@ export function shortcut(words) {
   if (own && isPrivate(own)) return 'private';
   if (/^(open |show )?(the )?(family )?(chat|messages|updates)$/.test(t)) return 'chat';
   if (/^(what (was|is) left for me|what did they leave( for)? me|(show |open |read )?(the |my )?(notes|notes left for (me|you)|left for (me|you)))$/.test(t)) return 'notes';
-  return null;
+  return everyday(t);
 }
 
 // Without the server, the plain word matcher stands in.
@@ -86,6 +87,9 @@ function local(words, members, viewer) {
   return BY_CARD[r.card] ?? 'unclear';
 }
 
+// A suggestion is just more words: tapping it says them.
+const tryIt = near => ({ label: `Try “${near.words}”`, words: near.words });
+const SAYABLE = { label: 'What can I say?', plan: { say: 'Here is what you can say.', open: 'sayable' } };
 const asking = (words, pick) => ({ say: 'Who should hear this?', open: 'say', params: { words, pick } });
 
 // What an action means for this house, today.
@@ -119,7 +123,7 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
       // The examples name this family's own people.
       const others = members.filter(m => m.id !== viewer).map(m => m.name);
       const [ring, tease] = family === 'raichand' ? ['Dadi', 'Rohan'] : [others[0], others[1] ?? others[0]];
-      return { say: `Try “go to the kitchen”, “what’s the news”, ${ring ? `“call ${ring}”, ` : ''}“make it a village house”, “keep listening”, ${tease ? `“play a prank on ${tease}”` : '“read me the paper”'}, “what’s in the almirah” or “give me a hint”. Any Indian language works.` };
+      return { open: 'sayable', say: `Try “go to the kitchen”, “what’s the news”, ${ring ? `“call ${ring}”, ` : ''}“make it a village house”, “keep listening”, ${tease ? `“play a prank on ${tease}”` : '“read me the paper”'}, “what’s in the almirah” or “give me a hint”. Any Indian language works.` };
     }
     case 'invite': return { say: 'Here’s how to bring your family in.', open: 'invite' };
     case 'hint': {
@@ -213,10 +217,16 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
     case 'comfort': return { say: 'Of course.', do: 'comfort' };
     case 'hush': return { say: 'I’ll stay quiet.', do: 'hush' };
     case 'home': return { say: 'Going home.', do: 'home' };
-    case 'cannot': return { say: actions.cannot.text, offer: news.offer, miss: true };
+    // Never a dead end: the nearest thing that works, and the whole list of what can be said.
+    case 'cannot': {
+      const near = suggestFor(words, members, viewer);
+      return { say: near ? near.say : actions.cannot.text, offer: near ? tryIt(near) : news.offer, also: SAYABLE, miss: true };
+    }
     default: {
       // Enough words to be news, but not surely: one tap tells it, so it is never typed again.
-      if (!touches(words)) return { say: actions.unclear.text, offer: action === 'unclear' && words.trim().split(/\s+/).length > 2 ? { label: 'Tell the family', plan: asking(words.trim()) } : news.offer, miss: true };
+      const near = !touches(words) && suggestFor(words, members, viewer);
+      if (near) return { say: near.say, offer: tryIt(near), also: SAYABLE, miss: true };
+      if (!touches(words)) return { say: actions.unclear.text, offer: action === 'unclear' && words.trim().split(/\s+/).length > 2 ? { label: 'Tell the family', plan: asking(words.trim()) } : news.offer, also: SAYABLE, miss: true };
       return { say: 'Thank you for telling me. You could tell one person.', offer: { label: 'Tell one person', plan: asking(words, 'one') } };
     }
   }

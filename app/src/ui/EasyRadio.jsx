@@ -6,7 +6,7 @@ import { sundayShow, SUNDAY } from '../core/sunday.js';
 import { sendLine, readDraft, saveDraft } from '../state/saying.js';
 import { toldFor } from '../state/telling.js';
 import { became } from '../core/audience.js';
-import { radioKey, radioAnswer } from '../core/radiowords.js';
+import { radioKey, radioAnswer, radioCall } from '../core/radiowords.js';
 import RECORDED from '../data/radiolines.json';
 import { STATIONS } from '../cards/radioStations.js';
 import WhoHears, { useReader, pickedFor } from './WhoHears.jsx';
@@ -122,10 +122,12 @@ export default function EasyRadio({ state, onClose, onCall }) {
     const { words, by } = await hearClip(clip);
     if (mine !== turn.current) return;
     // "Next" or "again" said into it works the radio. It is not news for the family.
-    const key = radioKey(words);
-    if (!key) return ask(words, clip, seconds, by);
+    const key = radioKey(words), ring = radioCall(words, others, state.viewer);
+    if (!key && !ring) return ask(words, clip, seconds, by);
     saveDraft(null);
     setStep('radio');
+    if (ring) return onCall(ring.id);
+    if (key === 'help') return speak([line('Press talk and say: next, again, stop, news, my messages, or call, and a name. Or tell your family what happened.')]);
     if (key === 'close') return onClose();
     if (key === 'stop') return hush();
     if (key === 'next') return play(at + 1);

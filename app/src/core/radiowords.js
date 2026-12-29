@@ -9,6 +9,7 @@ const KEYS = [
   ['stop', 'stop|stop it|quiet|bas|ruko|band karo|रुको|बस|बंद करो|ఆపు|நிறுத்து'],
   ['news', '(?:play |read |tell me )?(?:the )?news|play|what is the news|samachar|khabar|समाचार|खबर सुनाओ|వార్తలు|செய்திகள்'],
   ['you', '(?:play |read )?(?:my )?messages|for me|any messages(?: for me)?|mere sandesh|मेरे संदेश'],
+  ['help', 'help|help me|what can i say|what do i say|madad|मदद|సహాయం|உதவி'],
   ['close', 'close|close the radio|go back|band|back to the house'],
 ].map(([key, list]) => [key, whole(list)]);
 
@@ -32,4 +33,11 @@ export function radioAnswer(words, members = [], viewer) {
 export function radioOwner(members, viewer, custom) {
   const elder = p => (custom ? p.gen === 0 : /^grand(mother|father)$/.test(p.role));
   return members.find(p => p.id === viewer && elder(p)) ?? members.find(elder) ?? null;
+}
+
+// "Call Rohan", "phone lagao Dadi": the person to ring, or null. Only when that is the whole of what was said.
+export function radioCall(words, members = [], viewer) {
+  const m = /^(?:call|phone|ring) (\S+)$|^(\S+) ko (?:phone|call)(?: (?:lagao|karo))?$/.exec(tidy(words));
+  const name = m?.[1] ?? m?.[2];
+  return name ? members.find(p => p.id !== viewer && p.name.toLowerCase() === name) ?? null : null;
 }
