@@ -796,7 +796,7 @@ export default function App() {
   const guestLabel = spot => (spot.kind !== 'person' ? spot.label : !behind && spot.id === visit.as ? 'You' : guest.people.find(p => p.id === spot.id)?.name ?? spot.label);
   const shown = card && CARDS[card.name];
   const someone = members.find(m => m.id !== state.viewer)?.name;
-  const app = { open, hear, home: goHome, go, room: at, say, card, fly, chatOpened, closeMore: () => setMore(false), mark: throwIt, taken: () => setHanded(null), tryPrank: p => setPrank({ id: 'trial', from: state.viewer, ...p, trial: true }) };
+  const app = { open, hear, sayAs: (words, tongue) => act(words, { said: words, tongue }), home: goHome, go, room: at, say, card, fly, chatOpened, closeMore: () => setMore(false), mark: throwIt, taken: () => setHanded(null), tryPrank: p => setPrank({ id: 'trial', from: state.viewer, ...p, trial: true }) };
 
   // The family's memories, then the ones added here; and the newest pictures this person may see.
   const memories = useMemo(() => [...(family.memories ?? []), ...state.memories.filter(m => m.door)].sort((a, b) => a.year - b.year), [family, state.memories]);

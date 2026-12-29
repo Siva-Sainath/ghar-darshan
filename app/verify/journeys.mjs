@@ -173,6 +173,8 @@ export const JOURNEYS = [
       await t.click('Try “go to the kitchen”'); await t.sees('Kitchen. Look in the jars'); await t.shot('the suggestion done');
       await t.ask('order me a pizza'); await t.click('What can I say?'); await t.sees('News and family'); await t.shot('what can be said');
       await t.click('“give me a hint”'); await t.sees(/secrets found/); await t.shot('tapped a line');
+      await t.click('Close'); await t.ask('order me a pizza'); await t.click('What can I say?');
+      await t.page.getByRole('button', { name: 'फोटो दिखाओ, in Hindi' }).click(); await t.sees('Family pictures'); await t.shot('tapped in Hindi');
     },
   },
   {
