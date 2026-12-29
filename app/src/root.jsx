@@ -13,6 +13,7 @@ import '@fontsource-variable/anek-odia';
 import './styles.css';
 import './design.css';
 import App from './App.jsx';
+import Safety from './ui/Safety.jsx';
 import HomeNote from './ui/HomeNote.jsx';
 import { cssVars } from './art/palette.js';
 import { frameUrl } from './art/frame.js';
@@ -21,4 +22,4 @@ import { watchPlayers } from './voice/floor.js';
 watchPlayers(document);
 
 document.head.append(Object.assign(document.createElement('style'), { textContent: `:root{${cssVars()}--frame:url(${frameUrl()})}` }));
-createRoot(document.getElementById('root')).render(<><App /><HomeNote /></>);
+createRoot(document.getElementById('root')).render(<Safety><App /><HomeNote /></Safety>);

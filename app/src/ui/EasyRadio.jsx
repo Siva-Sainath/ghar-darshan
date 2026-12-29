@@ -7,6 +7,7 @@ import { sendLine, readDraft, saveDraft } from '../state/saying.js';
 import { toldFor } from '../state/telling.js';
 import { became } from '../core/audience.js';
 import { radioKey, radioAnswer } from '../core/radiowords.js';
+import RECORDED from '../data/radiolines.json';
 import { STATIONS } from '../cards/radioStations.js';
 import WhoHears, { useReader, pickedFor } from './WhoHears.jsx';
 import Recorder from './Recorder.jsx';
@@ -14,7 +15,7 @@ import './easyradio.css';
 
 const WELCOME = 'This is your radio. Press play to hear the news. Press talk, and say next, again, or my messages. Or tell your family something.';
 // The family show keeps one time a week, so it is said out loud, and on the night the radio says it is on.
-const welcome = () => `${WELCOME} ${sundayShow().live ? 'It is Sunday evening, so the family show is on: the whole week at home.' : `The family show is ${SUNDAY.spoken}.`}`;
+const welcome = () => [WELCOME, sundayShow().live ? 'It is Sunday evening, so the family show is on: the whole week at home.' : `The family show is ${SUNDAY.spoken}.`];
 
 // The set's own marks, drawn smooth: the house's pixel icons look out of place on polished keys.
 const SHAPES = {
@@ -68,7 +69,8 @@ export default function EasyRadio({ state, onClose, onCall }) {
     })();
     return saying.current;
   }
-  const line = text => ({ text });
+  // The set's own fixed lines are recorded, so it still talks when Sarvam can't be reached.
+  const line = text => ({ text, audio: RECORDED[text] });
 
   // Plays from one story to the end of the station. Today's news is told in this person's language.
   async function play(from, id = station) {
@@ -183,7 +185,7 @@ export default function EasyRadio({ state, onClose, onCall }) {
     // Words not sent before a reload are still here.
     const left = readDraft();
     if (left?.clip) ask(left.words ?? '', left.clip, left.seconds, left.wrote);
-    else speak([line(welcome())]);
+    else speak(welcome().map(line));
     return () => talking.current?.abort();
   }, []);
 

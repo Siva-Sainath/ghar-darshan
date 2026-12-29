@@ -40,7 +40,7 @@ test('every language has a cast: men and women never share a voice, nor do elder
   assert.equal(hi('nobody'), TONGUES.hi.voice);
 });
 
-test('a voice Sarvam refuses is read by Tara, and any other failure is not asked twice', async () => {
+test('a voice Sarvam refuses is read by Tara, and a fault on Sarvam’s side is asked again in the same voice', async () => {
   const real = globalThis.fetch, key = process.env.SARVAM_API_KEY, asked = [];
   process.env.SARVAM_API_KEY = 'test';
   const ask = async status => {
@@ -52,7 +52,7 @@ test('a voice Sarvam refuses is read by Tara, and any other failure is not asked
     assert.equal((await ask(400)).status, 200);
     assert.deepEqual(asked, [cast.tongues.hi['older-f'], TONGUES.hi.voice]);
     assert.equal((await ask(500)).status, 502);
-    assert.equal(asked.length, 1);
+    assert.deepEqual(new Set(asked), new Set([cast.tongues.hi['older-f']]));
   } finally { globalThis.fetch = real; if (key === undefined) delete process.env.SARVAM_API_KEY; else process.env.SARVAM_API_KEY = key; }
 });
 

@@ -14,12 +14,25 @@ export async function sarvam(path, init, cost = .1, tries = 3) {
   // Asking after a job already paid for (cost 0) is not a new call.
   if (cost && tries === 3 && ++used > Number(process.env.SARVAM_LIMIT ?? 300)) return { error: json({ error: 'resting' }, 429) };
   if (process.env.VERCEL && tries === 3 && !await purse(cost)) return { error: json({ error: 'resting' }, 429) };
+  const began = Date.now(), again = () => sarvam(path, init, cost, tries - 1);
   try {
     const res = await fetch(`https://api.sarvam.ai${path}`, { ...init, signal: AbortSignal.timeout(12_000), headers: { ...init.headers, 'api-subscription-key': key } });
-    // Too many questions at once: wait a moment and ask again.
-    if ((res.status === 429 || res.status === 503) && tries > 1) { await rest(900 * (4 - tries) + Math.random() * 600); return sarvam(path, init, cost, tries - 1); }
-    return res.ok ? { data: await res.json() } : { error: json({ error: `sarvam ${res.status}` }, 502) };
-  } catch { return { error: json({ error: 'sarvam is slow or down' }, 504) }; }
+    if (res.ok) return { data: await res.json() };
+    // What Sarvam says to try again (docs.sarvam.ai, errors): too many at once, or a fault on their side. Never a bad
+    // request, a bad key or an empty wallet. No retry once the caller would have stopped waiting.
+    if ([429, 500, 502, 503].includes(res.status) && tries > 1 && Date.now() - began < 4000) {
+      const asked = Number(res.headers?.get('retry-after')) * 1000;
+      await rest(Math.min(asked || 900 * (4 - tries) + Math.random() * 600, 2500));
+      return again();
+    }
+    // 402 is "no credits": the app says it is resting and offers typing, as it does for its own limit.
+    if (res.status === 402) return { error: json({ error: 'resting' }, 429) };
+    return { error: json({ error: `sarvam ${res.status}` }, 502) };
+  } catch {
+    // A connection that dropped at once is worth one more go. A slow one is not.
+    if (tries === 3 && Date.now() - began < 3000) { await rest(400); return sarvam(path, init, cost, 2); }
+    return { error: json({ error: 'sarvam is slow or down' }, 504) };
+  }
 }
 
 // The chat models this app asks on Sarvam's Token Factory, with what turns each one's long thinking off: a spoken
