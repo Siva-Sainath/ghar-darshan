@@ -195,7 +195,7 @@ export default function EasyRadio({ state, onClose, onCall }) {
     <section className="easy-radio" aria-labelledby="easy-title">
       <div className="easy-set">
       <header>
-        <h1 id="easy-title">{me.name}’s radio</h1>
+        <h1 id="easy-title">Family radio</h1>
         <button type="button" className="btn" onClick={() => press(onClose)}>Close</button>
       </header>
 

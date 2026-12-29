@@ -35,7 +35,7 @@ const SHARE = /^\s*(?:please\s+)?(?:tell|message)\s+(?:everyone|everybody|the fa
 export function shortcut(words) {
   const t = words.trim().toLowerCase().replace(/’/g, "'").replace(/[.!?]+$/, '');
   if (/^(help|help me|what can i (do|say)( here)?|what do i say|what can you do)$/.test(t)) return 'help';
-  if (/\b(simple|easy|big|big button) radio\b|\b(dadi|dada|nani|nana|grandma|grandpa)('s)? radio\b/.test(t)) return 'easyradio';
+  if (/\b(simple|easy|big|big button|family) radio\b|\b(dadi|dada|nani|nana|grandma|grandpa)('s)? radio\b/.test(t)) return 'easyradio';
   if (/\b(what|which) (pranks?|tricks?)\b|\b(list|tell me|show me) (all )?(the |your |of the )?(pranks?|tricks?)\b|\bpranks? (can|do) you\b|\b(all|every) (the )?pranks?\b/.test(t)) return 'pranks';
   if (asksForHelpCorner(t)) return 'helpcorner';
   if (asksForRooms(t)) return 'spaces';

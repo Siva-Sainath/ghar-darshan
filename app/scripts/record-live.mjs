@@ -29,7 +29,7 @@ if (!only) for (const path of ['src/data/raichand.json', 'src/data/special.json'
   for (const p of data.parts ?? []) for (const part of [p, p.instead].filter(Boolean)) if (part.kind !== 'cold') (part.beats ?? []).forEach((b, i) => add(b, 'audio', b.by, b.text, `big-${part.id}-${i + 1}`));
   if (data.end) add(data.end, 'audio', data.end.by, data.end.text, 'big-end');
 }
-// What Dadi's radio says of itself.
+// What the family radio says of itself.
 if (!only) { const radio = read('src/data/radiolines.json'); for (const text of Object.keys(radio)) add(radio, text, 'tara', text, 'radio'); }
 // The big show's other languages: words by part id and line number, and who says each is in the English script.
 for (const tongue of (only ?? Object.keys(TONGUES)).filter(t => t !== 'en' && existsSync(`src/data/special.${t}.json`))) {

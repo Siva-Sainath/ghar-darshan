@@ -36,7 +36,6 @@ import { whoIs } from './ui/OnAir.jsx';
 import Arrival from './ui/Arrival.jsx';
 // Fetched only when asked for, so the first load doesn't carry it.
 const EasyRadio = lazy(() => import('./ui/EasyRadio.jsx'));
-import { radioOwner } from './core/radiowords.js';
 import Welcome, { lineFor, speak } from './ui/Welcome.jsx';
 import { listenTo } from './core/needs.js';
 import { lookId } from './ui/looks.js';
@@ -69,12 +68,8 @@ export default function App() {
   const [stage, setStage] = useState('door');
   // The simple radio lies over everything else. "…/#radio" opens straight onto it.
   const [easy, setEasy] = useState(() => location.hash === '#radio');
-  // It is only ever a grandparent's: anyone else sees it as theirs, and gets their own seat back on closing.
+  // It is for anyone in the family: it speaks to, and for, whoever is on this phone.
   function openEasy() {
-    const owner = radioOwner(membersOf(get()), get().viewer, familyNow().custom);
-    // A home with no grandparent has the ordinary radio.
-    if (!owner) { setEasy(false); return open('radio'); }
-    borrowSeat(owner.id);
     voice.unlock();
     director.stop();
     talk.current?.abort();

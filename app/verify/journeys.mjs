@@ -134,20 +134,20 @@ export const JOURNEYS = [
   {
     id: 'simple-radio', feature: 'The simple radio: big buttons, hear the news, talk, choose who hears, hear it as news', products: ['Saaras'],
     async run(t) {
-      await t.arrive(); await t.click('Dadi’s radio, big buttons');
+      await t.arrive(); await t.click('Family radio, big buttons');
       const radio = t.page.locator('.easy-radio'); await radio.waitFor(); await t.shot('radio');
       await radio.getByRole('button', { name: 'Play' }).click(); await radio.getByRole('button', { name: 'Stop' }).waitFor();
       await radio.getByRole('button', { name: 'Next' }).click(); await t.shot('next story');
       await radio.getByRole('button', { name: 'Talk to family' }).click(); await t.page.waitForTimeout(1500); await t.click(/^Stop \(/);
       await t.sees('Who should hear this?'); await t.shot('who hears');
-      const before = await t.page.evaluate(() => (JSON.parse(localStorage.getItem('ghar-shared-v1') ?? '{}').pictures ?? []).filter(p => !p.sample && p.from === 'dadi').length);
+      const before = await t.page.evaluate(() => (JSON.parse(localStorage.getItem('ghar-shared-v1') ?? '{}').pictures ?? []).filter(p => !p.sample && p.from === 'rahul').length);
       t.check(before === 0, 'it was sent before a choice');
       await radio.getByRole('button', { name: /^Everyone/ }).click(); await radio.getByRole('button', { name: 'Send to everyone' }).click();
       await t.sees('Thank you.'); await t.page.waitForTimeout(3000); await t.shot('sent');
       await radio.getByRole('button', { name: 'Back to the radio' }).click(); await radio.getByRole('button', { name: /^Call / }).click();
       await radio.waitFor({ state: 'detached' }); await t.page.waitForTimeout(800); await t.shot('call from the radio');
       const seat = await t.page.evaluate(() => JSON.parse(localStorage.getItem('ghar-darshan-v3') ?? '{}'));
-      t.check(seat.viewer === 'rahul' && !seat.seat, `after Dadi's radio this phone is ${seat.viewer}, seat ${seat.seat}`);
+      t.check(seat.viewer === 'rahul' && !seat.seat, `after the radio this phone is ${seat.viewer}, seat ${seat.seat}`);
     },
   },
   {
@@ -155,7 +155,7 @@ export const JOURNEYS = [
     async run(t) {
       const said = ['Next.', 'We planted tulsi today.', 'Everyone', 'Send it'];
       await t.page.route('**/api/hear', r => r.fulfill({ json: { text: said.shift(), tongue: 'en' } }));
-      await t.arrive(); await t.click('Dadi’s radio, big buttons');
+      await t.arrive(); await t.click('Family radio, big buttons');
       const radio = t.page.locator('.easy-radio'); await radio.waitFor();
       const speak = async name => { await radio.getByRole('button', { name }).click(); await t.page.waitForTimeout(1200); await t.click(/^Stop \(/); await t.page.waitForTimeout(700); };
       await speak('Talk to family'); t.check(!(await radio.getByText('Who should hear this?').count()), 'the word "next" was taken as news for the family'); await t.shot('next by voice');

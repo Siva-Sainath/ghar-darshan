@@ -9,11 +9,9 @@ Ghar Darshan is a web app for people who live away from their family. It turns s
 - **Built for:** the Sarvam Year-End Hackathon, track "Call Family More", by Siva Bandi.
 
 ## Screenshots
-| The house | News changes the house | The family TV |
-|---|---|---|
-| <img src="docs/screenshots/house.jpg" width="240" alt="A pixel-art family house with a Tap to talk button"> | <img src="docs/screenshots/sofa-torn.jpg" width="240" alt="The sofa is torn after the news that the dog tore it"> | <img src="docs/screenshots/family-tv.jpg" width="240" alt="The news on the family TV with a call button"> |
-| **Video hello** | **Dadi's radio** | |
-| <img src="docs/screenshots/video-hello.jpg" width="240" alt="Recording a video hello for one person"> | <img src="docs/screenshots/dadis-radio.jpg" width="240" alt="A big-button radio for a grandparent"> | |
+| The house | News changes the house | The family TV | Video hello | Family radio |
+|---|---|---|---|---|
+| <img src="docs/screenshots/house.jpg" width="180" alt="A pixel-art family house with a Tap to talk button"> | <img src="docs/screenshots/sofa-torn.jpg" width="180" alt="The sofa is torn after the news that the dog tore it"> | <img src="docs/screenshots/family-tv.jpg" width="180" alt="The news on the family TV with a call button"> | <img src="docs/screenshots/video-hello.jpg" width="180" alt="Recording a video hello for one person"> | <img src="docs/screenshots/family-radio.jpg" width="180" alt="A big-button radio for anyone in the family"> |
 
 ## The problem
 Calls from far away get short. You say "all good" and hang up. The small things, like what broke or who is visiting, never get told, and those are what make people want to talk.
@@ -23,6 +21,8 @@ Calls from far away get short. You say "all good" and hang up. The small things,
 2. You choose who hears it.
 3. The sofa in the little house gets torn. Tara, the newsreader, tells the news on the family TV in each person's language.
 4. The family sends back love, a laddoo or a chappal, or answers in their own voice. Every answer ends in a call button.
+
+Anyone who wants it simpler can use the **family radio**: one screen with very big buttons that reads the news aloud and takes your voice.
 
 You can also move around by voice ("go to the kitchen", "call Dadi"). The house holds recipes, evening chai, old stories, a memory room, a guessing game and pranks.
 
