@@ -126,3 +126,9 @@ test('Next during the sign-off ends the news', async () => {
   assert.strictEqual(quick.get().at, 'idle');
   assert.strictEqual(ends, 1);
 });
+
+test('a sender saved in Hindi letters is matched', () => {
+  const members = [{ id: 'dadi', find: ['दादी'] }, { id: 'sita', find: ['सीता'] }];
+  assert.strictEqual(memberFor('दादी 🌸', members), 'dadi');
+  assert.strictEqual(memberFor('सीता शर्मा', members), 'sita');
+});

@@ -17,6 +17,6 @@ export function parseExport(file) {
 
 // Matches the names saved in the phone to family members. Unknown senders are left out.
 export function memberFor(sender, members) {
-  const words = sender.toLowerCase().split(/[^\p{L}]+/u);
+  const words = sender.toLowerCase().split(/[^\p{L}\p{M}]+/u);
   return members.find(m => m.find.some(f => words.includes(f)))?.id ?? null;
 }

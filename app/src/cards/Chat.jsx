@@ -205,7 +205,7 @@ export default function Chat({ state, app }) {
         <div className="announce">
           <p>{imported.total} lines read, {imported.found.length} could be news. Choose which to add.</p>
           {imported.found.map((l, i) => (
-            <label key={i} className="check"><input type="checkbox" onChange={e => { const chosen = new Set(imported.chosen); if (e.target.checked) chosen.add(i); else chosen.delete(i); setImported({ ...imported, chosen }); }} /><span><b>{nameOf(l.by)}</b>: {l.text}</span></label>
+            <label key={i} className="check"><input type="checkbox" checked={imported.chosen.has(i)} onChange={e => { const chosen = new Set(imported.chosen); if (e.target.checked) chosen.add(i); else chosen.delete(i); setImported({ ...imported, chosen }); }} /><span><b>{nameOf(l.by)}</b>: {l.text}</span></label>
           ))}
           <div className="choices">
             <button type="button" className="btn primary" disabled={!imported.chosen.size} onClick={bringIn}>Add these</button>

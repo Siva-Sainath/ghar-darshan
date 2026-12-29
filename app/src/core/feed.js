@@ -31,10 +31,12 @@ export function unsureWords(text, people, speakerId) {
   });
 }
 
-// Greetings, questions and one-word replies stay chat.
+// Greetings, questions and one-word replies stay chat. A greeting with real words after it is news:
+// "Hi everyone, Dadi's surgery went well today".
+const HELLO = /^(?:(?:hi+|hey|hello|namaste|good (?:morning|night|evening)|ok(?:ay)?|so|haan|thanks?|thank you|lol|haha|everyone|everybody|all|guys|ji|so much)\b[\s,.!:;-]*)+/i;
 export function isNews(text) {
-  const t = text.trim();
-  return !/[?？]\s*$/.test(t) && !/^(hi+|hey|hello|namaste|good (morning|night|evening)|ok(ay)?|haan|thanks?|thank you|lol|haha)\b/i.test(t) && t.split(/\s+/).length >= 3;
+  const t = text.trim(), rest = t.replace(HELLO, '');
+  return !/[?？]\s*$/.test(t) && rest.split(/\s+/).filter(Boolean).length >= (rest === t ? 3 : 5);
 }
 
 // Big or painful news waits for a yes.
