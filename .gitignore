@@ -10,3 +10,5 @@ __pycache__/
 test-results/
 playwright-report/
 app/verify/evidence/
+# raw recordings for the demo video stay on the computer
+demo-footage/
