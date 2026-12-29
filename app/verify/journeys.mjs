@@ -30,6 +30,13 @@ export const JOURNEYS = [
     },
   },
   {
+    id: 'just-talk', feature: 'Just talk to me: the person coming in is Rahul, in one tap', products: [],
+    async run(t) {
+      await t.arrive(); await t.click('Just talk to me'); await t.shot('asked the name');
+      await t.click('I’m Rahul'); await t.sees('So you are Rahul. Is that right?'); await t.shot('rahul');
+    },
+  },
+  {
     id: 'watch-news', feature: 'Watch tonight’s news from the door', products: [],
     async run(t) {
       const audio = [];

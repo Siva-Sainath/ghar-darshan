@@ -84,7 +84,9 @@ export default function TalkIn({ onDone, onTap, boxRef, known }) {
         <h2 id="talkin-says" aria-live="polite">{says || text[step]}</h2>
         <p className={`ear${hearing ? ' on' : ''}`}><Icon name="mic" size={48} />{hearing ? 'I’m listening. Just speak.' : heard ? `You said: “${heard}”` : ' '}</p>
         {step === 'kept' && <p className="note">You said: “{kept.current}”</p>}
-        {(step === 'name' || step === 'kept') && <div className="choices">{family.people.map(p => <button type="button" key={p.id} className="btn chip" onClick={() => named(p.id)}><Face id={p.id} size={64} />{p.name}</button>)}</div>}
+        {/* Whoever comes in is this family's main person until they say otherwise: one tap, no typing. */}
+        {(step === 'name' || step === 'kept') && <button type="button" className="btn primary big next" onClick={() => named(state.viewer)}>I’m {me.name}</button>}
+        {(step === 'name' || step === 'kept') && <div className="choices">{family.people.filter(p => p.id !== state.viewer).map(p => <button type="button" key={p.id} className="btn chip" onClick={() => named(p.id)}><Face id={p.id} size={64} />{p.name}</button>)}</div>}
         {step === 'you' && <><Face id={me.id} size={128} /><Pair yes="Yes, that’s me" no="No" onYes={() => setStep('big')} onNo={() => setStep('name')} /></>}
         {step === 'big' && <Pair yes="Yes, make them big" no="They’re fine" onYes={() => { setBig(true); setStep('miss'); }} onNo={() => { setBig(false); setStep('miss'); }} />}
         {step === 'miss' && <div className="choices">{others.map(p => <button type="button" key={p.id} className="btn chip" onClick={() => finish(p.id)}><Face id={p.id} size={64} />{p.name}</button>)}</div>}
