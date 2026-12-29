@@ -40,6 +40,7 @@ const under = (key, family) => (family === 'raichand' ? key : `${key}:${family}`
 const read = key => { try { return JSON.parse(localStorage.getItem(key)) ?? {}; } catch { return {}; } };
 const pick = (from, keys) => Object.fromEntries(keys.filter(k => k in from).map(k => [k, from[k]]));
 const device = () => ({ family: 'raichand', own: null, muted: false, quiet: false, big: 0, contrast: false, still: false, style: null, view: undefined, watched: false, ...pick(read(DEVICE), DEVICE_KEYS) });
+const sameSort = (v, was) => was === null || was === undefined || (Array.isArray(was) ? Array.isArray(v) : typeof was === 'object' ? Boolean(v) && typeof v === 'object' && !Array.isArray(v) : typeof v === typeof was);
 // Everything kept for one family: sample beginnings, then what was saved.
 function load(id, own) {
   const f = familyOf(id, own);
@@ -47,8 +48,12 @@ function load(id, own) {
     viewer: f.you, seat: null, room: [], sent: [], arrived: [], results: {}, yes: f.yes, off: [], prefs: {}, silent: [], way: {}, heard: [], needs: {}, greeted: [], look: {}, notify: {}, visited: [], noticed: [], asked: false, seenPics: [], held: [], settled: [], lamp: '', glowed: '',
     decor: f.decor, diyas: f.diyas, notes: [], gifts: [], reactions: [], memories: [], here: {}, recipes: [], sat: {}, moti: [], pictures: f.pictures ?? [], pranks: f.pranks ?? [], noPranks: [], noJumps: [], read: {}, eggs: [], replies: [], daily: [],
   };
-  const saved = { ...start, ...pick(read(under(KEY, f.key)), MINE), ...pick(read(under(SHARED, f.key)), OURS) };
-  return f.people.some(p => p.id === saved.viewer) ? saved : { ...saved, viewer: f.you };
+  // Kept data that is no longer the sort of thing it was (an old version, a hand edit) is left behind, not trusted.
+  const sound = kept => Object.fromEntries(Object.entries(kept).filter(([k, v]) => sameSort(v, start[k])));
+  const saved = { ...start, ...sound(pick(read(under(KEY, f.key)), MINE)), ...sound(pick(read(under(SHARED, f.key)), OURS)) };
+  const known = id => f.people.some(p => p.id === id);
+  if (saved.seat && !known(saved.seat)) saved.seat = null;
+  return known(saved.viewer) ? saved : { ...saved, viewer: f.you };
 }
 const first = device();
 let state = { ...first, ...load(first.family, first.own) };

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, lazy, Suspense } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, Suspense } from 'react';
 import { decide, shortcut } from './core/decide.js';
 import { changeTo } from './core/changes.js';
 import { looksFor, sexOf } from './art/people.js';
@@ -9,6 +9,7 @@ import { phraseIn } from './voice/phrase.js';
 import { mayAir } from './core/bulletin.js';
 import { listen, HEARING } from './voice/listen.js';
 import { floor } from './voice/floor.js';
+import later from './ui/later.jsx';
 import { useStore, get, set, membersOf, audienceOf, consentOf, storiesOf, messagesOf, storyFor, tonight, receive, nameOf, applyNeeds, needsOf, director, voice, familyNow, watchAgain, watchBigShow, chooseTongue, lightDiya, markPrank, gentleOf, chooseFamily, watchAs, borrowSeat, returnSeat, canAir } from './state/store.js';
 import { readDraft } from './state/saying.js';
 import TopBar from './ui/TopBar.jsx';
@@ -35,7 +36,7 @@ import { askReady, useHome, homeNow, lightLamp, heardCame, inRoom, heardArrivals
 import { whoIs } from './ui/OnAir.jsx';
 import Arrival from './ui/Arrival.jsx';
 // Fetched only when asked for, so the first load doesn't carry it.
-const EasyRadio = lazy(() => import('./ui/EasyRadio.jsx'));
+const EasyRadio = later(() => import('./ui/EasyRadio.jsx'));
 import Welcome, { lineFor, speak } from './ui/Welcome.jsx';
 import { listenTo } from './core/needs.js';
 import { lookId } from './ui/looks.js';

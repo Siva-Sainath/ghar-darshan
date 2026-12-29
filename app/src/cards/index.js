@@ -1,3 +1,4 @@
+import later from '../ui/later.jsx';
 // The screens that exist: what each is called, and what goes in it. Nothing without something to show.
 import Tv from './Tv.jsx';
 import Chat from './Chat.jsx';
@@ -33,14 +34,14 @@ import Sunday from './Sunday.jsx';
 import Guess from './Guess.jsx';
 import Slideshow from './Slideshow.jsx';
 import Almirah from './Almirah.jsx';
-import { createElement, lazy, Suspense } from 'react';
+import { createElement, Suspense } from 'react';
 import { compose } from '../core/together.js';
 import { jarsFor } from '../core/cooking.js';
 import Avatars from '../ui/Avatars.jsx';
 import { nameOf, familyNow } from '../state/store.js';
 
 // The paper is fetched when it is first asked for, so the home opens no slower for it.
-const Paper = lazy(() => import('./Paper.jsx'));
+const Paper = later(() => import('./Paper.jsx'));
 const Newspaper = props => createElement(Suspense, { fallback: createElement('p', null, 'Setting the type.') }, createElement(Paper, props));
 
 export const CARDS = {
