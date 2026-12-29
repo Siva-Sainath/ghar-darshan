@@ -65,7 +65,8 @@ const KINDS = {
     unsure: isList, people: isList, photo: isPhoto, filePhoto: isFileId, own: isBool, picture: isBool, prank: isBool, audio: isAudio, scene: isScene, sent: isBool,
     gag: isText, sample: isBool, voice: isNum, series: isSeries, via: isVia },
   picture: { ...said, words: isText, photo: isPhoto, about: v => v === 'moti', own: isBool, asked: isText, wrote: isText, hide: isList },
-  note: { ...said, room: isId, private: isBool, thanked: isBool, about: isId, ask: isBool },
+  // A video: the note's own recording, or the number of the one Sarvam put in another language.
+  note: { ...said, video: v => typeof v === 'string' && /^(own:)?[\w:-]{4,90}$/.test(v), room: isId, private: isBool, thanked: isBool, about: isId, ask: isBool },
   reply: { ...said, storyId: isId, onAir: isBool },
   wave: { id: isId },
   // One day's question, answered. By voice or typed, but always with the words, so that names in it are seen.

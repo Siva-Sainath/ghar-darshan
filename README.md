@@ -27,7 +27,7 @@ Before you ring someone, their card gives you a question you have probably never
 | Mayura | Gives you one line to say in their language before you call, and the grand Hindi of the railway prank |
 | Saaras | Hears what you ask the home to do, in any language, and backs up Dictate |
 | Sarvam 105B | Takes over the deciding if the first model cannot. It writes the news, checks it, and puts the news into eleven languages, ten of them Indian |
-| Sarvam Content Studio | Video hello: you talk to the camera for up to 20 seconds, and Dadi watches it in her language, in your own voice |
+| Sarvam Content Studio | Video hello: you talk to the camera for up to 20 seconds and Dadi sees it just as you said it. If she doesn’t know your language, Sarvam can put it in hers, still in your voice |
 | Document AI | Reads a photo of an old handwritten letter or recipe into the memory room |
 | Bulbul | Reads it aloud, with a voice for each language |
 | Sarvam Prism | Stands in if neither model can answer, turning what you said into one action |

@@ -1,6 +1,7 @@
 // A short video for one person, dubbed into the language they listen in, in the sender's own voice. Pure.
 export const LONGEST = 20; // seconds
-export const BIGGEST = 4_200_000; // bytes: the most one request to our own server can carry, with a little to spare
+export const BIGGEST = 2_600_000; // bytes: as text it must fit in one request, and in the family's small database
+export const FILM_DAYS = 3; // how long another phone has to open it
 export const RUPEES_A_SECOND = 40 / 60; // Sarvam's dubbing price for one language
 export const helloCost = seconds => Math.ceil(seconds) * RUPEES_A_SECOND;
 

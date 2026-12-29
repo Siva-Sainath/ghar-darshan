@@ -9,11 +9,13 @@ import { inviteLink, readInvite } from '../src/core/invite.js';
 import { FAMILIES, familyOf, addTo } from '../src/core/families.js';
 import { check, homePeople, visibleTo, ROOM_IDS } from '../src/core/homelog.js';
 import { dayIn, dayBefore } from '../src/core/daily.js';
+import { videoSeconds } from './_video.js';
+import { LONGEST, FILM_DAYS } from '../src/core/videohello.js';
 import { fileLibrary, onlyKnown } from '../src/core/filephoto.js';
 
-const BIGGEST = 250_000;
+const BIGGEST = 250_000, BIGGEST_FILM = 3_600_000;
 // Per visitor and hour. A phone asks `since` every few seconds, and a family may share one address.
-const OFTEN = { open: 5, add: 300, since: 10_000, person: 40, ready: 600, agent: 30, seats: 120, claim: 20, leave: 600 };
+const OFTEN = { open: 5, add: 300, since: 10_000, person: 40, ready: 600, agent: 30, film: 12, seefilm: 200, seats: 120, claim: 20, leave: 600 };
 
 // The family is cleaned by the same rules as an invitation link, because it is made into one and read back.
 function familyFrom({ family, own }) {
@@ -175,12 +177,40 @@ async function agent(body, redis, who, request, secret) {
   return json({ key, url: `${new URL(request.url).origin}/api/agent?key=${key}` });
 }
 
+// A short video from one person, just as they recorded it. It is kept apart from the news, for the person it is for and
+// whoever sent it, and lets itself out after three days so it can't fill the family's small database.
+const FILMS_A_DAY = { home: 8, all: 25 }, filmKey = (home, id) => `home:${home}:film:${id}`, isFilmId = v => typeof v === 'string' && /^[\w-]{4,60}$/.test(v);
+async function film(body, redis, who, now) {
+  const { id, to, type, data } = body, record = await homes(redis).family(who.home);
+  if (!record) return json({ error: 'gone' }, 410);
+  if (!isFilmId(id) || !homePeople(record).some(p => p.id === to) || !['video/mp4', 'video/webm', 'video/quicktime'].includes(type) || typeof data !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return json({ error: 'bad film' }, 400);
+  const seconds = videoSeconds(Buffer.from(data, 'base64'));
+  if (!seconds) return json({ error: 'bad film' }, 400);
+  if (seconds > LONGEST + 1.5) return json({ error: 'too long' }, 413);
+  // Asked again after a lost answer, it is already there. Nobody can write over somebody else's.
+  const had = await redis('GET', filmKey(who.home, id));
+  if (had) return JSON.parse(had).by === who.person ? json({ ok: true }) : json({ error: 'bad film' }, 400);
+  for (const [whose, most] of [[who.home, FILMS_A_DAY.home], ['all', FILMS_A_DAY.all]]) {
+    const count = `films:${whose}:${dayIn(now())}`;
+    await redis('SET', count, 0, 'EX', 2 * 86400, 'NX');
+    if (await redis('INCR', count) > most) return json({ error: 'resting' }, 429);
+  }
+  await redis('SET', filmKey(who.home, id), JSON.stringify({ by: who.person, to, type, data }), 'EX', FILM_DAYS * 86400);
+  return json({ ok: true });
+}
+async function seefilm(body, redis, who) {
+  const kept = isFilmId(body.id) && await redis('GET', filmKey(who.home, body.id)), it = kept && JSON.parse(kept);
+  return it && [it.by, it.to].includes(who.person) ? json({ type: it.type, data: it.data }) : json({ error: 'no such film' }, 404);
+}
+
 export const homeApi = ({ env = process.env, send, now = Date.now, library = fileLibrary } = {}) => async function (request) {
-  if (Number(request.headers.get('content-length') ?? 0) > BIGGEST) return json({ error: 'too big' }, 413);
+  const said = Number(request.headers.get('content-length') ?? 0);
+  if (said > BIGGEST_FILM) return json({ error: 'too big' }, 413);
   const raw = await request.text().catch(() => '');
-  if (raw.length > BIGGEST) return json({ error: 'too big' }, 413);
+  if (raw.length > BIGGEST_FILM) return json({ error: 'too big' }, 413);
   let body = null;
   try { body = JSON.parse(raw); } catch { /* not JSON */ }
+  if (Math.max(said, raw.length) > BIGGEST && body?.op !== 'film') return json({ error: 'too big' }, 413);
   const op = Object.hasOwn(OFTEN, body?.op) ? body.op : null;
   const stop = guard(request, `home-${op}`, OFTEN[op] ?? 60);
   if (stop) return stop;
@@ -198,6 +228,7 @@ export const homeApi = ({ env = process.env, send, now = Date.now, library = fil
     if (op === 'add') return await add(body, redis, who, now, library);
     if (op === 'leave') { await homes(redis).leave(who.home, who.person); return json({ ok: true }); }
     if (op === 'since' || op === 'person') return await { since, person }[op](body, redis, who, now, secret);
+    if (op === 'film' || op === 'seefilm') return await { film, seefilm }[op](body, redis, who, now);
     return await { agent, seats, claim }[op](body, redis, who, request, secret);
   } catch { return json({ error: 'resting' }, 503); }
 };

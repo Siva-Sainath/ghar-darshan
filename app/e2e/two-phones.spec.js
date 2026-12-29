@@ -642,6 +642,28 @@ async function twoAtHome(browser, info, handle, screen = {}) {
 }
 const hidden = (p, on) => p.page.evaluate(on => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => on }); document.dispatchEvent(new Event('visibilitychange')); }, on);
 
+test('a video of one’s own opens on the other phone, just as it was sent', async ({ browser }, info) => {
+  test.setTimeout(120_000);
+  const store = redis(), handle = homeApi({ env: ENV, send: store.send });
+  const { rahul, dadi, join } = await twoAtHome(browser, info, handle);
+  await join();
+  await rahul.ask('send Dadi a video');
+  await rahul.page.locator('.hello input[type=file]').setInputFiles('test/videos/live.webm');
+  rahul.offline = true;
+  await rahul.click(/^Send to Dadi/);
+  await expect(rahul.page.getByText('Your video is still here, so try again')).toBeVisible();
+  rahul.offline = false;
+  await rahul.click(/^Send to Dadi/);
+  await expect(rahul.page.getByText('Dadi will find it under “Left for you”.')).toBeVisible();
+  await expect.poll(async () => (await dadi.kept()).shared.notes.filter(n => n.video).length, { timeout: 20_000 }).toBe(1);
+  await dadi.ask('what is left for me');
+  const video = dadi.page.getByLabel('A video from Rahul');
+  await expect(video).toBeVisible({ timeout: 15_000 });
+  await expect.poll(() => video.evaluate(v => v.readyState), { timeout: 10_000 }).toBeGreaterThan(0);
+  await shot(dadi, info, 'video-hello');
+  expect([...rahul.errors, ...dadi.errors]).toEqual([]);
+  for (const p of [rahul, dadi]) await p.context.close();
+});
 test('two at home see each other, and wave', async ({ browser }, info) => {
   test.setTimeout(180_000);
   const store = redis(), handle = homeApi({ env: ENV, send: store.send });

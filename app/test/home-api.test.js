@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { homeApi } from '../api/home.js';
 import { KEEP_THINGS } from '../api/_store.js';
 import { redisFor } from './redis.js';
@@ -392,4 +393,29 @@ test('a claim whose answer was lost is given again to the same phone, and to no 
   assert.ok(!JSON.stringify(await seats()).includes(mine));
   const race = await Promise.all([claim('dadi', mine), claim('dadi', theirs)]);
   assert.deepEqual(race.map(x => x.status).sort(), [200, 409]);
+});
+
+test('a video of one’s own reaches the person it is for, and nobody else', async () => {
+  const film = readFileSync(new URL('./videos/live.webm', import.meta.url)).toString('base64');
+  const { keys, call } = await raichands(), put = (who, more = {}) => call({ op: 'film', key: keys[who], id: 'film-0001', to: 'dadi', type: 'video/webm', data: film, ...more });
+  assert.equal((await put('rahul')).status, 200);
+  assert.equal((await put('rahul')).status, 200, 'sent again after a lost answer');
+  assert.equal((await put('yash')).status, 400, 'written over by somebody else');
+  const see = who => call({ op: 'seefilm', key: keys[who], id: 'film-0001' });
+  assert.equal((await see('dadi')).data, film);
+  assert.equal((await see('rahul')).status, 200);
+  for (const who of ['anjali', 'yash']) assert.equal((await see(who)).status, 404);
+  assert.equal((await call({ op: 'seefilm', key: keys.dadi, id: '../home' })).status, 404);
+  const long = readFileSync(new URL('./videos/long.mp4', import.meta.url)).toString('base64');
+  assert.equal((await put('rahul', { id: 'film-0002', type: 'video/mp4', data: long })).status, 413);
+  for (const bad of [{ id: 'a/b' }, { to: 'nobody' }, { type: 'text/html' }, { data: 'bm90IGEgdmlkZW8=' }, { data: 7 }]) assert.equal((await put('rahul', { id: 'film-0003', ...bad })).status, 400);
+  // The note that names it is taken in, and a strange one is not.
+  const leave = video => call({ op: 'add', key: keys.rahul, thing: note('A video hello from Rahul.', { to: 'dadi', body: { text: 'A video hello from Rahul.', video, private: true } }) });
+  assert.equal((await leave('own:film-0001')).status, 200);
+  assert.equal((await leave('beae91f9-2525-4d11-94ea-fbbad8555049')).status, 200);
+  assert.equal((await leave('javascript:alert(1)')).status, 400);
+  assert.equal((await leave('https://evil.example/x.mp4')).status, 400);
+  // Eight a day from one home.
+  for (let i = 0; i < 7; i++) await put('rahul', { id: `more-${i}xx` });
+  assert.equal((await put('rahul', { id: 'one-too-many' })).status, 429);
 });

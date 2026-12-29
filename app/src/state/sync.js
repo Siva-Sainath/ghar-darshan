@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react';
 import { get, subscribe, familyNow, arrive, chooseFamily, watchAs, set, director, storiesOf, membersOf, consentOf, borrowSeat, returnSeat, keepAnswers, dropAnswer, offerExtra, growFamily, readAgain, cameIn } from './store.js';
 import { sampleAnswer } from '../core/talkback.js';
 import { floor } from '../voice/floor.js';
+import { keepFilm, filmHere } from './films.js';
 import { inviteLink, inviteFrom } from '../core/invite.js';
 import { concerned, mayAir } from '../core/bulletin.js';
 import { familyPart } from '../core/daily.js';
@@ -75,13 +76,32 @@ function held() {
   return home.out.length > 0 || s.daily.some(a => a.waiting) || s.pictures.some(p => p.from === home.as && !p.received && !home.seen[p.id] && s.read[p.id]?.kind === 'unread');
 }
 
-async function call(body) {
+async function call(body, wait = 15_000) {
   try {
-    const res = await fetch('/api/home', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(15_000) });
+    const res = await fetch('/api/home', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(wait) });
     const out = await res.json().catch(() => ({}));
     reached(true);
     return { ...out, status: res.status };
   } catch { reached(false); return { status: 0 }; }
+}
+
+// A video of one's own goes ahead of the note that names it, so the note never arrives without it. True when it is safe
+// to leave the note: the family's server has it, or nobody is on another phone.
+const asText = blob => new Promise((yes, no) => { const r = new FileReader(); r.onload = () => yes(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
+export async function sendFilm(id, to, blob) {
+  const kept = await keepFilm(id, blob), home = homeNow();
+  if (!home || home.gone || get().viewer !== home.as) return kept;
+  const res = await call({ op: 'film', key: home.key, id, to, type: blob.type.split(';')[0], data: await asText(blob) }, 45_000);
+  return res.status === 200;
+}
+export async function seeFilm(id) {
+  const here = await filmHere(id), home = homeNow();
+  if (here || !home || home.gone) return here;
+  const res = await call({ op: 'seefilm', key: home.key, id }, 45_000);
+  if (res.status !== 200) return null;
+  const blob = new Blob([Uint8Array.from(atob(res.data), c => c.charCodeAt(0))], { type: res.type });
+  keepFilm(id, blob);
+  return blob;
 }
 
 // Is there a shared home on this server at all? When there is not, nothing about sharing is shown.

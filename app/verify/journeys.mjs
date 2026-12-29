@@ -209,20 +209,26 @@ export const JOURNEYS = [
     },
   },
   {
-    id: 'video-hello', feature: 'A short video for Dadi, dubbed into Hindi in your own voice', products: ['Content Studio'],
+    id: 'video-hello', feature: 'A short video for Dadi, just as you said it, or in Hindi in your own voice', products: ['Content Studio'],
     async run(t) {
       await t.page.route('https://files.example/**', r => r.fulfill({ path: 'test/videos/plain.mp4', contentType: 'video/mp4' }));
+      const film = async () => { await t.click('Record a video'); await t.button(/^Stop \(/).waitFor({ timeout: 15000 }); await t.page.waitForTimeout(2500); await t.click(/^Stop \(/); };
       await t.comeHome();
-      await t.ask('send Dadi a video'); await t.sees('Up to 20 seconds'); await t.shot('who and which language');
-      await t.click('Record a video'); await t.button(/^Stop \(/).waitFor({ timeout: 15000 }); await t.page.waitForTimeout(2500); await t.shot('on camera'); await t.click(/^Stop \(/);
+      await t.ask('send Dadi a video'); await t.sees('Up to 20 seconds'); await t.shot('who it is for');
+      await film(); await t.button('Send to Dadi').waitFor(); await t.shot('your own video');
+      await t.click('Send to Dadi'); await t.sees('Left for you'); await t.shot('sent as you said it');
+      t.check(!t.calls('Content Studio').length, 'your own video went to be translated without being asked');
+      await film(); await t.page.getByText('doesn’t know this language').click();
       const go = t.button('Put it in Hindi'); await go.waitFor(); t.check(await go.isDisabled(), 'a voice could be copied without a yes');
-      await t.page.getByRole('checkbox').check(); await t.shot('yes given'); await go.click();
+      await t.page.getByRole('checkbox').check(); await t.shot('yes to hindi'); await go.click();
       await t.reached('Content Studio'); await t.sees('You can close this'); await t.shot('being made');
       await t.click(/^Close/); await t.ask('video hello'); await t.sees('Watch it first', 30000); await t.shot('watch it first');
-      await t.click('Send to Dadi'); await t.sees('Left for you'); await t.shot('sent');
+      await t.click('Send to Dadi'); await t.sees('Left for you');
       await t.page.evaluate(() => { const k = 'ghar-darshan-v3', s = JSON.parse(localStorage.getItem(k)); s.viewer = 'dadi'; s.greeted = ['rahul', 'dadi']; localStorage.setItem(k, JSON.stringify(s)); });
       await t.page.reload(); await t.click(/^(Come in as|अंदर आइए)/); await t.ask('what is left for me');
-      await t.page.getByLabel('A video from Rahul').waitFor({ timeout: 15000 }); await t.shot('dadi opens it');
+      const videos = t.page.getByLabel('A video from Rahul'); await videos.nth(1).waitFor({ timeout: 15000 });
+      t.check(await videos.nth(1).evaluate(v => v.src.startsWith('blob:') && new Promise(ok => { if (v.readyState) ok(true); v.onloadedmetadata = () => ok(true); v.onerror = () => ok(false); setTimeout(() => ok(false), 5000); })), 'the recorded video does not play');
+      await t.shot('dadi opens them');
     },
   },
   {
