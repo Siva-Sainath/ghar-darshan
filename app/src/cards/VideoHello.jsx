@@ -97,6 +97,7 @@ export default function VideoHello({ state, card }) {
   );
   return (
     <div className="hello">
+      {card?.missing && !take && <p className="note">There’s no {card.missing} in this home yet, so check who it’s for.</p>}
       <p className={film || take ? undefined : 'huge-text'}>{take ? `This is what ${nameOf(to)} will see.` : `Say it to the camera. ${nameOf(to)} sees it just as you said it.`}</p>
       {(note || mine?.why) && <p className="slip found" role="status">{note || mine.why}</p>}
       {!film && !take && <>

@@ -45,3 +45,12 @@ test('the radio rings somebody only when that is all that was said', () => {
   assert.equal(radioCall('rohan ko phone lagao', members, 'dadi').id, 'rohan');
   assert.equal(radioCall('call Rohan and tell him I made kheer', members, 'dadi'), null);
 });
+
+test('a video asked for somebody who isn’t here says so instead of quietly picking another', () => {
+  const home = { members: ['Asha', 'Meera'].map(name => ({ id: name.toLowerCase(), name, find: [name.toLowerCase()] })), viewer: 'asha' };
+  const out = decide({ words: 'send Dadi a video', ...home });
+  assert.equal(out.open, 'video');
+  assert.match(out.say, /no Dadi in this home/);
+  assert.match(decide({ words: 'send Meera a video', ...home }).say, /Meera sees it/);
+  assert.match(decide({ words: 'video hello', ...home }).say, /They see it/);
+});

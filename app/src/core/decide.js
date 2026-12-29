@@ -3,7 +3,7 @@
 //   { say, open?, params?, do?: 'home' | 'go' | 'hush' | 'comfort' | 'react' | 'diya' | 'change', change?, room?, kind?, offer?: { label, plan }, miss? }
 // Nothing here ever points at a screen that does not exist.
 import { asksForHelpCorner, hardThing } from './helpcorner.js';
-import { asksForVideo } from './videohello.js';
+import { asksForVideo, videoFor } from './videohello.js';
 import { asksForRooms } from './memoryrooms.js';
 import { soundsTold } from './told.js';
 import { route, REACTIONS, DISHES } from './intent.js';
@@ -169,7 +169,11 @@ function plan(action, { words, members, viewer, cooks = {}, advisers = {}, onAir
       return { say: prank && named ? `Ready for ${name(named)}. Say “do it”, or tap Set it up.` : named ? `Poor ${name(named)}. Which one?` : 'Who’s it for?', open: 'prank', params: { to: named, prank } };
     }
     case 'pranks': return { say: pranksSaid(), open: 'prank' };
-    case 'video': return { say: named ? `Say it to the camera. ${name(named)} sees it just as you said it.` : 'Say it to the camera. They see it just as you said it.', open: 'video', params: { to: named } };
+    case 'video': {
+      // Asked for somebody this home doesn't have: say so, rather than quietly pick another.
+      const missing = !named && videoFor(words);
+      return { say: named ? `Say it to the camera. ${name(named)} sees it just as you said it.` : missing ? `There’s no ${missing} in this home yet. Pick who sees it.` : 'Say it to the camera. They see it just as you said it.', open: 'video', params: { to: named, missing: missing || undefined } };
+    }
     case 'spaces': return { say: 'Here are your memory rooms. Name one, then bring a memory in.', open: 'spaces' };
     case 'helpcorner': {
       const hard = hardThing(words);
