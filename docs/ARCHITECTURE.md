@@ -5,7 +5,7 @@ React 19 and Vite, no 3D, no game engine. Rules are plain tested functions; scre
 ```mermaid
 flowchart LR
   subgraph In[What the family does]
-    M[Mic] --> H[api/hear<br/>Saaras] --> Q[api/route<br/>Sarvam Prism]
+    M[Mic] --> H[api/hear<br/>Saaras] --> Q[api/route<br/>DeepSeek V4.1 Flash,<br/>then 105B, then Prism]
     T2[Typed words] --> Q
     Q --> R[core/decide.js<br/>action to screen<br/>core/intent.js when offline]
     C[Family chat line] --> N[core/newsroom.js<br/>chat or news]
@@ -45,7 +45,7 @@ The canvas has no click handling. It reports where things are (`onSpots`) and `u
 48px each way, so touch, keyboard and screen readers all work.
 
 ## From words to the screen
-`core/decide.js` takes the words and Prism's `{action, sure}` and returns what to do. It draws nothing, so any view can call it.
+`core/decide.js` takes the words and the model's `{action, sure}` and returns what to do. It draws nothing, so any view can call it.
 - `sure` 0.7 or more: do it. 0.4 to 0.7: ask "Did you mean ...?" with one button. Below that, or `cannot`: say what the home can do.
 - Names and dishes are picked from the words themselves.
 - A request for something not built says so and offers something that is.
@@ -86,7 +86,7 @@ flowchart LR
 | Interpreter | Sarvam 105B | the finished news, the viewer's language and word for each relative | the news in that language, translated back and compared | that person hears it in English |
 | Presenter | Bulbul `bulbul:v4-flash` | a line and its language | a voice | the words stay on screen as captions |
 | Archivist | Document AI, then 105B | a photo of a letter or recipe | its words, its language, what it means in English | the photo is kept and you can write a line yourself |
-| Doorkeeper | Sarvam Prism | what you said to the home | one action and how sure it is | word matching on the device |
+| Doorkeeper | DeepSeek V4.1 Flash on Token Factory, then 105B, then Sarvam Prism | what you said to the home | one action and how sure it is | word matching on the device |
 | Editor | code in `core/` | the story, the family tree, who is watching | on air or not | off air |
 
 Why so many small steps: asking for everything at once made the model loop, and a separate check caught additions the

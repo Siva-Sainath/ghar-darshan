@@ -2,57 +2,118 @@
 
 **Say what happened at home. The house shows it, the family hears it, and somebody calls.**
 
-Tell it "the dog tore the sofa", in your own language. Sarvam understands it, writes it as news and checks that nothing was added. The sofa in the little house is torn too, Tara tells it on the family TV, and everyone who hears it gets a button to call you.
+Ghar Darshan is a web app for people who live away from their family. It turns small news from home into the family's own TV show.
 
-**[Open it](https://ghar-darshan.vercel.app)** and tap "Watch tonight's news". You are Rahul Raichand, far from home, and tonight's show asks what happened in your day. Works on a phone.
+- **Try it:** https://ghar-darshan.vercel.app (no login or test account needed, works on a phone). Tap "Watch tonight's news".
+- **Watch it:** [35-second demo](docs/video/ghar-darshan-demo.mp4). Real app, live Sarvam calls.
+- **Built for:** the Sarvam Year-End Hackathon, track "Call Family More", by Siva Bandi.
 
-**[Watch the 35-second demo](docs/video/ghar-darshan-demo.mp4)**: the real app, live Sarvam calls, one sentence told to three people in three languages. (Ammamma's voice in it is made with Bulbul.)
+## Screenshots
+| The house | News changes the house | The family TV |
+|---|---|---|
+| <img src="docs/screenshots/house.jpg" width="240" alt="A pixel-art family house with a Tap to talk button"> | <img src="docs/screenshots/sofa-torn.jpg" width="240" alt="The sofa is torn after the news that the dog tore it"> | <img src="docs/screenshots/family-tv.jpg" width="240" alt="The news on the family TV with a call button"> |
+| **Video hello** | **Dadi's radio** | |
+| <img src="docs/screenshots/video-hello.jpg" width="240" alt="Recording a video hello for one person"> | <img src="docs/screenshots/dadis-radio.jpg" width="240" alt="A big-button radio for a grandparent"> | |
 
-Built for the Sarvam Year-End Hackathon, track "Call Family More", for people who miss home and can't talk every day.
+## The problem
+Calls from far away get short. You say "all good" and hang up. The small things, like what broke or who is visiting, never get told, and those are what make people want to talk.
 
-## What happens
-1. Tap to talk, and say what happened or send a picture. In a shared home, news can also come from your own AI assistant, through [one address](docs/ARCHITECTURE.md) it can post to.
-2. You choose who hears it. A few seconds later it is on the family TV, told by Tara in each person's language, and the house changes with it: a torn sofa, a broken cup, a power cut, a new plant, guests at the door.
-3. They send back love, a laddoo or a chappal, or answer in their own voice. Every answer ends in a call button.
+## What it does
+1. You tap and say what happened, for example "the dog tore the sofa". You can also type or send a picture.
+2. You choose who hears it.
+3. The sofa in the little house gets torn. Tara, the newsreader, tells the news on the family TV in each person's language.
+4. The family sends back love, a laddoo or a chappal, or answers in their own voice. Every answer ends in a call button.
 
-You move around the house by voice too: "go to the kitchen", "play a prank on Poo", "call Dadi". Around the TV are the things a family shares: recipes, evening chai, a memories room with the album read aloud, Dadi's almirah and its stories, a guessing game in the family's own voices, and pranks that end by themselves.
-
-Before you ring someone, their card gives you a question you have probably never asked them, and one line in their language to open with.
-
-## What Sarvam does here
-| Product | Its job |
-|---|---|
-| Dictate | Writes down what the person meant: no ums, "Nandini, no sorry, Anjali" becomes Anjali, and family names given to it as vocabulary |
-| Instant Voice Cloning | Says the sender's own message in your language, in their own voice, only if they tick yes, only for that message |
-| Mayura | Gives you one line to say in their language before you call, and the grand Hindi of the railway prank |
-| Saaras | Hears what you ask the home to do, in any language, and backs up Dictate |
-| Sarvam 105B | Takes over the deciding if the first model cannot. It writes the news, checks it, and puts the news into eleven languages, ten of them Indian |
-| Sarvam Content Studio | Video hello: you talk to the camera for up to 20 seconds and Dadi sees it just as you said it. If she doesn’t know your language, Sarvam can put it in hers, still in your voice |
-| Document AI | Reads a photo of an old handwritten letter or recipe into the memory room |
-| Bulbul | Reads it aloud, with a voice for each language |
-| Sarvam Prism | Stands in if neither model can answer, turning what you said into one action |
-| Token Factory | Serves both chat models (`/v2/chat/completions`). DeepSeek V4.1 Flash on it is the brain behind anything you say or type: it picks the action, the person and the room, and answers in your language ([how it was chosen](docs/MODEL_CHOICE.md)) |
-| Voice Agents (not switched on yet) | Would make Poo's call to Dadi a live conversation once [set up](docs/POO_AGENT.md). Today that call runs on Saaras, 105B and Bulbul |
-
-If Sarvam can't be reached, the sample shows still play from recordings, and typed news still goes out in the sender's own words, checked on the phone, in the language it was typed in. The [team of agents](docs/ARCHITECTURE.md#the-newsroom-a-small-team-of-agents) and what each does when it fails is in the architecture page.
-
-## Languages
-The opening show is recorded in English, Hindi, Tamil, Telugu, Bengali and Marathi. Your family's own news is told in Hindi, Telugu, Tamil, Malayalam, Kannada, Marathi, Gujarati, Punjabi, Bengali, Odia and English. Choose yours in Settings.
-You can talk to the home in the 23 languages Saaras hears.
+You can also move around by voice ("go to the kitchen", "call Dadi"). The house holds recipes, evening chai, old stories, a memory room, a guessing game and pranks.
 
 ## Run it
-You need Node 22 or newer.
+You need [Node](https://nodejs.org) 22 or newer.
 
     git clone https://github.com/Siva-Sainath/ghar-darshan
     cd ghar-darshan/app
     npm install
-    npm run dev        # http://localhost:5180
-    npm test
+    npm run dev        # open http://localhost:5180
+    npm test           # no key needed
 
-For live news, [make a Sarvam key](https://indus.sarvam.ai/key-management), put `SARVAM_API_KEY=...` in `app/.env.local` (never committed), and start again.
-Without it the sample families still work.
+The sample families work without a key. For live news:
 
-To try the main thing: come in, tap **Tell family**. Talk, tap Stop, choose who hears it, then **See it on TV**.
+1. [Make a Sarvam key](https://indus.sarvam.ai/key-management).
+2. Copy `app/.env.example` to `app/.env.local` and put your key in it. Git ignores this file.
+3. Start `npm run dev` again.
+
+Then tap **Tell family**, talk, tap **Stop**, choose who hears it, and tap **See it on TV**.
+
+## Sarvam products used
+| Product | What it does here | Code |
+|---|---|---|
+| Dictate | Writes down what you meant, without the ums, and spells family names right | `app/api/hear.js` |
+| Saaras (`saaras:v4`) | Hears what you ask the home to do, and backs up Dictate | `app/api/hear.js` |
+| Sarvam 105B | Understands the news, writes it, checks that nothing was added, and translates it | `app/api/write.js` |
+| Token Factory | Serves the chat models. DeepSeek V4.1 Flash on it picks the action from what you said ([why](docs/MODEL_CHOICE.md)) | `app/api/_sarvam.js`, `app/api/route.js` |
+| Sarvam Prism | Picks the action if neither chat model can | `app/api/route.js` |
+| Bulbul (`bulbul:v4-flash`) | Reads the news aloud, with a voice for each language | `app/api/speak.js` |
+| Mayura (`mayura:v1`) | Gives you one line to say in their language before you call | `app/api/phrase.js` |
+| Instant Voice Cloning | Says your message in the listener's language, in your voice, only if you tick yes | `app/api/own.js` |
+| Content Studio | Video hello: your 20-second video, in their language and your voice, if you choose | `app/api/_dub.js` |
+| Document AI | Reads a photo of an old handwritten letter or recipe | `app/api/read.js` |
+
+The code for Sarvam Voice Agents is there too (`app/api/call.js`), but it is **not switched on**. The call from Poo to Dadi runs on Saaras, 105B and Bulbul. [Setup notes](docs/POO_AGENT.md).
+
+## System architecture
+There are three parts. The app runs in your browser. A few small server functions on Vercel hold the key. Sarvam does the hearing, writing and speaking.
+
+```mermaid
+flowchart LR
+  You([You talk, type<br/>or send a picture]) --> App[The app in your browser<br/>React, house drawn on a canvas]
+  App <--> Api[Server functions<br/>app/api<br/>the only place the key is used]
+  Api <--> S[Sarvam<br/>hear, write, translate, speak]
+  App --> Rules[House rules<br/>app/src/core<br/>plain tested code]
+  Rules --> TV([Family TV, the house<br/>and a call button])
+```
+
+### How "the dog tore the sofa" becomes news
+```mermaid
+flowchart TD
+  A([You speak]) --> B[1. Hear<br/>Dictate, or Saaras if it fails]
+  B --> C[2. Understand<br/>Sarvam 105B]
+  C --> D{3. House rules<br/>our own code}
+  D -->|not for air| X([Stays off the TV])
+  D -->|fine| E[4. Write the story<br/>Sarvam 105B]
+  E --> F[5. Check nothing was added<br/>Sarvam 105B]
+  F --> G[6. Translate for each viewer<br/>Sarvam 105B]
+  G --> H[7. Read it aloud<br/>Bulbul]
+  H --> I([On the family TV.<br/>The sofa is torn.])
+```
+
+The important idea: **models hear, write and speak, but ordinary code decides what goes on air.** Code checks that you never see news about yourself, that big news has a yes, and that names and numbers did not change. If the check finds something added, the app uses your plain meaning instead. If a translation changes the meaning, that person hears it in English.
+
+### How a voice command works
+```mermaid
+flowchart LR
+  A([&quot;go to the kitchen&quot;]) --> B[Saaras<br/>speech to words]
+  B --> C[DeepSeek V4.1 Flash<br/>on Token Factory]
+  C -->|cannot| D[Sarvam 105B]
+  D -->|cannot| E[Sarvam Prism]
+  C --> F([The home does it])
+  D --> F
+  E --> F
+```
+
+### When something fails
+- Sarvam is busy: the server tries again.
+- Sarvam is down or the credits are used up: recorded shows still play, and typed news still goes out in your own words.
+- Spending is capped, so a public link cannot drain the key (`app/api/_spend.js`).
+
+The full design, with every agent and its fallback, is in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Keys and privacy
+- No API key or password is in this repository. The key is read from a setting on the server (`SARVAM_API_KEY`) and never sent to the browser.
+- Without a database, what you save stays on your own device.
+- What you say, and any letter photo or video hello you send, goes to Sarvam to be read, translated or spoken.
+
+## Languages
+The opening show is recorded in English, Hindi, Tamil, Telugu, Bengali and Marathi. Your family's own news is told in Hindi, Telugu, Tamil, Malayalam, Kannada, Marathi, Gujarati, Punjabi, Bengali, Odia and English. Choose yours in Settings.
+You can talk to the home in the 23 languages Saaras hears.
 
 ## Rules the product keeps
 - Nobody sees news about themselves.
@@ -60,13 +121,6 @@ To try the main thing: come in, tap **Tell family**. Talk, tap Stop, choose who 
 - Nobody's voice is copied without their yes. Each copy is checked against what they said, and labelled on screen.
 - Engagements, weddings and babies need a yes first. Silence means no.
 - The sample families are made up. Sample photos are marked on screen and credited in `app/public/photos/CREDITS.txt`.
-
-## How it looks
-Voice first, typing beside it. Tara takes you wherever you say, so the screen keeps few buttons:
-- **One gold button** per screen: the thing to do next. On the house that is **Tap to talk**.
-- **Cream buttons** answer or confirm: Send, Call, Yes, No.
-- **Quiet words** for everything you could also just say: other rooms, More, Tell family.
-- Every button is at least 48 pixels tall, flat, with plain words of one to three. Nothing bounces.
 
 ## Not yet
 There is no push when the app is closed. Two phones can share a home through door links and QR codes (`api/home.js`), and an AI assistant can send it news (`api/agent.js`), but both need a Redis database and a secret in the settings, and the public link has neither yet: there, everything is saved on one device.
@@ -76,7 +130,8 @@ There is no push when the app is closed. Two phones can share a home through doo
 - Children who know more of their family's stories tend to do better ([Duke, Lazarus and Fivush, 2008](https://doi.org/10.1037/0033-3204.45.2.268)); the link is a correlation. So the home hands you a question to ask.
 - A small message out of nowhere is welcomed more than the sender expects ([Liu and others, 2022](https://www.eurekalert.org/news-releases/958120)). So a laddoo, a chappal or a prank is one tap.
 
-## Read more
+## More to read
 - [Architecture](docs/ARCHITECTURE.md)
 - [User flows](docs/USER_FLOWS.md)
 - [Decisions](docs/DECISIONS.md)
+- [Which model, and why](docs/MODEL_CHOICE.md)
