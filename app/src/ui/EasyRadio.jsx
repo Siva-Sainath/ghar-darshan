@@ -46,7 +46,8 @@ export default function EasyRadio({ state, onClose, onCall }) {
   // The needle sits where this story is along the dial.
   const needle = items.length ? (Math.min(at, items.length - 1) + .5) / items.length * 100 : 50;
   // Who to ring: whoever this is from, or else the one this person is closest to.
-  const others = members.filter(m => m.id !== state.viewer);
+  // Not whoever is only looking in from their own seat: ringing yourself goes nowhere.
+  const others = members.filter(m => m.id !== state.viewer && m.id !== state.seat);
   const close = others.find(m => m.id === me.prefs?.close?.[0]) ?? others[0];
   const callButton = who => who && <button type="button" className="btn easy-call" onClick={() => press(() => onCall(who.id))}><Glyph name="phone" />Call {who.name}</button>;
 

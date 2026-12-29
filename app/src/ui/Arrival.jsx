@@ -1,15 +1,17 @@
 // The first screen: a name board and one way in. With an invitation, it says who it is from.
 import { useEffect, useState } from 'react';
-import { useStore, askedTongue, chooseDoorTongue } from '../state/store.js';
+import { useStore, askedTongue, chooseDoorTongue, membersOf, familyNow } from '../state/store.js';
 import { doorWords } from '../core/doorwords.js';
 import { askReady, useHome, pendingKey, pendingDoor, forgetKey, joinHome } from '../state/sync.js';
 import WhoAreYou from './WhoAreYou.jsx';
 import { familyOf } from '../core/families.js';
+import { radioOwner } from '../core/radiowords.js';
 import { HomeShare } from '../cards/Invite.jsx';
 
 export default function Arrival({ name, onEnter, onNews, onTalk, boardRef, invite, onJoin, onStay, onFound, onRadio }) {
   const state = useStore();
   const { ready } = useHome();
+  const owner = radioOwner(membersOf(state), state.viewer, familyNow(state).custom);
   // Hindi only once it is chosen here: whoever set the show to Hindi inside keeps the door they know.
   const tongue = state.doorTongue === 'hi' && askedTongue(state) === 'hi' ? 'hi' : 'en', words = doorWords[tongue];
   const [share, setShare] = useState(false);
@@ -54,7 +56,7 @@ export default function Arrival({ name, onEnter, onNews, onTalk, boardRef, invit
                 <button type="button" className="btn" onClick={onTalk}>{words.talk}</button>
               </>
             )}
-            <button type="button" className="btn" onClick={onRadio}>{words.radio}</button>
+            {owner && <button type="button" className="btn" onClick={onRadio}>{words.radio(owner.name)}</button>}
             {/* For trying it as two people. Only where the server can share a home. */}
             {ready && state.family === 'raichand' && <button type="button" className="btn" onClick={() => setShare(true)}>{words.another}</button>}
           </>

@@ -26,3 +26,10 @@ export function radioAnswer(words, members = [], viewer) {
   const who = members.find(m => m.id !== viewer && m.name.toLowerCase() === said);
   return who ? { mode: 'one', person: who.id } : null;
 }
+
+// The simple radio belongs to the grandparents. Whose it is on this phone: the viewer's own if they are one, or
+// else the family's first grandparent's. null when the home has none.
+export function radioOwner(members, viewer, custom) {
+  const elder = p => (custom ? p.gen === 0 : /^grand(mother|father)$/.test(p.role));
+  return members.find(p => p.id === viewer && elder(p)) ?? members.find(elder) ?? null;
+}

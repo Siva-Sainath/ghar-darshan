@@ -9,7 +9,7 @@ import { phraseIn } from './voice/phrase.js';
 import { mayAir } from './core/bulletin.js';
 import { listen, HEARING } from './voice/listen.js';
 import { floor } from './voice/floor.js';
-import { useStore, get, set, membersOf, audienceOf, consentOf, storiesOf, messagesOf, storyFor, tonight, receive, nameOf, applyNeeds, needsOf, director, voice, familyNow, watchAgain, watchBigShow, chooseTongue, lightDiya, markPrank, gentleOf, chooseFamily, watchAs, returnSeat, canAir } from './state/store.js';
+import { useStore, get, set, membersOf, audienceOf, consentOf, storiesOf, messagesOf, storyFor, tonight, receive, nameOf, applyNeeds, needsOf, director, voice, familyNow, watchAgain, watchBigShow, chooseTongue, lightDiya, markPrank, gentleOf, chooseFamily, watchAs, borrowSeat, returnSeat, canAir } from './state/store.js';
 import { readDraft } from './state/saying.js';
 import TopBar from './ui/TopBar.jsx';
 import Dock from './ui/Dock.jsx';
@@ -36,6 +36,7 @@ import { whoIs } from './ui/OnAir.jsx';
 import Arrival from './ui/Arrival.jsx';
 // Fetched only when asked for, so the first load doesn't carry it.
 const EasyRadio = lazy(() => import('./ui/EasyRadio.jsx'));
+import { radioOwner } from './core/radiowords.js';
 import Welcome, { lineFor, speak } from './ui/Welcome.jsx';
 import { listenTo } from './core/needs.js';
 import { lookId } from './ui/looks.js';
@@ -68,7 +69,12 @@ export default function App() {
   const [stage, setStage] = useState('door');
   // The simple radio lies over everything else. "…/#radio" opens straight onto it.
   const [easy, setEasy] = useState(() => location.hash === '#radio');
+  // It is only ever a grandparent's: anyone else sees it as theirs, and gets their own seat back on closing.
   function openEasy() {
+    const owner = radioOwner(membersOf(get()), get().viewer, familyNow().custom);
+    // A home with no grandparent has the ordinary radio.
+    if (!owner) { setEasy(false); return open('radio'); }
+    borrowSeat(owner.id);
     voice.unlock();
     director.stop();
     talk.current?.abort();
@@ -188,7 +194,9 @@ export default function App() {
   }
 
   // Hearing the news as Dadi lasts as long as the news. Then you are yourself again.
-  useEffect(() => { if (card?.name !== 'tv') returnSeat(); }, [card?.name]);
+  useEffect(() => { if (card?.name !== 'tv' && !easy) returnSeat(); }, [card?.name, easy]);
+  // Opened straight from its address.
+  useEffect(() => { if (easy) openEasy(); }, []);
 
   // Back from the news, the next cousin has a prank ready. The first is Poo’s: too many Motis.
   const teased = useRef(false);

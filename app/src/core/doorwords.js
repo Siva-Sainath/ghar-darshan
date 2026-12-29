@@ -3,7 +3,7 @@ export const doorWords = {
   en: {
     other: 'हिन्दी में', title: 'Ghar Darshan',
     lead: 'Your family’s day, told as the evening news. Then you call them.',
-    news: 'Watch tonight’s news', choose: 'Choose a family', talk: 'Just talk to me', radio: 'Simple radio, big buttons',
+    news: 'Watch tonight’s news', choose: 'Choose a family', talk: 'Just talk to me', radio: name => `${name}’s radio, big buttons`,
     another: 'Open this on another phone', back: 'Back', notNow: 'Not now', comeIn: 'Come in',
     comeInAs: name => `Come in as ${name}`,
     waiting: (name, family) => `${name}, your family is waiting. ${family}.`,
@@ -23,7 +23,7 @@ export const doorWords = {
   hi: {
     other: 'In English', title: 'घर दर्शन',
     lead: 'आपके परिवार का दिन, शाम की ख़बरों की तरह। फिर आप उन्हें फ़ोन करें।',
-    news: 'आज की ख़बरें देखें', choose: 'परिवार चुनें', talk: 'बस मुझसे बात करें', radio: 'आसान रेडियो, बड़े बटन',
+    news: 'आज की ख़बरें देखें', choose: 'परिवार चुनें', talk: 'बस मुझसे बात करें', radio: name => `${name} का रेडियो, बड़े बटन`,
     another: 'दूसरे फ़ोन पर खोलें', back: 'वापस', notNow: 'अभी नहीं', comeIn: 'अंदर आइए',
     comeInAs: name => `अंदर आइए, ${name}`,
     waiting: (name, family) => `${name}, आपका परिवार इंतज़ार कर रहा है। ${family}.`,

@@ -23,3 +23,12 @@ test('who should hear it can be answered aloud, and anything unclear chooses nob
   assert.equal(radioAnswer('I don’t know, everyone was out', members, 'rahul'), null);
   assert.equal(radioAnswer('Rahul', members, 'rahul'), null);
 });
+
+test('the radio is a grandparent\u2019s: their own, or the first one in the home, or nobody\u2019s', async () => {
+  const { radioOwner } = await import('../src/core/radiowords.js');
+  const home = [{ id: 'rahul', role: 'elder son' }, { id: 'dadi', role: 'grandmother' }, { id: 'nana', role: 'grandfather' }];
+  assert.equal(radioOwner(home, 'rahul').id, 'dadi');
+  assert.equal(radioOwner(home, 'nana').id, 'nana');
+  assert.equal(radioOwner([home[0]], 'rahul'), null);
+  assert.equal(radioOwner([{ id: 'me', gen: 2 }, { id: 'p1', gen: 0 }], 'me', true).id, 'p1');
+});
