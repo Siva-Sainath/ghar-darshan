@@ -207,6 +207,8 @@ export default function Say({ state, app, card }) {
     if (waiting.current) { settle(waiting.current); waiting.current = null; }
     saveDraft(null);
     voice.cue('ping');
+    // The line under the house still asks who should hear it; that has just been answered.
+    app.say('');
     const { thing } = sent.way;
     setOut({ mode: picked, to: thing.to, words: thing.words ?? thing.text, id: sent.picture?.id, hide: sent.hide, kept: sent.kept, how: draft.how, clip: draft.clip });
     setStep('done'); setNote('');
