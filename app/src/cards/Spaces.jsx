@@ -38,7 +38,7 @@ export default function Spaces({ state }) {
     <div className={`spaces in look-${room.look}`}>
       <button type="button" className="btn quiet" onClick={() => { setInside(null); setNote(''); }}>All rooms</button>
       <p className="huge-text"><span aria-hidden="true">{MARK[room.look]} </span>{room.text}</p>
-      <p className="by">{LOOKS[room.look]}, opened by {who(room.from)}</p>
+      <p className="by">{LOOKS[room.look]}, opened by {room.from === me ? 'you' : nameOf(room.from)}</p>
       {room.memories.length === 0 && <p className="by">Nothing in here yet. What do you remember?</p>}
       {room.memories.map(m => <div key={m.id} className="slip"><Face id={m.from} size={40} /><div><p>{m.text}</p><p className="by">{who(m.from)}</p></div></div>)}
       <TalkRow label="Type a memory" onWords={bring} />

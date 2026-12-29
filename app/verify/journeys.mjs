@@ -232,6 +232,27 @@ export const JOURNEYS = [
     },
   },
   {
+    id: 'friends-home', feature: 'Friends make a home of their own, tell it news, and open a room for their hostel days', products: ['Sarvam 105B'],
+    async run(t) {
+      await t.arrive(); await t.click('Choose a family'); await t.click(/^Your own family or friends/);
+      const field = name => t.page.locator('label.field', { has: t.page.getByText(name, { exact: true }) }).locator('input, select');
+      await field('Your name').fill('Asha'); await t.click('Daughter');
+      for (const [name, city, sex] of [['Meera', 'London', 'f'], ['Kabir', 'Mumbai', 'm']]) {
+        await field('Their name').fill(name); await field('They are your').selectOption('friend'); await field('They are a').selectOption(sex);
+        await field('They live in').selectOption(city); await t.click('Add them');
+      }
+      await t.sees('Kabir'); await field('Family name').fill('Room 214'); await field('Looks like').selectOption({ index: 2 }); await t.shot('friends added');
+      await t.click('That’s us'); await t.button('Looks good').waitFor(); await t.shot('choose how you look');
+      await t.click(/^Skip/);
+      await t.page.locator('.dock .bar').first().waitFor(); await t.shot('their home');
+      await t.ask('memory rooms'); await t.sees('Rooms for a past you share');
+      const words = async said => { await t.page.fill('#talk-row', said); await t.page.locator('.spaces form').getByRole('button', { name: 'OK' }).click(); };
+      await words('Hostel room 214'); await t.click(/^\S* ?Hostel room 214/); await words('Maggi at two in the morning before every exam'); await t.sees('Maggi at two'); await t.shot('their hostel room');
+      await t.click(/^Close/); await t.ask('I got the guitar out after ten years'); await t.sees('Send to everyone'); await t.shot('news for friends');
+      await t.click('Send to everyone'); await t.reached('Sarvam 105B'); await t.click(/^See it on TV|^Watch it/); await t.page.waitForTimeout(6000); await t.shot('on their tv');
+    },
+  },
+  {
     id: 'poo-calls', feature: 'Poo rings Dadi and what Dadi says becomes news', products: ['Saaras', 'Sarvam 105B', 'Bulbul'],
     async run(t) {
       await t.comeHome();
